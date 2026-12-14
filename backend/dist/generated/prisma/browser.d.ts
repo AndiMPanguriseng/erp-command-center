@@ -1,0 +1,14 @@
+import * as Prisma from './internal/prismaNamespaceBrowser.js';
+export { Prisma };
+export * as $Enums from './enums.js';
+export * from './enums.js';
+export type User = Prisma.UserModel;
+export type Client = Prisma.ClientModel;
+export type Quotation = Prisma.QuotationModel;
+export type Contract = Prisma.ContractModel;
+export type Project = Prisma.ProjectModel;
+export type ProjectLog = Prisma.ProjectLogModel;
+export type Expense = Prisma.ExpenseModel;
+export type Invoice = Prisma.InvoiceModel;
+export type Payment = Prisma.PaymentModel;
+export type AuditLog = Prisma.AuditLogModel;

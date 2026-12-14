@@ -1,0 +1,193 @@
+import * as runtime from "@prisma/client/runtime/index-browser";
+export type * from '../models.js';
+export type * from './prismaNamespace.js';
+export declare const Decimal: typeof runtime.Decimal;
+export declare const NullTypes: {
+    DbNull: (new (secret: never) => typeof runtime.DbNull);
+    JsonNull: (new (secret: never) => typeof runtime.JsonNull);
+    AnyNull: (new (secret: never) => typeof runtime.AnyNull);
+};
+export declare const DbNull: import("@prisma/client-runtime-utils").DbNullClass;
+export declare const JsonNull: import("@prisma/client-runtime-utils").JsonNullClass;
+export declare const AnyNull: import("@prisma/client-runtime-utils").AnyNullClass;
+export declare const ModelName: {
+    readonly User: "User";
+    readonly Client: "Client";
+    readonly Quotation: "Quotation";
+    readonly Contract: "Contract";
+    readonly Project: "Project";
+    readonly ProjectLog: "ProjectLog";
+    readonly Expense: "Expense";
+    readonly Invoice: "Invoice";
+    readonly Payment: "Payment";
+    readonly AuditLog: "AuditLog";
+};
+export type ModelName = (typeof ModelName)[keyof typeof ModelName];
+export declare const TransactionIsolationLevel: {
+    readonly ReadUncommitted: "ReadUncommitted";
+    readonly ReadCommitted: "ReadCommitted";
+    readonly RepeatableRead: "RepeatableRead";
+    readonly Serializable: "Serializable";
+};
+export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof typeof TransactionIsolationLevel];
+export declare const UserScalarFieldEnum: {
+    readonly id: "id";
+    readonly email: "email";
+    readonly password: "password";
+    readonly fullName: "fullName";
+    readonly role: "role";
+    readonly isActive: "isActive";
+    readonly createdAt: "createdAt";
+    readonly updatedAt: "updatedAt";
+};
+export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum];
+export declare const ClientScalarFieldEnum: {
+    readonly id: "id";
+    readonly companyName: "companyName";
+    readonly contactPerson: "contactPerson";
+    readonly phone: "phone";
+    readonly email: "email";
+    readonly address: "address";
+    readonly type: "type";
+    readonly assignedSalesId: "assignedSalesId";
+    readonly createdAt: "createdAt";
+    readonly updatedAt: "updatedAt";
+};
+export type ClientScalarFieldEnum = (typeof ClientScalarFieldEnum)[keyof typeof ClientScalarFieldEnum];
+export declare const QuotationScalarFieldEnum: {
+    readonly id: "id";
+    readonly quotationCode: "quotationCode";
+    readonly clientId: "clientId";
+    readonly salesId: "salesId";
+    readonly title: "title";
+    readonly scopeOfWork: "scopeOfWork";
+    readonly totalAmount: "totalAmount";
+    readonly status: "status";
+    readonly validUntil: "validUntil";
+    readonly createdAt: "createdAt";
+    readonly updatedAt: "updatedAt";
+};
+export type QuotationScalarFieldEnum = (typeof QuotationScalarFieldEnum)[keyof typeof QuotationScalarFieldEnum];
+export declare const ContractScalarFieldEnum: {
+    readonly id: "id";
+    readonly contractNumber: "contractNumber";
+    readonly quotationId: "quotationId";
+    readonly clientId: "clientId";
+    readonly termsAndCond: "termsAndCond";
+    readonly totalValue: "totalValue";
+    readonly status: "status";
+    readonly approvedById: "approvedById";
+    readonly approvedAt: "approvedAt";
+    readonly signedDocUrl: "signedDocUrl";
+    readonly rejectionReason: "rejectionReason";
+    readonly createdAt: "createdAt";
+    readonly updatedAt: "updatedAt";
+};
+export type ContractScalarFieldEnum = (typeof ContractScalarFieldEnum)[keyof typeof ContractScalarFieldEnum];
+export declare const ProjectScalarFieldEnum: {
+    readonly id: "id";
+    readonly projectCode: "projectCode";
+    readonly clientId: "clientId";
+    readonly contractId: "contractId";
+    readonly fieldLeadId: "fieldLeadId";
+    readonly title: "title";
+    readonly contractValue: "contractValue";
+    readonly estimatedCost: "estimatedCost";
+    readonly progressPercent: "progressPercent";
+    readonly status: "status";
+    readonly locationAddress: "locationAddress";
+    readonly province: "province";
+    readonly city: "city";
+    readonly latitude: "latitude";
+    readonly longitude: "longitude";
+    readonly startDate: "startDate";
+    readonly deadline: "deadline";
+    readonly createdAt: "createdAt";
+    readonly updatedAt: "updatedAt";
+};
+export type ProjectScalarFieldEnum = (typeof ProjectScalarFieldEnum)[keyof typeof ProjectScalarFieldEnum];
+export declare const ProjectLogScalarFieldEnum: {
+    readonly id: "id";
+    readonly projectId: "projectId";
+    readonly fieldStaffId: "fieldStaffId";
+    readonly progressPercent: "progressPercent";
+    readonly notes: "notes";
+    readonly photoUrl: "photoUrl";
+    readonly createdAt: "createdAt";
+};
+export type ProjectLogScalarFieldEnum = (typeof ProjectLogScalarFieldEnum)[keyof typeof ProjectLogScalarFieldEnum];
+export declare const ExpenseScalarFieldEnum: {
+    readonly id: "id";
+    readonly projectId: "projectId";
+    readonly submittedById: "submittedById";
+    readonly category: "category";
+    readonly description: "description";
+    readonly amount: "amount";
+    readonly receiptUrl: "receiptUrl";
+    readonly status: "status";
+    readonly approvedById: "approvedById";
+    readonly rejectionReason: "rejectionReason";
+    readonly expenseDate: "expenseDate";
+    readonly createdAt: "createdAt";
+    readonly updatedAt: "updatedAt";
+};
+export type ExpenseScalarFieldEnum = (typeof ExpenseScalarFieldEnum)[keyof typeof ExpenseScalarFieldEnum];
+export declare const InvoiceScalarFieldEnum: {
+    readonly id: "id";
+    readonly invoiceNumber: "invoiceNumber";
+    readonly projectId: "projectId";
+    readonly amount: "amount";
+    readonly dueDate: "dueDate";
+    readonly status: "status";
+    readonly createdAt: "createdAt";
+    readonly updatedAt: "updatedAt";
+};
+export type InvoiceScalarFieldEnum = (typeof InvoiceScalarFieldEnum)[keyof typeof InvoiceScalarFieldEnum];
+export declare const PaymentScalarFieldEnum: {
+    readonly id: "id";
+    readonly invoiceId: "invoiceId";
+    readonly amountPaid: "amountPaid";
+    readonly paymentDate: "paymentDate";
+    readonly method: "method";
+    readonly proofUrl: "proofUrl";
+    readonly verifiedById: "verifiedById";
+    readonly createdAt: "createdAt";
+};
+export type PaymentScalarFieldEnum = (typeof PaymentScalarFieldEnum)[keyof typeof PaymentScalarFieldEnum];
+export declare const AuditLogScalarFieldEnum: {
+    readonly id: "id";
+    readonly userId: "userId";
+    readonly entityName: "entityName";
+    readonly entityId: "entityId";
+    readonly action: "action";
+    readonly oldValue: "oldValue";
+    readonly newValue: "newValue";
+    readonly createdAt: "createdAt";
+};
+export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typeof AuditLogScalarFieldEnum];
+export declare const SortOrder: {
+    readonly asc: "asc";
+    readonly desc: "desc";
+};
+export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder];
+export declare const NullableJsonNullValueInput: {
+    readonly DbNull: import("@prisma/client-runtime-utils").DbNullClass;
+    readonly JsonNull: import("@prisma/client-runtime-utils").JsonNullClass;
+};
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput];
+export declare const QueryMode: {
+    readonly default: "default";
+    readonly insensitive: "insensitive";
+};
+export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode];
+export declare const NullsOrder: {
+    readonly first: "first";
+    readonly last: "last";
+};
+export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder];
+export declare const JsonNullValueFilter: {
+    readonly DbNull: import("@prisma/client-runtime-utils").DbNullClass;
+    readonly JsonNull: import("@prisma/client-runtime-utils").JsonNullClass;
+    readonly AnyNull: import("@prisma/client-runtime-utils").AnyNullClass;
+};
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter];

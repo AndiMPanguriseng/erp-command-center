@@ -1,0 +1,233 @@
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+import { BadRequestException, ConflictException, Injectable, NotFoundException, } from '@nestjs/common';
+import { decimalToNumber, toPrismaDecimal, } from '../../common/index.js';
+import { ContractStatus, QuotationStatus } from '../../generated/prisma/enums.js';
+import { PrismaService } from '../../prisma/prisma.service.js';
+const CONTRACT_INCLUDE = {
+    quotation: {
+        select: {
+            id: true,
+            quotationCode: true,
+            title: true,
+            scopeOfWork: true,
+            totalAmount: true,
+            status: true,
+            sales: {
+                select: {
+                    id: true,
+                    fullName: true,
+                    email: true,
+                    role: true,
+                },
+            },
+        },
+    },
+    client: {
+        select: {
+            id: true,
+            companyName: true,
+            contactPerson: true,
+            phone: true,
+            email: true,
+            address: true,
+            type: true,
+        },
+    },
+    approvedBy: {
+        select: {
+            id: true,
+            fullName: true,
+            email: true,
+            role: true,
+        },
+    },
+};
+let ContractsService = class ContractsService {
+    prisma;
+    constructor(prisma) {
+        this.prisma = prisma;
+    }
+    async createFromQuotation(quotationId, dto) {
+        return this.prisma.$transaction(async (tx) => {
+            const quotation = await tx.quotation.findUnique({
+                where: { id: quotationId },
+                include: { contract: { select: { id: true } } },
+            });
+            if (!quotation) {
+                throw new NotFoundException('Penawaran tidak ditemukan');
+            }
+            if (quotation.status === QuotationStatus.LOST) {
+                throw new BadRequestException('Penawaran berstatus LOST tidak dapat dikonversi menjadi kontrak');
+            }
+            if (quotation.status === QuotationStatus.WON || quotation.contract) {
+                throw new ConflictException('Penawaran ini sudah dikonversi menjadi kontrak');
+            }
+            const contractNumber = await this.generateContractNumber(tx);
+            const totalValueDecimal = dto.totalValue !== undefined
+                ? toPrismaDecimal(dto.totalValue)
+                : toPrismaDecimal(quotation.totalAmount);
+            const termsAndCond = dto.termsAndCond?.trim()
+                ? dto.termsAndCond.trim()
+                : this.buildDefaultTerms(quotation.title, decimalToNumber(totalValueDecimal));
+            await tx.quotation.update({
+                where: { id: quotation.id },
+                data: { status: QuotationStatus.WON },
+            });
+            const contract = await tx.contract.create({
+                data: {
+                    contractNumber,
+                    quotationId: quotation.id,
+                    clientId: quotation.clientId,
+                    termsAndCond,
+                    totalValue: totalValueDecimal,
+                    status: ContractStatus.PENDING_APPROVAL,
+                },
+                include: CONTRACT_INCLUDE,
+            });
+            return this.serializeContract(contract);
+        });
+    }
+    async findAll(query) {
+        const contracts = await this.prisma.contract.findMany({
+            where: query.status ? { status: query.status } : {},
+            include: CONTRACT_INCLUDE,
+            orderBy: { createdAt: 'desc' },
+        });
+        return contracts.map((contract) => this.serializeContract(contract));
+    }
+    async approve(id, currentUser) {
+        return this.prisma.$transaction(async (tx) => {
+            const existing = await tx.contract.findUnique({
+                where: { id },
+                select: { id: true, status: true, contractNumber: true },
+            });
+            if (!existing) {
+                throw new NotFoundException('Kontrak tidak ditemukan');
+            }
+            if (existing.status !== ContractStatus.PENDING_APPROVAL) {
+                throw new BadRequestException('Hanya kontrak berstatus PENDING_APPROVAL yang dapat disetujui');
+            }
+            const updated = await tx.contract.update({
+                where: { id },
+                data: {
+                    status: ContractStatus.APPROVED,
+                    approvedById: currentUser.id,
+                    approvedAt: new Date(),
+                    rejectionReason: null,
+                },
+                include: CONTRACT_INCLUDE,
+            });
+            await tx.auditLog.create({
+                data: {
+                    userId: currentUser.id,
+                    entityName: 'Contract',
+                    entityId: updated.id,
+                    action: 'APPROVE_CONTRACT',
+                    oldValue: { status: existing.status },
+                    newValue: {
+                        status: ContractStatus.APPROVED,
+                        contractNumber: updated.contractNumber,
+                    },
+                },
+            });
+            return this.serializeContract(updated);
+        });
+    }
+    async reject(id, dto) {
+        const existing = await this.prisma.contract.findUnique({
+            where: { id },
+            select: { id: true, status: true },
+        });
+        if (!existing) {
+            throw new NotFoundException('Kontrak tidak ditemukan');
+        }
+        if (existing.status !== ContractStatus.PENDING_APPROVAL) {
+            throw new BadRequestException('Hanya kontrak berstatus PENDING_APPROVAL yang dapat ditolak');
+        }
+        const updated = await this.prisma.contract.update({
+            where: { id },
+            data: {
+                status: ContractStatus.REJECTED,
+                rejectionReason: dto.rejectionReason.trim(),
+            },
+            include: CONTRACT_INCLUDE,
+        });
+        return this.serializeContract(updated);
+    }
+    async uploadSigned(id, dto) {
+        const existing = await this.prisma.contract.findUnique({
+            where: { id },
+            select: { id: true, status: true },
+        });
+        if (!existing) {
+            throw new NotFoundException('Kontrak tidak ditemukan');
+        }
+        if (existing.status !== ContractStatus.APPROVED) {
+            throw new BadRequestException('Hanya kontrak berstatus APPROVED yang dapat diunggah dokumen bertanda tangannya');
+        }
+        const updated = await this.prisma.contract.update({
+            where: { id },
+            data: {
+                signedDocUrl: dto.signedDocUrl.trim(),
+                status: ContractStatus.SIGNED,
+            },
+            include: CONTRACT_INCLUDE,
+        });
+        return this.serializeContract(updated);
+    }
+    serializeContract(contract) {
+        return {
+            ...contract,
+            totalValue: decimalToNumber(contract.totalValue),
+            ...(contract.quotation
+                ? {
+                    quotation: {
+                        ...contract.quotation,
+                        totalAmount: decimalToNumber(contract.quotation.totalAmount),
+                    },
+                }
+                : {}),
+        };
+    }
+    async generateContractNumber(tx) {
+        const year = new Date().getFullYear();
+        const prefix = `CTR-${year}-`;
+        const latest = await tx.contract.findFirst({
+            where: { contractNumber: { startsWith: prefix } },
+            orderBy: { contractNumber: 'desc' },
+            select: { contractNumber: true },
+        });
+        let nextSeq = 1;
+        if (latest) {
+            const parsed = Number.parseInt(latest.contractNumber.slice(prefix.length), 10);
+            if (Number.isFinite(parsed) && parsed >= 0) {
+                nextSeq = parsed + 1;
+            }
+        }
+        return `${prefix}${String(nextSeq).padStart(3, '0')}`;
+    }
+    buildDefaultTerms(title, totalValue) {
+        return [
+            `1. Lingkup Pekerjaan: ${title} sesuai Rencana Anggaran Biaya (RAB) terlampir.`,
+            `2. Nilai Kontrak: Rp ${totalValue.toLocaleString('id-ID')} (sudah termasuk PPN 11%).`,
+            '3. Termin Pembayaran: DP 30% setelah SPK terbit, termin progres sesuai Berita Acara Kemajuan Pekerjaan, pelunasan setelah BAST.',
+            '4. Masa Pemeliharaan: 90 (sembilan puluh) hari kalender setelah BAST.',
+            '5. Denda Keterlambatan: 1‰ (satu per mil) dari nilai kontrak per hari, maksimal 5%.',
+            '6. Perselisihan diselesaikan secara musyawarah, atau melalui Pengadilan Negeri domisili Pihak Pertama.',
+        ].join('\n');
+    }
+};
+ContractsService = __decorate([
+    Injectable(),
+    __metadata("design:paramtypes", [PrismaService])
+], ContractsService);
+export { ContractsService };
+//# sourceMappingURL=contracts.service.js.map
