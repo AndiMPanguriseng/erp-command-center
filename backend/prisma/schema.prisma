@@ -1,0 +1,282 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  OWNER
+  SALES
+  FIELD_STAFF
+  FINANCE
+}
+
+enum ClientType {
+  NEW_LEAD
+  ONE_TIME
+  RETAINER
+}
+
+enum QuotationStatus {
+  DRAFT
+  SENT
+  NEGOTIATION
+  WON
+  LOST
+}
+
+enum ContractStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  SIGNED
+  REJECTED
+}
+
+enum ProjectStatus {
+  PENDING_APPROVAL
+  APPROVED
+  SURVEY
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum ExpenseStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum InvoiceStatus {
+  UNPAID
+  PARTIAL
+  PAID
+  OVERDUE
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  fullName  String
+  role      Role
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  assignedClients   Client[]     @relation("SalesClients")
+  quotations        Quotation[]
+  approvedContracts Contract[]   @relation("ContractApprover")
+  assignedProjects  Project[]    @relation("FieldLeadProjects")
+  projectLogs       ProjectLog[]
+  submittedExpenses Expense[]    @relation("ExpenseSubmitter")
+  approvedExpenses  Expense[]    @relation("ExpenseApprover")
+  verifiedPayments  Payment[]
+  auditLogs         AuditLog[]
+
+  @@index([role, isActive])
+  @@map("users")
+}
+
+model Client {
+  id              String     @id @default(uuid())
+  companyName     String
+  contactPerson   String
+  phone           String
+  email           String?
+  address         String?
+  type            ClientType @default(NEW_LEAD)
+  assignedSalesId String
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  assignedSales User        @relation("SalesClients", fields: [assignedSalesId], references: [id])
+  quotations    Quotation[]
+  contracts     Contract[]
+  projects      Project[]
+
+  @@index([assignedSalesId, type])
+  @@map("clients")
+}
+
+model Quotation {
+  id            String          @id @default(uuid())
+  quotationCode String          @unique // QT-2026-001
+  clientId      String
+  salesId       String
+  title         String
+  scopeOfWork   String          @db.Text
+  totalAmount   Decimal         @db.Decimal(15, 2)
+  status        QuotationStatus @default(DRAFT)
+  validUntil    DateTime?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  client   Client    @relation(fields: [clientId], references: [id])
+  sales    User      @relation(fields: [salesId], references: [id])
+  contract Contract?
+
+  @@index([salesId, status])
+  @@index([clientId])
+  @@map("quotations")
+}
+
+model Contract {
+  id              String         @id @default(uuid())
+  contractNumber  String         @unique // CTR-2026-001
+  quotationId     String         @unique
+  clientId        String
+  termsAndCond    String         @db.Text
+  totalValue      Decimal        @db.Decimal(15, 2)
+  status          ContractStatus @default(PENDING_APPROVAL)
+  approvedById    String?
+  approvedAt      DateTime?
+  signedDocUrl    String?
+  rejectionReason String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  quotation  Quotation @relation(fields: [quotationId], references: [id])
+  client     Client    @relation(fields: [clientId], references: [id])
+  approvedBy User?     @relation("ContractApprover", fields: [approvedById], references: [id])
+  project    Project?
+
+  @@index([status])
+  @@map("contracts")
+}
+
+model Project {
+  id              String        @id @default(uuid())
+  projectCode     String        @unique // SPK-2026-001
+  clientId        String
+  contractId      String?       @unique // Nullable untuk Repeat Order klien RETAINER
+  fieldLeadId     String?
+  title           String
+  contractValue   Decimal       @db.Decimal(15, 2)
+  estimatedCost   Decimal       @default(0) @db.Decimal(15, 2)
+  progressPercent Int           @default(0)
+  status          ProjectStatus @default(PENDING_APPROVAL)
+  locationAddress String?
+  province        String?       // Contoh: "Sulawesi Selatan"
+  city            String?       // Contoh: "Kota Makassar"
+  latitude        Float?
+  longitude       Float?
+  startDate       DateTime?
+  deadline        DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  client    Client       @relation(fields: [clientId], references: [id])
+  contract  Contract?    @relation(fields: [contractId], references: [id])
+  fieldLead User?        @relation("FieldLeadProjects", fields: [fieldLeadId], references: [id])
+  logs      ProjectLog[]
+  expenses  Expense[]
+  invoices  Invoice[]
+
+  @@index([status, deadline])
+  @@index([province, city, status])
+  @@index([fieldLeadId, status])
+  @@map("projects")
+}
+
+model ProjectLog {
+  id              String   @id @default(uuid())
+  projectId       String
+  fieldStaffId    String
+  progressPercent Int
+  notes           String   @db.Text
+  photoUrl        String?
+  createdAt       DateTime @default(now())
+
+  project    Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  fieldStaff User    @relation(fields: [fieldStaffId], references: [id])
+
+  @@index([projectId, createdAt])
+  @@map("project_logs")
+}
+
+model Expense {
+  id              String        @id @default(uuid())
+  projectId       String
+  submittedById   String
+  category        String
+  description     String
+  amount          Decimal       @db.Decimal(15, 2)
+  receiptUrl      String?
+  status          ExpenseStatus @default(PENDING)
+  approvedById    String?
+  rejectionReason String?
+  expenseDate     DateTime      @default(now())
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  project     Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  submittedBy User    @relation("ExpenseSubmitter", fields: [submittedById], references: [id])
+  approvedBy  User?   @relation("ExpenseApprover", fields: [approvedById], references: [id])
+
+  @@index([projectId, status])
+  @@index([status, createdAt])
+  @@map("expenses")
+}
+
+model Invoice {
+  id            String        @id @default(uuid())
+  invoiceNumber String        @unique // INV-2026-001
+  projectId     String
+  amount        Decimal       @db.Decimal(15, 2)
+  dueDate       DateTime
+  status        InvoiceStatus @default(UNPAID)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  project  Project   @relation(fields: [projectId], references: [id])
+  payments Payment[]
+
+  @@index([status, dueDate])
+  @@index([projectId])
+  @@map("invoices")
+}
+
+model Payment {
+  id           String   @id @default(uuid())
+  invoiceId    String
+  amountPaid   Decimal  @db.Decimal(15, 2)
+  paymentDate  DateTime @default(now())
+  method       String
+  proofUrl     String?
+  verifiedById String
+  createdAt    DateTime @default(now())
+
+  invoice    Invoice @relation(fields: [invoiceId], references: [id])
+  verifiedBy User    @relation(fields: [verifiedById], references: [id])
+
+  @@index([invoiceId])
+  @@index([paymentDate])
+  @@map("payments")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  userId     String
+  entityName String
+  entityId   String
+  action     String
+  oldValue   Json?
+  newValue   Json?
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([entityName, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
