@@ -1,0 +1,314 @@
+import { ClipboardCheck, Loader2, MapPin, Printer, UserRound } from 'lucide-react'
+import { useMemo, useState, type ReactNode } from 'react'
+import { toast } from 'sonner'
+import { PrintDocumentDialog } from '@/components/print/print-document-dialog'
+import { SpkA4 } from '@/components/print/spk-a4'
+import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  useApproveSpk,
+  useFieldStaffOptions,
+  useProjectDetail,
+} from '@/hooks/use-approval-center'
+import { getApiErrorMessage } from '@/lib/api'
+import { formatCurrency, formatDate } from '@/lib/format'
+import { PROJECT_STATUS_BADGES, PROJECT_STATUS_LABELS } from '@/lib/status'
+import { cn } from '@/lib/utils'
+import type { ProjectSummary } from '@/types/projects'
+
+function InfoItem({
+  label,
+  children,
+}: {
+  label: string
+  children: ReactNode
+}) {
+  return (
+    <div className="flex flex-col gap-0.5">
+      <span className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
+        {label}
+      </span>
+      <span className="text-sm text-slate-700">{children}</span>
+    </div>
+  )
+}
+
+export function SpkDetailPanel({
+  project,
+  ownerName,
+  onResolved,
+}: {
+  project: ProjectSummary
+  ownerName: string
+  onResolved: () => void
+}) {
+  const [approveOpen, setApproveOpen] = useState(false)
+  const [printOpen, setPrintOpen] = useState(false)
+  const [fieldLeadId, setFieldLeadId] = useState('')
+
+  const detailQuery = useProjectDetail(project.id)
+  const fieldStaffQuery = useFieldStaffOptions()
+  const approveMutation = useApproveSpk()
+
+  const fieldStaffItems = useMemo(() => {
+    const items: Record<string, string> = {}
+    for (const staff of fieldStaffQuery.data ?? []) {
+      items[staff.id] = `${staff.fullName} (${staff.email})`
+    }
+    return items
+  }, [fieldStaffQuery.data])
+
+  const detail = detailQuery.data ?? project
+  const canDecide = project.status === 'PENDING_APPROVAL'
+  const location =
+    [project.locationAddress, project.city, project.province]
+      .filter(Boolean)
+      .join(', ') || '-'
+
+  const handleApprove = () => {
+    if (!fieldLeadId) {
+      toast.error('Pilih PIC lapangan terlebih dahulu')
+      return
+    }
+    approveMutation.mutate(
+      { id: project.id, payload: { fieldLeadId } },
+      {
+        onSuccess: () => {
+          toast.success(`SPK ${project.projectCode} disetujui`)
+          setApproveOpen(false)
+          setFieldLeadId('')
+          onResolved()
+        },
+        onError: (error) => toast.error(getApiErrorMessage(error)),
+      },
+    )
+  }
+
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex flex-col gap-1">
+            <span className="font-mono text-xs font-semibold text-indigo-600">
+              {project.projectCode}
+            </span>
+            <h2 className="text-base font-semibold text-slate-900">
+              {project.title}
+            </h2>
+            <span className="text-xs text-slate-500">
+              {project.client.companyName}
+            </span>
+          </div>
+          <span
+            className={cn(
+              'shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold',
+              PROJECT_STATUS_BADGES[project.status],
+            )}
+          >
+            {PROJECT_STATUS_LABELS[project.status]}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3">
+          <InfoItem label="Sales Deal">
+            {project.client.assignedSales.fullName}
+          </InfoItem>
+          <InfoItem label="PIC Lapangan">
+            {project.fieldLead?.fullName ?? (
+              <span className="text-amber-600">Belum ditentukan</span>
+            )}
+          </InfoItem>
+          <InfoItem label="Mulai">
+            {formatDate(project.startDate)}
+          </InfoItem>
+          <InfoItem label="Tenggat">
+            {formatDate(project.deadline)}
+          </InfoItem>
+        </div>
+
+        <div className="flex flex-col gap-1 rounded-lg border border-slate-200 p-3">
+          <span className="flex items-center gap-1 text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
+            <MapPin className="size-3" />
+            Lokasi Pekerjaan
+          </span>
+          <span className="text-sm text-slate-700">{location}</span>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <div className="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2.5">
+            <p className="text-[10px] font-semibold tracking-wide text-indigo-500 uppercase">
+              Nilai Kontrak
+            </p>
+            <p className="text-base font-bold tabular-nums text-indigo-700">
+              {formatCurrency(project.contractValue)}
+            </p>
+          </div>
+          <div className="rounded-lg border border-slate-200 px-3 py-2.5">
+            <p className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
+              Estimasi Biaya
+            </p>
+            <p className="text-base font-bold tabular-nums text-slate-900">
+              {formatCurrency(project.estimatedCost)}
+            </p>
+          </div>
+        </div>
+
+        <InfoItem label="Referensi Kontrak">
+          <span className="font-mono text-xs font-semibold text-slate-700">
+            {project.contract?.contractNumber ?? 'Repeat Order / Retainer'}
+          </span>
+        </InfoItem>
+
+        <div className="flex flex-col gap-2">
+          <p className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
+            Progres Lapangan
+          </p>
+          {detailQuery.isLoading ? (
+            <div className="h-10 animate-pulse rounded bg-slate-100" />
+          ) : detailQuery.data && detailQuery.data.logs.length > 0 ? (
+            <ul className="flex flex-col gap-2">
+              {detailQuery.data.logs.slice(0, 3).map((log) => (
+                <li
+                  key={log.id}
+                  className="rounded-lg border border-slate-200 px-3 py-2 text-xs"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-indigo-600">
+                      {log.progressPercent}%
+                    </span>
+                    <span className="text-slate-400">
+                      {formatDate(log.createdAt)}
+                    </span>
+                  </div>
+                  <p className="mt-1 line-clamp-2 text-slate-600">{log.notes}</p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="rounded-lg border border-dashed border-slate-200 px-3 py-2 text-xs text-slate-400">
+              Belum ada log progres. PIC lapangan akan ditentukan setelah SPK
+              disetujui.
+            </p>
+          )}
+        </div>
+      </div>
+
+      <div className="flex shrink-0 flex-col gap-2 border-t border-slate-200 bg-white p-3 sm:flex-row">
+        <Button
+          type="button"
+          variant="outline"
+          className="gap-2 sm:flex-1"
+          onClick={() => setPrintOpen(true)}
+        >
+          <Printer className="size-4" />
+          Print SPK
+        </Button>
+        {canDecide ? (
+          <Button
+            type="button"
+            className="gap-2 bg-indigo-600 hover:bg-indigo-700 sm:flex-1"
+            onClick={() => {
+              setFieldLeadId('')
+              setApproveOpen(true)
+            }}
+          >
+            <ClipboardCheck className="size-4" />
+            Setujui &amp; Pilih PIC
+          </Button>
+        ) : null}
+      </div>
+
+      <Dialog open={approveOpen} onOpenChange={setApproveOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="text-base font-semibold text-slate-900">
+              Setujui SPK {project.projectCode}
+            </DialogTitle>
+            <DialogDescription className="text-xs">
+              Pilih PIC lapangan yang bertanggung jawab. Status SPK berubah
+              menjadi APPROVED dan tercatat pada Audit Trail.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="flex flex-col gap-1.5">
+            <Label className="flex items-center gap-1.5 text-xs font-semibold">
+              <UserRound className="size-3.5" />
+              PIC Lapangan <span className="text-rose-600">*</span>
+            </Label>
+            <Select
+              items={fieldStaffItems}
+              value={fieldLeadId || null}
+              onValueChange={(value) =>
+                setFieldLeadId(typeof value === 'string' ? value : '')
+              }
+            >
+              <SelectTrigger className="w-full bg-white">
+                <SelectValue placeholder="Pilih staf lapangan" />
+              </SelectTrigger>
+              <SelectContent>
+                {(fieldStaffQuery.data ?? []).map((staff) => (
+                  <SelectItem key={staff.id} value={staff.id}>
+                    {staff.fullName}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {fieldStaffQuery.isLoading ? (
+              <p className="flex items-center gap-1 text-[11px] text-slate-500">
+                <Loader2 className="size-3 animate-spin" />
+                Memuat daftar staf lapangan...
+              </p>
+            ) : (fieldStaffQuery.data ?? []).length === 0 ? (
+              <p className="text-[11px] font-semibold text-amber-600">
+                Belum ada staf lapangan aktif. Tambahkan pengguna terlebih
+                dahulu.
+              </p>
+            ) : null}
+          </div>
+
+          <DialogFooter className="flex-row justify-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setApproveOpen(false)}
+            >
+              Batal
+            </Button>
+            <Button
+              type="button"
+              className="bg-indigo-600 hover:bg-indigo-700"
+              disabled={approveMutation.isPending || !fieldLeadId}
+              onClick={handleApprove}
+            >
+              {approveMutation.isPending ? 'Menyetujui...' : 'Setujui SPK'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <PrintDocumentDialog
+        open={printOpen}
+        onOpenChange={setPrintOpen}
+        title="Pratinjau Cetak SPK (A4)"
+        documentCode={`${project.projectCode} • ${project.client.companyName}`}
+      >
+        <SpkA4 project={detail} ownerName={ownerName} />
+      </PrintDocumentDialog>
+    </div>
+  )
+}

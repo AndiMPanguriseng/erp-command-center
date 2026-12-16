@@ -5,13 +5,26 @@ import { RequireAuth } from '@/components/auth/require-auth'
 import { RoleGuard } from '@/components/auth/role-guard'
 import { AppLayout } from '@/components/layout/app-layout'
 import { Toaster } from '@/components/ui/sonner'
-import { APP_ROUTES, getRoleHomePath } from '@/config/navigation'
+import { APP_ROUTES, getRoleHomePath, type AppRoute } from '@/config/navigation'
 import { AuthProvider } from '@/contexts/auth-provider'
 import { useAuth } from '@/hooks/use-auth'
 import { queryClient } from '@/lib/query-client'
+import { ApprovalCenterPage } from '@/pages/approvals/approval-center-page'
+import { OwnerDashboardPage } from '@/pages/dashboard/owner-dashboard-page'
 import { LoginPage } from '@/pages/login-page'
 import { ModulePlaceholder } from '@/pages/module-placeholder'
 import { NotFoundPage } from '@/pages/not-found-page'
+
+function renderRoutePage(route: AppRoute) {
+  switch (route.path) {
+    case '/dashboard':
+      return <OwnerDashboardPage />
+    case '/approvals':
+      return <ApprovalCenterPage />
+    default:
+      return <ModulePlaceholder route={route} />
+  }
+}
 
 function HomeRedirect() {
   const { user, isLoading } = useAuth()
@@ -46,7 +59,7 @@ function App() {
                     path={route.path}
                     element={
                       <RoleGuard roles={route.roles}>
-                        <ModulePlaceholder route={route} />
+                        {renderRoutePage(route)}
                       </RoleGuard>
                     }
                   />
