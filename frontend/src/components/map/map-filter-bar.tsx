@@ -1,0 +1,134 @@
+import type { MapProject } from '@/types/map'
+import type { ProjectStatus } from '@/types/projects'
+import { PROJECT_STATUS_LABELS } from '@/lib/status'
+
+export type AreaKey = 'ALL' | 'MAKASSAR' | 'JAKARTA' | 'SURABAYA'
+
+export const AREA_PRESETS: Record<
+  AreaKey,
+  {
+    label: string
+    center: [number, number]
+    zoom: number
+    province?: string
+    city?: string
+  }
+> = {
+  ALL: {
+    label: 'Seluruh Indonesia',
+    center: [-2.5489, 118.0149],
+    zoom: 5,
+  },
+  MAKASSAR: {
+    label: 'Sulawesi Selatan (Makassar)',
+    center: [-5.1477, 119.4327],
+    zoom: 12,
+    province: 'Sulawesi Selatan',
+    city: 'Kota Makassar',
+  },
+  JAKARTA: {
+    label: 'DKI Jakarta',
+    center: [-6.2088, 106.8456],
+    zoom: 12,
+    province: 'DKI Jakarta',
+  },
+  SURABAYA: {
+    label: 'Jawa Timur (Surabaya)',
+    center: [-7.2575, 112.7521],
+    zoom: 12,
+    province: 'Jawa Timur',
+    city: 'Kota Surabaya',
+  },
+}
+
+const STATUS_ORDER: ProjectStatus[] = [
+  'PENDING_APPROVAL',
+  'APPROVED',
+  'SURVEY',
+  'IN_PROGRESS',
+  'COMPLETED',
+  'CANCELLED',
+]
+
+export function MapFilterBar({
+  area,
+  onAreaChange,
+  status,
+  onStatusChange,
+  salesId,
+  onSalesChange,
+  projects,
+  total,
+}: {
+  area: AreaKey
+  onAreaChange: (area: AreaKey) => void
+  status: ProjectStatus | 'ALL'
+  onStatusChange: (status: ProjectStatus | 'ALL') => void
+  salesId: string
+  onSalesChange: (salesId: string) => void
+  projects: MapProject[]
+  total: number
+}) {
+  const salesOptions = Array.from(
+    new Map(projects.map((project) => [project.salesId, project.salesName])),
+  ).sort((a, b) => a[1].localeCompare(b[1]))
+
+  const statusCounts = STATUS_ORDER.map((value) => ({
+    value,
+    count: projects.filter((project) => project.status === value).length,
+  })).filter((entry) => entry.count > 0)
+
+  const selectClass =
+    'h-9 cursor-pointer rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 outline-none focus:border-indigo-500'
+
+  return (
+    <div className="pointer-events-auto absolute top-3 right-3 left-3 z-[1000] flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white/90 p-2 shadow-lg backdrop-blur-md lg:right-[452px]">
+      <select
+        aria-label="Filter area"
+        value={area}
+        onChange={(event) => onAreaChange(event.target.value as AreaKey)}
+        className={selectClass}
+      >
+        {(Object.keys(AREA_PRESETS) as AreaKey[]).map((key) => (
+          <option key={key} value={key}>
+            Area: {AREA_PRESETS[key].label}
+          </option>
+        ))}
+      </select>
+
+      <select
+        aria-label="Filter status proyek"
+        value={status}
+        onChange={(event) =>
+          onStatusChange(event.target.value as ProjectStatus | 'ALL')
+        }
+        className={selectClass}
+      >
+        <option value="ALL">Status: Semua ({projects.length})</option>
+        {statusCounts.map((entry) => (
+          <option key={entry.value} value={entry.value}>
+            {PROJECT_STATUS_LABELS[entry.value]} ({entry.count})
+          </option>
+        ))}
+      </select>
+
+      <select
+        aria-label="Filter sales PIC"
+        value={salesId}
+        onChange={(event) => onSalesChange(event.target.value)}
+        className={selectClass}
+      >
+        <option value="ALL">Sales: Semua</option>
+        {salesOptions.map(([id, name]) => (
+          <option key={id} value={id}>
+            {name}
+          </option>
+        ))}
+      </select>
+
+      <span className="ml-auto hidden text-[11px] font-semibold text-slate-500 md:inline">
+        {total} proyek pada peta
+      </span>
+    </div>
+  )
+}

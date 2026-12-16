@@ -183,6 +183,10 @@ export function getRoleHomePath(role: Role): string {
 }
 
 export function getPageTitle(pathname: string): string {
+  if (pathname.startsWith('/projects/')) {
+    return 'Detail Proyek'
+  }
+
   const match = APP_ROUTES.filter(
     (route) =>
       pathname === route.path || pathname.startsWith(`${route.path}/`),

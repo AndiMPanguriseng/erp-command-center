@@ -1,0 +1,240 @@
+import { Loader2, RefreshCw } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { Button } from '@/components/ui/button'
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet'
+import { FullscreenPhotoViewer } from '@/components/common/fullscreen-photo-viewer'
+import { CommandCenterMap } from '@/components/map/command-center-map'
+import {
+  AREA_PRESETS,
+  MapFilterBar,
+  type AreaKey,
+} from '@/components/map/map-filter-bar'
+import { ProjectMapDrawerContent } from '@/components/map/project-map-drawer'
+import { useMapProjectOptions, useMapProjects } from '@/hooks/use-command-center'
+import {
+  PIN_COLOR_DOTS,
+  PIN_COLOR_LABELS,
+} from '@/lib/status'
+import { cn } from '@/lib/utils'
+import type { MapFilters, MapPinColor, MapProject } from '@/types/map'
+import type { ProjectStatus } from '@/types/projects'
+
+const PIN_ORDER: MapPinColor[] = ['GREEN', 'AMBER', 'RED']
+
+function DrawerPlaceholder() {
+  return (
+    <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center">
+      <span className="flex size-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-500">
+        <span className="text-lg font-bold">SPK</span>
+      </span>
+      <p className="text-sm font-semibold text-slate-900">
+        Pilih pin proyek pada peta
+      </p>
+      <p className="max-w-xs text-xs text-slate-500">
+        Detail SPK, PIC, progres lapangan, dan profit riil akan tampil di sini.
+      </p>
+    </div>
+  )
+}
+
+export function CommandCenterPage() {
+  const [area, setArea] = useState<AreaKey>('ALL')
+  const [status, setStatus] = useState<ProjectStatus | 'ALL'>('ALL')
+  const [salesId, setSalesId] = useState('ALL')
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const [photoProject, setPhotoProject] = useState<MapProject | null>(null)
+
+  const preset = AREA_PRESETS[area]
+
+  const filters = useMemo<MapFilters>(
+    () => ({
+      province: preset.province,
+      city: preset.city,
+      status: status === 'ALL' ? undefined : status,
+      salesId: salesId === 'ALL' ? undefined : salesId,
+    }),
+    [preset.province, preset.city, status, salesId],
+  )
+
+  const mapQuery = useMapProjects(filters)
+  const optionsQuery = useMapProjectOptions()
+  const projects = mapQuery.data ?? []
+  const options = optionsQuery.data ?? []
+
+  const selectedProject =
+    projects.find((project) => project.id === selectedId) ?? null
+
+  useEffect(() => {
+    if (selectedId && !projects.some((project) => project.id === selectedId)) {
+      setSelectedId(null)
+      setMobileOpen(false)
+    }
+  }, [projects, selectedId])
+
+  const pinCounts = useMemo(
+    () =>
+      PIN_ORDER.map((color) => ({
+        color,
+        count: projects.filter((project) => project.pinColor === color).length,
+      })),
+    [projects],
+  )
+
+  const handleSelect = (project: MapProject) => {
+    setSelectedId(project.id)
+    if (
+      typeof window !== 'undefined' &&
+      !window.matchMedia('(min-width: 1024px)').matches
+    ) {
+      setMobileOpen(true)
+    }
+  }
+
+  const closeDrawer = () => {
+    setSelectedId(null)
+    setMobileOpen(false)
+  }
+
+  return (
+    <div className="relative h-[calc(100vh-7.5rem)] min-h-[560px] overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+      <CommandCenterMap
+        projects={projects}
+        center={preset.center}
+        zoom={preset.zoom}
+        selectedId={selectedId}
+        onSelect={handleSelect}
+      />
+
+      <MapFilterBar
+        area={area}
+        onAreaChange={(nextArea) => {
+          setArea(nextArea)
+          closeDrawer()
+        }}
+        status={status}
+        onStatusChange={(nextStatus) => {
+          setStatus(nextStatus)
+          closeDrawer()
+        }}
+        salesId={salesId}
+        onSalesChange={(nextSales) => {
+          setSalesId(nextSales)
+          closeDrawer()
+        }}
+        projects={options}
+        total={projects.length}
+      />
+
+      <div className="pointer-events-auto absolute bottom-3 left-3 z-[1000] flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white/90 px-3 py-2.5 shadow-lg backdrop-blur-md">
+        {pinCounts.map((entry) => (
+          <div key={entry.color} className="flex items-center gap-2">
+            <span
+              className={cn(
+                'size-2.5 rounded-full',
+                PIN_COLOR_DOTS[entry.color],
+              )}
+            />
+            <span className="text-[11px] font-semibold text-slate-700">
+              {PIN_COLOR_LABELS[entry.color]} ({entry.count})
+            </span>
+          </div>
+        ))}
+      </div>
+
+      {mapQuery.isLoading ? (
+        <div className="pointer-events-none absolute inset-0 z-[900] flex items-center justify-center bg-white/40 backdrop-blur-[1px]">
+          <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-lg">
+            <Loader2 className="size-4 animate-spin text-indigo-600" />
+            Memuat peta proyek...
+          </div>
+        </div>
+      ) : null}
+
+      {mapQuery.isError ? (
+        <div className="absolute inset-x-4 top-16 z-[1001] flex items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 p-3 shadow-lg">
+          <div>
+            <p className="text-sm font-semibold text-rose-700">
+              Gagal memuat peta proyek
+            </p>
+            <p className="text-xs text-rose-600">
+              Terjadi kendala saat menghubungi server. Coba lagi.
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => mapQuery.refetch()}
+            className="shrink-0 gap-2 border-rose-300 bg-white text-rose-700 hover:bg-rose-100"
+          >
+            <RefreshCw className="size-4" />
+            Coba lagi
+          </Button>
+        </div>
+      ) : null}
+
+      <aside className="absolute top-3 right-3 bottom-3 z-[1000] hidden w-[420px] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl lg:flex">
+        {selectedProject ? (
+          <ProjectMapDrawerContent
+            project={selectedProject}
+            onClose={closeDrawer}
+            onViewPhoto={setPhotoProject}
+          />
+        ) : (
+          <DrawerPlaceholder />
+        )}
+      </aside>
+
+      <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+        <SheetContent
+          side="right"
+          showCloseButton={false}
+          className="w-full p-0 sm:max-w-md"
+        >
+          <SheetHeader className="sr-only">
+            <SheetTitle>Detail Proyek pada Peta</SheetTitle>
+            <SheetDescription>
+              Ringkasan progres, tim, dan finansial proyek terpilih.
+            </SheetDescription>
+          </SheetHeader>
+          {selectedProject ? (
+            <ProjectMapDrawerContent
+              project={selectedProject}
+              onClose={closeDrawer}
+              onViewPhoto={setPhotoProject}
+            />
+          ) : (
+            <DrawerPlaceholder />
+          )}
+        </SheetContent>
+      </Sheet>
+
+      <FullscreenPhotoViewer
+        open={Boolean(photoProject)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setPhotoProject(null)
+          }
+        }}
+        projectCode={photoProject?.projectCode}
+        photos={
+          photoProject?.latestPhotoUrl
+            ? [
+                {
+                  url: photoProject.latestPhotoUrl,
+                  title: `Foto Progres ${photoProject.projectCode}`,
+                  caption: `${photoProject.clientName} • ${photoProject.city ?? '-'} • Progres ${photoProject.progressPercent}%`,
+                },
+              ]
+            : []
+        }
+      />
+    </div>
+  )
+}

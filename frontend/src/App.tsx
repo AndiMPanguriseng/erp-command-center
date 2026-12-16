@@ -12,8 +12,11 @@ import { queryClient } from '@/lib/query-client'
 import { ApprovalCenterPage } from '@/pages/approvals/approval-center-page'
 import { OwnerDashboardPage } from '@/pages/dashboard/owner-dashboard-page'
 import { LoginPage } from '@/pages/login-page'
+import { CommandCenterPage } from '@/pages/map/command-center-page'
 import { ModulePlaceholder } from '@/pages/module-placeholder'
 import { NotFoundPage } from '@/pages/not-found-page'
+import { ProjectDetailPage } from '@/pages/projects/project-detail-page'
+import { ProjectsPage } from '@/pages/projects/projects-page'
 
 function renderRoutePage(route: AppRoute) {
   switch (route.path) {
@@ -21,6 +24,10 @@ function renderRoutePage(route: AppRoute) {
       return <OwnerDashboardPage />
     case '/approvals':
       return <ApprovalCenterPage />
+    case '/map':
+      return <CommandCenterPage />
+    case '/projects':
+      return <ProjectsPage />
     default:
       return <ModulePlaceholder route={route} />
   }
@@ -64,6 +71,15 @@ function App() {
                     }
                   />
                 ))}
+
+                <Route
+                  path="/projects/:id"
+                  element={
+                    <RoleGuard roles={['OWNER']}>
+                      <ProjectDetailPage />
+                    </RoleGuard>
+                  }
+                />
 
                 <Route path="*" element={<NotFoundPage />} />
               </Route>
