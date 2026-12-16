@@ -128,3 +128,15 @@
     @apply font-sans;
     }
 }
+
+@layer components {
+  .karyaops-pin .karyaops-pin-label {
+    opacity: 0;
+    transition: opacity 150ms ease;
+  }
+
+  .karyaops-pin:hover .karyaops-pin-label,
+  .karyaops-labels-on .karyaops-pin .karyaops-pin-label {
+    opacity: 1;
+  }
+}

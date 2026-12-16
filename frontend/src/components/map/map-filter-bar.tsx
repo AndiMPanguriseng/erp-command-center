@@ -1,6 +1,9 @@
 import type { MapProject } from '@/types/map'
 import type { ProjectStatus } from '@/types/projects'
 import { PROJECT_STATUS_LABELS } from '@/lib/status'
+import { cn } from '@/lib/utils'
+
+export type MapRenderMode = 'leaflet' | 'maplibre'
 
 export type AreaKey = 'ALL' | 'MAKASSAR' | 'JAKARTA' | 'SURABAYA'
 
@@ -59,6 +62,8 @@ export function MapFilterBar({
   onSalesChange,
   projects,
   total,
+  mapMode,
+  onMapModeChange,
 }: {
   area: AreaKey
   onAreaChange: (area: AreaKey) => void
@@ -68,6 +73,8 @@ export function MapFilterBar({
   onSalesChange: (salesId: string) => void
   projects: MapProject[]
   total: number
+  mapMode: MapRenderMode
+  onMapModeChange: (mode: MapRenderMode) => void
 }) {
   const salesOptions = Array.from(
     new Map(projects.map((project) => [project.salesId, project.salesName])),
@@ -126,7 +133,35 @@ export function MapFilterBar({
         ))}
       </select>
 
-      <span className="ml-auto hidden text-[11px] font-semibold text-slate-500 md:inline">
+      <div
+        role="group"
+        aria-label="Pilih engine peta"
+        className="ml-auto flex items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5"
+      >
+        {(
+          [
+            { value: 'leaflet', label: 'Leaflet' },
+            { value: 'maplibre', label: 'MapLibre' },
+          ] as const
+        ).map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            aria-pressed={mapMode === option.value}
+            onClick={() => onMapModeChange(option.value)}
+            className={cn(
+              'h-7 cursor-pointer rounded-md px-2 text-[11px] font-semibold transition-colors',
+              mapMode === option.value
+                ? 'bg-white text-indigo-600 shadow-sm'
+                : 'text-slate-500 hover:text-slate-700',
+            )}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+
+      <span className="hidden text-[11px] font-semibold text-slate-500 md:inline">
         {total} proyek pada peta
       </span>
     </div>

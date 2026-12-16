@@ -10,10 +10,12 @@ import {
 } from '@/components/ui/sheet'
 import { FullscreenPhotoViewer } from '@/components/common/fullscreen-photo-viewer'
 import { CommandCenterMap } from '@/components/map/command-center-map'
+import { CommandCenterVectorMap } from '@/components/map/command-center-vector-map'
 import {
   AREA_PRESETS,
   MapFilterBar,
   type AreaKey,
+  type MapRenderMode,
 } from '@/components/map/map-filter-bar'
 import { ProjectMapDrawerContent } from '@/components/map/project-map-drawer'
 import { useMapProjectOptions, useMapProjects } from '@/hooks/use-command-center'
@@ -27,22 +29,6 @@ import type { ProjectStatus } from '@/types/projects'
 
 const PIN_ORDER: MapPinColor[] = ['GREEN', 'AMBER', 'RED']
 
-function DrawerPlaceholder() {
-  return (
-    <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center">
-      <span className="flex size-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-500">
-        <span className="text-lg font-bold">SPK</span>
-      </span>
-      <p className="text-sm font-semibold text-slate-900">
-        Pilih pin proyek pada peta
-      </p>
-      <p className="max-w-xs text-xs text-slate-500">
-        Detail SPK, PIC, progres lapangan, dan profit riil akan tampil di sini.
-      </p>
-    </div>
-  )
-}
-
 export function CommandCenterPage() {
   const [area, setArea] = useState<AreaKey>('ALL')
   const [status, setStatus] = useState<ProjectStatus | 'ALL'>('ALL')
@@ -50,6 +36,7 @@ export function CommandCenterPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [photoProject, setPhotoProject] = useState<MapProject | null>(null)
+  const [mapMode, setMapMode] = useState<MapRenderMode>('leaflet')
 
   const preset = AREA_PRESETS[area]
 
@@ -104,13 +91,23 @@ export function CommandCenterPage() {
 
   return (
     <div className="relative h-[calc(100vh-7.5rem)] min-h-[560px] overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
-      <CommandCenterMap
-        projects={projects}
-        center={preset.center}
-        zoom={preset.zoom}
-        selectedId={selectedId}
-        onSelect={handleSelect}
-      />
+      {mapMode === 'leaflet' ? (
+        <CommandCenterMap
+          projects={projects}
+          center={preset.center}
+          zoom={preset.zoom}
+          selectedId={selectedId}
+          onSelect={handleSelect}
+        />
+      ) : (
+        <CommandCenterVectorMap
+          projects={projects}
+          center={preset.center}
+          zoom={preset.zoom}
+          selectedId={selectedId}
+          onSelect={handleSelect}
+        />
+      )}
 
       <MapFilterBar
         area={area}
@@ -130,6 +127,8 @@ export function CommandCenterPage() {
         }}
         projects={options}
         total={projects.length}
+        mapMode={mapMode}
+        onMapModeChange={setMapMode}
       />
 
       <div className="pointer-events-auto absolute bottom-3 left-3 z-[1000] flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white/90 px-3 py-2.5 shadow-lg backdrop-blur-md">
@@ -179,41 +178,37 @@ export function CommandCenterPage() {
         </div>
       ) : null}
 
-      <aside className="absolute top-3 right-3 bottom-3 z-[1000] hidden w-[420px] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl lg:flex">
-        {selectedProject ? (
+      {selectedProject ? (
+        <aside className="absolute top-3 right-3 bottom-3 z-[1000] hidden w-[420px] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl lg:flex">
           <ProjectMapDrawerContent
             project={selectedProject}
             onClose={closeDrawer}
             onViewPhoto={setPhotoProject}
           />
-        ) : (
-          <DrawerPlaceholder />
-        )}
-      </aside>
+        </aside>
+      ) : null}
 
-      <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetContent
-          side="right"
-          showCloseButton={false}
-          className="w-full p-0 sm:max-w-md"
-        >
-          <SheetHeader className="sr-only">
-            <SheetTitle>Detail Proyek pada Peta</SheetTitle>
-            <SheetDescription>
-              Ringkasan progres, tim, dan finansial proyek terpilih.
-            </SheetDescription>
-          </SheetHeader>
-          {selectedProject ? (
+      {selectedProject ? (
+        <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+          <SheetContent
+            side="right"
+            showCloseButton={false}
+            className="w-full p-0 sm:max-w-md"
+          >
+            <SheetHeader className="sr-only">
+              <SheetTitle>Detail Proyek pada Peta</SheetTitle>
+              <SheetDescription>
+                Ringkasan progres, tim, dan finansial proyek terpilih.
+              </SheetDescription>
+            </SheetHeader>
             <ProjectMapDrawerContent
               project={selectedProject}
               onClose={closeDrawer}
               onViewPhoto={setPhotoProject}
             />
-          ) : (
-            <DrawerPlaceholder />
-          )}
-        </SheetContent>
-      </Sheet>
+          </SheetContent>
+        </Sheet>
+      ) : null}
 
       <FullscreenPhotoViewer
         open={Boolean(photoProject)}

@@ -10,8 +10,13 @@ import {
 import 'leaflet/dist/leaflet.css'
 import type { MapPinColor, MapProject } from '@/types/map'
 
-const TILE_URL =
-  'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png'
+const RAW_CARTO_KEY = (
+  import.meta.env.VITE_CARTO_API_KEY ?? ''
+).trim()
+const CARTO_API_KEY =
+  RAW_CARTO_KEY.match(/[?&]key=([^&]+)/)?.[1] ?? RAW_CARTO_KEY
+
+const TILE_URL = `https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png?key=${CARTO_API_KEY}`
 
 const PIN_BG: Record<MapPinColor, string> = {
   GREEN: 'bg-emerald-500',
@@ -19,11 +24,43 @@ const PIN_BG: Record<MapPinColor, string> = {
   RED: 'bg-rose-600',
 }
 
-function buildPinHtml(color: MapPinColor): string {
+export const PIN_LABEL_MIN_ZOOM = 13
+
+export const PIN_LABEL_CLASS =
+  'karyaops-pin-label pointer-events-none absolute top-1/2 left-full z-10 ml-1 -translate-y-1/2 rounded-full border border-slate-200 bg-white/95 px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap text-slate-700 shadow-md'
+
+export function pinLabelText(project: {
+  clientName: string
+  projectCode: string
+}): string {
+  return `${project.clientName} / ${project.projectCode}`
+}
+
+function escapeHtml(value: string): string {
+  return value.replace(
+    /[&<>"']/g,
+    (char) =>
+      ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+      })[char] ?? char,
+  )
+}
+
+export function buildPinHtml(
+  color: MapPinColor,
+  label?: string,
+): string {
   const pulse =
     color === 'RED'
       ? '<span class="absolute size-12 rounded-full bg-rose-500/30 animate-ping"></span>'
       : ''
+  const labelHtml = label
+    ? `<span class="${PIN_LABEL_CLASS}">${escapeHtml(label)}</span>`
+    : ''
 
   return `
     <div class="relative flex size-12 items-center justify-center">
@@ -31,8 +68,32 @@ function buildPinHtml(color: MapPinColor): string {
       <span class="relative flex size-9 items-center justify-center rounded-full border-2 border-white shadow-md ${PIN_BG[color]}">
         <span class="size-2 rounded-full bg-white"></span>
       </span>
+      ${labelHtml}
     </div>
   `
+}
+
+function MapZoomLabels() {
+  const map = useMap()
+
+  useEffect(() => {
+    const container = map.getContainer()
+    const sync = () => {
+      container.classList.toggle(
+        'karyaops-labels-on',
+        map.getZoom() >= PIN_LABEL_MIN_ZOOM,
+      )
+    }
+
+    sync()
+    map.on('zoom', sync)
+    return () => {
+      map.off('zoom', sync)
+      container.classList.remove('karyaops-labels-on')
+    }
+  }, [map])
+
+  return null
 }
 
 function MapViewController({
@@ -81,7 +142,7 @@ export function CommandCenterMap({
           project,
           icon: L.divIcon({
             className: 'karyaops-pin border-0 bg-transparent',
-            html: buildPinHtml(project.pinColor),
+            html: buildPinHtml(project.pinColor, pinLabelText(project)),
             iconSize: [48, 48],
             iconAnchor: [24, 24],
           }),
@@ -104,6 +165,7 @@ export function CommandCenterMap({
       />
       <ZoomControl position="bottomright" />
       <MapViewController center={center} zoom={zoom} />
+      <MapZoomLabels />
 
       {pins.map(({ project, icon }) => (
         <Marker
