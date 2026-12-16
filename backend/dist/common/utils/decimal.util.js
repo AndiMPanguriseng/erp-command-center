@@ -18,6 +18,12 @@ export function toPrismaDecimal(value) {
     if (value instanceof Prisma.Decimal) {
         return value;
     }
-    return new Prisma.Decimal(typeof value === 'number' ? value.toFixed(2) : value);
+    if (typeof value === 'number') {
+        return new Prisma.Decimal(value.toFixed(2));
+    }
+    if (typeof value === 'string') {
+        return new Prisma.Decimal(value);
+    }
+    return new Prisma.Decimal(value.toNumber().toFixed(2));
 }
 //# sourceMappingURL=decimal.util.js.map

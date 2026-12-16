@@ -18,9 +18,15 @@ export function decimalToNumber(value: DecimalLike | null | undefined): number {
   return Number(value);
 }
 
-export function toPrismaDecimal(value: number | string | Prisma.Decimal): Prisma.Decimal {
+export function toPrismaDecimal(value: DecimalLike): Prisma.Decimal {
   if (value instanceof Prisma.Decimal) {
     return value;
   }
-  return new Prisma.Decimal(typeof value === 'number' ? value.toFixed(2) : value);
+  if (typeof value === 'number') {
+    return new Prisma.Decimal(value.toFixed(2));
+  }
+  if (typeof value === 'string') {
+    return new Prisma.Decimal(value);
+  }
+  return new Prisma.Decimal(value.toNumber().toFixed(2));
 }

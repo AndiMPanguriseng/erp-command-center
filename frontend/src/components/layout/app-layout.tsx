@@ -1,0 +1,150 @@
+import { Layers, Menu } from 'lucide-react'
+import { useState } from 'react'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { SidebarNav } from '@/components/layout/sidebar-nav'
+import { UserMenu } from '@/components/layout/user-menu'
+import { Button } from '@/components/ui/button'
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet'
+import {
+  getNavigationForRole,
+  getPageTitle,
+} from '@/config/navigation'
+import { useAuth } from '@/hooks/use-auth'
+import { ROLE_BADGE_CLASSES } from '@/lib/role'
+import { cn } from '@/lib/utils'
+import { ROLE_LABELS } from '@/types/auth'
+
+export function AppLayout() {
+  const { user } = useAuth()
+  const location = useLocation()
+  const [mobileOpen, setMobileOpen] = useState(false)
+
+  if (!user) {
+    return null
+  }
+
+  const pageTitle = getPageTitle(location.pathname)
+  const navigation = getNavigationForRole(user.role)
+
+  if (user.role === 'FIELD_STAFF') {
+    return (
+      <div className="min-h-screen bg-slate-50">
+        <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+          <div className="mx-auto flex h-16 max-w-md items-center justify-between gap-3 px-4">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white">
+                <Layers className="size-5" />
+              </div>
+              <div className="flex min-w-0 flex-col">
+                <span className="truncate text-sm font-bold text-slate-900">
+                  {pageTitle}
+                </span>
+                <span className="text-[11px] font-semibold text-slate-500">
+                  {ROLE_LABELS[user.role]}
+                </span>
+              </div>
+            </div>
+            <UserMenu />
+          </div>
+        </header>
+
+        <main className="mx-auto w-full max-w-md px-4 pt-4 pb-24">
+          <Outlet />
+        </main>
+
+        <nav
+          aria-label="Navigasi staf lapangan"
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur"
+        >
+          <div className="mx-auto grid h-16 max-w-md grid-cols-3">
+            {navigation.map((item) => (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                end
+                className={({ isActive }) =>
+                  cn(
+                    'flex h-full flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors',
+                    isActive
+                      ? 'text-indigo-600'
+                      : 'text-slate-500 hover:text-slate-900',
+                  )
+                }
+              >
+                <item.icon className="size-5" />
+                <span>{item.title}</span>
+              </NavLink>
+            ))}
+          </div>
+        </nav>
+      </div>
+    )
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-slate-200 lg:block">
+        <SidebarNav role={user.role} />
+      </aside>
+
+      <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+        <SheetContent
+          side="left"
+          showCloseButton={false}
+          className="w-72 p-0"
+        >
+          <SheetHeader className="sr-only">
+            <SheetTitle>Menu Navigasi</SheetTitle>
+            <SheetDescription>
+              Pilih modul KaryaOps sesuai peran Anda.
+            </SheetDescription>
+          </SheetHeader>
+          <SidebarNav
+            role={user.role}
+            onNavigate={() => setMobileOpen(false)}
+          />
+        </SheetContent>
+      </Sheet>
+
+      <div className="lg:pl-64">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-slate-200 bg-white/95 px-4 backdrop-blur lg:px-6">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="Buka menu navigasi"
+            onClick={() => setMobileOpen(true)}
+            className="lg:hidden"
+          >
+            <Menu className="size-5" />
+          </Button>
+
+          <h1 className="min-w-0 flex-1 truncate text-base font-semibold text-slate-900 lg:text-lg">
+            {pageTitle}
+          </h1>
+
+          <span
+            className={cn(
+              'hidden h-6 items-center rounded-full border px-2.5 text-[11px] font-semibold sm:inline-flex',
+              ROLE_BADGE_CLASSES[user.role],
+            )}
+          >
+            {ROLE_LABELS[user.role]}
+          </span>
+
+          <UserMenu />
+        </header>
+
+        <main className="mx-auto w-full max-w-[1400px] p-4 lg:p-6">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  )
+}

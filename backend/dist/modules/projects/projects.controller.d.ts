@@ -1,0 +1,433 @@
+import { type AuthenticatedUser } from '../../common/index.js';
+import { Role } from '../../generated/prisma/enums.js';
+import { ApproveSpkDto } from './dto/approve-spk.dto.js';
+import { CreateProjectLogDto } from './dto/create-project-log.dto.js';
+import { CreateProjectDto } from './dto/create-project.dto.js';
+import { GetProjectsQueryDto } from './dto/get-projects-query.dto.js';
+import { ProjectsService } from './projects.service.js';
+export declare class ProjectsController {
+    private readonly projectsService;
+    constructor(projectsService: ProjectsService);
+    create(dto: CreateProjectDto): Promise<{
+        client: {
+            id: string;
+            email: string | null;
+            companyName: string;
+            contactPerson: string;
+            phone: string;
+            address: string | null;
+            type: import("../../generated/prisma/enums.js").ClientType;
+            assignedSalesId: string;
+            assignedSales: {
+                id: string;
+                email: string;
+                fullName: string;
+                role: Role;
+            };
+        };
+        contract: {
+            id: string;
+            totalValue: import("@prisma/client-runtime-utils").Decimal;
+            status: import("../../generated/prisma/enums.js").ContractStatus;
+            signedDocUrl: string | null;
+            contractNumber: string;
+        } | null;
+        fieldLead: {
+            id: string;
+            email: string;
+            fullName: string;
+            role: Role;
+        } | null;
+    } & {
+        id: string;
+        createdAt: Date;
+        updatedAt: Date;
+        status: import("../../generated/prisma/enums.js").ProjectStatus;
+        clientId: string;
+        title: string;
+        province: string | null;
+        city: string | null;
+        projectCode: string;
+        contractId: string | null;
+        fieldLeadId: string | null;
+        contractValue: import("@prisma/client-runtime-utils").Decimal;
+        estimatedCost: import("@prisma/client-runtime-utils").Decimal;
+        progressPercent: number;
+        locationAddress: string | null;
+        latitude: number | null;
+        longitude: number | null;
+        startDate: Date | null;
+        deadline: Date | null;
+    } & {
+        invoices?: {
+            payments?: {
+                amountPaid: import("../../common/index.js").DecimalLike;
+            }[];
+            amount: number;
+        }[] | undefined;
+        expenses?: {
+            amount: number;
+        }[] | undefined;
+        contract?: {
+            totalValue: number;
+        } | undefined;
+        contractValue: number;
+        estimatedCost: number;
+    }>;
+    findAll(query: GetProjectsQueryDto, user: AuthenticatedUser): Promise<({
+        client: {
+            id: string;
+            email: string | null;
+            companyName: string;
+            contactPerson: string;
+            phone: string;
+            address: string | null;
+            type: import("../../generated/prisma/enums.js").ClientType;
+            assignedSalesId: string;
+            assignedSales: {
+                id: string;
+                email: string;
+                fullName: string;
+                role: Role;
+            };
+        };
+        contract: {
+            id: string;
+            totalValue: import("@prisma/client-runtime-utils").Decimal;
+            status: import("../../generated/prisma/enums.js").ContractStatus;
+            signedDocUrl: string | null;
+            contractNumber: string;
+        } | null;
+        fieldLead: {
+            id: string;
+            email: string;
+            fullName: string;
+            role: Role;
+        } | null;
+    } & {
+        id: string;
+        createdAt: Date;
+        updatedAt: Date;
+        status: import("../../generated/prisma/enums.js").ProjectStatus;
+        clientId: string;
+        title: string;
+        province: string | null;
+        city: string | null;
+        projectCode: string;
+        contractId: string | null;
+        fieldLeadId: string | null;
+        contractValue: import("@prisma/client-runtime-utils").Decimal;
+        estimatedCost: import("@prisma/client-runtime-utils").Decimal;
+        progressPercent: number;
+        locationAddress: string | null;
+        latitude: number | null;
+        longitude: number | null;
+        startDate: Date | null;
+        deadline: Date | null;
+    } & {
+        invoices?: {
+            payments?: {
+                amountPaid: import("../../common/index.js").DecimalLike;
+            }[];
+            amount: number;
+        }[] | undefined;
+        expenses?: {
+            amount: number;
+        }[] | undefined;
+        contract?: {
+            totalValue: number;
+        } | undefined;
+        contractValue: number;
+        estimatedCost: number;
+    })[]>;
+    findOne(id: string, user: AuthenticatedUser): Promise<{
+        realProfit: number;
+        totalApprovedExpenses: number;
+        totalInvoiced: number;
+        totalPaid: number;
+        remainingReceivables: number;
+        client: {
+            id: string;
+            email: string | null;
+            companyName: string;
+            contactPerson: string;
+            phone: string;
+            address: string | null;
+            type: import("../../generated/prisma/enums.js").ClientType;
+            assignedSalesId: string;
+            assignedSales: {
+                id: string;
+                email: string;
+                fullName: string;
+                role: Role;
+            };
+        };
+        contract: {
+            id: string;
+            totalValue: import("@prisma/client-runtime-utils").Decimal;
+            status: import("../../generated/prisma/enums.js").ContractStatus;
+            signedDocUrl: string | null;
+            contractNumber: string;
+        } & {
+            totalValue: number;
+        };
+        fieldLead: {
+            id: string;
+            email: string;
+            fullName: string;
+            role: Role;
+        } | null;
+        logs: ({
+            fieldStaff: {
+                id: string;
+                email: string;
+                fullName: string;
+                role: Role;
+            };
+        } & {
+            id: string;
+            createdAt: Date;
+            progressPercent: number;
+            projectId: string;
+            fieldStaffId: string;
+            notes: string;
+            photoUrl: string | null;
+        })[];
+        expenses: ({
+            approvedBy: {
+                id: string;
+                email: string;
+                fullName: string;
+                role: Role;
+            } | null;
+            submittedBy: {
+                id: string;
+                email: string;
+                fullName: string;
+                role: Role;
+            };
+        } & {
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            status: import("../../generated/prisma/enums.js").ExpenseStatus;
+            rejectionReason: string | null;
+            approvedById: string | null;
+            projectId: string;
+            submittedById: string;
+            category: string;
+            description: string;
+            amount: import("@prisma/client-runtime-utils").Decimal;
+            receiptUrl: string | null;
+            expenseDate: Date;
+        })[] & {
+            amount: number;
+        }[];
+        invoices: ({
+            payments: ({
+                verifiedBy: {
+                    id: string;
+                    email: string;
+                    fullName: string;
+                    role: Role;
+                };
+            } & {
+                id: string;
+                createdAt: Date;
+                invoiceId: string;
+                amountPaid: import("@prisma/client-runtime-utils").Decimal;
+                paymentDate: Date;
+                method: string;
+                proofUrl: string | null;
+                verifiedById: string;
+            })[];
+        } & {
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            status: import("../../generated/prisma/enums.js").InvoiceStatus;
+            projectId: string;
+            amount: import("@prisma/client-runtime-utils").Decimal;
+            invoiceNumber: string;
+            dueDate: Date;
+        })[] & {
+            payments?: {
+                amountPaid: import("../../common/index.js").DecimalLike;
+            }[];
+            amount: number;
+        }[];
+        id: string;
+        createdAt: Date;
+        updatedAt: Date;
+        status: import("../../generated/prisma/enums.js").ProjectStatus;
+        clientId: string;
+        title: string;
+        province: string | null;
+        city: string | null;
+        projectCode: string;
+        contractId: string | null;
+        fieldLeadId: string | null;
+        contractValue: import("@prisma/client-runtime-utils").Decimal & number;
+        estimatedCost: import("@prisma/client-runtime-utils").Decimal & number;
+        progressPercent: number;
+        locationAddress: string | null;
+        latitude: number | null;
+        longitude: number | null;
+        startDate: Date | null;
+        deadline: Date | null;
+    }>;
+    approveSpk(id: string, dto: ApproveSpkDto, user: AuthenticatedUser): Promise<{
+        client: {
+            id: string;
+            email: string | null;
+            companyName: string;
+            contactPerson: string;
+            phone: string;
+            address: string | null;
+            type: import("../../generated/prisma/enums.js").ClientType;
+            assignedSalesId: string;
+            assignedSales: {
+                id: string;
+                email: string;
+                fullName: string;
+                role: Role;
+            };
+        };
+        contract: {
+            id: string;
+            totalValue: import("@prisma/client-runtime-utils").Decimal;
+            status: import("../../generated/prisma/enums.js").ContractStatus;
+            signedDocUrl: string | null;
+            contractNumber: string;
+        } | null;
+        fieldLead: {
+            id: string;
+            email: string;
+            fullName: string;
+            role: Role;
+        } | null;
+        logs: ({
+            fieldStaff: {
+                id: string;
+                email: string;
+                fullName: string;
+                role: Role;
+            };
+        } & {
+            id: string;
+            createdAt: Date;
+            progressPercent: number;
+            projectId: string;
+            fieldStaffId: string;
+            notes: string;
+            photoUrl: string | null;
+        })[];
+        expenses: ({
+            approvedBy: {
+                id: string;
+                email: string;
+                fullName: string;
+                role: Role;
+            } | null;
+            submittedBy: {
+                id: string;
+                email: string;
+                fullName: string;
+                role: Role;
+            };
+        } & {
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            status: import("../../generated/prisma/enums.js").ExpenseStatus;
+            rejectionReason: string | null;
+            approvedById: string | null;
+            projectId: string;
+            submittedById: string;
+            category: string;
+            description: string;
+            amount: import("@prisma/client-runtime-utils").Decimal;
+            receiptUrl: string | null;
+            expenseDate: Date;
+        })[];
+        invoices: ({
+            payments: ({
+                verifiedBy: {
+                    id: string;
+                    email: string;
+                    fullName: string;
+                    role: Role;
+                };
+            } & {
+                id: string;
+                createdAt: Date;
+                invoiceId: string;
+                amountPaid: import("@prisma/client-runtime-utils").Decimal;
+                paymentDate: Date;
+                method: string;
+                proofUrl: string | null;
+                verifiedById: string;
+            })[];
+        } & {
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            status: import("../../generated/prisma/enums.js").InvoiceStatus;
+            projectId: string;
+            amount: import("@prisma/client-runtime-utils").Decimal;
+            invoiceNumber: string;
+            dueDate: Date;
+        })[];
+    } & {
+        id: string;
+        createdAt: Date;
+        updatedAt: Date;
+        status: import("../../generated/prisma/enums.js").ProjectStatus;
+        clientId: string;
+        title: string;
+        province: string | null;
+        city: string | null;
+        projectCode: string;
+        contractId: string | null;
+        fieldLeadId: string | null;
+        contractValue: import("@prisma/client-runtime-utils").Decimal;
+        estimatedCost: import("@prisma/client-runtime-utils").Decimal;
+        progressPercent: number;
+        locationAddress: string | null;
+        latitude: number | null;
+        longitude: number | null;
+        startDate: Date | null;
+        deadline: Date | null;
+    } & {
+        invoices?: {
+            payments?: {
+                amountPaid: import("../../common/index.js").DecimalLike;
+            }[];
+            amount: number;
+        }[] | undefined;
+        expenses?: {
+            amount: number;
+        }[] | undefined;
+        contract?: {
+            totalValue: number;
+        } | undefined;
+        contractValue: number;
+        estimatedCost: number;
+    }>;
+    createLog(id: string, dto: CreateProjectLogDto, user: AuthenticatedUser): Promise<{
+        fieldStaff: {
+            id: string;
+            email: string;
+            fullName: string;
+            role: Role;
+        };
+    } & {
+        id: string;
+        createdAt: Date;
+        progressPercent: number;
+        projectId: string;
+        fieldStaffId: string;
+        notes: string;
+        photoUrl: string | null;
+    }>;
+}

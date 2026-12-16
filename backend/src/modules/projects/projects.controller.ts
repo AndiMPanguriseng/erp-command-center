@@ -1,0 +1,70 @@
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
+import {
+  CurrentUser,
+  JwtAuthGuard,
+  Roles,
+  RolesGuard,
+  type AuthenticatedUser,
+} from '../../common/index.js';
+import { Role } from '../../generated/prisma/enums.js';
+import { ApproveSpkDto } from './dto/approve-spk.dto.js';
+import { CreateProjectLogDto } from './dto/create-project-log.dto.js';
+import { CreateProjectDto } from './dto/create-project.dto.js';
+import { GetProjectsQueryDto } from './dto/get-projects-query.dto.js';
+import { ProjectsService } from './projects.service.js';
+
+@Controller('projects')
+@UseGuards(JwtAuthGuard, RolesGuard)
+export class ProjectsController {
+  constructor(private readonly projectsService: ProjectsService) {}
+
+  @Post()
+  @Roles(Role.OWNER, Role.SALES)
+  create(@Body() dto: CreateProjectDto) {
+    return this.projectsService.create(dto);
+  }
+
+  @Get()
+  @Roles(Role.OWNER, Role.SALES, Role.FIELD_STAFF, Role.FINANCE)
+  findAll(
+    @Query() query: GetProjectsQueryDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.projectsService.findAll(query, user);
+  }
+
+  @Get(':id')
+  @Roles(Role.OWNER, Role.SALES, Role.FIELD_STAFF, Role.FINANCE)
+  findOne(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+    return this.projectsService.findOne(id, user);
+  }
+
+  @Patch(':id/approve-spk')
+  @Roles(Role.OWNER)
+  approveSpk(
+    @Param('id') id: string,
+    @Body() dto: ApproveSpkDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.projectsService.approveSpk(id, dto, user);
+  }
+
+  @Post(':id/logs')
+  @Roles(Role.FIELD_STAFF)
+  createLog(
+    @Param('id') id: string,
+    @Body() dto: CreateProjectLogDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.projectsService.createLog(id, dto, user);
+  }
+}

@@ -3,4 +3,4 @@ export type DecimalLike = Prisma.Decimal | number | string | {
     toNumber(): number;
 };
 export declare function decimalToNumber(value: DecimalLike | null | undefined): number;
-export declare function toPrismaDecimal(value: number | string | Prisma.Decimal): Prisma.Decimal;
+export declare function toPrismaDecimal(value: DecimalLike): Prisma.Decimal;

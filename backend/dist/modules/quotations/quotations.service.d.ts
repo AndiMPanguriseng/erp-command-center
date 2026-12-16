@@ -31,13 +31,13 @@ export declare class QuotationsService {
         id: string;
         createdAt: Date;
         updatedAt: Date;
-        quotationCode: string;
+        status: QuotationStatus;
         clientId: string;
+        quotationCode: string;
         salesId: string;
         title: string;
         scopeOfWork: string;
         totalAmount: import("@prisma/client-runtime-utils").Decimal;
-        status: QuotationStatus;
         validUntil: Date | null;
     } & {
         totalAmount: number;
@@ -66,13 +66,13 @@ export declare class QuotationsService {
         id: string;
         createdAt: Date;
         updatedAt: Date;
-        quotationCode: string;
+        status: QuotationStatus;
         clientId: string;
+        quotationCode: string;
         salesId: string;
         title: string;
         scopeOfWork: string;
         totalAmount: import("@prisma/client-runtime-utils").Decimal;
-        status: QuotationStatus;
         validUntil: Date | null;
     } & {
         totalAmount: number;
@@ -101,13 +101,13 @@ export declare class QuotationsService {
         id: string;
         createdAt: Date;
         updatedAt: Date;
-        quotationCode: string;
+        status: QuotationStatus;
         clientId: string;
+        quotationCode: string;
         salesId: string;
         title: string;
         scopeOfWork: string;
         totalAmount: import("@prisma/client-runtime-utils").Decimal;
-        status: QuotationStatus;
         validUntil: Date | null;
     } & {
         totalAmount: number;
