@@ -1,4 +1,4 @@
-import { ChevronDown, LogOut } from 'lucide-react'
+import { ChevronDown, LogOut, UserRound } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
@@ -58,6 +58,13 @@ export function UserMenu() {
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
+        <DropdownMenuItem
+          onClick={() => navigate('/profile')}
+          className="gap-2"
+        >
+          <UserRound className="size-4" />
+          Profil
+        </DropdownMenuItem>
         <DropdownMenuItem
           variant="destructive"
           onClick={handleLogout}

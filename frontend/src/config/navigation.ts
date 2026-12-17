@@ -62,6 +62,14 @@ export const APP_ROUTES: AppRoute[] = [
     roles: ['OWNER'],
   },
   {
+    path: '/finance-summary',
+    title: 'Ringkasan Keuangan',
+    description:
+      'Gambaran kas masuk, kas keluar disetujui, dan piutang menunggak perusahaan.',
+    icon: Wallet,
+    roles: ['OWNER'],
+  },
+  {
     path: '/audit',
     title: 'Audit Trail',
     description:
@@ -194,6 +202,10 @@ export function getRoleHomePath(role: Role): string {
 export function getPageTitle(pathname: string): string {
   if (pathname.startsWith('/projects/')) {
     return 'Detail Proyek'
+  }
+
+  if (pathname === '/profile') {
+    return 'Profil Pengguna'
   }
 
   const match = APP_ROUTES.filter(
