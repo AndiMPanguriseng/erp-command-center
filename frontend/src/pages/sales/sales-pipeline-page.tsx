@@ -7,7 +7,7 @@ import {
   Plus,
   RefreshCw,
   TrendingUp,
-  UploadFile,
+  Upload,
   Users,
   Zap,
 } from 'lucide-react'
@@ -280,7 +280,7 @@ export function SalesPipelinePage() {
   const nextActions = useMemo(() => {
     const items: Array<{
       id: string
-      icon: typeof UploadFile
+      icon: typeof Upload
       title: string
       description: string
       label: string
@@ -293,7 +293,7 @@ export function SalesPipelinePage() {
       .forEach((contract) => {
         items.push({
           id: `approve-${contract.id}`,
-          icon: UploadFile,
+          icon: Upload,
           title: `Unggah Kontrak TTD — ${contract.client.companyName}`,
           description: `Kontrak ${contract.contractNumber} sudah disetujui Owner`,
           label: 'Unggah TTD',
