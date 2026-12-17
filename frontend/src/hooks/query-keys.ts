@@ -6,6 +6,7 @@ export const queryKeys = {
   projects: (status?: string) => ['projects', status ?? 'all'] as const,
   projectDetail: (id: string) => ['projects', 'detail', id] as const,
   fieldStaff: ['users', 'FIELD_STAFF'] as const,
+  fieldTasks: ['field', 'tasks'] as const,
   expenses: (status?: string) => ['expenses', status ?? 'all'] as const,
   clients: (type?: string) => ['clients', type ?? 'all'] as const,
   quotations: ['quotations'] as const,

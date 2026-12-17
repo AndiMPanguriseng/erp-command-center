@@ -23,6 +23,9 @@ import { QuotationsPage } from '@/pages/sales/quotations-page'
 import { RepeatOrderPage } from '@/pages/sales/repeat-order-page'
 import { SalesPipelinePage } from '@/pages/sales/sales-pipeline-page'
 import { SpkPage } from '@/pages/sales/spk-page'
+import { TasksPage } from '@/pages/field/tasks-page'
+import { ExpensesPage } from '@/pages/field/expenses-page'
+import { HistoryPage } from '@/pages/field/history-page'
 
 function renderRoutePage(route: AppRoute) {
   switch (route.path) {
@@ -46,6 +49,12 @@ function renderRoutePage(route: AppRoute) {
       return <SpkPage />
     case '/sales/repeat-order':
       return <RepeatOrderPage />
+    case '/field/tasks':
+      return <TasksPage />
+    case '/field/expenses':
+      return <ExpensesPage />
+    case '/field/history':
+      return <HistoryPage />
     default:
       return <ModulePlaceholder route={route} />
   }
