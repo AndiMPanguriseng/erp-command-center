@@ -1,0 +1,108 @@
+import type { Role } from '@/types/auth'
+import type { ClientType, QuotationStatus } from '@/types/contracts'
+
+export interface ClientSalesRef {
+  id: string
+  fullName: string
+  email: string
+  role: Role
+}
+
+export interface Client {
+  id: string
+  companyName: string
+  contactPerson: string
+  phone: string
+  email: string | null
+  address: string | null
+  type: ClientType
+  assignedSalesId: string
+  createdAt: string
+  updatedAt: string
+  assignedSales: ClientSalesRef
+  _count: {
+    quotations: number
+    contracts: number
+    projects: number
+  }
+}
+
+export interface QuotationClientRef {
+  id: string
+  companyName: string
+  contactPerson: string
+  phone: string
+  email: string | null
+  type: ClientType
+}
+
+export interface QuotationContractRef {
+  id: string
+  contractNumber: string
+  status: 'DRAFT' | 'PENDING_APPROVAL' | 'APPROVED' | 'SIGNED' | 'REJECTED'
+}
+
+export interface Quotation {
+  id: string
+  quotationCode: string
+  clientId: string
+  salesId: string
+  title: string
+  scopeOfWork: string
+  totalAmount: number
+  status: QuotationStatus
+  validUntil: string | null
+  createdAt: string
+  updatedAt: string
+  client: QuotationClientRef
+  sales: ClientSalesRef
+  contract: QuotationContractRef | null
+}
+
+export type UpdatableQuotationStatus = 'DRAFT' | 'SENT' | 'NEGOTIATION' | 'LOST'
+
+export interface CreateClientPayload {
+  companyName: string
+  contactPerson: string
+  phone: string
+  email?: string
+  address?: string
+  type?: ClientType
+  assignedSalesId?: string
+}
+
+export interface CreateQuotationPayload {
+  clientId: string
+  title: string
+  scopeOfWork: string
+  totalAmount: number
+  validUntil?: string
+}
+
+export interface UpdateQuotationStatusPayload {
+  status: UpdatableQuotationStatus
+}
+
+export interface CreateContractPayload {
+  termsAndCond?: string
+  totalValue?: number
+}
+
+export interface UploadSignedPayload {
+  signedDocUrl: string
+}
+
+export interface CreateProjectPayload {
+  contractId?: string
+  clientId?: string
+  title: string
+  contractValue?: number
+  estimatedCost?: number
+  locationAddress?: string
+  province?: string
+  city?: string
+  latitude?: number
+  longitude?: number
+  startDate?: string
+  deadline?: string
+}

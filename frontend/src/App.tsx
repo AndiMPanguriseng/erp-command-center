@@ -17,6 +17,12 @@ import { ModulePlaceholder } from '@/pages/module-placeholder'
 import { NotFoundPage } from '@/pages/not-found-page'
 import { ProjectDetailPage } from '@/pages/projects/project-detail-page'
 import { ProjectsPage } from '@/pages/projects/projects-page'
+import { ClientsPage } from '@/pages/sales/clients-page'
+import { ContractsPage } from '@/pages/sales/contracts-page'
+import { QuotationsPage } from '@/pages/sales/quotations-page'
+import { RepeatOrderPage } from '@/pages/sales/repeat-order-page'
+import { SalesPipelinePage } from '@/pages/sales/sales-pipeline-page'
+import { SpkPage } from '@/pages/sales/spk-page'
 
 function renderRoutePage(route: AppRoute) {
   switch (route.path) {
@@ -28,6 +34,18 @@ function renderRoutePage(route: AppRoute) {
       return <CommandCenterPage />
     case '/projects':
       return <ProjectsPage />
+    case '/sales':
+      return <SalesPipelinePage />
+    case '/sales/clients':
+      return <ClientsPage />
+    case '/sales/quotations':
+      return <QuotationsPage />
+    case '/sales/contracts':
+      return <ContractsPage />
+    case '/sales/projects':
+      return <SpkPage />
+    case '/sales/repeat-order':
+      return <RepeatOrderPage />
     default:
       return <ModulePlaceholder route={route} />
   }

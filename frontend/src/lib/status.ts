@@ -1,4 +1,8 @@
-import type { ContractStatus } from '@/types/contracts'
+import type {
+  ClientType,
+  ContractStatus,
+  QuotationStatus,
+} from '@/types/contracts'
 import type { MapPinColor } from '@/types/map'
 import type {
   ExpenseStatus,
@@ -23,6 +27,34 @@ export const CONTRACT_STATUS_BADGES: Record<ContractStatus, string> = {
   APPROVED: 'border-emerald-200 bg-emerald-50 text-emerald-700',
   SIGNED: 'border-indigo-200 bg-indigo-50 text-indigo-700',
   REJECTED: 'border-rose-200 bg-rose-50 text-rose-700',
+}
+
+export const QUOTATION_STATUS_LABELS: Record<QuotationStatus, string> = {
+  DRAFT: 'Draft',
+  SENT: 'Terkirim',
+  NEGOTIATION: 'Negosiasi',
+  WON: 'Deal Won',
+  LOST: 'Ditolak',
+}
+
+export const QUOTATION_STATUS_BADGES: Record<QuotationStatus, string> = {
+  DRAFT: 'border-slate-200 bg-slate-50 text-slate-600',
+  SENT: 'border-amber-200 bg-amber-50 text-amber-700',
+  NEGOTIATION: 'border-indigo-200 bg-indigo-50 text-indigo-700',
+  WON: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+  LOST: 'border-rose-200 bg-rose-50 text-rose-700',
+}
+
+export const CLIENT_TYPE_LABELS: Record<ClientType, string> = {
+  NEW_LEAD: 'Lead Baru',
+  ONE_TIME: 'One-Time',
+  RETAINER: 'Retainer',
+}
+
+export const CLIENT_TYPE_BADGES: Record<ClientType, string> = {
+  NEW_LEAD: 'border-sky-200 bg-sky-50 text-sky-700',
+  ONE_TIME: 'border-slate-200 bg-slate-50 text-slate-600',
+  RETAINER: 'border-indigo-200 bg-indigo-50 text-indigo-700',
 }
 
 export const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {

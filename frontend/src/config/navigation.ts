@@ -16,6 +16,7 @@ import {
   TrendingUp,
   Users,
   Wallet,
+  Zap,
 } from 'lucide-react'
 import type { Role } from '@/types/auth'
 
@@ -146,6 +147,14 @@ export const APP_ROUTES: AppRoute[] = [
     description:
       'Ajukan SPK baru, pantau approval Owner, dan lihat progres proyek Anda.',
     icon: Briefcase,
+    roles: ['SALES'],
+  },
+  {
+    path: '/sales/repeat-order',
+    title: 'Repeat Order Cepat',
+    description:
+      'Ajukan SPK ulang untuk klien retainer dengan tarif kontrak terakhir.',
+    icon: Zap,
     roles: ['SALES'],
   },
   {

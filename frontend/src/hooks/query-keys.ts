@@ -7,6 +7,8 @@ export const queryKeys = {
   projectDetail: (id: string) => ['projects', 'detail', id] as const,
   fieldStaff: ['users', 'FIELD_STAFF'] as const,
   expenses: (status?: string) => ['expenses', status ?? 'all'] as const,
+  clients: (type?: string) => ['clients', type ?? 'all'] as const,
+  quotations: ['quotations'] as const,
 }
 
 export const INVALIDATION_KEYS = [
@@ -15,4 +17,6 @@ export const INVALIDATION_KEYS = [
   ['dashboard'],
   ['audit-logs'],
   ['expenses'],
+  ['clients'],
+  ['quotations'],
 ] as const
