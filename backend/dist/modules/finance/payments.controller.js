@@ -39,4 +39,3 @@ PaymentsController = __decorate([
     __metadata("design:paramtypes", [FinanceService])
 ], PaymentsController);
 export { PaymentsController };
-//# sourceMappingURL=payments.controller.js.map

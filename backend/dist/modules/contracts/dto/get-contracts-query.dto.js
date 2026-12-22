@@ -17,4 +17,3 @@ __decorate([
     IsEnum(ContractStatus, { message: 'Status kontrak tidak valid' }),
     __metadata("design:type", String)
 ], GetContractsQueryDto.prototype, "status", void 0);
-//# sourceMappingURL=get-contracts-query.dto.js.map

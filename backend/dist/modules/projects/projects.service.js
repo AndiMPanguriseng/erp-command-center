@@ -43,6 +43,7 @@ const PROJECT_BASE_INCLUDE = {
     },
     fieldLead: { select: USER_SUMMARY_SELECT },
 };
+const LIST_LIMIT = 200;
 const PROJECT_DETAIL_INCLUDE = {
     ...PROJECT_BASE_INCLUDE,
     logs: {
@@ -71,7 +72,7 @@ let ProjectsService = class ProjectsService {
     constructor(prisma) {
         this.prisma = prisma;
     }
-    async create(dto) {
+    async create(dto, currentUser) {
         if (!dto.contractId && !dto.clientId) {
             throw new BadRequestException('contractId atau clientId wajib diisi');
         }
@@ -82,9 +83,16 @@ let ProjectsService = class ProjectsService {
             if (dto.contractId) {
                 const contract = await tx.contract.findUnique({
                     where: { id: dto.contractId },
-                    include: { project: { select: { id: true } } },
+                    include: {
+                        project: { select: { id: true } },
+                        quotation: { select: { salesId: true } },
+                    },
                 });
                 if (!contract) {
+                    throw new NotFoundException('Kontrak tidak ditemukan');
+                }
+                if (currentUser.role === Role.SALES &&
+                    contract.quotation.salesId !== currentUser.id) {
                     throw new NotFoundException('Kontrak tidak ditemukan');
                 }
                 if (contract.status !== ContractStatus.SIGNED) {
@@ -100,9 +108,13 @@ let ProjectsService = class ProjectsService {
             else {
                 const client = await tx.client.findUnique({
                     where: { id: dto.clientId },
-                    select: { id: true, type: true },
+                    select: { id: true, type: true, assignedSalesId: true },
                 });
                 if (!client) {
+                    throw new NotFoundException('Klien tidak ditemukan');
+                }
+                if (currentUser.role === Role.SALES &&
+                    client.assignedSalesId !== currentUser.id) {
                     throw new NotFoundException('Klien tidak ditemukan');
                 }
                 if (client.type !== ClientType.RETAINER) {
@@ -154,12 +166,18 @@ let ProjectsService = class ProjectsService {
                 return [];
             }
         }
+        if (currentUser.role === Role.SALES) {
+            where.client = { assignedSalesId: currentUser.id };
+        }
         const projects = await this.prisma.project.findMany({
             where,
             include: PROJECT_BASE_INCLUDE,
             orderBy: { createdAt: 'desc' },
+            take: LIST_LIMIT,
         });
-        return projects.map((project) => this.serializeProject(project));
+        return projects.map((project) => currentUser.role === Role.FIELD_STAFF
+            ? this.serializeFieldStaffProject(project)
+            : this.serializeProject(project));
     }
     async findOne(id, currentUser) {
         const project = await this.prisma.project.findUnique({
@@ -173,6 +191,33 @@ let ProjectsService = class ProjectsService {
             (project.fieldLeadId !== currentUser.id ||
                 project.status === ProjectStatus.PENDING_APPROVAL)) {
             throw new NotFoundException('Proyek tidak ditemukan');
+        }
+        if (currentUser.role === Role.FIELD_STAFF) {
+            return {
+                ...this.serializeFieldStaffProject(project),
+                contract: project.contract
+                    ? {
+                        id: project.contract.id,
+                        contractNumber: project.contract.contractNumber,
+                        status: project.contract.status,
+                    }
+                    : null,
+                logs: project.logs,
+                expenses: project.expenses
+                    .filter((expense) => expense.submittedById === currentUser.id)
+                    .map((expense) => ({
+                    ...expense,
+                    amount: decimalToNumber(expense.amount),
+                })),
+            };
+        }
+        if (currentUser.role === Role.SALES) {
+            return {
+                ...this.serializeProject(project),
+                estimatedCost: undefined,
+                expenses: undefined,
+                invoices: undefined,
+            };
         }
         const totalApprovedExpenses = project.expenses
             .filter((expense) => expense.status === ExpenseStatus.APPROVED)
@@ -220,12 +265,18 @@ let ProjectsService = class ProjectsService {
             if (fieldLead.role !== Role.FIELD_STAFF || !fieldLead.isActive) {
                 throw new BadRequestException('PIC lapangan harus pengguna aktif dengan role FIELD_STAFF');
             }
-            const updated = await tx.project.update({
-                where: { id },
+            const result = await tx.project.updateMany({
+                where: { id, status: ProjectStatus.PENDING_APPROVAL },
                 data: {
                     status: ProjectStatus.APPROVED,
                     fieldLeadId: fieldLead.id,
                 },
+            });
+            if (result.count !== 1) {
+                throw new BadRequestException('Hanya SPK berstatus PENDING_APPROVAL yang dapat disetujui');
+            }
+            const updated = await tx.project.findUniqueOrThrow({
+                where: { id },
                 include: PROJECT_DETAIL_INCLUDE,
             });
             await tx.auditLog.create({
@@ -342,6 +393,29 @@ let ProjectsService = class ProjectsService {
                 : {}),
         };
     }
+    serializeFieldStaffProject(project) {
+        return {
+            id: project.id,
+            projectCode: project.projectCode,
+            clientId: project.clientId,
+            contractId: project.contractId,
+            fieldLeadId: project.fieldLeadId,
+            title: project.title,
+            progressPercent: project.progressPercent,
+            status: project.status,
+            locationAddress: project.locationAddress,
+            province: project.province,
+            city: project.city,
+            latitude: project.latitude,
+            longitude: project.longitude,
+            startDate: project.startDate,
+            deadline: project.deadline,
+            createdAt: project.createdAt,
+            updatedAt: project.updatedAt,
+            client: project.client,
+            fieldLead: project.fieldLead,
+        };
+    }
     async generateProjectCode(tx) {
         const year = new Date().getFullYear();
         const prefix = `SPK-${year}-`;
@@ -365,4 +439,3 @@ ProjectsService = __decorate([
     __metadata("design:paramtypes", [PrismaService])
 ], ProjectsService);
 export { ProjectsService };
-//# sourceMappingURL=projects.service.js.map

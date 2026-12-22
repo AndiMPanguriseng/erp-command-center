@@ -5,6 +5,9 @@ import type { JwtPayload } from '../../common/interfaces/authenticated-user.inte
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { LoginDto } from './dto/login.dto.js';
 
+const BCRYPT_ROUNDS = 10;
+const LOGIN_FAILED_MESSAGE = 'Email atau password salah';
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -18,17 +21,16 @@ export class AuthService {
       where: { email },
     });
 
+    // Same generic message and similar timing for unknown, inactive and
+    // wrong-password accounts so the endpoint cannot be used to enumerate users.
     if (!user) {
-      throw new UnauthorizedException('Email atau password salah');
-    }
-
-    if (!user.isActive) {
-      throw new UnauthorizedException('Akun Anda tidak aktif');
+      await bcrypt.hash(dto.password, BCRYPT_ROUNDS);
+      throw new UnauthorizedException(LOGIN_FAILED_MESSAGE);
     }
 
     const isPasswordValid = await bcrypt.compare(dto.password, user.password);
-    if (!isPasswordValid) {
-      throw new UnauthorizedException('Email atau password salah');
+    if (!isPasswordValid || !user.isActive) {
+      throw new UnauthorizedException(LOGIN_FAILED_MESSAGE);
     }
 
     const payload: JwtPayload = {

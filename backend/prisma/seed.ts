@@ -48,11 +48,10 @@ const sid = (prefix: number, n: number): string =>
 
 const ID_PREFIX = { client: 1, log: 2, expense: 3, payment: 4, audit: 5 } as const;
 
-const STORAGE_BASE = `${process.env.SUPABASE_URL ?? 'https://your-project.supabase.co'}/storage/v1/object/public/karyaops-uploads`;
-const photoUrl = (code: string, progress: number) =>
-  `https://picsum.photos/seed/${code.toLowerCase()}-${progress}/800/600`;
-const receiptUrl = (code: string, idx: number) =>
-  `${STORAGE_BASE}/receipts/${code}-nota-${String(idx).padStart(2, '0')}.jpg`;
+
+// Attachment URLs (contract scans, receipts, payment proofs) are deliberately
+// left null: seed data never uploaded real files, so any generated URL would
+// point to a missing object. Upload through the app to create real links.
 
 // Audit log dikumpulkan selama proses seed, lalu di-upsert di akhir.
 type AuditSeed = {
@@ -327,7 +326,7 @@ async function main() {
       status: ct.status,
       approvedById: isApproved ? U.OWNER : null,
       approvedAt: isApproved ? day(ct.approvedOffset!) : null,
-      signedDocUrl: ct.status === 'SIGNED' ? `${STORAGE_BASE}/contracts/${ct.number}-signed.pdf` : null,
+      signedDocUrl: null,
       rejectionReason: null,
     };
     const contract = await prisma.contract.upsert({
@@ -670,7 +669,8 @@ async function main() {
         fieldStaffId: U.FIELD_STAFF,
         progressPercent: log.progress,
         notes: log.notes,
-        photoUrl: photoUrl(p.code, log.progress),
+        // Foto demo tidak disimpan: lampiran hanya boleh berasal dari bucket privat.
+        photoUrl: null,
         createdAt: day(log.offset),
       };
       await prisma.projectLog.upsert({ where: { id }, update: data, create: { id, ...data } });
@@ -688,7 +688,7 @@ async function main() {
         category: e.category,
         description: e.description,
         amount: e.amount,
-        receiptUrl: receiptUrl(p.code, i + 1),
+        receiptUrl: null,
         status: e.status,
         approvedById: approverId,
         rejectionReason: e.rejectionReason ?? null,
@@ -739,7 +739,7 @@ async function main() {
           amountPaid: pay.amount,
           paymentDate: day(pay.offset),
           method: pay.method,
-          proofUrl: `${STORAGE_BASE}/receipts/${inv.number}-bukti-transfer-${j + 1}.jpg`,
+          proofUrl: null,
           verifiedById: U.FINANCE,
           createdAt: day(pay.offset),
         };

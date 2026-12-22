@@ -8,7 +8,8 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 import { Type } from 'class-transformer';
-import { IsDateString, IsNotEmpty, IsNumber, IsOptional, IsPositive, IsString, IsUUID, Max, Min, } from 'class-validator';
+import { IsDateString, IsNotEmpty, IsNumber, IsOptional, IsPositive, IsString, IsUUID, Max, MaxLength, Min, } from 'class-validator';
+import { MONEY_MAX } from '../../../common/index.js';
 export class CreateProjectDto {
     contractId;
     clientId;
@@ -36,6 +37,7 @@ __decorate([
 __decorate([
     IsString(),
     IsNotEmpty({ message: 'Judul proyek wajib diisi' }),
+    MaxLength(200, { message: 'Judul proyek maksimal 200 karakter' }),
     __metadata("design:type", String)
 ], CreateProjectDto.prototype, "title", void 0);
 __decorate([
@@ -43,6 +45,7 @@ __decorate([
     Type(() => Number),
     IsNumber({ maxDecimalPlaces: 2 }, { message: 'Nilai kontrak harus berupa angka yang valid' }),
     IsPositive({ message: 'Nilai kontrak harus lebih dari 0' }),
+    Max(MONEY_MAX, { message: 'Nilai kontrak melebihi batas yang diizinkan' }),
     __metadata("design:type", Number)
 ], CreateProjectDto.prototype, "contractValue", void 0);
 __decorate([
@@ -50,21 +53,25 @@ __decorate([
     Type(() => Number),
     IsNumber({ maxDecimalPlaces: 2 }, { message: 'Estimasi biaya harus berupa angka yang valid' }),
     Min(0, { message: 'Estimasi biaya tidak boleh negatif' }),
+    Max(MONEY_MAX, { message: 'Estimasi biaya melebihi batas yang diizinkan' }),
     __metadata("design:type", Number)
 ], CreateProjectDto.prototype, "estimatedCost", void 0);
 __decorate([
     IsOptional(),
     IsString(),
+    MaxLength(500, { message: 'Alamat lokasi maksimal 500 karakter' }),
     __metadata("design:type", String)
 ], CreateProjectDto.prototype, "locationAddress", void 0);
 __decorate([
     IsOptional(),
     IsString(),
+    MaxLength(100, { message: 'Provinsi maksimal 100 karakter' }),
     __metadata("design:type", String)
 ], CreateProjectDto.prototype, "province", void 0);
 __decorate([
     IsOptional(),
     IsString(),
+    MaxLength(100, { message: 'Kota maksimal 100 karakter' }),
     __metadata("design:type", String)
 ], CreateProjectDto.prototype, "city", void 0);
 __decorate([
@@ -93,4 +100,3 @@ __decorate([
     IsDateString({}, { message: 'Format deadline tidak valid' }),
     __metadata("design:type", String)
 ], CreateProjectDto.prototype, "deadline", void 0);
-//# sourceMappingURL=create-project.dto.js.map

@@ -7,9 +7,11 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import {
+  CurrentUser,
   JwtAuthGuard,
   Roles,
   RolesGuard,
+  type AuthenticatedUser,
 } from '../../common/index.js';
 import { Role } from '../../generated/prisma/enums.js';
 import { CreateInvoiceDto } from './dto/create-invoice.dto.js';
@@ -23,8 +25,11 @@ export class InvoicesController {
 
   @Post()
   @Roles(Role.FINANCE)
-  create(@Body() dto: CreateInvoiceDto) {
-    return this.financeService.createInvoice(dto);
+  create(
+    @Body() dto: CreateInvoiceDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.financeService.createInvoice(dto, user);
   }
 
   @Get()

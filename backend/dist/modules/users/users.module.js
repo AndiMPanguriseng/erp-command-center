@@ -17,4 +17,3 @@ UsersModule = __decorate([
     })
 ], UsersModule);
 export { UsersModule };
-//# sourceMappingURL=users.module.js.map

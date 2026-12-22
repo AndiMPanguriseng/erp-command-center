@@ -17,4 +17,3 @@ ContractsModule = __decorate([
     })
 ], ContractsModule);
 export { ContractsModule };
-//# sourceMappingURL=contracts.module.js.map

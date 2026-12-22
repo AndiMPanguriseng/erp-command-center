@@ -17,7 +17,7 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { useFieldTasks, useExpenses } from '@/hooks/use-field'
-import { formatDate } from '@/lib/format'
+import { formatCurrency } from '@/lib/format'
 import {
   EXPENSE_STATUS_BADGES,
   EXPENSE_STATUS_LABELS,
@@ -61,10 +61,9 @@ export function HistoryPage() {
         id: `expense-${expense.id}`,
         type: 'expense' as const,
         title: `Klaim ${expense.category}`,
-        subtitle: `${expense.project.projectCode} — ${expense.project.title}`,
+        projectCode: expense.project.projectCode,
         status: expense.status,
         amount: expense.amount,
-        date: formatDate(expense.createdAt),
       }))
       .slice(0, 5)
   }, [expenses])
@@ -170,23 +169,21 @@ export function HistoryPage() {
                 {recentExpenses.map((expense) => (
                   <Card
                     key={expense.id}
-                    className="border-none bg-transparent p-2 hover:bg-slate-50 transition-colors cursor-pointer"
+                    className="border-none bg-transparent p-2 hover:bg-slate-50 transition-colors"
                   >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <ReceiptText className="h-4 w-4 text-slate-400" />
-                        <div>
-                          <p className="text-xs font-medium text-slate-900">
-                            {expense.title}
-                          </p>
-                          <p className="text-[10px] text-slate-500">
-                            {expense.subtitle}
-                          </p>
-                        </div>
+                    <div className="flex items-start gap-2.5">
+                      <ReceiptText className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-xs font-medium text-slate-900">
+                          {expense.title}
+                        </p>
+                        <p className="truncate text-[10px] text-slate-500">
+                          {expense.projectCode}
+                        </p>
                       </div>
-                      <div className="text-right">
-                        <p className="text-xs font-bold text-slate-900">
-                          Rp {Number(expense.amount).toLocaleString('id-ID')}
+                      <div className="flex shrink-0 flex-col items-end gap-1">
+                        <p className="whitespace-nowrap text-xs font-bold tabular-nums text-slate-900">
+                          {formatCurrency(expense.amount)}
                         </p>
                         <span
                           className={cn(

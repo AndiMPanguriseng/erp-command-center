@@ -7,7 +7,10 @@ import {
   IsPositive,
   IsString,
   IsUUID,
+  Max,
+  MaxLength,
 } from 'class-validator';
+import { IsStoragePath, MONEY_MAX } from '../../../common/index.js';
 
 export class CreateExpenseDto {
   @IsUUID('all', { message: 'ID proyek tidak valid' })
@@ -15,10 +18,12 @@ export class CreateExpenseDto {
 
   @IsString()
   @IsNotEmpty({ message: 'Kategori biaya wajib diisi' })
+  @MaxLength(100, { message: 'Kategori biaya maksimal 100 karakter' })
   category: string;
 
   @IsString()
   @IsNotEmpty({ message: 'Deskripsi biaya wajib diisi' })
+  @MaxLength(1000, { message: 'Deskripsi biaya maksimal 1000 karakter' })
   description: string;
 
   @Type(() => Number)
@@ -27,10 +32,11 @@ export class CreateExpenseDto {
     { message: 'Nominal biaya harus berupa angka yang valid' },
   )
   @IsPositive({ message: 'Nominal biaya harus lebih dari 0' })
+  @Max(MONEY_MAX, { message: 'Nominal biaya melebihi batas yang diizinkan' })
   amount: number;
 
   @IsOptional()
-  @IsString()
+  @IsStoragePath()
   receiptUrl?: string;
 
   @IsOptional()

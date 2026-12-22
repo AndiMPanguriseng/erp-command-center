@@ -16,7 +16,9 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { useContracts, useProjectDetail } from '@/hooks/use-approval-center'
 import { useAuth } from '@/hooks/use-auth'
+import { useSignedAttachmentUrls } from '@/hooks/use-attachments'
 import { formatCurrency, formatDate, formatDateTime } from '@/lib/format'
+import { isStoragePath } from '@/lib/storage-path'
 import {
   INVOICE_STATUS_BADGES,
   INVOICE_STATUS_LABELS,
@@ -46,33 +48,61 @@ export function ProjectDetailPage() {
       (item) => item.id === project?.contractId,
     ) ?? null
 
+  const attachmentPaths = useMemo(() => {
+    if (!project) {
+      return []
+    }
+    return [
+      ...project.logs.map((log) => log.photoUrl),
+      ...project.expenses.map((expense) => expense.receiptUrl),
+    ]
+  }, [project])
+
+  const signedUrls = useSignedAttachmentUrls(attachmentPaths)
+
   const logPhotos = useMemo(() => {
     if (!project) {
       return []
     }
-    return project.logs
-      .filter((log) => Boolean(log.photoUrl))
-      .map((log) => ({
-        id: log.id,
-        url: log.photoUrl as string,
-        title: `Foto Progres ${log.progressPercent}%`,
-        caption: `${log.fieldStaff.fullName} • ${formatDateTime(log.createdAt)} • ${log.notes}`,
-      }))
-  }, [project])
+    return project.logs.flatMap((log) => {
+      const url = isStoragePath(log.photoUrl)
+        ? signedUrls[log.photoUrl]
+        : undefined
+      if (!url) {
+        return []
+      }
+      return [
+        {
+          id: log.id,
+          url,
+          title: `Foto Progres ${log.progressPercent}%`,
+          caption: `${log.fieldStaff.fullName} • ${formatDateTime(log.createdAt)} • ${log.notes}`,
+        },
+      ]
+    })
+  }, [project, signedUrls])
 
   const receiptPhotos = useMemo(() => {
     if (!project) {
       return []
     }
-    return project.expenses
-      .filter((expense) => Boolean(expense.receiptUrl))
-      .map((expense) => ({
-        id: expense.id,
-        url: expense.receiptUrl as string,
-        title: `Struk ${expense.category}`,
-        caption: `${expense.description} • ${formatCurrency(expense.amount)} • ${formatDate(expense.createdAt)}`,
-      }))
-  }, [project])
+    return project.expenses.flatMap((expense) => {
+      const url = isStoragePath(expense.receiptUrl)
+        ? signedUrls[expense.receiptUrl]
+        : undefined
+      if (!url) {
+        return []
+      }
+      return [
+        {
+          id: expense.id,
+          url,
+          title: `Struk ${expense.category}`,
+          caption: `${expense.description} • ${formatCurrency(expense.amount)} • ${formatDate(expense.createdAt)}`,
+        },
+      ]
+    })
+  }, [project, signedUrls])
 
   const handleOpenLogPhoto = (log: ProjectLog) => {
     const index = logPhotos.findIndex((photo) => photo.id === log.id)

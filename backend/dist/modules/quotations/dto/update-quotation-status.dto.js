@@ -24,4 +24,3 @@ __decorate([
     }),
     __metadata("design:type", String)
 ], UpdateQuotationStatusDto.prototype, "status", void 0);
-//# sourceMappingURL=update-quotation-status.dto.js.map

@@ -17,4 +17,3 @@ __decorate([
     IsEnum(ClientType, { message: 'Tipe klien tidak valid' }),
     __metadata("design:type", String)
 ], GetClientsQueryDto.prototype, "type", void 0);
-//# sourceMappingURL=get-clients-query.dto.js.map

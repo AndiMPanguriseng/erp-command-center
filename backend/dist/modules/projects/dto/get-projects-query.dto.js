@@ -23,4 +23,3 @@ __decorate([
     IsUUID('all', { message: 'ID klien tidak valid' }),
     __metadata("design:type", String)
 ], GetProjectsQueryDto.prototype, "clientId", void 0);
-//# sourceMappingURL=get-projects-query.dto.js.map

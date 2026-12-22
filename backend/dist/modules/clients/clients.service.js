@@ -7,7 +7,7 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-import { BadRequestException, Injectable, NotFoundException, } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException, } from '@nestjs/common';
 import { ClientType, Role } from '../../generated/prisma/enums.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 const SALES_SELECT = {
@@ -21,9 +21,14 @@ let ClientsService = class ClientsService {
     constructor(prisma) {
         this.prisma = prisma;
     }
-    async findAll(query) {
+    async findAll(query, currentUser) {
         return this.prisma.client.findMany({
-            where: query.type ? { type: query.type } : {},
+            where: {
+                ...(query.type ? { type: query.type } : {}),
+                ...(currentUser.role === Role.SALES
+                    ? { assignedSalesId: currentUser.id }
+                    : {}),
+            },
             include: {
                 assignedSales: { select: SALES_SELECT },
                 _count: {
@@ -35,9 +40,13 @@ let ClientsService = class ClientsService {
                 },
             },
             orderBy: { createdAt: 'desc' },
+            take: 200,
         });
     }
     async create(dto, currentUser) {
+        if (dto.type === ClientType.RETAINER && currentUser.role !== Role.OWNER) {
+            throw new ForbiddenException('Hanya Owner yang dapat menetapkan klien bertipe RETAINER');
+        }
         const assignedSalesId = await this.resolveAssignedSalesId(dto, currentUser);
         return this.prisma.client.create({
             data: {
@@ -79,4 +88,3 @@ ClientsService = __decorate([
     __metadata("design:paramtypes", [PrismaService])
 ], ClientsService);
 export { ClientsService };
-//# sourceMappingURL=clients.service.js.map

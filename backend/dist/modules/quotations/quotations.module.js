@@ -17,4 +17,3 @@ QuotationsModule = __decorate([
     })
 ], QuotationsModule);
 export { QuotationsModule };
-//# sourceMappingURL=quotations.module.js.map

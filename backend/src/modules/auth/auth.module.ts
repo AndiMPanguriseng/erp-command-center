@@ -4,7 +4,7 @@ import { JwtModule, type JwtSignOptions } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import {
   DEFAULT_JWT_EXPIRES_IN,
-  DEFAULT_JWT_SECRET,
+  JWT_ALGORITHM,
 } from './auth.constants.js';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
@@ -16,8 +16,10 @@ import { JwtStrategy } from './strategies/jwt.strategy.js';
     JwtModule.registerAsync({
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
-        secret: configService.get<string>('JWT_SECRET') ?? DEFAULT_JWT_SECRET,
+        // getOrThrow: JWT_SECRET has no fallback value.
+        secret: configService.getOrThrow<string>('JWT_SECRET'),
         signOptions: {
+          algorithm: JWT_ALGORITHM,
           expiresIn: (configService.get<string>('JWT_EXPIRES_IN') ??
             DEFAULT_JWT_EXPIRES_IN) as JwtSignOptions['expiresIn'],
         },

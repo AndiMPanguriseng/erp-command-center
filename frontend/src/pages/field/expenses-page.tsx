@@ -7,7 +7,6 @@ import {
   ReceiptText,
 } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
@@ -45,6 +44,8 @@ import {
 import { Textarea } from '@/components/ui/textarea'
 import { useExpenses, useCreateExpense, useFieldTasks } from '@/hooks/use-field'
 import { getApiErrorMessage } from '@/lib/api'
+import { openAttachment } from '@/lib/attachments'
+import { isStoragePath } from '@/lib/storage-path'
 import { uploadToBucket } from '@/lib/upload'
 import {
   EXPENSE_STATUS_BADGES,
@@ -232,16 +233,26 @@ export function ExpensesPage() {
                     </span>
                   </TableCell>
                   <TableCell className="text-sm text-center">
-                    {expense.receiptUrl ? (
-                      <Link
-                        to={expense.receiptUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                    {isStoragePath(expense.receiptUrl) ? (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="h-8 px-2"
+                        onClick={() => {
+                          if (!isStoragePath(expense.receiptUrl)) {
+                            return
+                          }
+                          openAttachment(expense.receiptUrl).catch((error) =>
+                            toast.error(
+                              error instanceof Error
+                                ? error.message
+                                : 'Gagal membuka struk',
+                            ),
+                          )
+                        }}
                       >
-                        <Button variant="outline" size="sm" className="h-8 px-2">
-                          Lihat
-                        </Button>
-                      </Link>
+                        Lihat
+                      </Button>
                     ) : (
                       <span className="text-xs text-slate-400">—</span>
                     )}

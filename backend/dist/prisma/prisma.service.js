@@ -31,4 +31,3 @@ PrismaService = __decorate([
     __metadata("design:paramtypes", [])
 ], PrismaService);
 export { PrismaService };
-//# sourceMappingURL=prisma.service.js.map

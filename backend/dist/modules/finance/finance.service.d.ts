@@ -1,5 +1,5 @@
 import { type AuthenticatedUser } from '../../common/index.js';
-import { InvoiceStatus } from '../../generated/prisma/enums.js';
+import { InvoiceStatus, ProjectStatus } from '../../generated/prisma/enums.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { CreateInvoiceDto } from './dto/create-invoice.dto.js';
 import type { CreatePaymentDto } from './dto/create-payment.dto.js';
@@ -7,7 +7,7 @@ import type { GetInvoicesQueryDto } from './dto/get-invoices-query.dto.js';
 export declare class FinanceService {
     private readonly prisma;
     constructor(prisma: PrismaService);
-    createInvoice(dto: CreateInvoiceDto): Promise<{
+    createInvoice(dto: CreateInvoiceDto, currentUser: AuthenticatedUser): Promise<{
         project: {
             id: string;
             client: {
@@ -15,7 +15,7 @@ export declare class FinanceService {
                 companyName: string;
                 contactPerson: string;
             };
-            status: import("../../generated/prisma/enums.js").ProjectStatus;
+            status: ProjectStatus;
             title: string;
             projectCode: string;
         };
@@ -61,7 +61,7 @@ export declare class FinanceService {
                 companyName: string;
                 contactPerson: string;
             };
-            status: import("../../generated/prisma/enums.js").ProjectStatus;
+            status: ProjectStatus;
             title: string;
             projectCode: string;
         };

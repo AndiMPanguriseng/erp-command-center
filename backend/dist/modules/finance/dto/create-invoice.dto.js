@@ -8,7 +8,8 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 import { Type } from 'class-transformer';
-import { IsDateString, IsNotEmpty, IsNumber, IsPositive, IsUUID, } from 'class-validator';
+import { IsDateString, IsNotEmpty, IsNumber, IsPositive, IsUUID, Max, } from 'class-validator';
+import { MONEY_MAX } from '../../../common/index.js';
 export class CreateInvoiceDto {
     projectId;
     amount;
@@ -23,10 +24,10 @@ __decorate([
     Type(() => Number),
     IsNumber({ maxDecimalPlaces: 2 }, { message: 'Nominal tagihan harus berupa angka yang valid' }),
     IsPositive({ message: 'Nominal tagihan harus lebih dari 0' }),
+    Max(MONEY_MAX, { message: 'Nominal tagihan melebihi batas yang diizinkan' }),
     __metadata("design:type", Number)
 ], CreateInvoiceDto.prototype, "amount", void 0);
 __decorate([
     IsDateString({}, { message: 'Format tanggal jatuh tempo tidak valid' }),
     __metadata("design:type", String)
 ], CreateInvoiceDto.prototype, "dueDate", void 0);
-//# sourceMappingURL=create-invoice.dto.js.map

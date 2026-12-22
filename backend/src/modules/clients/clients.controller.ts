@@ -18,8 +18,11 @@ export class ClientsController {
 
   @Get()
   @Roles(Role.OWNER, Role.SALES, Role.FINANCE)
-  findAll(@Query() query: GetClientsQueryDto) {
-    return this.clientsService.findAll(query);
+  findAll(
+    @Query() query: GetClientsQueryDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.clientsService.findAll(query, user);
   }
 
   @Post()

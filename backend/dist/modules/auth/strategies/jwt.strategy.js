@@ -12,14 +12,15 @@ import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { PrismaService } from '../../../prisma/prisma.service.js';
-import { DEFAULT_JWT_SECRET } from '../auth.constants.js';
+import { JWT_ALGORITHM } from '../auth.constants.js';
 let JwtStrategy = class JwtStrategy extends PassportStrategy(Strategy) {
     prisma;
     constructor(configService, prisma) {
         super({
             jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
             ignoreExpiration: false,
-            secretOrKey: configService.get('JWT_SECRET') ?? DEFAULT_JWT_SECRET,
+            algorithms: [JWT_ALGORITHM],
+            secretOrKey: configService.getOrThrow('JWT_SECRET'),
         });
         this.prisma = prisma;
     }
@@ -46,4 +47,3 @@ JwtStrategy = __decorate([
         PrismaService])
 ], JwtStrategy);
 export { JwtStrategy };
-//# sourceMappingURL=jwt.strategy.js.map

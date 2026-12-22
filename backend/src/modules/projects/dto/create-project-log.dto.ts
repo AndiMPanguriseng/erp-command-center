@@ -5,8 +5,10 @@ import {
   IsOptional,
   IsString,
   Max,
+  MaxLength,
   Min,
 } from 'class-validator';
+import { IsStoragePath } from '../../../common/index.js';
 
 export class CreateProjectLogDto {
   @Type(() => Number)
@@ -17,9 +19,10 @@ export class CreateProjectLogDto {
 
   @IsString()
   @IsNotEmpty({ message: 'Catatan progres wajib diisi' })
+  @MaxLength(2000, { message: 'Catatan progres maksimal 2000 karakter' })
   notes: string;
 
   @IsOptional()
-  @IsString()
+  @IsStoragePath()
   photoUrl?: string;
 }

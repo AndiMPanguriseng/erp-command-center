@@ -10,7 +10,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards, } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards, } from '@nestjs/common';
 import { CurrentUser, JwtAuthGuard, Roles, RolesGuard, } from '../../common/index.js';
 import { Role } from '../../generated/prisma/enums.js';
 import { CreateQuotationDto } from './dto/create-quotation.dto.js';
@@ -22,22 +22,23 @@ let QuotationsController = class QuotationsController {
     constructor(quotationsService) {
         this.quotationsService = quotationsService;
     }
-    findAll(query) {
-        return this.quotationsService.findAll(query);
+    findAll(query, user) {
+        return this.quotationsService.findAll(query, user);
     }
     create(dto, user) {
         return this.quotationsService.create(dto, user);
     }
-    updateStatus(id, dto) {
-        return this.quotationsService.updateStatus(id, dto);
+    updateStatus(id, dto, user) {
+        return this.quotationsService.updateStatus(id, dto, user);
     }
 };
 __decorate([
     Get(),
     Roles(Role.OWNER, Role.SALES),
     __param(0, Query()),
+    __param(1, CurrentUser()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [GetQuotationsQueryDto]),
+    __metadata("design:paramtypes", [GetQuotationsQueryDto, Object]),
     __metadata("design:returntype", void 0)
 ], QuotationsController.prototype, "findAll", null);
 __decorate([
@@ -52,10 +53,11 @@ __decorate([
 __decorate([
     Patch(':id/status'),
     Roles(Role.SALES),
-    __param(0, Param('id')),
+    __param(0, Param('id', ParseUUIDPipe)),
     __param(1, Body()),
+    __param(2, CurrentUser()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, UpdateQuotationStatusDto]),
+    __metadata("design:paramtypes", [String, UpdateQuotationStatusDto, Object]),
     __metadata("design:returntype", void 0)
 ], QuotationsController.prototype, "updateStatus", null);
 QuotationsController = __decorate([
@@ -64,4 +66,3 @@ QuotationsController = __decorate([
     __metadata("design:paramtypes", [QuotationsService])
 ], QuotationsController);
 export { QuotationsController };
-//# sourceMappingURL=quotations.controller.js.map

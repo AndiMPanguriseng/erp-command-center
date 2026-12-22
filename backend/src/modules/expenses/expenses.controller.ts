@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   Param,
+  ParseUUIDPipe,
   Patch,
   Post,
   Query,
@@ -46,14 +47,17 @@ export class ExpensesController {
 
   @Patch(':id/approve')
   @Roles(Role.FINANCE, Role.OWNER)
-  approve(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+  approve(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.expensesService.approve(id, user);
   }
 
   @Patch(':id/reject')
   @Roles(Role.FINANCE, Role.OWNER)
   reject(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: RejectExpenseDto,
     @CurrentUser() user: AuthenticatedUser,
   ) {

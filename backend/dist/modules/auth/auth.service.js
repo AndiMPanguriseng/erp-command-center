@@ -11,6 +11,8 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import bcrypt from 'bcrypt';
 import { PrismaService } from '../../prisma/prisma.service.js';
+const BCRYPT_ROUNDS = 10;
+const LOGIN_FAILED_MESSAGE = 'Email atau password salah';
 let AuthService = class AuthService {
     prisma;
     jwtService;
@@ -24,14 +26,12 @@ let AuthService = class AuthService {
             where: { email },
         });
         if (!user) {
-            throw new UnauthorizedException('Email atau password salah');
-        }
-        if (!user.isActive) {
-            throw new UnauthorizedException('Akun Anda tidak aktif');
+            await bcrypt.hash(dto.password, BCRYPT_ROUNDS);
+            throw new UnauthorizedException(LOGIN_FAILED_MESSAGE);
         }
         const isPasswordValid = await bcrypt.compare(dto.password, user.password);
-        if (!isPasswordValid) {
-            throw new UnauthorizedException('Email atau password salah');
+        if (!isPasswordValid || !user.isActive) {
+            throw new UnauthorizedException(LOGIN_FAILED_MESSAGE);
         }
         const payload = {
             sub: user.id,
@@ -75,4 +75,3 @@ AuthService = __decorate([
         JwtService])
 ], AuthService);
 export { AuthService };
-//# sourceMappingURL=auth.service.js.map

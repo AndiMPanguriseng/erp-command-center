@@ -16,4 +16,3 @@ __decorate([
     IsNotEmpty({ message: 'PIC lapangan wajib dipilih' }),
     __metadata("design:type", String)
 ], ApproveSpkDto.prototype, "fieldLeadId", void 0);
-//# sourceMappingURL=approve-spk.dto.js.map

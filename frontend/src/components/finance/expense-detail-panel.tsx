@@ -14,8 +14,10 @@ import {
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { useApproveExpense, useRejectExpense } from '@/hooks/use-finance'
+import { useSignedAttachmentUrls } from '@/hooks/use-attachments'
 import { getApiErrorMessage } from '@/lib/api'
 import { formatCurrency, formatDateTime } from '@/lib/format'
+import { isStoragePath } from '@/lib/storage-path'
 import {
   EXPENSE_STATUS_BADGES,
   EXPENSE_STATUS_LABELS,
@@ -56,6 +58,11 @@ export function ExpenseDetailPanel({
   const approveMutation = useApproveExpense()
   const rejectMutation = useRejectExpense()
   const canDecide = expense.status === 'PENDING'
+
+  const signedUrls = useSignedAttachmentUrls([expense.receiptUrl])
+  const receiptUrl = isStoragePath(expense.receiptUrl)
+    ? (signedUrls[expense.receiptUrl] ?? null)
+    : null
 
   const handleApprove = () => {
     approveMutation.mutate(expense.id, {
@@ -158,14 +165,14 @@ export function ExpenseDetailPanel({
           <p className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
             Foto Struk / Bukti Pembelian
           </p>
-          {expense.receiptUrl ? (
+          {receiptUrl ? (
             <button
               type="button"
               onClick={() => setPhotoOpen(true)}
               className="group relative block w-full overflow-hidden rounded-lg border border-slate-200 bg-slate-100"
             >
               <img
-                src={expense.receiptUrl}
+                src={receiptUrl}
                 alt={`Struk ${expense.category}`}
                 className="h-44 w-full object-cover transition-transform group-hover:scale-[1.02]"
               />
@@ -323,10 +330,10 @@ export function ExpenseDetailPanel({
         onOpenChange={setPhotoOpen}
         projectCode={expense.project.projectCode}
         photos={
-          expense.receiptUrl
+          receiptUrl
             ? [
                 {
-                  url: expense.receiptUrl,
+                  url: receiptUrl,
                   title: expense.category,
                   caption: `${expense.project.projectCode} — ${expense.project.title}`,
                 },

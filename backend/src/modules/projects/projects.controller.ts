@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   Param,
+  ParseUUIDPipe,
   Patch,
   Post,
   Query,
@@ -29,8 +30,11 @@ export class ProjectsController {
 
   @Post()
   @Roles(Role.OWNER, Role.SALES)
-  create(@Body() dto: CreateProjectDto) {
-    return this.projectsService.create(dto);
+  create(
+    @Body() dto: CreateProjectDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.projectsService.create(dto, user);
   }
 
   @Get()
@@ -44,14 +48,17 @@ export class ProjectsController {
 
   @Get(':id')
   @Roles(Role.OWNER, Role.SALES, Role.FIELD_STAFF, Role.FINANCE)
-  findOne(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+  findOne(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.projectsService.findOne(id, user);
   }
 
   @Patch(':id/approve-spk')
   @Roles(Role.OWNER)
   approveSpk(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: ApproveSpkDto,
     @CurrentUser() user: AuthenticatedUser,
   ) {
@@ -61,7 +68,7 @@ export class ProjectsController {
   @Post(':id/logs')
   @Roles(Role.FIELD_STAFF)
   createLog(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: CreateProjectLogDto,
     @CurrentUser() user: AuthenticatedUser,
   ) {

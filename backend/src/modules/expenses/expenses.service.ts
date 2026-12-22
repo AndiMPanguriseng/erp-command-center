@@ -112,6 +112,7 @@ export class ExpensesService {
       where,
       include: EXPENSE_INCLUDE,
       orderBy: { createdAt: 'desc' },
+      take: 200,
     });
 
     return expenses.map((expense) => this.serializeExpense(expense));
@@ -134,13 +135,23 @@ export class ExpensesService {
         );
       }
 
-      const updated = await tx.expense.update({
-        where: { id },
+      const result = await tx.expense.updateMany({
+        where: { id, status: ExpenseStatus.PENDING },
         data: {
           status: ExpenseStatus.APPROVED,
           approvedById: currentUser.id,
           rejectionReason: null,
         },
+      });
+
+      if (result.count !== 1) {
+        throw new BadRequestException(
+          'Hanya klaim biaya berstatus PENDING yang dapat disetujui',
+        );
+      }
+
+      const updated = await tx.expense.findUniqueOrThrow({
+        where: { id },
         include: EXPENSE_INCLUDE,
       });
 
@@ -186,13 +197,23 @@ export class ExpensesService {
 
       const rejectionReason = dto.rejectionReason.trim();
 
-      const updated = await tx.expense.update({
-        where: { id },
+      const result = await tx.expense.updateMany({
+        where: { id, status: ExpenseStatus.PENDING },
         data: {
           status: ExpenseStatus.REJECTED,
           approvedById: currentUser.id,
           rejectionReason,
         },
+      });
+
+      if (result.count !== 1) {
+        throw new BadRequestException(
+          'Hanya klaim biaya berstatus PENDING yang dapat ditolak',
+        );
+      }
+
+      const updated = await tx.expense.findUniqueOrThrow({
+        where: { id },
         include: EXPENSE_INCLUDE,
       });
 

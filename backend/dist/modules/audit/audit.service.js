@@ -36,4 +36,3 @@ AuditService = __decorate([
     __metadata("design:paramtypes", [PrismaService])
 ], AuditService);
 export { AuditService };
-//# sourceMappingURL=audit.service.js.map

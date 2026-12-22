@@ -42,4 +42,3 @@ export const InvoiceStatus = {
     PAID: 'PAID',
     OVERDUE: 'OVERDUE'
 };
-//# sourceMappingURL=enums.js.map

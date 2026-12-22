@@ -21,8 +21,8 @@ let ClientsController = class ClientsController {
     constructor(clientsService) {
         this.clientsService = clientsService;
     }
-    findAll(query) {
-        return this.clientsService.findAll(query);
+    findAll(query, user) {
+        return this.clientsService.findAll(query, user);
     }
     create(dto, user) {
         return this.clientsService.create(dto, user);
@@ -32,8 +32,9 @@ __decorate([
     Get(),
     Roles(Role.OWNER, Role.SALES, Role.FINANCE),
     __param(0, Query()),
+    __param(1, CurrentUser()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [GetClientsQueryDto]),
+    __metadata("design:paramtypes", [GetClientsQueryDto, Object]),
     __metadata("design:returntype", void 0)
 ], ClientsController.prototype, "findAll", null);
 __decorate([
@@ -51,4 +52,3 @@ ClientsController = __decorate([
     __metadata("design:paramtypes", [ClientsService])
 ], ClientsController);
 export { ClientsController };
-//# sourceMappingURL=clients.controller.js.map

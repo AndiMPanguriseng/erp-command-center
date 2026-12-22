@@ -17,4 +17,3 @@ __decorate([
     IsEnum(Role, { message: 'Role tidak valid' }),
     __metadata("design:type", String)
 ], GetUsersQueryDto.prototype, "role", void 0);
-//# sourceMappingURL=get-users-query.dto.js.map

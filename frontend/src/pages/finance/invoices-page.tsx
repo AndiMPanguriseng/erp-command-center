@@ -45,6 +45,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useProjects } from '@/hooks/use-approval-center'
 import { useCreateInvoice, useInvoices } from '@/hooks/use-finance'
 import { getApiErrorMessage } from '@/lib/api'
+import { openAttachment } from '@/lib/attachments'
 import {
   getDaysOverdue,
   getDaysUntilDue,
@@ -53,6 +54,7 @@ import {
   sumPayments,
 } from '@/lib/finance'
 import { formatCurrency, formatDate } from '@/lib/format'
+import { isStoragePath } from '@/lib/storage-path'
 import {
   INVOICE_STATUS_BADGES,
   INVOICE_STATUS_LABELS,
@@ -583,15 +585,26 @@ export function InvoicesPage() {
                               {formatDate(payment.paymentDate)} • Diverifikasi{' '}
                               {payment.verifiedBy.fullName}
                             </p>
-                            {payment.proofUrl ? (
-                              <a
-                                href={payment.proofUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
+                            {isStoragePath(payment.proofUrl) ? (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (!isStoragePath(payment.proofUrl)) {
+                                    return
+                                  }
+                                  openAttachment(payment.proofUrl).catch(
+                                    (error) =>
+                                      toast.error(
+                                        error instanceof Error
+                                          ? error.message
+                                          : 'Gagal membuka bukti transfer',
+                                      ),
+                                  )
+                                }}
                                 className="mt-1 inline-block font-semibold text-indigo-600 hover:underline"
                               >
                                 Lihat bukti transfer
-                              </a>
+                              </button>
                             ) : null}
                           </div>
                           <span className="shrink-0 font-semibold tabular-nums text-emerald-600">

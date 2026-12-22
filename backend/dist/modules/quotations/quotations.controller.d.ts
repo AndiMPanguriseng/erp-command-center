@@ -7,7 +7,7 @@ import { QuotationsService } from './quotations.service.js';
 export declare class QuotationsController {
     private readonly quotationsService;
     constructor(quotationsService: QuotationsService);
-    findAll(query: GetQuotationsQueryDto): Promise<({
+    findAll(query: GetQuotationsQueryDto, user: AuthenticatedUser): Promise<({
         client: {
             id: string;
             email: string | null;
@@ -77,7 +77,7 @@ export declare class QuotationsController {
     } & {
         totalAmount: number;
     }>;
-    updateStatus(id: string, dto: UpdateQuotationStatusDto): Promise<{
+    updateStatus(id: string, dto: UpdateQuotationStatusDto, user: AuthenticatedUser): Promise<{
         client: {
             id: string;
             email: string | null;

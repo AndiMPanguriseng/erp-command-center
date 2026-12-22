@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   Param,
+  ParseUUIDPipe,
   Patch,
   Post,
   Query,
@@ -28,8 +29,11 @@ export class QuotationsController {
 
   @Get()
   @Roles(Role.OWNER, Role.SALES)
-  findAll(@Query() query: GetQuotationsQueryDto) {
-    return this.quotationsService.findAll(query);
+  findAll(
+    @Query() query: GetQuotationsQueryDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.quotationsService.findAll(query, user);
   }
 
   @Post()
@@ -44,9 +48,10 @@ export class QuotationsController {
   @Patch(':id/status')
   @Roles(Role.SALES)
   updateStatus(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateQuotationStatusDto,
+    @CurrentUser() user: AuthenticatedUser,
   ) {
-    return this.quotationsService.updateStatus(id, dto);
+    return this.quotationsService.updateStatus(id, dto, user);
   }
 }

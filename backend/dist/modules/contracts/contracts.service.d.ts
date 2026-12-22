@@ -1,5 +1,5 @@
 import { type AuthenticatedUser } from '../../common/index.js';
-import { ContractStatus, QuotationStatus } from '../../generated/prisma/enums.js';
+import { ContractStatus, QuotationStatus, Role } from '../../generated/prisma/enums.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { CreateContractFromQuotationDto } from './dto/create-contract-from-quotation.dto.js';
 import type { GetContractsQueryDto } from './dto/get-contracts-query.dto.js';
@@ -8,7 +8,7 @@ import type { UploadSignedContractDto } from './dto/upload-signed-contract.dto.j
 export declare class ContractsService {
     private readonly prisma;
     constructor(prisma: PrismaService);
-    createFromQuotation(quotationId: string, dto: CreateContractFromQuotationDto): Promise<{
+    createFromQuotation(quotationId: string, dto: CreateContractFromQuotationDto, currentUser: AuthenticatedUser): Promise<{
         client: {
             id: string;
             email: string | null;
@@ -29,14 +29,14 @@ export declare class ContractsService {
                 id: string;
                 email: string;
                 fullName: string;
-                role: import("../../generated/prisma/enums.js").Role;
+                role: Role;
             };
         };
         approvedBy: {
             id: string;
             email: string;
             fullName: string;
-            role: import("../../generated/prisma/enums.js").Role;
+            role: Role;
         } | null;
     } & {
         id: string;
@@ -58,7 +58,7 @@ export declare class ContractsService {
         } | undefined;
         totalValue: number;
     }>;
-    findAll(query: GetContractsQueryDto): Promise<({
+    findAll(query: GetContractsQueryDto, currentUser: AuthenticatedUser): Promise<({
         client: {
             id: string;
             email: string | null;
@@ -79,14 +79,14 @@ export declare class ContractsService {
                 id: string;
                 email: string;
                 fullName: string;
-                role: import("../../generated/prisma/enums.js").Role;
+                role: Role;
             };
         };
         approvedBy: {
             id: string;
             email: string;
             fullName: string;
-            role: import("../../generated/prisma/enums.js").Role;
+            role: Role;
         } | null;
     } & {
         id: string;
@@ -129,14 +129,14 @@ export declare class ContractsService {
                 id: string;
                 email: string;
                 fullName: string;
-                role: import("../../generated/prisma/enums.js").Role;
+                role: Role;
             };
         };
         approvedBy: {
             id: string;
             email: string;
             fullName: string;
-            role: import("../../generated/prisma/enums.js").Role;
+            role: Role;
         } | null;
     } & {
         id: string;
@@ -158,7 +158,7 @@ export declare class ContractsService {
         } | undefined;
         totalValue: number;
     }>;
-    reject(id: string, dto: RejectContractDto): Promise<{
+    reject(id: string, dto: RejectContractDto, currentUser: AuthenticatedUser): Promise<{
         client: {
             id: string;
             email: string | null;
@@ -179,14 +179,14 @@ export declare class ContractsService {
                 id: string;
                 email: string;
                 fullName: string;
-                role: import("../../generated/prisma/enums.js").Role;
+                role: Role;
             };
         };
         approvedBy: {
             id: string;
             email: string;
             fullName: string;
-            role: import("../../generated/prisma/enums.js").Role;
+            role: Role;
         } | null;
     } & {
         id: string;
@@ -208,7 +208,7 @@ export declare class ContractsService {
         } | undefined;
         totalValue: number;
     }>;
-    uploadSigned(id: string, dto: UploadSignedContractDto): Promise<{
+    uploadSigned(id: string, dto: UploadSignedContractDto, currentUser: AuthenticatedUser): Promise<{
         client: {
             id: string;
             email: string | null;
@@ -229,14 +229,14 @@ export declare class ContractsService {
                 id: string;
                 email: string;
                 fullName: string;
-                role: import("../../generated/prisma/enums.js").Role;
+                role: Role;
             };
         };
         approvedBy: {
             id: string;
             email: string;
             fullName: string;
-            role: import("../../generated/prisma/enums.js").Role;
+            role: Role;
         } | null;
     } & {
         id: string;

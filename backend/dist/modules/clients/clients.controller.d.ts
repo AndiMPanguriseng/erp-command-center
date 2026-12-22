@@ -6,10 +6,10 @@ import { GetClientsQueryDto } from './dto/get-clients-query.dto.js';
 export declare class ClientsController {
     private readonly clientsService;
     constructor(clientsService: ClientsService);
-    findAll(query: GetClientsQueryDto): Promise<({
+    findAll(query: GetClientsQueryDto, user: AuthenticatedUser): Promise<({
         _count: {
-            quotations: number;
             contracts: number;
+            quotations: number;
             projects: number;
         };
         assignedSales: {

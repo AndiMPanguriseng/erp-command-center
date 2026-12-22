@@ -1,5 +1,5 @@
 import { type AuthenticatedUser } from '../../common/index.js';
-import { QuotationStatus } from '../../generated/prisma/enums.js';
+import { QuotationStatus, Role } from '../../generated/prisma/enums.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { CreateQuotationDto } from './dto/create-quotation.dto.js';
 import type { GetQuotationsQueryDto } from './dto/get-quotations-query.dto.js';
@@ -7,7 +7,7 @@ import type { UpdateQuotationStatusDto } from './dto/update-quotation-status.dto
 export declare class QuotationsService {
     private readonly prisma;
     constructor(prisma: PrismaService);
-    findAll(query: GetQuotationsQueryDto): Promise<({
+    findAll(query: GetQuotationsQueryDto, currentUser: AuthenticatedUser): Promise<({
         client: {
             id: string;
             email: string | null;
@@ -25,7 +25,7 @@ export declare class QuotationsService {
             id: string;
             email: string;
             fullName: string;
-            role: import("../../generated/prisma/enums.js").Role;
+            role: Role;
         };
     } & {
         id: string;
@@ -60,7 +60,7 @@ export declare class QuotationsService {
             id: string;
             email: string;
             fullName: string;
-            role: import("../../generated/prisma/enums.js").Role;
+            role: Role;
         };
     } & {
         id: string;
@@ -77,7 +77,7 @@ export declare class QuotationsService {
     } & {
         totalAmount: number;
     }>;
-    updateStatus(id: string, dto: UpdateQuotationStatusDto): Promise<{
+    updateStatus(id: string, dto: UpdateQuotationStatusDto, currentUser: AuthenticatedUser): Promise<{
         client: {
             id: string;
             email: string | null;
@@ -95,7 +95,7 @@ export declare class QuotationsService {
             id: string;
             email: string;
             fullName: string;
-            role: import("../../generated/prisma/enums.js").Role;
+            role: Role;
         };
     } & {
         id: string;

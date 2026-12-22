@@ -1,3 +1,4 @@
+import { type AuthenticatedUser } from '../../common/index.js';
 import { Role } from '../../generated/prisma/enums.js';
 import { CreateInvoiceDto } from './dto/create-invoice.dto.js';
 import { GetInvoicesQueryDto } from './dto/get-invoices-query.dto.js';
@@ -5,7 +6,7 @@ import { FinanceService } from './finance.service.js';
 export declare class InvoicesController {
     private readonly financeService;
     constructor(financeService: FinanceService);
-    create(dto: CreateInvoiceDto): Promise<{
+    create(dto: CreateInvoiceDto, user: AuthenticatedUser): Promise<{
         project: {
             id: string;
             client: {

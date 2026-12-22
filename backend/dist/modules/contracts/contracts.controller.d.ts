@@ -8,7 +8,7 @@ import { UploadSignedContractDto } from './dto/upload-signed-contract.dto.js';
 export declare class ContractsController {
     private readonly contractsService;
     constructor(contractsService: ContractsService);
-    createFromQuotation(quotationId: string, dto: CreateContractFromQuotationDto): Promise<{
+    createFromQuotation(quotationId: string, dto: CreateContractFromQuotationDto, user: AuthenticatedUser): Promise<{
         client: {
             id: string;
             email: string | null;
@@ -58,7 +58,7 @@ export declare class ContractsController {
         } | undefined;
         totalValue: number;
     }>;
-    findAll(query: GetContractsQueryDto): Promise<({
+    findAll(query: GetContractsQueryDto, user: AuthenticatedUser): Promise<({
         client: {
             id: string;
             email: string | null;
@@ -158,7 +158,7 @@ export declare class ContractsController {
         } | undefined;
         totalValue: number;
     }>;
-    reject(id: string, dto: RejectContractDto): Promise<{
+    reject(id: string, dto: RejectContractDto, user: AuthenticatedUser): Promise<{
         client: {
             id: string;
             email: string | null;
@@ -208,7 +208,7 @@ export declare class ContractsController {
         } | undefined;
         totalValue: number;
     }>;
-    uploadSigned(id: string, dto: UploadSignedContractDto): Promise<{
+    uploadSigned(id: string, dto: UploadSignedContractDto, user: AuthenticatedUser): Promise<{
         client: {
             id: string;
             email: string | null;

@@ -19,6 +19,8 @@ import {
 } from '@/components/map/map-filter-bar'
 import { ProjectMapDrawerContent } from '@/components/map/project-map-drawer'
 import { useMapProjectOptions, useMapProjects } from '@/hooks/use-command-center'
+import { useSignedAttachmentUrls } from '@/hooks/use-attachments'
+import { isStoragePath } from '@/lib/storage-path'
 import {
   PIN_COLOR_DOTS,
   PIN_COLOR_LABELS,
@@ -37,6 +39,12 @@ export function CommandCenterPage() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [photoProject, setPhotoProject] = useState<MapProject | null>(null)
   const [mapMode, setMapMode] = useState<MapRenderMode>('leaflet')
+
+  const photoSignedUrls = useSignedAttachmentUrls([photoProject?.latestPhotoUrl])
+  const photoUrl =
+    photoProject && isStoragePath(photoProject.latestPhotoUrl)
+      ? photoSignedUrls[photoProject.latestPhotoUrl]
+      : undefined
 
   const preset = AREA_PRESETS[area]
 
@@ -219,10 +227,10 @@ export function CommandCenterPage() {
         }}
         projectCode={photoProject?.projectCode}
         photos={
-          photoProject?.latestPhotoUrl
+          photoProject && photoUrl
             ? [
                 {
-                  url: photoProject.latestPhotoUrl,
+                  url: photoUrl,
                   title: `Foto Progres ${photoProject.projectCode}`,
                   caption: `${photoProject.clientName} • ${photoProject.city ?? '-'} • Progres ${photoProject.progressPercent}%`,
                 },

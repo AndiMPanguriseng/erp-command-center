@@ -26,4 +26,3 @@ export function toPrismaDecimal(value) {
     }
     return new Prisma.Decimal(value.toNumber().toFixed(2));
 }
-//# sourceMappingURL=decimal.util.js.map

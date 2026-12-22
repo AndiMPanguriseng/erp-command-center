@@ -5,7 +5,9 @@ import {
   IsNumber,
   IsPositive,
   IsUUID,
+  Max,
 } from 'class-validator';
+import { MONEY_MAX } from '../../../common/index.js';
 
 export class CreateInvoiceDto {
   @IsUUID('all', { message: 'ID proyek tidak valid' })
@@ -18,6 +20,7 @@ export class CreateInvoiceDto {
     { message: 'Nominal tagihan harus berupa angka yang valid' },
   )
   @IsPositive({ message: 'Nominal tagihan harus lebih dari 0' })
+  @Max(MONEY_MAX, { message: 'Nominal tagihan melebihi batas yang diizinkan' })
   amount: number;
 
   @IsDateString({}, { message: 'Format tanggal jatuh tempo tidak valid' })

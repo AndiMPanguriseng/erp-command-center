@@ -8,7 +8,8 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 import { Type } from 'class-transformer';
-import { IsInt, IsNotEmpty, IsOptional, IsString, Max, Min, } from 'class-validator';
+import { IsInt, IsNotEmpty, IsOptional, IsString, Max, MaxLength, Min, } from 'class-validator';
+import { IsStoragePath } from '../../../common/index.js';
 export class CreateProjectLogDto {
     progressPercent;
     notes;
@@ -24,11 +25,11 @@ __decorate([
 __decorate([
     IsString(),
     IsNotEmpty({ message: 'Catatan progres wajib diisi' }),
+    MaxLength(2000, { message: 'Catatan progres maksimal 2000 karakter' }),
     __metadata("design:type", String)
 ], CreateProjectLogDto.prototype, "notes", void 0);
 __decorate([
     IsOptional(),
-    IsString(),
+    IsStoragePath(),
     __metadata("design:type", String)
 ], CreateProjectLogDto.prototype, "photoUrl", void 0);
-//# sourceMappingURL=create-project-log.dto.js.map

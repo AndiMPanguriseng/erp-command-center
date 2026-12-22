@@ -172,4 +172,3 @@ export const JsonNullValueFilter = {
     JsonNull: JsonNull,
     AnyNull: AnyNull
 };
-//# sourceMappingURL=prismaNamespaceBrowser.js.map

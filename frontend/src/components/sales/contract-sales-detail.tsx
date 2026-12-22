@@ -16,7 +16,9 @@ import { PrintDocumentDialog } from '@/components/print/print-document-dialog'
 import { Button } from '@/components/ui/button'
 import { useUploadSignedContract } from '@/hooks/use-sales'
 import { getApiErrorMessage } from '@/lib/api'
+import { openAttachment } from '@/lib/attachments'
 import { formatCurrency, formatDate, formatDateTime } from '@/lib/format'
+import { isStoragePath } from '@/lib/storage-path'
 import {
   CONTRACT_STATUS_BADGES,
   CONTRACT_STATUS_LABELS,
@@ -351,16 +353,26 @@ export function ContractSalesDetail({
               <span className="text-xs font-semibold text-emerald-700">
                 Kontrak sudah ditandatangani klien.
               </span>
-              {contract.signedDocUrl ? (
-                <a
-                  href={contract.signedDocUrl}
-                  target="_blank"
-                  rel="noreferrer"
+              {isStoragePath(contract.signedDocUrl) ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!isStoragePath(contract.signedDocUrl)) {
+                      return
+                    }
+                    openAttachment(contract.signedDocUrl).catch((error) =>
+                      toast.error(
+                        error instanceof Error
+                          ? error.message
+                          : 'Gagal membuka dokumen',
+                      ),
+                    )
+                  }}
                   className="inline-flex w-fit items-center gap-1 text-[11px] font-semibold text-indigo-600 hover:underline"
                 >
                   <ExternalLink className="size-3" />
                   Lihat dokumen bertanda tangan
-                </a>
+                </button>
               ) : null}
             </div>
 

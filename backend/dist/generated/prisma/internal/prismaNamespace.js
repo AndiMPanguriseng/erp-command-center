@@ -188,4 +188,3 @@ export const JsonNullValueFilter = {
     AnyNull: AnyNull
 };
 export const defineExtension = runtime.Extensions.defineExtension;
-//# sourceMappingURL=prismaNamespace.js.map

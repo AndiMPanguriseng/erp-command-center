@@ -10,11 +10,15 @@ import {
   Printer,
 } from 'lucide-react'
 import { useMemo, type ReactNode } from 'react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { useSignedAttachmentUrls } from '@/hooks/use-attachments'
+import { openAttachment } from '@/lib/attachments'
 import { formatCurrency, formatDate, formatDateTime } from '@/lib/format'
 import { getInitials, ROLE_BADGE_CLASSES } from '@/lib/role'
+import { isStoragePath } from '@/lib/storage-path'
 import {
   EXPENSE_STATUS_BADGES,
   EXPENSE_STATUS_LABELS,
@@ -146,6 +150,10 @@ function ProgressTimeline({
   logs: ProjectLog[]
   onOpenPhoto: (log: ProjectLog) => void
 }) {
+  const signedUrls = useSignedAttachmentUrls(logs.map((log) => log.photoUrl))
+  const photoSrc = (path: string | null) =>
+    isStoragePath(path) ? signedUrls[path] : undefined
+
   if (logs.length === 0) {
     return (
       <div className="rounded-xl border border-dashed border-slate-200 p-8 text-center">
@@ -197,7 +205,7 @@ function ProgressTimeline({
               </p>
             </div>
 
-            {log.photoUrl ? (
+            {photoSrc(log.photoUrl) ? (
               <button
                 type="button"
                 onClick={() => onOpenPhoto(log)}
@@ -205,7 +213,7 @@ function ProgressTimeline({
                 aria-label={`Lihat foto progres ${log.progressPercent}%`}
               >
                 <img
-                  src={log.photoUrl}
+                  src={photoSrc(log.photoUrl)}
                   alt={`Dokumentasi progres ${log.progressPercent}%`}
                   className="h-24 w-36 object-cover transition-transform group-hover:scale-105"
                 />
@@ -228,6 +236,12 @@ function ExpensesPanel({
   project: ProjectDetail
   onOpenReceipt: (expenseId: string) => void
 }) {
+  const signedUrls = useSignedAttachmentUrls(
+    project.expenses.map((expense) => expense.receiptUrl),
+  )
+  const receiptSrc = (path: string | null) =>
+    isStoragePath(path) ? signedUrls[path] : undefined
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -298,7 +312,7 @@ function ExpensesPanel({
                     {formatCurrency(expense.amount)}
                   </td>
                   <td className="px-3 py-2.5">
-                    {expense.receiptUrl ? (
+                    {receiptSrc(expense.receiptUrl) ? (
                       <button
                         type="button"
                         onClick={() => onOpenReceipt(expense.id)}
@@ -306,7 +320,7 @@ function ExpensesPanel({
                         className="overflow-hidden rounded border border-slate-200"
                       >
                         <img
-                          src={expense.receiptUrl}
+                          src={receiptSrc(expense.receiptUrl)}
                           alt={`Struk ${expense.description}`}
                           className="size-10 object-cover"
                         />
@@ -464,6 +478,9 @@ function DocumentsPanel({
   onPrintContract: () => void
   onPrintSpk: () => void
 }) {
+  const signedDocPath = contract?.signedDocUrl
+  const signedDocUrl = isStoragePath(signedDocPath) ? signedDocPath : null
+
   return (
     <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
       <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3">
@@ -496,15 +513,22 @@ function DocumentsPanel({
             <Printer className="size-3.5" />
             Cetak PDF
           </Button>
-          {contract?.signedDocUrl ? (
-            <a
-              href={contract.signedDocUrl}
-              target="_blank"
-              rel="noreferrer"
+          {signedDocUrl ? (
+            <button
+              type="button"
+              onClick={() => {
+                openAttachment(signedDocUrl).catch((error) =>
+                  toast.error(
+                    error instanceof Error
+                      ? error.message
+                      : 'Gagal membuka dokumen',
+                  ),
+                )
+              }}
               className="inline-flex items-center justify-center gap-1 text-[10px] font-semibold text-indigo-600 hover:underline"
             >
               Dokumen TTD <ExternalLink className="size-3" />
-            </a>
+            </button>
           ) : null}
         </div>
       </div>

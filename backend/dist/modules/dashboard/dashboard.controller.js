@@ -48,4 +48,3 @@ DashboardController = __decorate([
     __metadata("design:paramtypes", [DashboardService])
 ], DashboardController);
 export { DashboardController };
-//# sourceMappingURL=dashboard.controller.js.map

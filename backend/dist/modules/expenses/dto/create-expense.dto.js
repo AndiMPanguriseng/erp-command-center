@@ -8,7 +8,8 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 import { Type } from 'class-transformer';
-import { IsDateString, IsNotEmpty, IsNumber, IsOptional, IsPositive, IsString, IsUUID, } from 'class-validator';
+import { IsDateString, IsNotEmpty, IsNumber, IsOptional, IsPositive, IsString, IsUUID, Max, MaxLength, } from 'class-validator';
+import { IsStoragePath, MONEY_MAX } from '../../../common/index.js';
 export class CreateExpenseDto {
     projectId;
     category;
@@ -24,22 +25,25 @@ __decorate([
 __decorate([
     IsString(),
     IsNotEmpty({ message: 'Kategori biaya wajib diisi' }),
+    MaxLength(100, { message: 'Kategori biaya maksimal 100 karakter' }),
     __metadata("design:type", String)
 ], CreateExpenseDto.prototype, "category", void 0);
 __decorate([
     IsString(),
     IsNotEmpty({ message: 'Deskripsi biaya wajib diisi' }),
+    MaxLength(1000, { message: 'Deskripsi biaya maksimal 1000 karakter' }),
     __metadata("design:type", String)
 ], CreateExpenseDto.prototype, "description", void 0);
 __decorate([
     Type(() => Number),
     IsNumber({ maxDecimalPlaces: 2 }, { message: 'Nominal biaya harus berupa angka yang valid' }),
     IsPositive({ message: 'Nominal biaya harus lebih dari 0' }),
+    Max(MONEY_MAX, { message: 'Nominal biaya melebihi batas yang diizinkan' }),
     __metadata("design:type", Number)
 ], CreateExpenseDto.prototype, "amount", void 0);
 __decorate([
     IsOptional(),
-    IsString(),
+    IsStoragePath(),
     __metadata("design:type", String)
 ], CreateExpenseDto.prototype, "receiptUrl", void 0);
 __decorate([
@@ -47,4 +51,3 @@ __decorate([
     IsDateString({}, { message: 'Format tanggal biaya tidak valid' }),
     __metadata("design:type", String)
 ], CreateExpenseDto.prototype, "expenseDate", void 0);
-//# sourceMappingURL=create-expense.dto.js.map

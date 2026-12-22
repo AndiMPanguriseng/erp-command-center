@@ -8,7 +8,8 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 import { Type } from 'class-transformer';
-import { IsDateString, IsNotEmpty, IsNumber, IsOptional, IsPositive, IsString, IsUUID, } from 'class-validator';
+import { IsDateString, IsNotEmpty, IsNumber, IsOptional, IsPositive, IsString, IsUUID, Max, MaxLength, } from 'class-validator';
+import { IsStoragePath, MONEY_MAX } from '../../../common/index.js';
 export class CreatePaymentDto {
     invoiceId;
     amountPaid;
@@ -25,6 +26,9 @@ __decorate([
     Type(() => Number),
     IsNumber({ maxDecimalPlaces: 2 }, { message: 'Nominal pembayaran harus berupa angka yang valid' }),
     IsPositive({ message: 'Nominal pembayaran harus lebih dari 0' }),
+    Max(MONEY_MAX, {
+        message: 'Nominal pembayaran melebihi batas yang diizinkan',
+    }),
     __metadata("design:type", Number)
 ], CreatePaymentDto.prototype, "amountPaid", void 0);
 __decorate([
@@ -35,11 +39,11 @@ __decorate([
 __decorate([
     IsString(),
     IsNotEmpty({ message: 'Metode pembayaran wajib diisi' }),
+    MaxLength(100, { message: 'Metode pembayaran maksimal 100 karakter' }),
     __metadata("design:type", String)
 ], CreatePaymentDto.prototype, "method", void 0);
 __decorate([
     IsOptional(),
-    IsString(),
+    IsStoragePath(),
     __metadata("design:type", String)
 ], CreatePaymentDto.prototype, "proofUrl", void 0);
-//# sourceMappingURL=create-payment.dto.js.map

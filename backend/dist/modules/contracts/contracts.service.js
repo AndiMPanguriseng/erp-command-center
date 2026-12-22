@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 import { BadRequestException, ConflictException, Injectable, NotFoundException, } from '@nestjs/common';
 import { decimalToNumber, toPrismaDecimal, } from '../../common/index.js';
-import { ContractStatus, QuotationStatus } from '../../generated/prisma/enums.js';
+import { ContractStatus, QuotationStatus, Role, } from '../../generated/prisma/enums.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 const CONTRACT_INCLUDE = {
     quotation: {
@@ -55,13 +55,15 @@ let ContractsService = class ContractsService {
     constructor(prisma) {
         this.prisma = prisma;
     }
-    async createFromQuotation(quotationId, dto) {
+    async createFromQuotation(quotationId, dto, currentUser) {
         return this.prisma.$transaction(async (tx) => {
             const quotation = await tx.quotation.findUnique({
                 where: { id: quotationId },
                 include: { contract: { select: { id: true } } },
             });
-            if (!quotation) {
+            if (!quotation ||
+                (currentUser.role === Role.SALES &&
+                    quotation.salesId !== currentUser.id)) {
                 throw new NotFoundException('Penawaran tidak ditemukan');
             }
             if (quotation.status === QuotationStatus.LOST) {
@@ -95,11 +97,17 @@ let ContractsService = class ContractsService {
             return this.serializeContract(contract);
         });
     }
-    async findAll(query) {
+    async findAll(query, currentUser) {
         const contracts = await this.prisma.contract.findMany({
-            where: query.status ? { status: query.status } : {},
+            where: {
+                ...(query.status ? { status: query.status } : {}),
+                ...(currentUser.role === Role.SALES
+                    ? { quotation: { salesId: currentUser.id } }
+                    : {}),
+            },
             include: CONTRACT_INCLUDE,
             orderBy: { createdAt: 'desc' },
+            take: 200,
         });
         return contracts.map((contract) => this.serializeContract(contract));
     }
@@ -115,14 +123,20 @@ let ContractsService = class ContractsService {
             if (existing.status !== ContractStatus.PENDING_APPROVAL) {
                 throw new BadRequestException('Hanya kontrak berstatus PENDING_APPROVAL yang dapat disetujui');
             }
-            const updated = await tx.contract.update({
-                where: { id },
+            const result = await tx.contract.updateMany({
+                where: { id, status: ContractStatus.PENDING_APPROVAL },
                 data: {
                     status: ContractStatus.APPROVED,
                     approvedById: currentUser.id,
                     approvedAt: new Date(),
                     rejectionReason: null,
                 },
+            });
+            if (result.count !== 1) {
+                throw new BadRequestException('Hanya kontrak berstatus PENDING_APPROVAL yang dapat disetujui');
+            }
+            const updated = await tx.contract.findUniqueOrThrow({
+                where: { id },
                 include: CONTRACT_INCLUDE,
             });
             await tx.auditLog.create({
@@ -141,33 +155,55 @@ let ContractsService = class ContractsService {
             return this.serializeContract(updated);
         });
     }
-    async reject(id, dto) {
-        const existing = await this.prisma.contract.findUnique({
-            where: { id },
-            select: { id: true, status: true },
+    async reject(id, dto, currentUser) {
+        return this.prisma.$transaction(async (tx) => {
+            const existing = await tx.contract.findUnique({
+                where: { id },
+                select: { id: true, status: true, contractNumber: true },
+            });
+            if (!existing) {
+                throw new NotFoundException('Kontrak tidak ditemukan');
+            }
+            const rejectionReason = dto.rejectionReason.trim();
+            const result = await tx.contract.updateMany({
+                where: { id, status: ContractStatus.PENDING_APPROVAL },
+                data: {
+                    status: ContractStatus.REJECTED,
+                    rejectionReason,
+                },
+            });
+            if (result.count !== 1) {
+                throw new BadRequestException('Hanya kontrak berstatus PENDING_APPROVAL yang dapat ditolak');
+            }
+            const updated = await tx.contract.findUniqueOrThrow({
+                where: { id },
+                include: CONTRACT_INCLUDE,
+            });
+            await tx.auditLog.create({
+                data: {
+                    userId: currentUser.id,
+                    entityName: 'Contract',
+                    entityId: updated.id,
+                    action: 'REJECT_CONTRACT',
+                    oldValue: { status: existing.status },
+                    newValue: {
+                        status: ContractStatus.REJECTED,
+                        contractNumber: updated.contractNumber,
+                        rejectionReason,
+                    },
+                },
+            });
+            return this.serializeContract(updated);
         });
-        if (!existing) {
-            throw new NotFoundException('Kontrak tidak ditemukan');
-        }
-        if (existing.status !== ContractStatus.PENDING_APPROVAL) {
-            throw new BadRequestException('Hanya kontrak berstatus PENDING_APPROVAL yang dapat ditolak');
-        }
-        const updated = await this.prisma.contract.update({
-            where: { id },
-            data: {
-                status: ContractStatus.REJECTED,
-                rejectionReason: dto.rejectionReason.trim(),
-            },
-            include: CONTRACT_INCLUDE,
-        });
-        return this.serializeContract(updated);
     }
-    async uploadSigned(id, dto) {
+    async uploadSigned(id, dto, currentUser) {
         const existing = await this.prisma.contract.findUnique({
             where: { id },
-            select: { id: true, status: true },
+            select: { id: true, status: true, quotation: { select: { salesId: true } } },
         });
-        if (!existing) {
+        if (!existing ||
+            (currentUser.role === Role.SALES &&
+                existing.quotation.salesId !== currentUser.id)) {
             throw new NotFoundException('Kontrak tidak ditemukan');
         }
         if (existing.status !== ContractStatus.APPROVED) {
@@ -230,4 +266,3 @@ ContractsService = __decorate([
     __metadata("design:paramtypes", [PrismaService])
 ], ContractsService);
 export { ContractsService };
-//# sourceMappingURL=contracts.service.js.map

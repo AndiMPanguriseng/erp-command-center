@@ -11,7 +11,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
 import { Body, Controller, Get, HttpCode, HttpStatus, Post, UseGuards, } from '@nestjs/common';
-import { CurrentUser, JwtAuthGuard, } from '../../common/index.js';
+import { AuthenticatedOnly, CurrentUser, JwtAuthGuard, Public, } from '../../common/index.js';
 import { AuthService } from './auth.service.js';
 import { LoginDto } from './dto/login.dto.js';
 let AuthController = class AuthController {
@@ -28,6 +28,7 @@ let AuthController = class AuthController {
 };
 __decorate([
     Post('login'),
+    Public(),
     HttpCode(HttpStatus.OK),
     __param(0, Body()),
     __metadata("design:type", Function),
@@ -36,6 +37,7 @@ __decorate([
 ], AuthController.prototype, "login", null);
 __decorate([
     Get('me'),
+    AuthenticatedOnly(),
     UseGuards(JwtAuthGuard),
     __param(0, CurrentUser()),
     __metadata("design:type", Function),
@@ -47,4 +49,3 @@ AuthController = __decorate([
     __metadata("design:paramtypes", [AuthService])
 ], AuthController);
 export { AuthController };
-//# sourceMappingURL=auth.controller.js.map

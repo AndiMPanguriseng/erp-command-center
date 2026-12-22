@@ -1,9 +1,9 @@
-import { IsUrl } from 'class-validator';
+import { IsStoragePath } from '../../../common/index.js';
 
 export class UploadSignedContractDto {
-  @IsUrl(
-    { require_protocol: true, require_tld: false },
-    { message: 'URL dokumen bertanda tangan tidak valid' },
-  )
+  @IsStoragePath({
+    message:
+      'Dokumen bertanda tangan harus berupa path objek storage yang valid',
+  })
   signedDocUrl: string;
 }

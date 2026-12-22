@@ -8,7 +8,7 @@ import type { GetProjectsQueryDto } from './dto/get-projects-query.dto.js';
 export declare class ProjectsService {
     private readonly prisma;
     constructor(prisma: PrismaService);
-    create(dto: CreateProjectDto): Promise<{
+    create(dto: CreateProjectDto, currentUser: AuthenticatedUser): Promise<{
         client: {
             id: string;
             email: string | null;
@@ -74,7 +74,99 @@ export declare class ProjectsService {
         contractValue: number;
         estimatedCost: number;
     }>;
-    findAll(query: GetProjectsQueryDto, currentUser: AuthenticatedUser): Promise<({
+    findAll(query: GetProjectsQueryDto, currentUser: AuthenticatedUser): Promise<{
+        id: string;
+        projectCode: string;
+        clientId: string;
+        contractId: string | null;
+        fieldLeadId: string | null;
+        title: string;
+        progressPercent: number;
+        status: ProjectStatus;
+        locationAddress: string | null;
+        province: string | null;
+        city: string | null;
+        latitude: number | null;
+        longitude: number | null;
+        startDate: Date | null;
+        deadline: Date | null;
+        createdAt: Date;
+        updatedAt: Date;
+        client: unknown;
+        fieldLead: unknown;
+    }[]>;
+    findOne(id: string, currentUser: AuthenticatedUser): Promise<{
+        contract: {
+            id: string;
+            contractNumber: string;
+            status: ContractStatus;
+        } | null;
+        logs: ({
+            fieldStaff: {
+                id: string;
+                email: string;
+                fullName: string;
+                role: Role;
+            };
+        } & {
+            id: string;
+            createdAt: Date;
+            progressPercent: number;
+            projectId: string;
+            fieldStaffId: string;
+            notes: string;
+            photoUrl: string | null;
+        })[];
+        expenses: {
+            amount: number;
+            approvedBy: {
+                id: string;
+                email: string;
+                fullName: string;
+                role: Role;
+            } | null;
+            submittedBy: {
+                id: string;
+                email: string;
+                fullName: string;
+                role: Role;
+            };
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            status: ExpenseStatus;
+            rejectionReason: string | null;
+            approvedById: string | null;
+            projectId: string;
+            submittedById: string;
+            category: string;
+            description: string;
+            receiptUrl: string | null;
+            expenseDate: Date;
+        }[];
+        id: string;
+        projectCode: string;
+        clientId: string;
+        contractId: string | null;
+        fieldLeadId: string | null;
+        title: string;
+        progressPercent: number;
+        status: ProjectStatus;
+        locationAddress: string | null;
+        province: string | null;
+        city: string | null;
+        latitude: number | null;
+        longitude: number | null;
+        startDate: Date | null;
+        deadline: Date | null;
+        createdAt: Date;
+        updatedAt: Date;
+        client: unknown;
+        fieldLead: unknown;
+    } | {
+        estimatedCost: undefined;
+        expenses: undefined;
+        invoices: undefined;
         client: {
             id: string;
             email: string | null;
@@ -97,14 +189,31 @@ export declare class ProjectsService {
             status: ContractStatus;
             signedDocUrl: string | null;
             contractNumber: string;
-        } | null;
+        } & {
+            totalValue: number;
+        };
         fieldLead: {
             id: string;
             email: string;
             fullName: string;
             role: Role;
         } | null;
-    } & {
+        logs: ({
+            fieldStaff: {
+                id: string;
+                email: string;
+                fullName: string;
+                role: Role;
+            };
+        } & {
+            id: string;
+            createdAt: Date;
+            progressPercent: number;
+            projectId: string;
+            fieldStaffId: string;
+            notes: string;
+            photoUrl: string | null;
+        })[];
         id: string;
         createdAt: Date;
         updatedAt: Date;
@@ -116,31 +225,14 @@ export declare class ProjectsService {
         projectCode: string;
         contractId: string | null;
         fieldLeadId: string | null;
-        contractValue: import("@prisma/client-runtime-utils").Decimal;
-        estimatedCost: import("@prisma/client-runtime-utils").Decimal;
+        contractValue: import("@prisma/client-runtime-utils").Decimal & number;
         progressPercent: number;
         locationAddress: string | null;
         latitude: number | null;
         longitude: number | null;
         startDate: Date | null;
         deadline: Date | null;
-    } & {
-        invoices?: {
-            payments?: {
-                amountPaid: DecimalLike;
-            }[];
-            amount: number;
-        }[] | undefined;
-        expenses?: {
-            amount: number;
-        }[] | undefined;
-        contract?: {
-            totalValue: number;
-        } | undefined;
-        contractValue: number;
-        estimatedCost: number;
-    })[]>;
-    findOne(id: string, currentUser: AuthenticatedUser): Promise<{
+    } | {
         realProfit: number;
         totalApprovedExpenses: number;
         totalInvoiced: number;
@@ -431,5 +523,6 @@ export declare class ProjectsService {
         photoUrl: string | null;
     }>;
     private serializeProject;
+    private serializeFieldStaffProject;
     private generateProjectCode;
 }

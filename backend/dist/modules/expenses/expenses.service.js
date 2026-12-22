@@ -87,6 +87,7 @@ let ExpensesService = class ExpensesService {
             where,
             include: EXPENSE_INCLUDE,
             orderBy: { createdAt: 'desc' },
+            take: 200,
         });
         return expenses.map((expense) => this.serializeExpense(expense));
     }
@@ -102,13 +103,19 @@ let ExpensesService = class ExpensesService {
             if (existing.status !== ExpenseStatus.PENDING) {
                 throw new BadRequestException('Hanya klaim biaya berstatus PENDING yang dapat disetujui');
             }
-            const updated = await tx.expense.update({
-                where: { id },
+            const result = await tx.expense.updateMany({
+                where: { id, status: ExpenseStatus.PENDING },
                 data: {
                     status: ExpenseStatus.APPROVED,
                     approvedById: currentUser.id,
                     rejectionReason: null,
                 },
+            });
+            if (result.count !== 1) {
+                throw new BadRequestException('Hanya klaim biaya berstatus PENDING yang dapat disetujui');
+            }
+            const updated = await tx.expense.findUniqueOrThrow({
+                where: { id },
                 include: EXPENSE_INCLUDE,
             });
             await tx.auditLog.create({
@@ -141,13 +148,19 @@ let ExpensesService = class ExpensesService {
                 throw new BadRequestException('Hanya klaim biaya berstatus PENDING yang dapat ditolak');
             }
             const rejectionReason = dto.rejectionReason.trim();
-            const updated = await tx.expense.update({
-                where: { id },
+            const result = await tx.expense.updateMany({
+                where: { id, status: ExpenseStatus.PENDING },
                 data: {
                     status: ExpenseStatus.REJECTED,
                     approvedById: currentUser.id,
                     rejectionReason,
                 },
+            });
+            if (result.count !== 1) {
+                throw new BadRequestException('Hanya klaim biaya berstatus PENDING yang dapat ditolak');
+            }
+            const updated = await tx.expense.findUniqueOrThrow({
+                where: { id },
                 include: EXPENSE_INCLUDE,
             });
             await tx.auditLog.create({
@@ -179,4 +192,3 @@ ExpensesService = __decorate([
     __metadata("design:paramtypes", [PrismaService])
 ], ExpensesService);
 export { ExpensesService };
-//# sourceMappingURL=expenses.service.js.map

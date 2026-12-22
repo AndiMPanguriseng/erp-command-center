@@ -5,3 +5,11 @@ AGENTS.md
 PROGRESS.md
 /docs/stitch-refs/
 security-skills.zip
+
+# Secrets: never commit real environment files or keys
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.sql.dump

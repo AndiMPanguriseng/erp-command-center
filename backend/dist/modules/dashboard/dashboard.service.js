@@ -222,4 +222,3 @@ DashboardService = __decorate([
     __metadata("design:paramtypes", [PrismaService])
 ], DashboardService);
 export { DashboardService };
-//# sourceMappingURL=dashboard.service.js.map

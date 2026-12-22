@@ -9,6 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 import { Controller, Get } from '@nestjs/common';
 import { AppService } from './app.service.js';
+import { AuthenticatedOnly } from './common/index.js';
 let AppController = class AppController {
     appService;
     constructor(appService) {
@@ -20,6 +21,7 @@ let AppController = class AppController {
 };
 __decorate([
     Get(),
+    AuthenticatedOnly(),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", String)
@@ -29,4 +31,3 @@ AppController = __decorate([
     __metadata("design:paramtypes", [AppService])
 ], AppController);
 export { AppController };
-//# sourceMappingURL=app.controller.js.map

@@ -7,13 +7,13 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-import { IsNotEmpty, IsString } from 'class-validator';
+import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
 export class RejectContractDto {
     rejectionReason;
 }
 __decorate([
     IsString(),
     IsNotEmpty({ message: 'Alasan penolakan wajib diisi' }),
+    MaxLength(1000, { message: 'Alasan penolakan maksimal 1000 karakter' }),
     __metadata("design:type", String)
 ], RejectContractDto.prototype, "rejectionReason", void 0);
-//# sourceMappingURL=reject-contract.dto.js.map

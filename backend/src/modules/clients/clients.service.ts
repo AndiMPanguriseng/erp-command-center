@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -20,9 +21,15 @@ const SALES_SELECT = {
 export class ClientsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findAll(query: GetClientsQueryDto) {
+  async findAll(query: GetClientsQueryDto, currentUser: AuthenticatedUser) {
     return this.prisma.client.findMany({
-      where: query.type ? { type: query.type } : {},
+      where: {
+        ...(query.type ? { type: query.type } : {}),
+        // IDOR guard: SALES only lists own clients.
+        ...(currentUser.role === Role.SALES
+          ? { assignedSalesId: currentUser.id }
+          : {}),
+      },
       include: {
         assignedSales: { select: SALES_SELECT },
         _count: {
@@ -34,10 +41,19 @@ export class ClientsService {
         },
       },
       orderBy: { createdAt: 'desc' },
+      take: 200,
     });
   }
 
   async create(dto: CreateClientDto, currentUser: AuthenticatedUser) {
+    // RETAINER clients skip Gerbang 1 (contract approval), so only OWNER may
+    // create them to keep the approval gate meaningful.
+    if (dto.type === ClientType.RETAINER && currentUser.role !== Role.OWNER) {
+      throw new ForbiddenException(
+        'Hanya Owner yang dapat menetapkan klien bertipe RETAINER',
+      );
+    }
+
     const assignedSalesId = await this.resolveAssignedSalesId(dto, currentUser);
 
     return this.prisma.client.create({

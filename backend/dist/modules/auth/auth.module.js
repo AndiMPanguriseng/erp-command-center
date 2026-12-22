@@ -8,7 +8,7 @@ import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
-import { DEFAULT_JWT_EXPIRES_IN, DEFAULT_JWT_SECRET, } from './auth.constants.js';
+import { DEFAULT_JWT_EXPIRES_IN, JWT_ALGORITHM, } from './auth.constants.js';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
 import { JwtStrategy } from './strategies/jwt.strategy.js';
@@ -21,8 +21,9 @@ AuthModule = __decorate([
             JwtModule.registerAsync({
                 inject: [ConfigService],
                 useFactory: (configService) => ({
-                    secret: configService.get('JWT_SECRET') ?? DEFAULT_JWT_SECRET,
+                    secret: configService.getOrThrow('JWT_SECRET'),
                     signOptions: {
+                        algorithm: JWT_ALGORITHM,
                         expiresIn: (configService.get('JWT_EXPIRES_IN') ??
                             DEFAULT_JWT_EXPIRES_IN),
                     },
@@ -35,4 +36,3 @@ AuthModule = __decorate([
     })
 ], AuthModule);
 export { AuthModule };
-//# sourceMappingURL=auth.module.js.map

@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   Param,
+  ParseUUIDPipe,
   Patch,
   Post,
   Query,
@@ -30,22 +31,26 @@ export class ContractsController {
   @Post('from-quotation/:quotationId')
   @Roles(Role.SALES)
   createFromQuotation(
-    @Param('quotationId') quotationId: string,
+    @Param('quotationId', ParseUUIDPipe) quotationId: string,
     @Body() dto: CreateContractFromQuotationDto,
+    @CurrentUser() user: AuthenticatedUser,
   ) {
-    return this.contractsService.createFromQuotation(quotationId, dto);
+    return this.contractsService.createFromQuotation(quotationId, dto, user);
   }
 
   @Get()
   @Roles(Role.OWNER, Role.SALES)
-  findAll(@Query() query: GetContractsQueryDto) {
-    return this.contractsService.findAll(query);
+  findAll(
+    @Query() query: GetContractsQueryDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.contractsService.findAll(query, user);
   }
 
   @Patch(':id/approve')
   @Roles(Role.OWNER)
   approve(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() user: AuthenticatedUser,
   ) {
     return this.contractsService.approve(id, user);
@@ -53,16 +58,21 @@ export class ContractsController {
 
   @Patch(':id/reject')
   @Roles(Role.OWNER)
-  reject(@Param('id') id: string, @Body() dto: RejectContractDto) {
-    return this.contractsService.reject(id, dto);
+  reject(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: RejectContractDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.contractsService.reject(id, dto, user);
   }
 
   @Patch(':id/upload-signed')
   @Roles(Role.SALES)
   uploadSigned(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UploadSignedContractDto,
+    @CurrentUser() user: AuthenticatedUser,
   ) {
-    return this.contractsService.uploadSigned(id, dto);
+    return this.contractsService.uploadSigned(id, dto, user);
   }
 }

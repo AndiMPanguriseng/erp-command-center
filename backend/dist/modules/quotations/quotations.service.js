@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 import { BadRequestException, Injectable, NotFoundException, } from '@nestjs/common';
 import { decimalToNumber, toPrismaDecimal, } from '../../common/index.js';
-import { QuotationStatus } from '../../generated/prisma/enums.js';
+import { QuotationStatus, Role } from '../../generated/prisma/enums.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 const QUOTATION_INCLUDE = {
     client: {
@@ -43,23 +43,29 @@ let QuotationsService = class QuotationsService {
     constructor(prisma) {
         this.prisma = prisma;
     }
-    async findAll(query) {
+    async findAll(query, currentUser) {
         const quotations = await this.prisma.quotation.findMany({
             where: {
                 ...(query.status ? { status: query.status } : {}),
                 ...(query.clientId ? { clientId: query.clientId } : {}),
+                ...(currentUser.role === Role.SALES
+                    ? { salesId: currentUser.id }
+                    : {}),
             },
             include: QUOTATION_INCLUDE,
             orderBy: { createdAt: 'desc' },
+            take: 200,
         });
         return quotations.map((quotation) => this.serializeQuotation(quotation));
     }
     async create(dto, currentUser) {
         const client = await this.prisma.client.findUnique({
             where: { id: dto.clientId },
-            select: { id: true },
+            select: { id: true, assignedSalesId: true },
         });
-        if (!client) {
+        if (!client ||
+            (currentUser.role === Role.SALES &&
+                client.assignedSalesId !== currentUser.id)) {
             throw new NotFoundException('Klien tidak ditemukan');
         }
         const quotationCode = await this.generateQuotationCode();
@@ -78,12 +84,13 @@ let QuotationsService = class QuotationsService {
         });
         return this.serializeQuotation(created);
     }
-    async updateStatus(id, dto) {
+    async updateStatus(id, dto, currentUser) {
         const existing = await this.prisma.quotation.findUnique({
             where: { id },
-            select: { id: true, status: true },
+            select: { id: true, status: true, salesId: true },
         });
-        if (!existing) {
+        if (!existing ||
+            (currentUser.role === Role.SALES && existing.salesId !== currentUser.id)) {
             throw new NotFoundException('Penawaran tidak ditemukan');
         }
         if (existing.status === QuotationStatus.WON) {
@@ -125,4 +132,3 @@ QuotationsService = __decorate([
     __metadata("design:paramtypes", [PrismaService])
 ], QuotationsService);
 export { QuotationsService };
-//# sourceMappingURL=quotations.service.js.map

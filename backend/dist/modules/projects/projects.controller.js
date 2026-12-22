@@ -10,7 +10,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards, } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards, } from '@nestjs/common';
 import { CurrentUser, JwtAuthGuard, Roles, RolesGuard, } from '../../common/index.js';
 import { Role } from '../../generated/prisma/enums.js';
 import { ApproveSpkDto } from './dto/approve-spk.dto.js';
@@ -23,8 +23,8 @@ let ProjectsController = class ProjectsController {
     constructor(projectsService) {
         this.projectsService = projectsService;
     }
-    create(dto) {
-        return this.projectsService.create(dto);
+    create(dto, user) {
+        return this.projectsService.create(dto, user);
     }
     findAll(query, user) {
         return this.projectsService.findAll(query, user);
@@ -43,8 +43,9 @@ __decorate([
     Post(),
     Roles(Role.OWNER, Role.SALES),
     __param(0, Body()),
+    __param(1, CurrentUser()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [CreateProjectDto]),
+    __metadata("design:paramtypes", [CreateProjectDto, Object]),
     __metadata("design:returntype", void 0)
 ], ProjectsController.prototype, "create", null);
 __decorate([
@@ -59,7 +60,7 @@ __decorate([
 __decorate([
     Get(':id'),
     Roles(Role.OWNER, Role.SALES, Role.FIELD_STAFF, Role.FINANCE),
-    __param(0, Param('id')),
+    __param(0, Param('id', ParseUUIDPipe)),
     __param(1, CurrentUser()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, Object]),
@@ -68,7 +69,7 @@ __decorate([
 __decorate([
     Patch(':id/approve-spk'),
     Roles(Role.OWNER),
-    __param(0, Param('id')),
+    __param(0, Param('id', ParseUUIDPipe)),
     __param(1, Body()),
     __param(2, CurrentUser()),
     __metadata("design:type", Function),
@@ -78,7 +79,7 @@ __decorate([
 __decorate([
     Post(':id/logs'),
     Roles(Role.FIELD_STAFF),
-    __param(0, Param('id')),
+    __param(0, Param('id', ParseUUIDPipe)),
     __param(1, Body()),
     __param(2, CurrentUser()),
     __metadata("design:type", Function),
@@ -91,4 +92,3 @@ ProjectsController = __decorate([
     __metadata("design:paramtypes", [ProjectsService])
 ], ProjectsController);
 export { ProjectsController };
-//# sourceMappingURL=projects.controller.js.map

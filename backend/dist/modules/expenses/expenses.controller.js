@@ -10,7 +10,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards, } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards, } from '@nestjs/common';
 import { CurrentUser, JwtAuthGuard, Roles, RolesGuard, } from '../../common/index.js';
 import { Role } from '../../generated/prisma/enums.js';
 import { CreateExpenseDto } from './dto/create-expense.dto.js';
@@ -56,7 +56,7 @@ __decorate([
 __decorate([
     Patch(':id/approve'),
     Roles(Role.FINANCE, Role.OWNER),
-    __param(0, Param('id')),
+    __param(0, Param('id', ParseUUIDPipe)),
     __param(1, CurrentUser()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, Object]),
@@ -65,7 +65,7 @@ __decorate([
 __decorate([
     Patch(':id/reject'),
     Roles(Role.FINANCE, Role.OWNER),
-    __param(0, Param('id')),
+    __param(0, Param('id', ParseUUIDPipe)),
     __param(1, Body()),
     __param(2, CurrentUser()),
     __metadata("design:type", Function),
@@ -78,4 +78,3 @@ ExpensesController = __decorate([
     __metadata("design:paramtypes", [ExpensesService])
 ], ExpensesController);
 export { ExpensesController };
-//# sourceMappingURL=expenses.controller.js.map

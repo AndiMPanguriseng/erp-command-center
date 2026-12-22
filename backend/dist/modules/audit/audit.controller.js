@@ -33,4 +33,3 @@ AuditController = __decorate([
     __metadata("design:paramtypes", [AuditService])
 ], AuditController);
 export { AuditController };
-//# sourceMappingURL=audit.controller.js.map

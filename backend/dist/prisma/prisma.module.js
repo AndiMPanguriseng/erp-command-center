@@ -16,4 +16,3 @@ PrismaModule = __decorate([
     })
 ], PrismaModule);
 export { PrismaModule };
-//# sourceMappingURL=prisma.module.js.map

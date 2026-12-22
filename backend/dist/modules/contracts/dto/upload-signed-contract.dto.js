@@ -7,12 +7,13 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-import { IsUrl } from 'class-validator';
+import { IsStoragePath } from '../../../common/index.js';
 export class UploadSignedContractDto {
     signedDocUrl;
 }
 __decorate([
-    IsUrl({ require_protocol: true, require_tld: false }, { message: 'URL dokumen bertanda tangan tidak valid' }),
+    IsStoragePath({
+        message: 'Dokumen bertanda tangan harus berupa path objek storage yang valid',
+    }),
     __metadata("design:type", String)
 ], UploadSignedContractDto.prototype, "signedDocUrl", void 0);
-//# sourceMappingURL=upload-signed-contract.dto.js.map

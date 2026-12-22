@@ -9,6 +9,8 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 import { ForbiddenException, Injectable, } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import { ALLOW_AUTHENTICATED_KEY } from '../decorators/authenticated-only.decorator.js';
+import { IS_PUBLIC_KEY } from '../decorators/public.decorator.js';
 import { ROLES_KEY } from '../decorators/roles.decorator.js';
 let RolesGuard = class RolesGuard {
     reflector;
@@ -16,17 +18,29 @@ let RolesGuard = class RolesGuard {
         this.reflector = reflector;
     }
     canActivate(context) {
-        const requiredRoles = this.reflector.getAllAndOverride(ROLES_KEY, [
-            context.getHandler(),
-            context.getClass(),
-        ]);
-        if (!requiredRoles || requiredRoles.length === 0) {
+        const targets = [context.getHandler(), context.getClass()];
+        const isPublic = this.reflector.getAllAndOverride(IS_PUBLIC_KEY, targets);
+        if (isPublic) {
             return true;
         }
         const request = context
             .switchToHttp()
             .getRequest();
         const user = request.user;
+        const allowAuthenticated = this.reflector.getAllAndOverride(ALLOW_AUTHENTICATED_KEY, targets);
+        if (allowAuthenticated) {
+            if (!user) {
+                throw new ForbiddenException('Anda tidak memiliki izin untuk mengakses resource ini');
+            }
+            return true;
+        }
+        const requiredRoles = this.reflector.getAllAndOverride(ROLES_KEY, [
+            context.getHandler(),
+            context.getClass(),
+        ]);
+        if (!requiredRoles || requiredRoles.length === 0) {
+            throw new ForbiddenException('Anda tidak memiliki izin untuk mengakses resource ini');
+        }
         if (!user || !requiredRoles.includes(user.role)) {
             throw new ForbiddenException('Anda tidak memiliki izin untuk mengakses resource ini');
         }
@@ -38,4 +52,3 @@ RolesGuard = __decorate([
     __metadata("design:paramtypes", [Reflector])
 ], RolesGuard);
 export { RolesGuard };
-//# sourceMappingURL=roles.guard.js.map

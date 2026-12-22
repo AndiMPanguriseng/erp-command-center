@@ -8,8 +8,10 @@ import {
   IsString,
   IsUUID,
   Max,
+  MaxLength,
   Min,
 } from 'class-validator';
+import { MONEY_MAX } from '../../../common/index.js';
 
 export class CreateProjectDto {
   @IsOptional()
@@ -22,6 +24,7 @@ export class CreateProjectDto {
 
   @IsString()
   @IsNotEmpty({ message: 'Judul proyek wajib diisi' })
+  @MaxLength(200, { message: 'Judul proyek maksimal 200 karakter' })
   title: string;
 
   @IsOptional()
@@ -31,6 +34,7 @@ export class CreateProjectDto {
     { message: 'Nilai kontrak harus berupa angka yang valid' },
   )
   @IsPositive({ message: 'Nilai kontrak harus lebih dari 0' })
+  @Max(MONEY_MAX, { message: 'Nilai kontrak melebihi batas yang diizinkan' })
   contractValue?: number;
 
   @IsOptional()
@@ -40,18 +44,22 @@ export class CreateProjectDto {
     { message: 'Estimasi biaya harus berupa angka yang valid' },
   )
   @Min(0, { message: 'Estimasi biaya tidak boleh negatif' })
+  @Max(MONEY_MAX, { message: 'Estimasi biaya melebihi batas yang diizinkan' })
   estimatedCost?: number;
 
   @IsOptional()
   @IsString()
+  @MaxLength(500, { message: 'Alamat lokasi maksimal 500 karakter' })
   locationAddress?: string;
 
   @IsOptional()
   @IsString()
+  @MaxLength(100, { message: 'Provinsi maksimal 100 karakter' })
   province?: string;
 
   @IsOptional()
   @IsString()
+  @MaxLength(100, { message: 'Kota maksimal 100 karakter' })
   city?: string;
 
   @IsOptional()

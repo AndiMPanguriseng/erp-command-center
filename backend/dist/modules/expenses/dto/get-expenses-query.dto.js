@@ -23,4 +23,3 @@ __decorate([
     IsUUID('all', { message: 'ID proyek tidak valid' }),
     __metadata("design:type", String)
 ], GetExpensesQueryDto.prototype, "projectId", void 0);
-//# sourceMappingURL=get-expenses-query.dto.js.map

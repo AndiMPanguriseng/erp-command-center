@@ -38,4 +38,3 @@ UsersController = __decorate([
     __metadata("design:paramtypes", [UsersService])
 ], UsersController);
 export { UsersController };
-//# sourceMappingURL=users.controller.js.map

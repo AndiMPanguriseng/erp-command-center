@@ -35,4 +35,3 @@ __decorate([
     IsUUID('all', { message: 'ID sales tidak valid' }),
     __metadata("design:type", String)
 ], GetMapQueryDto.prototype, "salesId", void 0);
-//# sourceMappingURL=get-map-query.dto.js.map

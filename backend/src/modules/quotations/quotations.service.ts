@@ -9,7 +9,7 @@ import {
   type AuthenticatedUser,
   type DecimalLike,
 } from '../../common/index.js';
-import { QuotationStatus } from '../../generated/prisma/enums.js';
+import { QuotationStatus, Role } from '../../generated/prisma/enums.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { CreateQuotationDto } from './dto/create-quotation.dto.js';
 import type { GetQuotationsQueryDto } from './dto/get-quotations-query.dto.js';
@@ -47,14 +47,19 @@ const QUOTATION_INCLUDE = {
 export class QuotationsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findAll(query: GetQuotationsQueryDto) {
+  async findAll(query: GetQuotationsQueryDto, currentUser: AuthenticatedUser) {
     const quotations = await this.prisma.quotation.findMany({
       where: {
         ...(query.status ? { status: query.status } : {}),
         ...(query.clientId ? { clientId: query.clientId } : {}),
+        // IDOR guard: SALES only lists own quotations.
+        ...(currentUser.role === Role.SALES
+          ? { salesId: currentUser.id }
+          : {}),
       },
       include: QUOTATION_INCLUDE,
       orderBy: { createdAt: 'desc' },
+      take: 200,
     });
 
     return quotations.map((quotation) => this.serializeQuotation(quotation));
@@ -63,10 +68,15 @@ export class QuotationsService {
   async create(dto: CreateQuotationDto, currentUser: AuthenticatedUser) {
     const client = await this.prisma.client.findUnique({
       where: { id: dto.clientId },
-      select: { id: true },
+      select: { id: true, assignedSalesId: true },
     });
 
-    if (!client) {
+    // IDOR guard: SALES may only quote for own clients.
+    if (
+      !client ||
+      (currentUser.role === Role.SALES &&
+        client.assignedSalesId !== currentUser.id)
+    ) {
       throw new NotFoundException('Klien tidak ditemukan');
     }
 
@@ -89,13 +99,21 @@ export class QuotationsService {
     return this.serializeQuotation(created);
   }
 
-  async updateStatus(id: string, dto: UpdateQuotationStatusDto) {
+  async updateStatus(
+    id: string,
+    dto: UpdateQuotationStatusDto,
+    currentUser: AuthenticatedUser,
+  ) {
     const existing = await this.prisma.quotation.findUnique({
       where: { id },
-      select: { id: true, status: true },
+      select: { id: true, status: true, salesId: true },
     });
 
-    if (!existing) {
+    // IDOR guard: hide other sales' quotations as not found.
+    if (
+      !existing ||
+      (currentUser.role === Role.SALES && existing.salesId !== currentUser.id)
+    ) {
       throw new NotFoundException('Penawaran tidak ditemukan');
     }
 

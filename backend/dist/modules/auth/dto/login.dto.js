@@ -7,7 +7,7 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-import { IsEmail, IsNotEmpty, IsString } from 'class-validator';
+import { IsEmail, IsNotEmpty, IsString, MaxLength } from 'class-validator';
 export class LoginDto {
     email;
     password;
@@ -19,6 +19,6 @@ __decorate([
 __decorate([
     IsString(),
     IsNotEmpty({ message: 'Password wajib diisi' }),
+    MaxLength(128, { message: 'Password maksimal 128 karakter' }),
     __metadata("design:type", String)
 ], LoginDto.prototype, "password", void 0);
-//# sourceMappingURL=login.dto.js.map

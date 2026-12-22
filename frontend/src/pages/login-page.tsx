@@ -92,6 +92,9 @@ const DEMO_ACCOUNTS: {
 
 const DEMO_PASSWORD = 'password123'
 
+// Demo credentials are seeded test data; keep them out of production builds.
+const DEMO_LOGIN_ENABLED = import.meta.env.VITE_ENABLE_DEMO_LOGIN === 'true'
+
 export function LoginPage() {
   const { login, isAuthenticated, isLoading, user } = useAuth()
   const navigate = useNavigate()
@@ -134,9 +137,14 @@ export function LoginPage() {
       const authenticatedUser = await login(values.email, values.password)
       toast.success(`Selamat datang, ${authenticatedUser.fullName}`)
 
-      const from = (
+      const rawFrom = (
         location.state as { from?: { pathname?: string } } | null
       )?.from?.pathname
+      // Only follow internal paths; "//host" would leave the app.
+      const from =
+        rawFrom && rawFrom.startsWith('/') && !rawFrom.startsWith('//')
+          ? rawFrom
+          : null
 
       navigate(from ?? getRoleHomePath(authenticatedUser.role), {
         replace: true,
@@ -345,6 +353,7 @@ export function LoginPage() {
             </form>
           </section>
 
+          {DEMO_LOGIN_ENABLED ? (
           <section
             aria-label="Akun Demo"
             className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
@@ -385,6 +394,7 @@ export function LoginPage() {
               dari data seeder.
             </p>
           </section>
+          ) : null}
         </div>
       </main>
     </div>

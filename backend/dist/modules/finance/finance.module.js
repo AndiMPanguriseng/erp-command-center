@@ -18,4 +18,3 @@ FinanceModule = __decorate([
     })
 ], FinanceModule);
 export { FinanceModule };
-//# sourceMappingURL=finance.module.js.map

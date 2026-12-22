@@ -10,7 +10,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards, } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards, } from '@nestjs/common';
 import { CurrentUser, JwtAuthGuard, Roles, RolesGuard, } from '../../common/index.js';
 import { Role } from '../../generated/prisma/enums.js';
 import { ContractsService } from './contracts.service.js';
@@ -23,43 +23,45 @@ let ContractsController = class ContractsController {
     constructor(contractsService) {
         this.contractsService = contractsService;
     }
-    createFromQuotation(quotationId, dto) {
-        return this.contractsService.createFromQuotation(quotationId, dto);
+    createFromQuotation(quotationId, dto, user) {
+        return this.contractsService.createFromQuotation(quotationId, dto, user);
     }
-    findAll(query) {
-        return this.contractsService.findAll(query);
+    findAll(query, user) {
+        return this.contractsService.findAll(query, user);
     }
     approve(id, user) {
         return this.contractsService.approve(id, user);
     }
-    reject(id, dto) {
-        return this.contractsService.reject(id, dto);
+    reject(id, dto, user) {
+        return this.contractsService.reject(id, dto, user);
     }
-    uploadSigned(id, dto) {
-        return this.contractsService.uploadSigned(id, dto);
+    uploadSigned(id, dto, user) {
+        return this.contractsService.uploadSigned(id, dto, user);
     }
 };
 __decorate([
     Post('from-quotation/:quotationId'),
     Roles(Role.SALES),
-    __param(0, Param('quotationId')),
+    __param(0, Param('quotationId', ParseUUIDPipe)),
     __param(1, Body()),
+    __param(2, CurrentUser()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, CreateContractFromQuotationDto]),
+    __metadata("design:paramtypes", [String, CreateContractFromQuotationDto, Object]),
     __metadata("design:returntype", void 0)
 ], ContractsController.prototype, "createFromQuotation", null);
 __decorate([
     Get(),
     Roles(Role.OWNER, Role.SALES),
     __param(0, Query()),
+    __param(1, CurrentUser()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [GetContractsQueryDto]),
+    __metadata("design:paramtypes", [GetContractsQueryDto, Object]),
     __metadata("design:returntype", void 0)
 ], ContractsController.prototype, "findAll", null);
 __decorate([
     Patch(':id/approve'),
     Roles(Role.OWNER),
-    __param(0, Param('id')),
+    __param(0, Param('id', ParseUUIDPipe)),
     __param(1, CurrentUser()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, Object]),
@@ -68,19 +70,21 @@ __decorate([
 __decorate([
     Patch(':id/reject'),
     Roles(Role.OWNER),
-    __param(0, Param('id')),
+    __param(0, Param('id', ParseUUIDPipe)),
     __param(1, Body()),
+    __param(2, CurrentUser()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, RejectContractDto]),
+    __metadata("design:paramtypes", [String, RejectContractDto, Object]),
     __metadata("design:returntype", void 0)
 ], ContractsController.prototype, "reject", null);
 __decorate([
     Patch(':id/upload-signed'),
     Roles(Role.SALES),
-    __param(0, Param('id')),
+    __param(0, Param('id', ParseUUIDPipe)),
     __param(1, Body()),
+    __param(2, CurrentUser()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, UploadSignedContractDto]),
+    __metadata("design:paramtypes", [String, UploadSignedContractDto, Object]),
     __metadata("design:returntype", void 0)
 ], ContractsController.prototype, "uploadSigned", null);
 ContractsController = __decorate([
@@ -89,4 +93,3 @@ ContractsController = __decorate([
     __metadata("design:paramtypes", [ContractsService])
 ], ContractsController);
 export { ContractsController };
-//# sourceMappingURL=contracts.controller.js.map

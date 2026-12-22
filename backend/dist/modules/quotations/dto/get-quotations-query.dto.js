@@ -23,4 +23,3 @@ __decorate([
     IsUUID('all', { message: 'ID klien tidak valid' }),
     __metadata("design:type", String)
 ], GetQuotationsQueryDto.prototype, "clientId", void 0);
-//# sourceMappingURL=get-quotations-query.dto.js.map

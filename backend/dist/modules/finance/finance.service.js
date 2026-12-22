@@ -10,7 +10,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 import { BadRequestException, Injectable, NotFoundException, } from '@nestjs/common';
 import { decimalToNumber, toPrismaDecimal, } from '../../common/index.js';
 import { Prisma } from '../../generated/prisma/client.js';
-import { InvoiceStatus } from '../../generated/prisma/enums.js';
+import { InvoiceStatus, ProjectStatus } from '../../generated/prisma/enums.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 const USER_SUMMARY_SELECT = {
     id: true,
@@ -56,13 +56,17 @@ let FinanceService = class FinanceService {
     constructor(prisma) {
         this.prisma = prisma;
     }
-    async createInvoice(dto) {
+    async createInvoice(dto, currentUser) {
         const project = await this.prisma.project.findUnique({
             where: { id: dto.projectId },
-            select: { id: true },
+            select: { id: true, projectCode: true, status: true },
         });
         if (!project) {
             throw new NotFoundException('Proyek tidak ditemukan');
+        }
+        if (project.status === ProjectStatus.PENDING_APPROVAL ||
+            project.status === ProjectStatus.CANCELLED) {
+            throw new BadRequestException('Tagihan hanya dapat dibuat untuk proyek yang sudah disetujui');
         }
         return this.prisma.$transaction(async (tx) => {
             const invoiceNumber = await this.generateInvoiceNumber(tx);
@@ -76,6 +80,21 @@ let FinanceService = class FinanceService {
                 },
                 include: INVOICE_INCLUDE,
             });
+            await tx.auditLog.create({
+                data: {
+                    userId: currentUser.id,
+                    entityName: 'Invoice',
+                    entityId: created.id,
+                    action: 'CREATE_INVOICE',
+                    newValue: {
+                        invoiceNumber: created.invoiceNumber,
+                        projectId: created.projectId,
+                        projectCode: project.projectCode,
+                        amount: decimalToNumber(created.amount),
+                        dueDate: created.dueDate.toISOString(),
+                    },
+                },
+            });
             return this.serializeInvoice(created);
         });
     }
@@ -88,11 +107,18 @@ let FinanceService = class FinanceService {
             where,
             include: INVOICE_INCLUDE,
             orderBy: { createdAt: 'desc' },
+            take: 200,
         });
         return invoices.map((invoice) => this.serializeInvoice(invoice));
     }
     async createPayment(dto, currentUser) {
         return this.prisma.$transaction(async (tx) => {
+            const locked = await tx.$queryRaw `
+        SELECT id FROM invoices WHERE id = ${dto.invoiceId} FOR UPDATE
+      `;
+            if (locked.length === 0) {
+                throw new NotFoundException('Tagihan tidak ditemukan');
+            }
             const invoice = await tx.invoice.findUnique({
                 where: { id: dto.invoiceId },
                 include: {
@@ -217,4 +243,3 @@ FinanceService = __decorate([
     __metadata("design:paramtypes", [PrismaService])
 ], FinanceService);
 export { FinanceService };
-//# sourceMappingURL=finance.service.js.map

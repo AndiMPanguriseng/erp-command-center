@@ -11,7 +11,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
 import { Body, Controller, Get, Post, Query, UseGuards, } from '@nestjs/common';
-import { JwtAuthGuard, Roles, RolesGuard, } from '../../common/index.js';
+import { CurrentUser, JwtAuthGuard, Roles, RolesGuard, } from '../../common/index.js';
 import { Role } from '../../generated/prisma/enums.js';
 import { CreateInvoiceDto } from './dto/create-invoice.dto.js';
 import { GetInvoicesQueryDto } from './dto/get-invoices-query.dto.js';
@@ -21,8 +21,8 @@ let InvoicesController = class InvoicesController {
     constructor(financeService) {
         this.financeService = financeService;
     }
-    create(dto) {
-        return this.financeService.createInvoice(dto);
+    create(dto, user) {
+        return this.financeService.createInvoice(dto, user);
     }
     findAll(query) {
         return this.financeService.findAllInvoices(query);
@@ -32,8 +32,9 @@ __decorate([
     Post(),
     Roles(Role.FINANCE),
     __param(0, Body()),
+    __param(1, CurrentUser()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [CreateInvoiceDto]),
+    __metadata("design:paramtypes", [CreateInvoiceDto, Object]),
     __metadata("design:returntype", void 0)
 ], InvoicesController.prototype, "create", null);
 __decorate([
@@ -50,4 +51,3 @@ InvoicesController = __decorate([
     __metadata("design:paramtypes", [FinanceService])
 ], InvoicesController);
 export { InvoicesController };
-//# sourceMappingURL=invoices.controller.js.map

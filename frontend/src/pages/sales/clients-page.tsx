@@ -68,10 +68,10 @@ import type { ProjectSummary } from '@/types/projects'
 
 type TypeFilter = 'ALL' | ClientType
 
-const CLIENT_TYPE_ITEMS: Record<string, string> = {
+// RETAINER bypasses contract approval (Gerbang 1), so only OWNER may set it.
+const CREATE_CLIENT_TYPE_ITEMS: Record<string, string> = {
   NEW_LEAD: 'Lead Baru (NEW_LEAD)',
   ONE_TIME: 'One-Time (ONE_TIME)',
-  RETAINER: 'Retainer (RETAINER)',
 }
 
 function ClientDetail({
@@ -651,7 +651,7 @@ export function ClientsPage() {
             <div className="flex flex-col gap-1.5">
               <Label className="text-xs font-semibold">Tipe Klien</Label>
               <Select
-                items={CLIENT_TYPE_ITEMS}
+                items={CREATE_CLIENT_TYPE_ITEMS}
                 value={clientType}
                 onValueChange={(value) => {
                   if (typeof value === 'string') {
@@ -663,7 +663,7 @@ export function ClientsPage() {
                   <SelectValue placeholder="Pilih tipe klien" />
                 </SelectTrigger>
                 <SelectContent>
-                  {Object.entries(CLIENT_TYPE_ITEMS).map(([value, label]) => (
+                  {Object.entries(CREATE_CLIENT_TYPE_ITEMS).map(([value, label]) => (
                     <SelectItem key={value} value={value}>
                       {label}
                     </SelectItem>

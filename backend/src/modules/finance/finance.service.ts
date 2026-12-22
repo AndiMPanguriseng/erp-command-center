@@ -10,7 +10,7 @@ import {
   type DecimalLike,
 } from '../../common/index.js';
 import { Prisma } from '../../generated/prisma/client.js';
-import { InvoiceStatus } from '../../generated/prisma/enums.js';
+import { InvoiceStatus, ProjectStatus } from '../../generated/prisma/enums.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { CreateInvoiceDto } from './dto/create-invoice.dto.js';
 import type { CreatePaymentDto } from './dto/create-payment.dto.js';
@@ -62,14 +62,23 @@ const INVOICE_INCLUDE = {
 export class FinanceService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async createInvoice(dto: CreateInvoiceDto) {
+  async createInvoice(dto: CreateInvoiceDto, currentUser: AuthenticatedUser) {
     const project = await this.prisma.project.findUnique({
       where: { id: dto.projectId },
-      select: { id: true },
+      select: { id: true, projectCode: true, status: true },
     });
 
     if (!project) {
       throw new NotFoundException('Proyek tidak ditemukan');
+    }
+
+    if (
+      project.status === ProjectStatus.PENDING_APPROVAL ||
+      project.status === ProjectStatus.CANCELLED
+    ) {
+      throw new BadRequestException(
+        'Tagihan hanya dapat dibuat untuk proyek yang sudah disetujui',
+      );
     }
 
     return this.prisma.$transaction(async (tx) => {
@@ -86,6 +95,22 @@ export class FinanceService {
         include: INVOICE_INCLUDE,
       });
 
+      await tx.auditLog.create({
+        data: {
+          userId: currentUser.id,
+          entityName: 'Invoice',
+          entityId: created.id,
+          action: 'CREATE_INVOICE',
+          newValue: {
+            invoiceNumber: created.invoiceNumber,
+            projectId: created.projectId,
+            projectCode: project.projectCode,
+            amount: decimalToNumber(created.amount),
+            dueDate: created.dueDate.toISOString(),
+          },
+        },
+      });
+
       return this.serializeInvoice(created);
     });
   }
@@ -100,6 +125,7 @@ export class FinanceService {
       where,
       include: INVOICE_INCLUDE,
       orderBy: { createdAt: 'desc' },
+      take: 200,
     });
 
     return invoices.map((invoice) => this.serializeInvoice(invoice));
@@ -107,6 +133,16 @@ export class FinanceService {
 
   async createPayment(dto: CreatePaymentDto, currentUser: AuthenticatedUser) {
     return this.prisma.$transaction(async (tx) => {
+      // Lock the invoice row so concurrent payments cannot both pass the
+      // overpayment check (TOCTOU). The lock is released at commit.
+      const locked = await tx.$queryRaw<{ id: string }[]>`
+        SELECT id FROM invoices WHERE id = ${dto.invoiceId} FOR UPDATE
+      `;
+
+      if (locked.length === 0) {
+        throw new NotFoundException('Tagihan tidak ditemukan');
+      }
+
       const invoice = await tx.invoice.findUnique({
         where: { id: dto.invoiceId },
         include: {

@@ -8,7 +8,9 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
+import { useSignedAttachmentUrls } from '@/hooks/use-attachments'
 import { formatCurrency } from '@/lib/format'
+import { isStoragePath } from '@/lib/storage-path'
 import {
   INVOICE_STATUS_BADGES,
   INVOICE_STATUS_LABELS,
@@ -38,6 +40,11 @@ export function ProjectMapDrawerContent({
   onClose: () => void
   onViewPhoto: (project: MapProject) => void
 }) {
+  const signedUrls = useSignedAttachmentUrls([project.latestPhotoUrl])
+  const latestPhotoUrl = isStoragePath(project.latestPhotoUrl)
+    ? (signedUrls[project.latestPhotoUrl] ?? null)
+    : null
+
   const location =
     [project.locationAddress, project.city, project.province]
       .filter(Boolean)
@@ -142,7 +149,7 @@ export function ProjectMapDrawerContent({
             </span>
           </div>
 
-          {project.latestPhotoUrl ? (
+          {latestPhotoUrl ? (
             <button
               type="button"
               onClick={() => onViewPhoto(project)}
@@ -150,7 +157,7 @@ export function ProjectMapDrawerContent({
               aria-label="Lihat foto lapangan"
             >
               <img
-                src={project.latestPhotoUrl}
+                src={latestPhotoUrl}
                 alt={`Foto lapangan ${project.projectCode}`}
                 className="h-16 w-20 object-cover transition-transform group-hover:scale-105"
               />

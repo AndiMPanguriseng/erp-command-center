@@ -17,4 +17,3 @@ ExpensesModule = __decorate([
     })
 ], ExpensesModule);
 export { ExpensesModule };
-//# sourceMappingURL=expenses.module.js.map

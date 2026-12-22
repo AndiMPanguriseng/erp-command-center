@@ -17,4 +17,3 @@ ProjectsModule = __decorate([
     })
 ], ProjectsModule);
 export { ProjectsModule };
-//# sourceMappingURL=projects.module.js.map

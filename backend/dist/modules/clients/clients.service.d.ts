@@ -6,10 +6,10 @@ import type { GetClientsQueryDto } from './dto/get-clients-query.dto.js';
 export declare class ClientsService {
     private readonly prisma;
     constructor(prisma: PrismaService);
-    findAll(query: GetClientsQueryDto): Promise<({
+    findAll(query: GetClientsQueryDto, currentUser: AuthenticatedUser): Promise<({
         _count: {
-            quotations: number;
             contracts: number;
+            quotations: number;
             projects: number;
         };
         assignedSales: {

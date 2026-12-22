@@ -37,4 +37,3 @@ UsersService = __decorate([
     __metadata("design:paramtypes", [PrismaService])
 ], UsersService);
 export { UsersService };
-//# sourceMappingURL=users.service.js.map
