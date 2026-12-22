@@ -236,7 +236,7 @@ export function ContractsPage() {
           </CardContent>
         </Card>
 
-        <Card className="hidden border border-slate-200 shadow-sm lg:block lg:sticky lg:top-20 lg:max-h-[calc(100vh-10rem)] lg:self-start">
+        <Card className="hidden border border-slate-200 shadow-sm lg:flex lg:sticky lg:top-20 lg:h-[calc(100vh-10rem)] lg:self-start">
           {detailContent ?? (
             <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center">
               <span className="flex size-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-500">

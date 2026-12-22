@@ -47,10 +47,17 @@ export function isExtensionAllowed(
   return (STORAGE_FOLDERS[folder] as readonly string[]).includes(extension);
 }
 
+interface IsStoragePathOptions extends ValidationOptions {
+  /** When set, the path must live in this folder. */
+  folder?: StorageFolder;
+}
+
 /**
  * Accepts only an object path produced by the backend upload ticket.
  */
-export function IsStoragePath(options?: ValidationOptions) {
+export function IsStoragePath(options?: IsStoragePathOptions) {
+  const { folder, ...validationOptions } = options ?? {};
+
   return (object: object, propertyName: string) => {
     registerDecorator({
       name: 'isStoragePath',
@@ -58,10 +65,15 @@ export function IsStoragePath(options?: ValidationOptions) {
       propertyName,
       options: {
         message: `Lampiran harus berupa path objek storage yang valid (maksimal ${MAX_STORAGE_PATH_LENGTH} karakter)`,
-        ...options,
+        ...validationOptions,
       },
       validator: {
-        validate: (value: unknown) => isValidStoragePath(value),
+        validate: (value: unknown) => {
+          if (!isValidStoragePath(value)) {
+            return false;
+          }
+          return folder === undefined || storageFolderOf(value) === folder;
+        },
       },
     });
   };

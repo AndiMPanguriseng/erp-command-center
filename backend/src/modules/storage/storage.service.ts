@@ -171,6 +171,7 @@ export class StorageService {
         where: { signedDocUrl: { in: paths } },
         select: {
           signedDocUrl: true,
+          quotation: { select: { salesId: true } },
           client: { select: { assignedSalesId: true } },
         },
       }),
@@ -207,7 +208,14 @@ export class StorageService {
 
     for (const contract of contracts) {
       if (!contract.signedDocUrl) continue;
-      if (isOwner || (isSales && contract.client.assignedSalesId === user.id)) {
+      // Match ContractsService.uploadSigned: the owning sales of the quotation
+      // (and the client's assigned sales) may read the signed document.
+      if (
+        isOwner ||
+        (isSales &&
+          (contract.quotation.salesId === user.id ||
+            contract.client.assignedSalesId === user.id))
+      ) {
         allowed.add(contract.signedDocUrl);
       }
     }

@@ -13,6 +13,7 @@ export class UploadSignedContractDto {
 }
 __decorate([
     IsStoragePath({
+        folder: 'contracts',
         message: 'Dokumen bertanda tangan harus berupa path objek storage yang valid',
     }),
     __metadata("design:type", String)

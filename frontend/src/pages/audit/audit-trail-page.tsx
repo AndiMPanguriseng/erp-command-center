@@ -111,6 +111,10 @@ function describeLog(log: AuditLogEntry): string {
       return readString(record, 'rejectionReason')
         ? `Kontrak ditolak. Alasan: ${readString(record, 'rejectionReason')}`
         : 'Kontrak ditolak.'
+    case 'UPLOAD_SIGNED_CONTRACT':
+      return code
+        ? `Dokumen bertanda tangan untuk kontrak ${code} diunggah${statusLabel ? ` dan status menjadi ${statusLabel}` : ''}.`
+        : 'Dokumen kontrak bertanda tangan diunggah.'
     case 'APPROVE_SPK':
       return code
         ? `SPK ${code} disetujui${statusLabel ? ` (${statusLabel})` : ''} dan PIC lapangan ditugaskan.`

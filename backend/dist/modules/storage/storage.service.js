@@ -113,6 +113,7 @@ let StorageService = StorageService_1 = class StorageService {
                 where: { signedDocUrl: { in: paths } },
                 select: {
                     signedDocUrl: true,
+                    quotation: { select: { salesId: true } },
                     client: { select: { assignedSalesId: true } },
                 },
             }),
@@ -147,7 +148,10 @@ let StorageService = StorageService_1 = class StorageService {
         for (const contract of contracts) {
             if (!contract.signedDocUrl)
                 continue;
-            if (isOwner || (isSales && contract.client.assignedSalesId === user.id)) {
+            if (isOwner ||
+                (isSales &&
+                    (contract.quotation.salesId === user.id ||
+                        contract.client.assignedSalesId === user.id))) {
                 allowed.add(contract.signedDocUrl);
             }
         }

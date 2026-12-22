@@ -8,12 +8,12 @@ export declare class InvoicesController {
     constructor(financeService: FinanceService);
     create(dto: CreateInvoiceDto, user: AuthenticatedUser): Promise<{
         project: {
-            id: string;
             client: {
                 id: string;
                 companyName: string;
                 contactPerson: string;
             };
+            id: string;
             status: import("../../generated/prisma/enums.js").ProjectStatus;
             title: string;
             projectCode: string;
@@ -37,9 +37,9 @@ export declare class InvoicesController {
         })[];
     } & {
         id: string;
+        status: import("../../generated/prisma/enums.js").InvoiceStatus;
         createdAt: Date;
         updatedAt: Date;
-        status: import("../../generated/prisma/enums.js").InvoiceStatus;
         projectId: string;
         amount: import("@prisma/client-runtime-utils").Decimal;
         invoiceNumber: string;
@@ -54,12 +54,12 @@ export declare class InvoicesController {
     }>;
     findAll(query: GetInvoicesQueryDto): Promise<({
         project: {
-            id: string;
             client: {
                 id: string;
                 companyName: string;
                 contactPerson: string;
             };
+            id: string;
             status: import("../../generated/prisma/enums.js").ProjectStatus;
             title: string;
             projectCode: string;
@@ -83,9 +83,9 @@ export declare class InvoicesController {
         })[];
     } & {
         id: string;
+        status: import("../../generated/prisma/enums.js").InvoiceStatus;
         createdAt: Date;
         updatedAt: Date;
-        status: import("../../generated/prisma/enums.js").InvoiceStatus;
         projectId: string;
         amount: import("@prisma/client-runtime-utils").Decimal;
         invoiceNumber: string;

@@ -226,7 +226,7 @@ export function FinanceExpensesPage() {
             </CardContent>
           </Card>
 
-          <Card className="hidden border border-slate-200 shadow-sm lg:block lg:sticky lg:top-20 lg:max-h-[calc(100vh-10rem)]">
+          <Card className="hidden border border-slate-200 shadow-sm lg:flex lg:sticky lg:top-20 lg:h-[calc(100vh-10rem)]">
             <CardContent className="h-full min-h-0 p-0">
               {detailContent ?? <DetailPlaceholder />}
             </CardContent>

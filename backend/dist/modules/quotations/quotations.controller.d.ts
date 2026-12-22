@@ -18,8 +18,8 @@ export declare class QuotationsController {
         };
         contract: {
             id: string;
-            status: import("../../generated/prisma/enums.js").ContractStatus;
             contractNumber: string;
+            status: import("../../generated/prisma/enums.js").ContractStatus;
         } | null;
         sales: {
             id: string;
@@ -29,9 +29,9 @@ export declare class QuotationsController {
         };
     } & {
         id: string;
+        status: import("../../generated/prisma/enums.js").QuotationStatus;
         createdAt: Date;
         updatedAt: Date;
-        status: import("../../generated/prisma/enums.js").QuotationStatus;
         clientId: string;
         quotationCode: string;
         salesId: string;
@@ -53,8 +53,8 @@ export declare class QuotationsController {
         };
         contract: {
             id: string;
-            status: import("../../generated/prisma/enums.js").ContractStatus;
             contractNumber: string;
+            status: import("../../generated/prisma/enums.js").ContractStatus;
         } | null;
         sales: {
             id: string;
@@ -64,9 +64,9 @@ export declare class QuotationsController {
         };
     } & {
         id: string;
+        status: import("../../generated/prisma/enums.js").QuotationStatus;
         createdAt: Date;
         updatedAt: Date;
-        status: import("../../generated/prisma/enums.js").QuotationStatus;
         clientId: string;
         quotationCode: string;
         salesId: string;
@@ -88,8 +88,8 @@ export declare class QuotationsController {
         };
         contract: {
             id: string;
-            status: import("../../generated/prisma/enums.js").ContractStatus;
             contractNumber: string;
+            status: import("../../generated/prisma/enums.js").ContractStatus;
         } | null;
         sales: {
             id: string;
@@ -99,9 +99,9 @@ export declare class QuotationsController {
         };
     } & {
         id: string;
+        status: import("../../generated/prisma/enums.js").QuotationStatus;
         createdAt: Date;
         updatedAt: Date;
-        status: import("../../generated/prisma/enums.js").QuotationStatus;
         clientId: string;
         quotationCode: string;
         salesId: string;

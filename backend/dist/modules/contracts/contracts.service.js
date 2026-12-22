@@ -197,27 +197,56 @@ let ContractsService = class ContractsService {
         });
     }
     async uploadSigned(id, dto, currentUser) {
-        const existing = await this.prisma.contract.findUnique({
-            where: { id },
-            select: { id: true, status: true, quotation: { select: { salesId: true } } },
+        return this.prisma.$transaction(async (tx) => {
+            const existing = await tx.contract.findUnique({
+                where: { id },
+                select: {
+                    id: true,
+                    status: true,
+                    signedDocUrl: true,
+                    contractNumber: true,
+                    quotation: { select: { salesId: true } },
+                },
+            });
+            if (!existing ||
+                (currentUser.role === Role.SALES &&
+                    existing.quotation.salesId !== currentUser.id)) {
+                throw new NotFoundException('Kontrak tidak ditemukan');
+            }
+            const signedDocUrl = dto.signedDocUrl.trim();
+            const result = await tx.contract.updateMany({
+                where: { id, status: ContractStatus.APPROVED },
+                data: {
+                    signedDocUrl,
+                    status: ContractStatus.SIGNED,
+                },
+            });
+            if (result.count !== 1) {
+                throw new BadRequestException('Hanya kontrak berstatus APPROVED yang dapat diunggah dokumen bertanda tangannya');
+            }
+            const updated = await tx.contract.findUniqueOrThrow({
+                where: { id },
+                include: CONTRACT_INCLUDE,
+            });
+            await tx.auditLog.create({
+                data: {
+                    userId: currentUser.id,
+                    entityName: 'Contract',
+                    entityId: updated.id,
+                    action: 'UPLOAD_SIGNED_CONTRACT',
+                    oldValue: {
+                        status: existing.status,
+                        signedDocUrl: existing.signedDocUrl,
+                    },
+                    newValue: {
+                        status: ContractStatus.SIGNED,
+                        contractNumber: existing.contractNumber,
+                        signedDocUrl,
+                    },
+                },
+            });
+            return this.serializeContract(updated);
         });
-        if (!existing ||
-            (currentUser.role === Role.SALES &&
-                existing.quotation.salesId !== currentUser.id)) {
-            throw new NotFoundException('Kontrak tidak ditemukan');
-        }
-        if (existing.status !== ContractStatus.APPROVED) {
-            throw new BadRequestException('Hanya kontrak berstatus APPROVED yang dapat diunggah dokumen bertanda tangannya');
-        }
-        const updated = await this.prisma.contract.update({
-            where: { id },
-            data: {
-                signedDocUrl: dto.signedDocUrl.trim(),
-                status: ContractStatus.SIGNED,
-            },
-            include: CONTRACT_INCLUDE,
-        });
-        return this.serializeContract(updated);
     }
     serializeContract(contract) {
         return {

@@ -32,6 +32,10 @@ const ACTION_STYLES: Record<
     icon: XCircle,
     className: 'bg-rose-50 text-rose-600',
   },
+  UPLOAD_SIGNED_CONTRACT: {
+    icon: FileSignature,
+    className: 'bg-indigo-50 text-indigo-600',
+  },
   APPROVE_SPK: {
     icon: ClipboardCheck,
     className: 'bg-emerald-50 text-emerald-600',

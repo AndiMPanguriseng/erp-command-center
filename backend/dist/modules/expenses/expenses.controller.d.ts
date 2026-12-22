@@ -9,11 +9,11 @@ export declare class ExpensesController {
     constructor(expensesService: ExpensesService);
     create(dto: CreateExpenseDto, user: AuthenticatedUser): Promise<{
         project: {
-            id: string;
             client: {
                 id: string;
                 companyName: string;
             };
+            id: string;
             status: import("../../generated/prisma/enums.js").ProjectStatus;
             title: string;
             projectCode: string;
@@ -32,10 +32,10 @@ export declare class ExpensesController {
         };
     } & {
         id: string;
-        createdAt: Date;
-        updatedAt: Date;
         status: import("../../generated/prisma/enums.js").ExpenseStatus;
         rejectionReason: string | null;
+        createdAt: Date;
+        updatedAt: Date;
         approvedById: string | null;
         projectId: string;
         submittedById: string;
@@ -49,11 +49,11 @@ export declare class ExpensesController {
     }>;
     findAll(query: GetExpensesQueryDto, user: AuthenticatedUser): Promise<({
         project: {
-            id: string;
             client: {
                 id: string;
                 companyName: string;
             };
+            id: string;
             status: import("../../generated/prisma/enums.js").ProjectStatus;
             title: string;
             projectCode: string;
@@ -72,10 +72,10 @@ export declare class ExpensesController {
         };
     } & {
         id: string;
-        createdAt: Date;
-        updatedAt: Date;
         status: import("../../generated/prisma/enums.js").ExpenseStatus;
         rejectionReason: string | null;
+        createdAt: Date;
+        updatedAt: Date;
         approvedById: string | null;
         projectId: string;
         submittedById: string;
@@ -89,11 +89,11 @@ export declare class ExpensesController {
     })[]>;
     approve(id: string, user: AuthenticatedUser): Promise<{
         project: {
-            id: string;
             client: {
                 id: string;
                 companyName: string;
             };
+            id: string;
             status: import("../../generated/prisma/enums.js").ProjectStatus;
             title: string;
             projectCode: string;
@@ -112,10 +112,10 @@ export declare class ExpensesController {
         };
     } & {
         id: string;
-        createdAt: Date;
-        updatedAt: Date;
         status: import("../../generated/prisma/enums.js").ExpenseStatus;
         rejectionReason: string | null;
+        createdAt: Date;
+        updatedAt: Date;
         approvedById: string | null;
         projectId: string;
         submittedById: string;
@@ -129,11 +129,11 @@ export declare class ExpensesController {
     }>;
     reject(id: string, dto: RejectExpenseDto, user: AuthenticatedUser): Promise<{
         project: {
-            id: string;
             client: {
                 id: string;
                 companyName: string;
             };
+            id: string;
             status: import("../../generated/prisma/enums.js").ProjectStatus;
             title: string;
             projectCode: string;
@@ -152,10 +152,10 @@ export declare class ExpensesController {
         };
     } & {
         id: string;
-        createdAt: Date;
-        updatedAt: Date;
         status: import("../../generated/prisma/enums.js").ExpenseStatus;
         rejectionReason: string | null;
+        createdAt: Date;
+        updatedAt: Date;
         approvedById: string | null;
         projectId: string;
         submittedById: string;

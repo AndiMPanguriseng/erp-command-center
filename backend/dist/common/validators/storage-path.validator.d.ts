@@ -10,4 +10,8 @@ export declare const MAX_STORAGE_PATH_LENGTH = 200;
 export declare function isValidStoragePath(value: unknown): value is string;
 export declare function storageFolderOf(path: string): StorageFolder;
 export declare function isExtensionAllowed(folder: StorageFolder, extension: string): boolean;
-export declare function IsStoragePath(options?: ValidationOptions): (object: object, propertyName: string) => void;
+interface IsStoragePathOptions extends ValidationOptions {
+    folder?: StorageFolder;
+}
+export declare function IsStoragePath(options?: IsStoragePathOptions): (object: object, propertyName: string) => void;
+export {};

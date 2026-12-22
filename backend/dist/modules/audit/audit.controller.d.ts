@@ -12,12 +12,12 @@ export declare class AuditController {
         };
     } & {
         id: string;
-        userId: string;
+        createdAt: Date;
         entityName: string;
         entityId: string;
         action: string;
         oldValue: import("@prisma/client/runtime/client").JsonValue | null;
         newValue: import("@prisma/client/runtime/client").JsonValue | null;
-        createdAt: Date;
+        userId: string;
     })[]>;
 }

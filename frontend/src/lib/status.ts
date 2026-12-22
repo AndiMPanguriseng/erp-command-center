@@ -122,6 +122,7 @@ export const PIN_COLOR_DOTS: Record<MapPinColor, string> = {
 export const AUDIT_ACTION_LABELS: Record<string, string> = {
   APPROVE_CONTRACT: 'Menyetujui kontrak',
   REJECT_CONTRACT: 'Menolak kontrak',
+  UPLOAD_SIGNED_CONTRACT: 'Mengunggah kontrak bertanda tangan',
   APPROVE_SPK: 'Menyetujui SPK',
   APPROVE_EXPENSE: 'Menyetujui biaya',
   REJECT_EXPENSE: 'Menolak biaya',

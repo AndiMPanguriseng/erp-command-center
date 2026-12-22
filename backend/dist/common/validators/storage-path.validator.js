@@ -26,6 +26,7 @@ export function isExtensionAllowed(folder, extension) {
     return STORAGE_FOLDERS[folder].includes(extension);
 }
 export function IsStoragePath(options) {
+    const { folder, ...validationOptions } = options ?? {};
     return (object, propertyName) => {
         registerDecorator({
             name: 'isStoragePath',
@@ -33,10 +34,15 @@ export function IsStoragePath(options) {
             propertyName,
             options: {
                 message: `Lampiran harus berupa path objek storage yang valid (maksimal ${MAX_STORAGE_PATH_LENGTH} karakter)`,
-                ...options,
+                ...validationOptions,
             },
             validator: {
-                validate: (value) => isValidStoragePath(value),
+                validate: (value) => {
+                    if (!isValidStoragePath(value)) {
+                        return false;
+                    }
+                    return folder === undefined || storageFolderOf(value) === folder;
+                },
             },
         });
     };

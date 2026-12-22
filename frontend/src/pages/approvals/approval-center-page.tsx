@@ -274,8 +274,8 @@ export function ApprovalCenterPage() {
 
             <Card
               className={cn(
-                'hidden border border-slate-200 shadow-sm lg:block',
-                'lg:sticky lg:top-20 lg:max-h-[calc(100vh-10rem)]',
+                'hidden border border-slate-200 shadow-sm lg:flex',
+                'lg:sticky lg:top-20 lg:h-[calc(100vh-10rem)]',
               )}
             >
               <CardContent className="h-full min-h-0 p-0">
