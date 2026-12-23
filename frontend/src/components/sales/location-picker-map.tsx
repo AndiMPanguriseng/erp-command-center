@@ -1,8 +1,18 @@
 import * as L from 'leaflet'
-import { MapContainer, Marker, TileLayer, useMapEvents } from 'react-leaflet'
+import { useEffect } from 'react'
+import {
+  MapContainer,
+  Marker,
+  TileLayer,
+  useMap,
+  useMapEvents,
+} from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
-
-const TILE_URL = 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png'
+import {
+  CARTO_ATTRIBUTION,
+  CARTO_SUBDOMAINS,
+  CARTO_TILE_URL,
+} from '@/lib/map-tiles'
 
 const PIN_ICON = L.divIcon({
   className: '',
@@ -27,6 +37,28 @@ function ClickHandler({
   return null
 }
 
+function MapViewSync({
+  latitude,
+  longitude,
+}: {
+  latitude: number
+  longitude: number
+}) {
+  const map = useMap()
+
+  useEffect(() => {
+    // The map is often mounted inside a dialog; recompute size after layout.
+    const timer = window.setTimeout(() => map.invalidateSize(), 200)
+    return () => window.clearTimeout(timer)
+  }, [map])
+
+  useEffect(() => {
+    map.panTo([latitude, longitude], { animate: true })
+  }, [map, latitude, longitude])
+
+  return null
+}
+
 export function LocationPickerMap({
   latitude,
   longitude,
@@ -39,7 +71,9 @@ export function LocationPickerMap({
   className?: string
 }) {
   return (
-    <div className={`overflow-hidden rounded-xl border border-slate-200 ${className}`}>
+    <div
+      className={`overflow-hidden rounded-xl border border-slate-200 ${className}`}
+    >
       <MapContainer
         center={[latitude, longitude]}
         zoom={12}
@@ -47,10 +81,12 @@ export function LocationPickerMap({
         className="h-full w-full"
       >
         <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
-          url={TILE_URL}
+          attribution={CARTO_ATTRIBUTION}
+          url={CARTO_TILE_URL}
+          subdomains={CARTO_SUBDOMAINS}
         />
         <ClickHandler onPick={onPick} />
+        <MapViewSync latitude={latitude} longitude={longitude} />
         <Marker position={[latitude, longitude]} icon={PIN_ICON} />
       </MapContainer>
     </div>

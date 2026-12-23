@@ -20,9 +20,9 @@ export declare class ClientsService {
         };
     } & {
         id: string;
+        email: string | null;
         createdAt: Date;
         updatedAt: Date;
-        email: string | null;
         companyName: string;
         contactPerson: string;
         phone: string;
@@ -39,9 +39,9 @@ export declare class ClientsService {
         };
     } & {
         id: string;
+        email: string | null;
         createdAt: Date;
         updatedAt: Date;
-        email: string | null;
         companyName: string;
         contactPerson: string;
         phone: string;

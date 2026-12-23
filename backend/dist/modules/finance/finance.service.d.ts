@@ -9,12 +9,12 @@ export declare class FinanceService {
     constructor(prisma: PrismaService);
     createInvoice(dto: CreateInvoiceDto, currentUser: AuthenticatedUser): Promise<{
         project: {
+            id: string;
             client: {
                 id: string;
                 companyName: string;
                 contactPerson: string;
             };
-            id: string;
             status: ProjectStatus;
             title: string;
             projectCode: string;
@@ -38,9 +38,9 @@ export declare class FinanceService {
         })[];
     } & {
         id: string;
-        status: InvoiceStatus;
         createdAt: Date;
         updatedAt: Date;
+        status: InvoiceStatus;
         projectId: string;
         amount: import("@prisma/client-runtime-utils").Decimal;
         invoiceNumber: string;
@@ -55,12 +55,12 @@ export declare class FinanceService {
     }>;
     findAllInvoices(query: GetInvoicesQueryDto): Promise<({
         project: {
+            id: string;
             client: {
                 id: string;
                 companyName: string;
                 contactPerson: string;
             };
-            id: string;
             status: ProjectStatus;
             title: string;
             projectCode: string;
@@ -84,9 +84,9 @@ export declare class FinanceService {
         })[];
     } & {
         id: string;
-        status: InvoiceStatus;
         createdAt: Date;
         updatedAt: Date;
+        status: InvoiceStatus;
         projectId: string;
         amount: import("@prisma/client-runtime-utils").Decimal;
         invoiceNumber: string;

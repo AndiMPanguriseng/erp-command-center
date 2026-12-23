@@ -16,11 +16,11 @@ export declare class AuthController {
     }>;
     getMe(user: AuthenticatedUser): Promise<{
         id: string;
-        createdAt: Date;
-        updatedAt: Date;
         email: string;
         fullName: string;
         role: import("../../generated/prisma/enums.js").Role;
         isActive: boolean;
+        createdAt: Date;
+        updatedAt: Date;
     }>;
 }

@@ -10,6 +10,8 @@ export const queryKeys = {
   expenses: (status?: string) => ['expenses', status ?? 'all'] as const,
   clients: (type?: string) => ['clients', type ?? 'all'] as const,
   quotations: ['quotations'] as const,
+  quotationList: (params: object) => ['quotations', 'list', params] as const,
+  quotationDetail: (id: string) => ['quotations', 'detail', id] as const,
   invoices: (status?: string) => ['invoices', status ?? 'all'] as const,
   profitAnalysis: ['finance', 'profit'] as const,
 }

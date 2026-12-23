@@ -59,6 +59,20 @@ export interface Quotation {
   contract: QuotationContractRef | null
 }
 
+export interface QuotationListMeta {
+  page: number
+  limit: number
+  total: number
+  totalPages: number
+}
+
+export interface QuotationListParams {
+  page?: number
+  limit?: number
+  status?: QuotationStatus
+  search?: string
+}
+
 export type UpdatableQuotationStatus = 'DRAFT' | 'SENT' | 'NEGOTIATION' | 'LOST'
 
 export interface CreateClientPayload {

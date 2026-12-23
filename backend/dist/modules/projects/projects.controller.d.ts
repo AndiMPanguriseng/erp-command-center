@@ -26,11 +26,11 @@ export declare class ProjectsController {
             };
         };
         contract: {
-            signedDocUrl: string | null;
             id: string;
-            contractNumber: string;
             totalValue: import("@prisma/client-runtime-utils").Decimal;
             status: import("../../generated/prisma/enums.js").ContractStatus;
+            signedDocUrl: string | null;
+            contractNumber: string;
         } | null;
         fieldLead: {
             id: string;
@@ -40,11 +40,13 @@ export declare class ProjectsController {
         } | null;
     } & {
         id: string;
-        status: import("../../generated/prisma/enums.js").ProjectStatus;
         createdAt: Date;
         updatedAt: Date;
+        status: import("../../generated/prisma/enums.js").ProjectStatus;
         clientId: string;
         title: string;
+        province: string | null;
+        city: string | null;
         projectCode: string;
         contractId: string | null;
         fieldLeadId: string | null;
@@ -52,8 +54,6 @@ export declare class ProjectsController {
         estimatedCost: import("@prisma/client-runtime-utils").Decimal;
         progressPercent: number;
         locationAddress: string | null;
-        province: string | null;
-        city: string | null;
         latitude: number | null;
         longitude: number | null;
         startDate: Date | null;
@@ -132,10 +132,10 @@ export declare class ProjectsController {
                 role: Role;
             };
             id: string;
-            status: import("../../generated/prisma/enums.js").ExpenseStatus;
-            rejectionReason: string | null;
             createdAt: Date;
             updatedAt: Date;
+            status: import("../../generated/prisma/enums.js").ExpenseStatus;
+            rejectionReason: string | null;
             approvedById: string | null;
             projectId: string;
             submittedById: string;
@@ -184,11 +184,11 @@ export declare class ProjectsController {
             };
         };
         contract: {
-            signedDocUrl: string | null;
             id: string;
-            contractNumber: string;
             totalValue: import("@prisma/client-runtime-utils").Decimal;
             status: import("../../generated/prisma/enums.js").ContractStatus;
+            signedDocUrl: string | null;
+            contractNumber: string;
         } & {
             totalValue: number;
         };
@@ -215,19 +215,19 @@ export declare class ProjectsController {
             photoUrl: string | null;
         })[];
         id: string;
-        status: import("../../generated/prisma/enums.js").ProjectStatus;
         createdAt: Date;
         updatedAt: Date;
+        status: import("../../generated/prisma/enums.js").ProjectStatus;
         clientId: string;
         title: string;
+        province: string | null;
+        city: string | null;
         projectCode: string;
         contractId: string | null;
         fieldLeadId: string | null;
         contractValue: import("@prisma/client-runtime-utils").Decimal & number;
         progressPercent: number;
         locationAddress: string | null;
-        province: string | null;
-        city: string | null;
         latitude: number | null;
         longitude: number | null;
         startDate: Date | null;
@@ -255,11 +255,11 @@ export declare class ProjectsController {
             };
         };
         contract: {
-            signedDocUrl: string | null;
             id: string;
-            contractNumber: string;
             totalValue: import("@prisma/client-runtime-utils").Decimal;
             status: import("../../generated/prisma/enums.js").ContractStatus;
+            signedDocUrl: string | null;
+            contractNumber: string;
         } & {
             totalValue: number;
         };
@@ -300,10 +300,10 @@ export declare class ProjectsController {
             };
         } & {
             id: string;
-            status: import("../../generated/prisma/enums.js").ExpenseStatus;
-            rejectionReason: string | null;
             createdAt: Date;
             updatedAt: Date;
+            status: import("../../generated/prisma/enums.js").ExpenseStatus;
+            rejectionReason: string | null;
             approvedById: string | null;
             projectId: string;
             submittedById: string;
@@ -335,9 +335,9 @@ export declare class ProjectsController {
             })[];
         } & {
             id: string;
-            status: import("../../generated/prisma/enums.js").InvoiceStatus;
             createdAt: Date;
             updatedAt: Date;
+            status: import("../../generated/prisma/enums.js").InvoiceStatus;
             projectId: string;
             amount: import("@prisma/client-runtime-utils").Decimal;
             invoiceNumber: string;
@@ -349,11 +349,13 @@ export declare class ProjectsController {
             amount: number;
         }[];
         id: string;
-        status: import("../../generated/prisma/enums.js").ProjectStatus;
         createdAt: Date;
         updatedAt: Date;
+        status: import("../../generated/prisma/enums.js").ProjectStatus;
         clientId: string;
         title: string;
+        province: string | null;
+        city: string | null;
         projectCode: string;
         contractId: string | null;
         fieldLeadId: string | null;
@@ -361,8 +363,6 @@ export declare class ProjectsController {
         estimatedCost: import("@prisma/client-runtime-utils").Decimal & number;
         progressPercent: number;
         locationAddress: string | null;
-        province: string | null;
-        city: string | null;
         latitude: number | null;
         longitude: number | null;
         startDate: Date | null;
@@ -386,11 +386,11 @@ export declare class ProjectsController {
             };
         };
         contract: {
-            signedDocUrl: string | null;
             id: string;
-            contractNumber: string;
             totalValue: import("@prisma/client-runtime-utils").Decimal;
             status: import("../../generated/prisma/enums.js").ContractStatus;
+            signedDocUrl: string | null;
+            contractNumber: string;
         } | null;
         fieldLead: {
             id: string;
@@ -429,10 +429,10 @@ export declare class ProjectsController {
             };
         } & {
             id: string;
-            status: import("../../generated/prisma/enums.js").ExpenseStatus;
-            rejectionReason: string | null;
             createdAt: Date;
             updatedAt: Date;
+            status: import("../../generated/prisma/enums.js").ExpenseStatus;
+            rejectionReason: string | null;
             approvedById: string | null;
             projectId: string;
             submittedById: string;
@@ -462,9 +462,9 @@ export declare class ProjectsController {
             })[];
         } & {
             id: string;
-            status: import("../../generated/prisma/enums.js").InvoiceStatus;
             createdAt: Date;
             updatedAt: Date;
+            status: import("../../generated/prisma/enums.js").InvoiceStatus;
             projectId: string;
             amount: import("@prisma/client-runtime-utils").Decimal;
             invoiceNumber: string;
@@ -472,11 +472,13 @@ export declare class ProjectsController {
         })[];
     } & {
         id: string;
-        status: import("../../generated/prisma/enums.js").ProjectStatus;
         createdAt: Date;
         updatedAt: Date;
+        status: import("../../generated/prisma/enums.js").ProjectStatus;
         clientId: string;
         title: string;
+        province: string | null;
+        city: string | null;
         projectCode: string;
         contractId: string | null;
         fieldLeadId: string | null;
@@ -484,8 +486,6 @@ export declare class ProjectsController {
         estimatedCost: import("@prisma/client-runtime-utils").Decimal;
         progressPercent: number;
         locationAddress: string | null;
-        province: string | null;
-        city: string | null;
         latitude: number | null;
         longitude: number | null;
         startDate: Date | null;

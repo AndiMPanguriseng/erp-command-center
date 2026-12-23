@@ -9,11 +9,11 @@ export declare class ExpensesService {
     constructor(prisma: PrismaService);
     create(dto: CreateExpenseDto, currentUser: AuthenticatedUser): Promise<{
         project: {
+            id: string;
             client: {
                 id: string;
                 companyName: string;
             };
-            id: string;
             status: ProjectStatus;
             title: string;
             projectCode: string;
@@ -32,10 +32,10 @@ export declare class ExpensesService {
         };
     } & {
         id: string;
-        status: ExpenseStatus;
-        rejectionReason: string | null;
         createdAt: Date;
         updatedAt: Date;
+        status: ExpenseStatus;
+        rejectionReason: string | null;
         approvedById: string | null;
         projectId: string;
         submittedById: string;
@@ -49,11 +49,11 @@ export declare class ExpensesService {
     }>;
     findAll(query: GetExpensesQueryDto, currentUser: AuthenticatedUser): Promise<({
         project: {
+            id: string;
             client: {
                 id: string;
                 companyName: string;
             };
-            id: string;
             status: ProjectStatus;
             title: string;
             projectCode: string;
@@ -72,10 +72,10 @@ export declare class ExpensesService {
         };
     } & {
         id: string;
-        status: ExpenseStatus;
-        rejectionReason: string | null;
         createdAt: Date;
         updatedAt: Date;
+        status: ExpenseStatus;
+        rejectionReason: string | null;
         approvedById: string | null;
         projectId: string;
         submittedById: string;
@@ -89,11 +89,11 @@ export declare class ExpensesService {
     })[]>;
     approve(id: string, currentUser: AuthenticatedUser): Promise<{
         project: {
+            id: string;
             client: {
                 id: string;
                 companyName: string;
             };
-            id: string;
             status: ProjectStatus;
             title: string;
             projectCode: string;
@@ -112,10 +112,10 @@ export declare class ExpensesService {
         };
     } & {
         id: string;
-        status: ExpenseStatus;
-        rejectionReason: string | null;
         createdAt: Date;
         updatedAt: Date;
+        status: ExpenseStatus;
+        rejectionReason: string | null;
         approvedById: string | null;
         projectId: string;
         submittedById: string;
@@ -129,11 +129,11 @@ export declare class ExpensesService {
     }>;
     reject(id: string, dto: RejectExpenseDto, currentUser: AuthenticatedUser): Promise<{
         project: {
+            id: string;
             client: {
                 id: string;
                 companyName: string;
             };
-            id: string;
             status: ProjectStatus;
             title: string;
             projectCode: string;
@@ -152,10 +152,10 @@ export declare class ExpensesService {
         };
     } & {
         id: string;
-        status: ExpenseStatus;
-        rejectionReason: string | null;
         createdAt: Date;
         updatedAt: Date;
+        status: ExpenseStatus;
+        rejectionReason: string | null;
         approvedById: string | null;
         projectId: string;
         submittedById: string;

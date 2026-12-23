@@ -18,6 +18,13 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
@@ -68,6 +75,9 @@ export function SpkPage() {
   const quotations = quotationsQuery.data ?? []
   const retainerClients = retainerClientsQuery.data ?? []
 
+  const [formOpen, setFormOpen] = useState(
+    Boolean(searchParams.get('contractId') || searchParams.get('clientId')),
+  )
   const [source, setSource] = useState<SpkSource>(
     searchParams.get('clientId') ? 'retainer' : 'contract',
   )
@@ -257,6 +267,7 @@ export function SpkPage() {
       onSuccess: (project) => {
         toast.success(`SPK ${project.projectCode} diajukan ke Owner`)
         resetForm()
+        setFormOpen(false)
         if (source === 'contract') {
           setContractId('')
         }
@@ -328,29 +339,145 @@ export function SpkPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Ajukan SPK &amp; Daftar SPK Saya
-        </h1>
-        <p className="text-sm text-slate-500">
-          Ajukan SPK dari kontrak SIGNED atau klien retainer, lalu pantau
-          approval Owner.
-        </p>
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            Ajukan SPK &amp; Daftar SPK Saya
+          </h1>
+          <p className="text-sm text-slate-500">
+            Ajukan SPK dari kontrak SIGNED atau klien retainer, lalu pantau
+            approval Owner.
+          </p>
+        </div>
+        <Button
+          type="button"
+          className="w-fit gap-2 bg-indigo-600 hover:bg-indigo-700"
+          onClick={() => {
+            setFormError(null)
+            setFormOpen(true)
+          }}
+        >
+          <Briefcase className="size-4" />
+          Buat Pengajuan SPK
+        </Button>
       </header>
 
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        <Card className="border border-slate-200 shadow-sm">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base font-semibold text-slate-900">
+      <Card className="min-w-0 border border-slate-200 shadow-sm">
+        <CardHeader>
+          <CardTitle className="text-base font-semibold text-slate-900">
+            Daftar SPK Saya ({projects.length})
+          </CardTitle>
+          <CardDescription className="text-xs">
+            Pantau progres approval dan status lapangan setiap SPK.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="p-0">
+          {sortedProjects.length === 0 ? (
+            <div className="flex flex-col items-center gap-2 py-14 text-center">
+              <span className="flex size-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+                <Briefcase className="size-5" />
+              </span>
+              <p className="text-sm font-semibold text-slate-900">
+                Belum ada SPK
+              </p>
+              <p className="max-w-xs text-xs text-slate-500">
+                Ajukan SPK melalui tombol Buat Pengajuan SPK.
+              </p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Kode SPK</TableHead>
+                    <TableHead>Klien</TableHead>
+                    <TableHead>Progres</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead className="text-right">Nilai</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {sortedProjects.map((project) => (
+                    <TableRow key={project.id}>
+                      <TableCell>
+                        <div className="flex flex-col">
+                          <span className="font-mono text-xs font-semibold text-indigo-600">
+                            {project.projectCode}
+                          </span>
+                          <span className="text-[11px] text-slate-500">
+                            {formatDate(project.createdAt)}
+                          </span>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex max-w-[180px] flex-col">
+                          <span className="truncate text-xs font-semibold text-slate-900">
+                            {project.client.companyName}
+                          </span>
+                          <span className="truncate text-[11px] text-slate-500">
+                            {project.title}
+                          </span>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                          <div className="h-2 w-14 overflow-hidden rounded-full bg-slate-100">
+                            <div
+                              className="h-full rounded-full bg-indigo-600"
+                              style={{
+                                width: `${Math.min(project.progressPercent, 100)}%`,
+                              }}
+                            />
+                          </div>
+                          <span className="text-[11px] font-semibold tabular-nums text-slate-600">
+                            {project.progressPercent}%
+                          </span>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <span
+                          className={cn(
+                            'rounded-full border px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap',
+                            PROJECT_STATUS_BADGES[project.status],
+                          )}
+                        >
+                          {PROJECT_STATUS_LABELS[project.status]}
+                        </span>
+                      </TableCell>
+                      <TableCell className="text-right text-xs font-semibold whitespace-nowrap tabular-nums text-slate-900">
+                        {formatCurrency(project.contractValue)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Dialog
+        open={formOpen}
+        onOpenChange={(open) => {
+          setFormOpen(open)
+          if (!open) {
+            setFormError(null)
+          }
+        }}
+      >
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-base font-semibold text-slate-900">
               <Briefcase className="size-4 text-indigo-600" />
               Formulir Pengajuan SPK ke Owner
-            </CardTitle>
-            <CardDescription className="text-xs">
+            </DialogTitle>
+            <DialogDescription className="text-xs">
               Status awal SPK adalah PENDING_APPROVAL hingga Owner memilih PIC
               lapangan.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4">
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="flex flex-col gap-4">
             <Tabs
               value={source}
               onValueChange={(value) => {
@@ -466,8 +593,8 @@ export function SpkPage() {
 
                 {retainerClients.length === 0 ? (
                   <p className="text-[11px] font-semibold text-amber-600">
-                    Belum ada klien bertipe RETAINER. Ubah tipe klien di Master
-                    Klien atau buat klien baru.
+                    Belum ada klien bertipe RETAINER. Klien RETAINER hanya dapat
+                    dibuat oleh Owner.
                   </p>
                 ) : null}
 
@@ -658,103 +785,9 @@ export function SpkPage() {
                 ? 'Mengajukan...'
                 : 'Ajukan SPK ke Owner'}
             </Button>
-          </CardContent>
-        </Card>
-
-        <Card className="min-w-0 border border-slate-200 shadow-sm">
-          <CardHeader>
-            <CardTitle className="text-base font-semibold text-slate-900">
-              Daftar SPK Saya ({projects.length})
-            </CardTitle>
-            <CardDescription className="text-xs">
-              Pantau progres approval dan status lapangan setiap SPK.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="p-0">
-            {sortedProjects.length === 0 ? (
-              <div className="flex flex-col items-center gap-2 py-14 text-center">
-                <span className="flex size-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
-                  <Briefcase className="size-5" />
-                </span>
-                <p className="text-sm font-semibold text-slate-900">
-                  Belum ada SPK
-                </p>
-                <p className="max-w-xs text-xs text-slate-500">
-                  Ajukan SPK melalui formulir di samping.
-                </p>
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Kode SPK</TableHead>
-                      <TableHead>Klien</TableHead>
-                      <TableHead>Progres</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead className="text-right">Nilai</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {sortedProjects.map((project) => (
-                      <TableRow key={project.id}>
-                        <TableCell>
-                          <div className="flex flex-col">
-                            <span className="font-mono text-xs font-semibold text-indigo-600">
-                              {project.projectCode}
-                            </span>
-                            <span className="text-[11px] text-slate-500">
-                              {formatDate(project.createdAt)}
-                            </span>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex max-w-[180px] flex-col">
-                            <span className="truncate text-xs font-semibold text-slate-900">
-                              {project.client.companyName}
-                            </span>
-                            <span className="truncate text-[11px] text-slate-500">
-                              {project.title}
-                            </span>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-2">
-                            <div className="h-2 w-14 overflow-hidden rounded-full bg-slate-100">
-                              <div
-                                className="h-full rounded-full bg-indigo-600"
-                                style={{
-                                  width: `${Math.min(project.progressPercent, 100)}%`,
-                                }}
-                              />
-                            </div>
-                            <span className="text-[11px] font-semibold tabular-nums text-slate-600">
-                              {project.progressPercent}%
-                            </span>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <span
-                            className={cn(
-                              'rounded-full border px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap',
-                              PROJECT_STATUS_BADGES[project.status],
-                            )}
-                          >
-                            {PROJECT_STATUS_LABELS[project.status]}
-                          </span>
-                        </TableCell>
-                        <TableCell className="text-right text-xs font-semibold whitespace-nowrap tabular-nums text-slate-900">
-                          {formatCurrency(project.contractValue)}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

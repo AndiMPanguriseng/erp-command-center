@@ -304,8 +304,8 @@ export function RepeatOrderPage() {
               </Select>
               {retainerClients.length === 0 ? (
                 <p className="text-[11px] font-semibold text-amber-600">
-                  Belum ada klien retainer. Tambahkan atau ubah tipe klien di
-                  Master Klien.
+                  Belum ada klien retainer. Klien RETAINER hanya dapat dibuat
+                  oleh Owner.
                 </p>
               ) : null}
             </div>

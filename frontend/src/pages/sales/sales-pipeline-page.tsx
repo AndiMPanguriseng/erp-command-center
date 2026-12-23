@@ -4,7 +4,6 @@ import {
   FileText,
   Loader2,
   PhoneCall,
-  Plus,
   RefreshCw,
   TrendingUp,
   Upload,
@@ -326,7 +325,7 @@ export function SalesPipelinePage() {
         title: `Follow Up Quotation — ${quotation.client.companyName}`,
         description: `${quotation.quotationCode} terkirim (${formatCompactCurrency(quotation.totalAmount)})`,
         label: 'Lihat Quotation',
-        to: '/sales/quotations',
+        to: `/sales/quotations/${quotation.id}`,
       })
     })
 
@@ -417,14 +416,6 @@ export function SalesPipelinePage() {
           >
             <Zap className="size-4" />
             Repeat Order Cepat
-          </Button>
-          <Button
-            type="button"
-            className="gap-2 bg-indigo-600 hover:bg-indigo-700"
-            render={<Link to="/sales/quotations" />}
-          >
-            <Plus className="size-4" />
-            Buat Quotation
           </Button>
         </div>
       </header>

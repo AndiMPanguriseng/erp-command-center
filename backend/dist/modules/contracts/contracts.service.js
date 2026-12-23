@@ -109,7 +109,22 @@ let ContractsService = class ContractsService {
             orderBy: { createdAt: 'desc' },
             take: 200,
         });
-        return contracts.map((contract) => this.serializeContract(contract));
+        const statusRank = {
+            [ContractStatus.PENDING_APPROVAL]: 1,
+            [ContractStatus.APPROVED]: 2,
+            [ContractStatus.SIGNED]: 3,
+            [ContractStatus.REJECTED]: 4,
+            [ContractStatus.DRAFT]: 5,
+        };
+        return contracts
+            .map((contract) => this.serializeContract(contract))
+            .sort((a, b) => {
+            const rankDiff = statusRank[a.status] - statusRank[b.status];
+            if (rankDiff !== 0) {
+                return rankDiff;
+            }
+            return (new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+        });
     }
     async approve(id, currentUser) {
         return this.prisma.$transaction(async (tx) => {

@@ -36,6 +36,15 @@ export class QuotationsController {
     return this.quotationsService.findAll(query, user);
   }
 
+  @Get(':id')
+  @Roles(Role.OWNER, Role.SALES)
+  findOne(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.quotationsService.findOne(id, user);
+  }
+
   @Post()
   @Roles(Role.SALES)
   create(

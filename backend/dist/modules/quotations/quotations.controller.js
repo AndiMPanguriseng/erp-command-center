@@ -25,6 +25,9 @@ let QuotationsController = class QuotationsController {
     findAll(query, user) {
         return this.quotationsService.findAll(query, user);
     }
+    findOne(id, user) {
+        return this.quotationsService.findOne(id, user);
+    }
     create(dto, user) {
         return this.quotationsService.create(dto, user);
     }
@@ -41,6 +44,15 @@ __decorate([
     __metadata("design:paramtypes", [GetQuotationsQueryDto, Object]),
     __metadata("design:returntype", void 0)
 ], QuotationsController.prototype, "findAll", null);
+__decorate([
+    Get(':id'),
+    Roles(Role.OWNER, Role.SALES),
+    __param(0, Param('id', ParseUUIDPipe)),
+    __param(1, CurrentUser()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", void 0)
+], QuotationsController.prototype, "findOne", null);
 __decorate([
     Post(),
     Roles(Role.SALES),

@@ -387,6 +387,23 @@ export function ClientsPage() {
             Direktori klien baru, one-time, dan retainer beserta riwayat
             proyeknya.
           </p>
+          <div className="mt-2 grid grid-cols-1 gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-[11px] text-slate-600 sm:grid-cols-3">
+            <p>
+              <span className="font-semibold text-sky-700">Lead Baru</span> —
+              prospek yang belum menjadi klien; cocok untuk tahap awal
+              pipeline.
+            </p>
+            <p>
+              <span className="font-semibold text-slate-700">One-Time</span> —
+              klien proyek sekali; alurnya quotation → kontrak → approval
+              Owner → tanda tangan → SPK.
+            </p>
+            <p>
+              <span className="font-semibold text-indigo-700">Retainer</span> —
+              klien berulang; boleh SPK langsung / repeat order tanpa kontrak
+              baru. Hanya Owner yang dapat membuat tipe ini.
+            </p>
+          </div>
         </div>
         <Button
           type="button"
@@ -670,6 +687,11 @@ export function ClientsPage() {
                   ))}
                 </SelectContent>
               </Select>
+              <p className="text-[11px] text-slate-500">
+                Tipe Retainer tidak tersedia untuk Sales karena melewati
+                approval kontrak (Gerbang 1). Hubungi Owner bila klien perlu
+                ditetapkan sebagai Retainer.
+              </p>
             </div>
 
             <div className="flex flex-col gap-1.5">

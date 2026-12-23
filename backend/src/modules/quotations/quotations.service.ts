@@ -5,10 +5,12 @@ import {
 } from '@nestjs/common';
 import {
   decimalToNumber,
+  LIST_PAGE_SIZE_DEFAULT,
   toPrismaDecimal,
   type AuthenticatedUser,
   type DecimalLike,
 } from '../../common/index.js';
+import { Prisma } from '../../generated/prisma/client.js';
 import { QuotationStatus, Role } from '../../generated/prisma/enums.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { CreateQuotationDto } from './dto/create-quotation.dto.js';
@@ -43,26 +45,100 @@ const QUOTATION_INCLUDE = {
   },
 } as const;
 
+const LIST_LIMIT = 200;
+
+// Allowed status transitions for SALES. The terminal states (WON/LOST) cannot
+// be reopened through the status endpoint.
+const ALLOWED_TRANSITIONS: Record<QuotationStatus, QuotationStatus[]> = {
+  [QuotationStatus.DRAFT]: [QuotationStatus.SENT],
+  [QuotationStatus.SENT]: [QuotationStatus.NEGOTIATION, QuotationStatus.LOST],
+  [QuotationStatus.NEGOTIATION]: [QuotationStatus.LOST],
+  [QuotationStatus.WON]: [],
+  [QuotationStatus.LOST]: [],
+};
+
 @Injectable()
 export class QuotationsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async findAll(query: GetQuotationsQueryDto, currentUser: AuthenticatedUser) {
-    const quotations = await this.prisma.quotation.findMany({
+    const where: Prisma.QuotationWhereInput = {
+      ...(query.status ? { status: query.status } : {}),
+      ...(query.clientId ? { clientId: query.clientId } : {}),
+      // IDOR guard: SALES only lists own quotations.
+      ...(currentUser.role === Role.SALES
+        ? { salesId: currentUser.id }
+        : {}),
+    };
+
+    const search = query.search?.trim();
+    if (search) {
+      where.OR = [
+        { quotationCode: { contains: search, mode: 'insensitive' } },
+        { title: { contains: search, mode: 'insensitive' } },
+        { client: { companyName: { contains: search, mode: 'insensitive' } } },
+      ];
+    }
+
+    // Backward-compatible mode: callers that do not send page/limit receive a
+    // plain array capped at LIST_LIMIT (used by dashboards and dropdown refs).
+    if (query.page === undefined && query.limit === undefined) {
+      const quotations = await this.prisma.quotation.findMany({
+        where,
+        include: QUOTATION_INCLUDE,
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        take: LIST_LIMIT,
+      });
+      return quotations.map((quotation) => this.serializeQuotation(quotation));
+    }
+
+    const page = query.page ?? 1;
+    const limit = query.limit ?? LIST_PAGE_SIZE_DEFAULT;
+    const { ids, total } = await this.findPaginatedIds(
+      query,
+      currentUser,
+      page,
+      limit,
+    );
+
+    const rows = await this.prisma.quotation.findMany({
+      where: { id: { in: ids } },
+      include: QUOTATION_INCLUDE,
+    });
+    const byId = new Map(rows.map((row) => [row.id, row]));
+    const data = ids
+      .map((id) => byId.get(id))
+      .filter((row): row is NonNullable<typeof row> => Boolean(row))
+      .map((quotation) => this.serializeQuotation(quotation));
+
+    return {
+      data,
+      meta: {
+        page,
+        limit,
+        total,
+        totalPages: Math.max(1, Math.ceil(total / limit)),
+      },
+    };
+  }
+
+  async findOne(id: string, currentUser: AuthenticatedUser) {
+    const quotation = await this.prisma.quotation.findFirst({
+      // IDOR guard: SALES only reads own quotations.
       where: {
-        ...(query.status ? { status: query.status } : {}),
-        ...(query.clientId ? { clientId: query.clientId } : {}),
-        // IDOR guard: SALES only lists own quotations.
+        id,
         ...(currentUser.role === Role.SALES
           ? { salesId: currentUser.id }
           : {}),
       },
       include: QUOTATION_INCLUDE,
-      orderBy: { createdAt: 'desc' },
-      take: 200,
     });
 
-    return quotations.map((quotation) => this.serializeQuotation(quotation));
+    if (!quotation) {
+      throw new NotFoundException('Penawaran tidak ditemukan');
+    }
+
+    return this.serializeQuotation(quotation);
   }
 
   async create(dto: CreateQuotationDto, currentUser: AuthenticatedUser) {
@@ -104,32 +180,122 @@ export class QuotationsService {
     dto: UpdateQuotationStatusDto,
     currentUser: AuthenticatedUser,
   ) {
-    const existing = await this.prisma.quotation.findUnique({
-      where: { id },
-      select: { id: true, status: true, salesId: true },
+    return this.prisma.$transaction(async (tx) => {
+      const existing = await tx.quotation.findUnique({
+        where: { id },
+        select: {
+          id: true,
+          quotationCode: true,
+          status: true,
+          salesId: true,
+        },
+      });
+
+      // IDOR guard: hide other sales' quotations as not found.
+      if (
+        !existing ||
+        (currentUser.role === Role.SALES && existing.salesId !== currentUser.id)
+      ) {
+        throw new NotFoundException('Penawaran tidak ditemukan');
+      }
+
+      const allowedNext = ALLOWED_TRANSITIONS[existing.status];
+      if (!allowedNext.includes(dto.status)) {
+        throw new BadRequestException(
+          `Status ${existing.status} tidak dapat diubah menjadi ${dto.status}`,
+        );
+      }
+
+      const updated = await tx.quotation.update({
+        where: { id },
+        data: { status: dto.status },
+        include: QUOTATION_INCLUDE,
+      });
+
+      await tx.auditLog.create({
+        data: {
+          userId: currentUser.id,
+          entityName: 'Quotation',
+          entityId: updated.id,
+          action: 'UPDATE_QUOTATION_STATUS',
+          oldValue: { status: existing.status },
+          newValue: {
+            status: dto.status,
+            quotationCode: existing.quotationCode,
+          },
+        },
+      });
+
+      return this.serializeQuotation(updated);
     });
+  }
 
-    // IDOR guard: hide other sales' quotations as not found.
-    if (
-      !existing ||
-      (currentUser.role === Role.SALES && existing.salesId !== currentUser.id)
-    ) {
-      throw new NotFoundException('Penawaran tidak ditemukan');
+  /**
+   * Fetches ordered IDs for the paginated table. A CASE expression sorts by
+   * status priority: SENT, NEGOTIATION, WON, LOST, DRAFT. All values are bound
+   * parameters via Prisma.sql (never string concatenation).
+   */
+  private async findPaginatedIds(
+    query: GetQuotationsQueryDto,
+    currentUser: AuthenticatedUser,
+    page: number,
+    limit: number,
+  ): Promise<{ ids: string[]; total: number }> {
+    const conditions: Prisma.Sql[] = [];
+
+    if (query.status) {
+      conditions.push(Prisma.sql`q.status::text = ${query.status}`);
     }
-
-    if (existing.status === QuotationStatus.WON) {
-      throw new BadRequestException(
-        'Penawaran yang sudah WON tidak dapat diubah statusnya',
+    if (query.clientId) {
+      conditions.push(Prisma.sql`q."clientId" = ${query.clientId}`);
+    }
+    if (currentUser.role === Role.SALES) {
+      conditions.push(Prisma.sql`q."salesId" = ${currentUser.id}`);
+    }
+    const search = query.search?.trim();
+    if (search) {
+      const pattern = `%${search}%`;
+      conditions.push(
+        Prisma.sql`(q."quotationCode" ILIKE ${pattern} OR q.title ILIKE ${pattern} OR c."companyName" ILIKE ${pattern})`,
       );
     }
 
-    const updated = await this.prisma.quotation.update({
-      where: { id },
-      data: { status: dto.status },
-      include: QUOTATION_INCLUDE,
-    });
+    const whereSql =
+      conditions.length > 0
+        ? Prisma.sql`WHERE ${Prisma.join(conditions, ' AND ')}`
+        : Prisma.empty;
+    const skip = (page - 1) * limit;
 
-    return this.serializeQuotation(updated);
+    const [idRows, countRows] = await Promise.all([
+      this.prisma.$queryRaw<{ id: string }[]>(Prisma.sql`
+        SELECT q.id
+        FROM "quotations" q
+        JOIN "clients" c ON c.id = q."clientId"
+        ${whereSql}
+        ORDER BY CASE q.status::text
+          WHEN 'SENT' THEN 1
+          WHEN 'NEGOTIATION' THEN 2
+          WHEN 'WON' THEN 3
+          WHEN 'LOST' THEN 4
+          WHEN 'DRAFT' THEN 5
+          ELSE 6
+        END ASC,
+        q."createdAt" DESC,
+        q.id DESC
+        LIMIT ${limit} OFFSET ${skip}
+      `),
+      this.prisma.$queryRaw<{ total: number }[]>(Prisma.sql`
+        SELECT COUNT(*)::int AS total
+        FROM "quotations" q
+        JOIN "clients" c ON c.id = q."clientId"
+        ${whereSql}
+      `),
+    ]);
+
+    return {
+      ids: idRows.map((row) => row.id),
+      total: countRows[0]?.total ?? 0,
+    };
   }
 
   private serializeQuotation<T extends { totalAmount: DecimalLike }>(

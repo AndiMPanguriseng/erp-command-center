@@ -8,15 +8,12 @@ import {
   useMap,
 } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
+import {
+  CARTO_ATTRIBUTION,
+  CARTO_SUBDOMAINS,
+  CARTO_TILE_URL,
+} from '@/lib/map-tiles'
 import type { MapPinColor, MapProject } from '@/types/map'
-
-const RAW_CARTO_KEY = (
-  import.meta.env.VITE_CARTO_API_KEY ?? ''
-).trim()
-const CARTO_API_KEY =
-  RAW_CARTO_KEY.match(/[?&]key=([^&]+)/)?.[1] ?? RAW_CARTO_KEY
-
-const TILE_URL = `https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png?key=${CARTO_API_KEY}`
 
 const PIN_BG: Record<MapPinColor, string> = {
   GREEN: 'bg-emerald-500',
@@ -159,9 +156,9 @@ export function CommandCenterMap({
       className="size-full"
     >
       <TileLayer
-        url={TILE_URL}
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
-        subdomains={['a', 'b', 'c', 'd']}
+        url={CARTO_TILE_URL}
+        attribution={CARTO_ATTRIBUTION}
+        subdomains={CARTO_SUBDOMAINS}
       />
       <ZoomControl position="bottomright" />
       <MapViewController center={center} zoom={zoom} />

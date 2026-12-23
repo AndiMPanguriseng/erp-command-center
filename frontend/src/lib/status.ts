@@ -130,6 +130,7 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   CREATE_CONTRACT: 'Membuat kontrak',
   CREATE_PROJECT: 'Mengajukan SPK',
   CREATE_INVOICE: 'Membuat invoice',
+  UPDATE_QUOTATION_STATUS: 'Mengubah status quotation',
 }
 
 export function badgeClass(base: string, extra?: string): string {

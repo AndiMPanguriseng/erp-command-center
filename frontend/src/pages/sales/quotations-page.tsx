@@ -1,12 +1,19 @@
 import {
+  ChevronLeft,
+  ChevronRight,
+  Eye,
   FileSignature,
   FileText,
+  Handshake,
   Loader2,
+  MoreHorizontal,
   Plus,
   RefreshCw,
   Search,
+  Send,
+  XCircle,
 } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -25,6 +32,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
@@ -47,6 +61,7 @@ import {
   useClients,
   useCreateContractFromQuotation,
   useCreateQuotation,
+  useQuotationList,
   useQuotations,
   useUpdateQuotationStatus,
 } from '@/hooks/use-sales'
@@ -58,26 +73,49 @@ import {
   QUOTATION_STATUS_LABELS,
 } from '@/lib/status'
 import { cn } from '@/lib/utils'
-import type {
-  Quotation,
-  UpdatableQuotationStatus,
-} from '@/types/sales'
+import type { QuotationStatus } from '@/types/contracts'
+import type { Quotation, UpdatableQuotationStatus } from '@/types/sales'
+
+const STATUS_ORDER: QuotationStatus[] = [
+  'DRAFT',
+  'SENT',
+  'NEGOTIATION',
+  'WON',
+  'LOST',
+]
+
+const STATUS_FILTER_ITEMS: Record<string, string> = {
+  ALL: 'Semua Status',
+  ...Object.fromEntries(
+    STATUS_ORDER.map((status) => [status, QUOTATION_STATUS_LABELS[status]]),
+  ),
+}
+
+const PAGE_SIZE_OPTIONS = [10, 20, 50]
 
 export function QuotationsPage() {
   const navigate = useNavigate()
   const clientsQuery = useClients()
-  const quotationsQuery = useQuotations()
+  const summaryQuery = useQuotations()
   const createQuotationMutation = useCreateQuotation()
   const updateStatusMutation = useUpdateQuotationStatus()
   const createContractMutation = useCreateContractFromQuotation()
 
-  const [search, setSearch] = useState('')
+  const [createOpen, setCreateOpen] = useState(false)
   const [clientId, setClientId] = useState('')
   const [title, setTitle] = useState('')
   const [scopeOfWork, setScopeOfWork] = useState('')
   const [totalAmount, setTotalAmount] = useState('')
   const [validUntil, setValidUntil] = useState('')
   const [formError, setFormError] = useState<string | null>(null)
+
+  const [statusFilter, setStatusFilter] = useState<QuotationStatus | 'ALL'>(
+    'ALL',
+  )
+  const [search, setSearch] = useState('')
+  const [debouncedSearch, setDebouncedSearch] = useState('')
+  const [page, setPage] = useState(1)
+  const [limit, setLimit] = useState(10)
 
   const [confirmQuotation, setConfirmQuotation] = useState<{
     quotation: Quotation
@@ -90,8 +128,33 @@ export function QuotationsPage() {
   const [termsAndCond, setTermsAndCond] = useState('')
   const [contractError, setContractError] = useState<string | null>(null)
 
+  const listQuery = useQuotationList({
+    page,
+    limit,
+    ...(statusFilter !== 'ALL' ? { status: statusFilter } : {}),
+    ...(debouncedSearch ? { search: debouncedSearch } : {}),
+  })
+
   const clients = clientsQuery.data ?? []
-  const quotations = quotationsQuery.data ?? []
+  const allQuotations = summaryQuery.data ?? []
+  const quotations = listQuery.data?.data ?? []
+  const meta = listQuery.data?.meta
+  const totalPages = meta?.totalPages ?? 1
+  const totalItems = meta?.total ?? 0
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedSearch(search.trim())
+      setPage(1)
+    }, 350)
+    return () => window.clearTimeout(timer)
+  }, [search])
+
+  useEffect(() => {
+    if (meta && page > meta.totalPages) {
+      setPage(meta.totalPages)
+    }
+  }, [meta, page])
 
   const clientItems = useMemo(() => {
     const items: Record<string, string> = {}
@@ -101,18 +164,18 @@ export function QuotationsPage() {
     return items
   }, [clients])
 
-  const filteredQuotations = useMemo(() => {
-    const keyword = search.trim().toLowerCase()
-    if (!keyword) {
-      return quotations
-    }
-    return quotations.filter(
-      (quotation) =>
-        quotation.quotationCode.toLowerCase().includes(keyword) ||
-        quotation.client.companyName.toLowerCase().includes(keyword) ||
-        quotation.title.toLowerCase().includes(keyword),
-    )
-  }, [quotations, search])
+  const summary = useMemo(
+    () =>
+      STATUS_ORDER.map((status) => {
+        const items = allQuotations.filter((item) => item.status === status)
+        return {
+          status,
+          count: items.length,
+          value: items.reduce((total, item) => total + item.totalAmount, 0),
+        }
+      }),
+    [allQuotations],
+  )
 
   const selectedClient = clients.find((client) => client.id === clientId)
 
@@ -156,6 +219,8 @@ export function QuotationsPage() {
         onSuccess: (quotation) => {
           toast.success(`Quotation ${quotation.quotationCode} tersimpan`)
           resetForm()
+          setCreateOpen(false)
+          setPage(1)
         },
         onError: (error) => setFormError(getApiErrorMessage(error)),
       },
@@ -220,7 +285,11 @@ export function QuotationsPage() {
     )
   }
 
-  if (clientsQuery.isLoading || quotationsQuery.isLoading) {
+  if (
+    clientsQuery.isLoading ||
+    summaryQuery.isLoading ||
+    listQuery.isLoading
+  ) {
     return (
       <div className="flex items-center justify-center gap-2 py-24 text-slate-500">
         <Loader2 className="size-5 animate-spin" />
@@ -229,7 +298,7 @@ export function QuotationsPage() {
     )
   }
 
-  if (clientsQuery.isError || quotationsQuery.isError) {
+  if (clientsQuery.isError || summaryQuery.isError || listQuery.isError) {
     return (
       <Card className="border border-rose-200 bg-white">
         <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
@@ -246,7 +315,8 @@ export function QuotationsPage() {
             onClick={() => {
               void Promise.all([
                 clientsQuery.refetch(),
-                quotationsQuery.refetch(),
+                summaryQuery.refetch(),
+                listQuery.refetch(),
               ])
             }}
           >
@@ -260,28 +330,378 @@ export function QuotationsPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Buat &amp; Kelola Quotation
-        </h1>
-        <p className="text-sm text-slate-500">
-          Susun penawaran, pantau status negosiasi, dan konversi menjadi
-          kontrak.
-        </p>
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            Buat &amp; Kelola Quotation
+          </h1>
+          <p className="text-sm text-slate-500">
+            Susun penawaran, pantau status negosiasi, dan konversi menjadi
+            kontrak.
+          </p>
+        </div>
+        <Button
+          type="button"
+          className="w-fit gap-2 bg-indigo-600 hover:bg-indigo-700"
+          onClick={() => {
+            resetForm()
+            setCreateOpen(true)
+          }}
+        >
+          <Plus className="size-4" />
+          Buat Quotation
+        </Button>
       </header>
 
-      <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <Card className="border border-slate-200 shadow-sm">
-          <CardHeader>
+      <section
+        aria-label="Ringkasan status quotation"
+        className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5"
+      >
+        {summary.map((entry) => (
+          <Card
+            key={entry.status}
+            className="border border-slate-200 shadow-sm"
+          >
+            <CardContent className="flex flex-col gap-1.5 py-3">
+              <span
+                className={cn(
+                  'w-fit rounded-full border px-2 py-0.5 text-[10px] font-semibold',
+                  QUOTATION_STATUS_BADGES[entry.status],
+                )}
+              >
+                {QUOTATION_STATUS_LABELS[entry.status]}
+              </span>
+              <span className="text-xl font-bold tabular-nums text-slate-900">
+                {entry.count}
+                <span className="ml-1 text-[11px] font-medium text-slate-500">
+                  quotation
+                </span>
+              </span>
+              <span className="text-[11px] font-semibold tabular-nums text-slate-600">
+                {formatCurrency(entry.value)}
+              </span>
+            </CardContent>
+          </Card>
+        ))}
+      </section>
+
+      <Card className="border border-slate-200 shadow-sm">
+        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-0.5">
             <CardTitle className="flex items-center gap-2 text-base font-semibold text-slate-900">
-              <Plus className="size-4 text-indigo-600" />
-              Buat Quotation
+              Daftar Quotation ({totalItems})
+              {listQuery.isFetching ? (
+                <Loader2 className="size-3.5 animate-spin text-indigo-500" />
+              ) : null}
             </CardTitle>
             <CardDescription className="text-xs">
-              Kode penawaran QT-YYYY-XXX dibuat otomatis oleh sistem.
+              Urut prioritas: Terkirim, Negosiasi, Deal Won, Ditolak, lalu
+              Draft. Gunakan menu titik tiga untuk aksi.
             </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-3">
+          </div>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <Select
+              items={STATUS_FILTER_ITEMS}
+              value={statusFilter}
+              onValueChange={(value) => {
+                if (typeof value === 'string') {
+                  setStatusFilter(value as QuotationStatus | 'ALL')
+                  setPage(1)
+                }
+              }}
+            >
+              <SelectTrigger
+                aria-label="Filter status quotation"
+                className="h-9 w-full bg-white text-xs sm:w-40"
+              >
+                <SelectValue placeholder="Filter status" />
+              </SelectTrigger>
+              <SelectContent>
+                {Object.entries(STATUS_FILTER_ITEMS).map(([value, label]) => (
+                  <SelectItem key={value} value={value}>
+                    {label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <div className="relative w-full sm:w-64">
+              <Search className="absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-slate-400" />
+              <Input
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Cari kode, klien, atau judul..."
+                className="h-9 bg-white pl-8 text-xs"
+              />
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="p-0">
+          {quotations.length === 0 ? (
+            <div className="flex flex-col items-center gap-2 py-14 text-center">
+              <span className="flex size-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+                <FileText className="size-5" />
+              </span>
+              <p className="text-sm font-semibold text-slate-900">
+                Tidak ada quotation ditemukan
+              </p>
+              <p className="max-w-xs text-xs text-slate-500">
+                Ubah filter atau kata kunci, atau buat quotation baru melalui
+                tombol Buat Quotation.
+              </p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Kode</TableHead>
+                    <TableHead>Klien</TableHead>
+                    <TableHead>Judul</TableHead>
+                    <TableHead>Tanggal</TableHead>
+                    <TableHead className="text-right">Nilai</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead className="text-right">Aksi</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {quotations.map((quotation) => (
+                    <TableRow key={quotation.id}>
+                      <TableCell className="font-mono text-xs font-semibold whitespace-nowrap text-indigo-600">
+                        <Link
+                          to={`/sales/quotations/${quotation.id}`}
+                          className="hover:underline"
+                        >
+                          {quotation.quotationCode}
+                        </Link>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex flex-col">
+                          <span className="text-xs font-semibold text-slate-900">
+                            {quotation.client.companyName}
+                          </span>
+                          <span className="text-[11px] text-slate-500">
+                            {CLIENT_TYPE_LABELS[quotation.client.type]}
+                          </span>
+                        </div>
+                      </TableCell>
+                      <TableCell className="max-w-[220px]">
+                        <span className="line-clamp-2 text-xs text-slate-600">
+                          {quotation.title}
+                        </span>
+                      </TableCell>
+                      <TableCell className="text-xs whitespace-nowrap text-slate-500">
+                        {formatDate(quotation.createdAt)}
+                      </TableCell>
+                      <TableCell className="text-right text-xs font-semibold whitespace-nowrap tabular-nums text-slate-900">
+                        {formatCurrency(quotation.totalAmount)}
+                      </TableCell>
+                      <TableCell>
+                        <span
+                          className={cn(
+                            'rounded-full border px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap',
+                            QUOTATION_STATUS_BADGES[quotation.status],
+                          )}
+                        >
+                          {QUOTATION_STATUS_LABELS[quotation.status]}
+                        </span>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger
+                            aria-label={`Aksi quotation ${quotation.quotationCode}`}
+                            className="inline-flex size-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-900"
+                          >
+                            <MoreHorizontal className="size-4" />
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="w-48">
+                            <DropdownMenuItem
+                              className="cursor-pointer gap-2"
+                              onClick={() =>
+                                navigate(`/sales/quotations/${quotation.id}`)
+                              }
+                            >
+                              <Eye className="size-3.5" />
+                              Lihat Detail
+                            </DropdownMenuItem>
+
+                            {quotation.status === 'DRAFT' ? (
+                              <>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem
+                                  className="cursor-pointer gap-2"
+                                  disabled={updateStatusMutation.isPending}
+                                  onClick={() =>
+                                    handleUpdateStatus(quotation, 'SENT')
+                                  }
+                                >
+                                  <Send className="size-3.5" />
+                                  Kirim ke Klien
+                                </DropdownMenuItem>
+                              </>
+                            ) : null}
+
+                            {quotation.status === 'SENT' ? (
+                              <>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem
+                                  className="cursor-pointer gap-2"
+                                  disabled={updateStatusMutation.isPending}
+                                  onClick={() =>
+                                    handleUpdateStatus(
+                                      quotation,
+                                      'NEGOTIATION',
+                                    )
+                                  }
+                                >
+                                  <Handshake className="size-3.5" />
+                                  Negosiasi
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  className="cursor-pointer gap-2"
+                                  onClick={() => openContractDialog(quotation)}
+                                >
+                                  <FileSignature className="size-3.5" />
+                                  Buat Kontrak
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  variant="destructive"
+                                  className="cursor-pointer gap-2"
+                                  onClick={() =>
+                                    setConfirmQuotation({
+                                      quotation,
+                                      status: 'LOST',
+                                    })
+                                  }
+                                >
+                                  <XCircle className="size-3.5" />
+                                  Tolak
+                                </DropdownMenuItem>
+                              </>
+                            ) : null}
+
+                            {quotation.status === 'NEGOTIATION' ? (
+                              <>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem
+                                  className="cursor-pointer gap-2"
+                                  onClick={() => openContractDialog(quotation)}
+                                >
+                                  <FileSignature className="size-3.5" />
+                                  Buat Kontrak
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  variant="destructive"
+                                  className="cursor-pointer gap-2"
+                                  onClick={() =>
+                                    setConfirmQuotation({
+                                      quotation,
+                                      status: 'LOST',
+                                    })
+                                  }
+                                >
+                                  <XCircle className="size-3.5" />
+                                  Tolak
+                                </DropdownMenuItem>
+                              </>
+                            ) : null}
+
+                            {quotation.status === 'WON' &&
+                            quotation.contract ? (
+                              <>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem
+                                  className="cursor-pointer gap-2"
+                                  onClick={() =>
+                                    navigate(
+                                      `/sales/contracts?selected=${quotation.contract?.id}`,
+                                    )
+                                  }
+                                >
+                                  <FileSignature className="size-3.5" />
+                                  Lihat Kontrak
+                                </DropdownMenuItem>
+                              </>
+                            ) : null}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
+
+          <div className="flex flex-col gap-2 border-t border-slate-100 p-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-[11px] text-slate-500">
+              Halaman {meta?.page ?? page} dari {totalPages} • {totalItems}{' '}
+              quotation
+            </p>
+            <div className="flex items-center gap-2">
+              <select
+                aria-label="Jumlah baris per halaman"
+                value={limit}
+                onChange={(event) => {
+                  setLimit(Number(event.target.value))
+                  setPage(1)
+                }}
+                className="h-8 cursor-pointer rounded-md border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 outline-none focus:border-indigo-500"
+              >
+                {PAGE_SIZE_OPTIONS.map((option) => (
+                  <option key={option} value={option}>
+                    {option} / hal
+                  </option>
+                ))}
+              </select>
+              <Button
+                type="button"
+                size="xs"
+                variant="outline"
+                disabled={page <= 1}
+                onClick={() => setPage((current) => Math.max(1, current - 1))}
+              >
+                <ChevronLeft className="size-3" />
+                Sebelumnya
+              </Button>
+              <Button
+                type="button"
+                size="xs"
+                variant="outline"
+                disabled={page >= totalPages}
+                onClick={() =>
+                  setPage((current) => Math.min(totalPages, current + 1))
+                }
+              >
+                Berikutnya
+                <ChevronRight className="size-3" />
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Dialog
+        open={createOpen}
+        onOpenChange={(open) => {
+          setCreateOpen(open)
+          if (!open) {
+            resetForm()
+          }
+        }}
+      >
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-base font-semibold text-slate-900">
+              <Plus className="size-4 text-indigo-600" />
+              Buat Quotation
+            </DialogTitle>
+            <DialogDescription className="text-xs">
+              Kode penawaran QT-YYYY-XXX dibuat otomatis oleh sistem. Status
+              awal adalah Draft.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="flex flex-col gap-3">
             <div className="flex flex-col gap-1.5">
               <Label className="text-xs font-semibold">
                 Pilih Klien <span className="text-rose-600">*</span>
@@ -371,278 +791,44 @@ export function QuotationsPage() {
               </div>
             </div>
 
+            {totalAmount && Number(totalAmount) > 0 ? (
+              <span className="text-sm font-bold tabular-nums text-indigo-600">
+                {formatCurrency(Number(totalAmount))}
+              </span>
+            ) : null}
+
             {formError ? (
               <p className="text-[11px] font-semibold text-rose-600">
                 {formError}
               </p>
             ) : null}
-
-            <div className="flex items-center justify-between gap-3 pt-1">
-              {totalAmount && Number(totalAmount) > 0 ? (
-                <span className="text-sm font-bold tabular-nums text-indigo-600">
-                  {formatCurrency(Number(totalAmount))}
-                </span>
-              ) : (
-                <span className="text-[11px] text-slate-400">
-                  Isi total nilai untuk melihat ringkasan
-                </span>
-              )}
-              <Button
-                type="button"
-                className="gap-2 bg-indigo-600 hover:bg-indigo-700"
-                disabled={createQuotationMutation.isPending}
-                onClick={handleCreateQuotation}
-              >
-                <FileText className="size-4" />
-                {createQuotationMutation.isPending
-                  ? 'Menyimpan...'
-                  : 'Simpan Draft'}
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border border-slate-200 shadow-sm">
-          <CardHeader>
-            <CardTitle className="text-base font-semibold text-slate-900">
-              Ringkasan Status
-            </CardTitle>
-            <CardDescription className="text-xs">
-              Sebaran quotation berdasarkan status saat ini.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-2">
-            {(
-              ['DRAFT', 'SENT', 'NEGOTIATION', 'WON', 'LOST'] as const
-            ).map((status) => {
-              const items = quotations.filter((item) => item.status === status)
-              const value = items.reduce(
-                (total, item) => total + item.totalAmount,
-                0,
-              )
-              return (
-                <div
-                  key={status}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2"
-                >
-                  <span
-                    className={cn(
-                      'rounded-full border px-2 py-0.5 text-[10px] font-semibold',
-                      QUOTATION_STATUS_BADGES[status],
-                    )}
-                  >
-                    {QUOTATION_STATUS_LABELS[status]}
-                  </span>
-                  <div className="flex flex-col items-end">
-                    <span className="text-xs font-semibold tabular-nums text-slate-900">
-                      {formatCurrency(value)}
-                    </span>
-                    <span className="text-[10px] text-slate-500">
-                      {items.length} quotation
-                    </span>
-                  </div>
-                </div>
-              )
-            })}
-          </CardContent>
-        </Card>
-      </section>
-
-      <Card className="border border-slate-200 shadow-sm">
-        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-col gap-0.5">
-            <CardTitle className="text-base font-semibold text-slate-900">
-              Daftar Quotation ({quotations.length})
-            </CardTitle>
-            <CardDescription className="text-xs">
-              Ubah status atau konversi penawaran menjadi kontrak.
-            </CardDescription>
           </div>
-          <div className="relative w-full sm:max-w-xs">
-            <Search className="absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-slate-400" />
-            <Input
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Cari kode, klien, atau judul..."
-              className="h-9 bg-white pl-8 text-xs"
-            />
-          </div>
-        </CardHeader>
-        <CardContent className="p-0">
-          {filteredQuotations.length === 0 ? (
-            <div className="flex flex-col items-center gap-2 py-14 text-center">
-              <span className="flex size-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
-                <FileText className="size-5" />
-              </span>
-              <p className="text-sm font-semibold text-slate-900">
-                Tidak ada quotation ditemukan
-              </p>
-              <p className="max-w-xs text-xs text-slate-500">
-                Buat quotation baru melalui formulir di atas.
-              </p>
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Kode</TableHead>
-                    <TableHead>Klien</TableHead>
-                    <TableHead>Judul</TableHead>
-                    <TableHead>Tanggal</TableHead>
-                    <TableHead className="text-right">Nilai</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Aksi</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredQuotations.map((quotation) => (
-                    <TableRow key={quotation.id}>
-                      <TableCell className="font-mono text-xs font-semibold whitespace-nowrap text-indigo-600">
-                        {quotation.quotationCode}
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex flex-col">
-                          <span className="text-xs font-semibold text-slate-900">
-                            {quotation.client.companyName}
-                          </span>
-                          <span className="text-[11px] text-slate-500">
-                            {CLIENT_TYPE_LABELS[quotation.client.type]}
-                          </span>
-                        </div>
-                      </TableCell>
-                      <TableCell className="max-w-[220px]">
-                        <span className="line-clamp-2 text-xs text-slate-600">
-                          {quotation.title}
-                        </span>
-                      </TableCell>
-                      <TableCell className="text-xs whitespace-nowrap text-slate-500">
-                        {formatDate(quotation.createdAt)}
-                      </TableCell>
-                      <TableCell className="text-right text-xs font-semibold whitespace-nowrap tabular-nums text-slate-900">
-                        {formatCurrency(quotation.totalAmount)}
-                      </TableCell>
-                      <TableCell>
-                        <span
-                          className={cn(
-                            'rounded-full border px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap',
-                            QUOTATION_STATUS_BADGES[quotation.status],
-                          )}
-                        >
-                          {QUOTATION_STATUS_LABELS[quotation.status]}
-                        </span>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex flex-wrap justify-end gap-1.5">
-                          {quotation.status === 'DRAFT' ? (
-                            <Button
-                              type="button"
-                              size="xs"
-                              variant="outline"
-                              disabled={updateStatusMutation.isPending}
-                              onClick={() =>
-                                handleUpdateStatus(quotation, 'SENT')
-                              }
-                            >
-                              Kirim
-                            </Button>
-                          ) : null}
 
-                          {quotation.status === 'SENT' ? (
-                            <>
-                              <Button
-                                type="button"
-                                size="xs"
-                                variant="outline"
-                                disabled={updateStatusMutation.isPending}
-                                onClick={() =>
-                                  handleUpdateStatus(quotation, 'NEGOTIATION')
-                                }
-                              >
-                                Negosiasi
-                              </Button>
-                              <Button
-                                type="button"
-                                size="xs"
-                                className="bg-indigo-600 hover:bg-indigo-700"
-                                onClick={() => openContractDialog(quotation)}
-                              >
-                                Buat Kontrak
-                              </Button>
-                              <Button
-                                type="button"
-                                size="xs"
-                                variant="ghost"
-                                className="text-rose-600 hover:bg-rose-50"
-                                onClick={() =>
-                                  setConfirmQuotation({
-                                    quotation,
-                                    status: 'LOST',
-                                  })
-                                }
-                              >
-                                Tolak
-                              </Button>
-                            </>
-                          ) : null}
-
-                          {quotation.status === 'NEGOTIATION' ? (
-                            <>
-                              <Button
-                                type="button"
-                                size="xs"
-                                className="bg-indigo-600 hover:bg-indigo-700"
-                                onClick={() => openContractDialog(quotation)}
-                              >
-                                Buat Kontrak
-                              </Button>
-                              <Button
-                                type="button"
-                                size="xs"
-                                variant="ghost"
-                                className="text-rose-600 hover:bg-rose-50"
-                                onClick={() =>
-                                  setConfirmQuotation({
-                                    quotation,
-                                    status: 'LOST',
-                                  })
-                                }
-                              >
-                                Tolak
-                              </Button>
-                            </>
-                          ) : null}
-
-                          {quotation.status === 'WON' && quotation.contract ? (
-                            <Button
-                              type="button"
-                              size="xs"
-                              variant="outline"
-                              render={
-                                <Link
-                                  to={`/sales/contracts?selected=${quotation.contract.id}`}
-                                />
-                              }
-                            >
-                              Lihat Kontrak
-                            </Button>
-                          ) : null}
-
-                          {quotation.status === 'LOST' ? (
-                            <span className="px-1 text-[11px] text-slate-400">
-                              —
-                            </span>
-                          ) : null}
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+          <DialogFooter className="flex-row justify-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setCreateOpen(false)
+                resetForm()
+              }}
+            >
+              Batal
+            </Button>
+            <Button
+              type="button"
+              className="gap-2 bg-indigo-600 hover:bg-indigo-700"
+              disabled={createQuotationMutation.isPending}
+              onClick={handleCreateQuotation}
+            >
+              <FileText className="size-4" />
+              {createQuotationMutation.isPending
+                ? 'Menyimpan...'
+                : 'Simpan Draft'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog
         open={confirmQuotation !== null}
@@ -781,4 +967,3 @@ export function QuotationsPage() {
     </div>
   )
 }
-

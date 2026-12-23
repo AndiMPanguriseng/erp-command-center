@@ -143,7 +143,8 @@ export function ContractsPage() {
           Alur Kontrak &amp; Tanda Tangan
         </h1>
         <p className="text-sm text-slate-500">
-          Pantau approval kontrak, unggah dokumen bertanda tangan, dan cetak PDF.
+          Pantau approval kontrak, unggah dokumen bertanda tangan, dan cetak
+          PDF. Urutan daftar: Menunggu, Disetujui, Signed, lalu Ditolak.
         </p>
       </header>
 

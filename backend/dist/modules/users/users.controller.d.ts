@@ -6,10 +6,10 @@ export declare class UsersController {
     constructor(usersService: UsersService);
     findAll(query: GetUsersQueryDto): Promise<{
         id: string;
-        createdAt: Date;
         email: string;
         fullName: string;
         role: Role;
         isActive: boolean;
+        createdAt: Date;
     }[]>;
 }

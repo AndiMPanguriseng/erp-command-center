@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import { INVALIDATION_KEYS, queryKeys } from '@/hooks/query-keys'
 import { api } from '@/lib/api'
 import type { ApiResponse } from '@/types/auth'
@@ -11,6 +16,8 @@ import type {
   CreateProjectPayload,
   CreateQuotationPayload,
   Quotation,
+  QuotationListMeta,
+  QuotationListParams,
   UpdateQuotationStatusPayload,
   UploadSignedPayload,
 } from '@/types/sales'
@@ -38,6 +45,53 @@ export function useQuotations() {
   return useQuery({
     queryKey: queryKeys.quotations,
     queryFn: fetchQuotations,
+  })
+}
+
+async function fetchQuotationList(
+  params: QuotationListParams,
+): Promise<{ data: Quotation[]; meta: QuotationListMeta }> {
+  const query: Record<string, string | number> = {}
+  if (params.page !== undefined) query.page = params.page
+  if (params.limit !== undefined) query.limit = params.limit
+  if (params.status) query.status = params.status
+  if (params.search?.trim()) query.search = params.search.trim()
+
+  const response = await api.get<ApiResponse<Quotation[]>>('/quotations', {
+    params: query,
+  })
+  const data = response.data.data
+  const meta = response.data.meta as unknown as QuotationListMeta | undefined
+  return {
+    data,
+    meta: meta ?? {
+      page: 1,
+      limit: data.length,
+      total: data.length,
+      totalPages: 1,
+    },
+  }
+}
+
+export function useQuotationList(params: QuotationListParams) {
+  return useQuery({
+    queryKey: queryKeys.quotationList(params),
+    queryFn: () => fetchQuotationList(params),
+    placeholderData: keepPreviousData,
+  })
+}
+
+export function useQuotation(id: string | null) {
+  return useQuery({
+    queryKey: queryKeys.quotationDetail(id ?? ''),
+    queryFn: async () => {
+      const response = await api.get<ApiResponse<Quotation>>(
+        `/quotations/${id as string}`,
+      )
+      return response.data.data
+    },
+    enabled: Boolean(id),
+    retry: false,
   })
 }
 

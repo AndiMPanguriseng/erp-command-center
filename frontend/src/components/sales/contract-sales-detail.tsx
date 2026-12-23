@@ -14,9 +14,20 @@ import { toast } from 'sonner'
 import { ContractA4 } from '@/components/print/contract-a4'
 import { PrintDocumentDialog } from '@/components/print/print-document-dialog'
 import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { useUploadSignedContract } from '@/hooks/use-sales'
 import { getApiErrorMessage } from '@/lib/api'
-import { openAttachment } from '@/lib/attachments'
+import {
+  loadAttachmentObjectUrl,
+  openAttachment,
+  type AttachmentPreview,
+} from '@/lib/attachments'
 import { formatCurrency, formatDate, formatDateTime } from '@/lib/format'
 import { isStoragePath } from '@/lib/storage-path'
 import {
@@ -64,6 +75,9 @@ export function ContractSalesDetail({
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [uploadError, setUploadError] = useState<string | null>(null)
   const [uploading, setUploading] = useState(false)
+  const [preview, setPreview] = useState<AttachmentPreview | null>(null)
+  const [previewOpen, setPreviewOpen] = useState(false)
+  const [previewLoading, setPreviewLoading] = useState(false)
   const fileInputRef = useRef<HTMLInputElement | null>(null)
 
   const uploadMutation = useUploadSignedContract()
@@ -106,6 +120,36 @@ export function ContractSalesDetail({
   }
 
   const busy = uploading || uploadMutation.isPending
+
+  const handlePreviewSigned = async () => {
+    if (!isStoragePath(contract.signedDocUrl)) {
+      return
+    }
+    setPreviewLoading(true)
+    try {
+      const result = await loadAttachmentObjectUrl(contract.signedDocUrl)
+      setPreview(result)
+      setPreviewOpen(true)
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : 'Gagal membuka dokumen bertanda tangan',
+      )
+    } finally {
+      setPreviewLoading(false)
+    }
+  }
+
+  const closePreview = () => {
+    setPreviewOpen(false)
+    setPreview((current) => {
+      if (current) {
+        URL.revokeObjectURL(current.objectUrl)
+      }
+      return null
+    })
+  }
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -354,26 +398,47 @@ export function ContractSalesDetail({
                 Kontrak sudah ditandatangani klien.
               </span>
               {isStoragePath(contract.signedDocUrl) ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (!isStoragePath(contract.signedDocUrl)) {
-                      return
-                    }
-                    openAttachment(contract.signedDocUrl).catch((error) =>
-                      toast.error(
-                        error instanceof Error
-                          ? error.message
-                          : 'Gagal membuka dokumen',
-                      ),
-                    )
-                  }}
-                  className="inline-flex w-fit items-center gap-1 text-[11px] font-semibold text-indigo-600 hover:underline"
-                >
-                  <ExternalLink className="size-3" />
-                  Lihat dokumen bertanda tangan
-                </button>
-              ) : null}
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="xs"
+                    className="gap-1.5 bg-white"
+                    disabled={previewLoading}
+                    onClick={() => void handlePreviewSigned()}
+                  >
+                    {previewLoading ? (
+                      <Loader2 className="size-3 animate-spin" />
+                    ) : (
+                      <ExternalLink className="size-3" />
+                    )}
+                    Lihat dokumen bertanda tangan
+                  </Button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!isStoragePath(contract.signedDocUrl)) {
+                        return
+                      }
+                      openAttachment(contract.signedDocUrl).catch((error) =>
+                        toast.error(
+                          error instanceof Error
+                            ? error.message
+                            : 'Gagal mengunduh dokumen',
+                        ),
+                      )
+                    }}
+                    className="text-[11px] font-semibold text-indigo-600 hover:underline"
+                  >
+                    Unduh dokumen
+                  </button>
+                </div>
+              ) : (
+                <p className="text-[11px] text-emerald-700">
+                  Dokumen bertanda tangan belum diunggah. Data kontrak tetap
+                  tersimpan, tetapi berkas scan belum tersedia.
+                </p>
+              )}
             </div>
 
             {relatedProject ? (
@@ -422,6 +487,42 @@ export function ContractSalesDetail({
       >
         <ContractA4 contract={contract} ownerName={ownerName} />
       </PrintDocumentDialog>
+
+      <Dialog
+        open={previewOpen}
+        onOpenChange={(open) => {
+          if (!open) {
+            closePreview()
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-3xl">
+          <DialogHeader>
+            <DialogTitle className="text-base font-semibold text-slate-900">
+              Dokumen Bertanda Tangan — {contract.contractNumber}
+            </DialogTitle>
+            <DialogDescription className="text-xs">
+              Pratinjau diambil lewat tautan sementara. Tutup dialog untuk
+              membuang berkas dari memori.
+            </DialogDescription>
+          </DialogHeader>
+          {preview ? (
+            preview.contentType.startsWith('image/') ? (
+              <img
+                src={preview.objectUrl}
+                alt={`Dokumen bertanda tangan ${contract.contractNumber}`}
+                className="max-h-[70vh] w-full rounded-lg border border-slate-200 object-contain"
+              />
+            ) : (
+              <iframe
+                src={preview.objectUrl}
+                title={`Dokumen bertanda tangan ${contract.contractNumber}`}
+                className="h-[70vh] w-full rounded-lg border border-slate-200"
+              />
+            )
+          ) : null}
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

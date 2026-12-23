@@ -33,12 +33,18 @@ function fileNameFromPath(path: string): string {
   return path.split('/').pop() ?? 'lampiran'
 }
 
+export interface AttachmentPreview {
+  objectUrl: string
+  contentType: string
+}
+
 /**
- * Downloads an attachment through a short-lived signed URL and saves it from
- * memory. The signed token never reaches the address bar, browser history, or
- * the clipboard, so a copied link cannot leak the file.
+ * Fetches an attachment through a short-lived signed URL into memory, so the
+ * token never reaches the address bar or browser history.
  */
-export async function openAttachment(path: string): Promise<void> {
+export async function loadAttachmentObjectUrl(
+  path: string,
+): Promise<AttachmentPreview> {
   const urls = await fetchSignedAttachmentUrls([path])
   const url = urls[path]
 
@@ -51,7 +57,17 @@ export async function openAttachment(path: string): Promise<void> {
     throw new Error('Gagal mengambil lampiran. Coba lagi.')
   }
 
-  const objectUrl = URL.createObjectURL(await response.blob())
+  const blob = await response.blob()
+  return { objectUrl: URL.createObjectURL(blob), contentType: blob.type }
+}
+
+/**
+ * Downloads an attachment through a short-lived signed URL and saves it from
+ * memory. The signed token never reaches the address bar, browser history, or
+ * the clipboard, so a copied link cannot leak the file.
+ */
+export async function openAttachment(path: string): Promise<void> {
+  const { objectUrl } = await loadAttachmentObjectUrl(path)
   const link = document.createElement('a')
   link.href = objectUrl
   link.download = fileNameFromPath(path)
