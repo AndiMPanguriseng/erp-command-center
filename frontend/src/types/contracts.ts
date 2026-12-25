@@ -65,3 +65,8 @@ export interface Contract {
 export interface RejectContractPayload {
   rejectionReason: string
 }
+
+export interface ResubmitContractPayload {
+  termsAndCond?: string
+  totalValue?: number
+}

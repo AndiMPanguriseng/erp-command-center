@@ -1,5 +1,6 @@
 import {
   ArrowLeft,
+  ArrowRight,
   Building2,
   CalendarDays,
   FileSignature,
@@ -9,8 +10,10 @@ import {
   UserRound,
 } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { DealWorkflowStepper } from '@/components/common/deal-workflow-stepper'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { useProjects } from '@/hooks/use-approval-center'
 import { useQuotation } from '@/hooks/use-sales'
 import { getApiErrorMessage } from '@/lib/api'
 import { formatCurrency, formatDate, formatDateTime } from '@/lib/format'
@@ -27,7 +30,14 @@ export function QuotationDetailPage() {
   const navigate = useNavigate()
   const { id } = useParams<{ id: string }>()
   const quotationQuery = useQuotation(id ?? null)
+  const projectsQuery = useProjects()
   const quotation = quotationQuery.data
+  const projects = projectsQuery.data ?? []
+  const relatedProject = quotation?.contract
+    ? (projects.find(
+        (project) => project.contractId === quotation.contract?.id,
+      ) ?? null)
+    : null
 
   if (quotationQuery.isLoading) {
     return (
@@ -108,7 +118,7 @@ export function QuotationDetailPage() {
               {formatDateTime(quotation.updatedAt)}
             </p>
           </div>
-          {quotation.contract ? (
+          {quotation.status === 'WON' && quotation.contract ? (
             <Button
               type="button"
               className="w-fit shrink-0 gap-2 bg-indigo-600 hover:bg-indigo-700"
@@ -119,11 +129,86 @@ export function QuotationDetailPage() {
               }
             >
               <FileSignature className="size-4" />
-              Lihat Kontrak
+              Kelola Kontrak
+              <ArrowRight className="size-4" />
             </Button>
           ) : null}
         </div>
       </header>
+
+      <Card className="border border-slate-200 shadow-sm">
+        <CardContent className="flex flex-col gap-3 py-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
+              Progres Alur Deal
+            </span>
+            {quotation.contract ? (
+              <span className="font-mono text-xs font-semibold text-indigo-600">
+                {quotation.contract.contractNumber}
+              </span>
+            ) : null}
+          </div>
+          <DealWorkflowStepper
+            quotationStatus={quotation.status}
+            contractStatus={quotation.contract?.status ?? null}
+            projectStatus={relatedProject?.status ?? null}
+          />
+          {quotation.status === 'WON' && quotation.contract ? (
+            <div className="flex flex-col gap-2 rounded-lg border border-indigo-200 bg-indigo-50/70 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-0.5 text-xs">
+                <span className="font-semibold text-indigo-900">
+                  Quotation sudah Deal Won — lanjutkan di Alur Kontrak
+                </span>
+                <span className="text-indigo-700">
+                  Status kontrak saat ini:{' '}
+                  <strong>
+                    {CONTRACT_STATUS_LABELS[quotation.contract.status]}
+                  </strong>
+                  {quotation.contract.status === 'REJECTED'
+                    ? ' — revisi dan ajukan ulang kontrak dari halaman Kontrak.'
+                    : quotation.contract.status === 'APPROVED'
+                      ? ' — cetak kontrak dan unggah bukti tanda tangan klien.'
+                      : quotation.contract.status === 'SIGNED' &&
+                          !relatedProject
+                        ? ' — siap lanjut ke pengajuan SPK.'
+                        : '.'}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  className="gap-1.5 bg-indigo-600 hover:bg-indigo-700"
+                  render={
+                    <Link
+                      to={`/sales/contracts?selected=${quotation.contract.id}`}
+                    />
+                  }
+                >
+                  <FileSignature className="size-3.5" />
+                  Buka Alur Kontrak
+                </Button>
+                {quotation.contract.status === 'SIGNED' && !relatedProject ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="gap-1.5 border-indigo-300 bg-white text-indigo-700 hover:bg-indigo-50"
+                    render={
+                      <Link
+                        to={`/sales/projects?contractId=${quotation.contract.id}`}
+                      />
+                    }
+                  >
+                    Ajukan SPK Sekarang
+                    <ArrowRight className="size-3.5" />
+                  </Button>
+                ) : null}
+              </div>
+            </div>
+          ) : null}
+        </CardContent>
+      </Card>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <Card className="border border-slate-200 shadow-sm">
