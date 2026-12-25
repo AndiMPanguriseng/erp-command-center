@@ -12,8 +12,11 @@ export declare class FinanceService {
             id: string;
             client: {
                 id: string;
+                email: string | null;
                 companyName: string;
                 contactPerson: string;
+                phone: string;
+                address: string | null;
             };
             status: ProjectStatus;
             title: string;
@@ -58,8 +61,11 @@ export declare class FinanceService {
             id: string;
             client: {
                 id: string;
+                email: string | null;
                 companyName: string;
                 contactPerson: string;
+                phone: string;
+                address: string | null;
             };
             status: ProjectStatus;
             title: string;

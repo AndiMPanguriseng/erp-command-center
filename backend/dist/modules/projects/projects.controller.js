@@ -17,6 +17,8 @@ import { ApproveSpkDto } from './dto/approve-spk.dto.js';
 import { CreateProjectLogDto } from './dto/create-project-log.dto.js';
 import { CreateProjectDto } from './dto/create-project.dto.js';
 import { GetProjectsQueryDto } from './dto/get-projects-query.dto.js';
+import { RejectSpkDto } from './dto/reject-spk.dto.js';
+import { ResubmitSpkDto } from './dto/resubmit-spk.dto.js';
 import { ProjectsService } from './projects.service.js';
 let ProjectsController = class ProjectsController {
     projectsService;
@@ -34,6 +36,12 @@ let ProjectsController = class ProjectsController {
     }
     approveSpk(id, dto, user) {
         return this.projectsService.approveSpk(id, dto, user);
+    }
+    rejectSpk(id, dto, user) {
+        return this.projectsService.rejectSpk(id, dto, user);
+    }
+    resubmitSpk(id, dto, user) {
+        return this.projectsService.resubmitSpk(id, dto, user);
     }
     createLog(id, dto, user) {
         return this.projectsService.createLog(id, dto, user);
@@ -76,6 +84,26 @@ __decorate([
     __metadata("design:paramtypes", [String, ApproveSpkDto, Object]),
     __metadata("design:returntype", void 0)
 ], ProjectsController.prototype, "approveSpk", null);
+__decorate([
+    Patch(':id/reject-spk'),
+    Roles(Role.OWNER),
+    __param(0, Param('id', ParseUUIDPipe)),
+    __param(1, Body()),
+    __param(2, CurrentUser()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, RejectSpkDto, Object]),
+    __metadata("design:returntype", void 0)
+], ProjectsController.prototype, "rejectSpk", null);
+__decorate([
+    Patch(':id/resubmit-spk'),
+    Roles(Role.SALES),
+    __param(0, Param('id', ParseUUIDPipe)),
+    __param(1, Body()),
+    __param(2, CurrentUser()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, ResubmitSpkDto, Object]),
+    __metadata("design:returntype", void 0)
+], ProjectsController.prototype, "resubmitSpk", null);
 __decorate([
     Post(':id/logs'),
     Roles(Role.FIELD_STAFF),

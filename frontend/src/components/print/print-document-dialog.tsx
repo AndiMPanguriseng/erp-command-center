@@ -16,12 +16,16 @@ export function PrintDocumentDialog({
   onOpenChange,
   title,
   documentCode,
+  topContent,
+  extraFooterActions,
   children,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   title: string
   documentCode: string
+  topContent?: ReactNode
+  extraFooterActions?: ReactNode
   children: ReactNode
 }) {
   const contentRef = useRef<HTMLDivElement>(null)
@@ -44,11 +48,13 @@ export function PrintDocumentDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="max-h-[68vh] overflow-auto rounded-lg bg-slate-200 p-3">
+        {topContent}
+
+        <div className="max-h-[62vh] overflow-auto rounded-lg bg-slate-200 p-3">
           <div ref={contentRef}>{children}</div>
         </div>
 
-        <DialogFooter className="flex-row justify-end gap-2">
+        <DialogFooter className="flex-row flex-wrap justify-end gap-2">
           <Button
             type="button"
             variant="outline"
@@ -56,7 +62,12 @@ export function PrintDocumentDialog({
           >
             Tutup
           </Button>
-          <Button type="button" onClick={() => handlePrint()} className="gap-2">
+          {extraFooterActions}
+          <Button
+            type="button"
+            onClick={() => handlePrint()}
+            className="gap-2 bg-indigo-600 hover:bg-indigo-700"
+          >
             <Printer className="size-4" />
             Cetak / Simpan PDF
           </Button>

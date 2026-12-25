@@ -1,3 +1,4 @@
+import { formatCurrency, formatDate } from '@/lib/format'
 import type { ExpenseStatus } from '@/types/projects'
 import type { ExpenseSummary } from '@/types/expenses'
 import type { InvoiceRecord } from '@/types/finance'
@@ -37,6 +38,73 @@ export function isInvoiceOverdue(
     return false
   }
   return startOfDay(due) < startOfDay(now)
+}
+
+export function isInvoiceDueWithinWeek(
+  invoice: Pick<InvoiceRecord, 'status' | 'dueDate' | 'remaining'>,
+  now = new Date(),
+): boolean {
+  if (invoice.status === 'PAID' || invoice.remaining <= 0) {
+    return false
+  }
+  const days = getDaysUntilDue(invoice.dueDate, now)
+  return days >= 0 && days <= 7
+}
+
+export function buildInvoiceBillingMessage(
+  invoice: InvoiceRecord,
+  now = new Date(),
+): string {
+  const { client } = invoice.project
+  const recipient = client.contactPerson
+    ? `Bapak/Ibu ${client.contactPerson} (${client.companyName})`
+    : client.companyName
+  const dueDateLabel = formatDate(invoice.dueDate)
+  const daysOverdue = getDaysOverdue(invoice.dueDate, now)
+  const daysUntil = getDaysUntilDue(invoice.dueDate, now)
+
+  let intro: string
+  if (invoice.remaining <= 0 || invoice.status === 'PAID') {
+    intro = `Terima kasih, pembayaran untuk tagihan berikut telah kami terima lunas.`
+  } else if (daysOverdue > 0) {
+    intro = `Dengan hormat, kami mengingatkan bahwa tagihan di bawah ini telah melewati tanggal jatuh tempo (${dueDateLabel}) selama ${daysOverdue} hari. Mohon bantuannya untuk segera memproses pelunasan sisa tagihan.`
+  } else if (daysUntil === 0) {
+    intro = `Dengan hormat, kami mengingatkan bahwa tagihan di bawah ini jatuh tempo hari ini (${dueDateLabel}). Mohon konfirmasinya apabila pembayaran telah diproses.`
+  } else {
+    intro = `Dengan hormat, kami informasikan pengingat tagihan yang akan jatuh tempo dalam ${daysUntil} hari (${dueDateLabel}).`
+  }
+
+  const lines = [
+    `Yth. ${recipient},`,
+    '',
+    intro,
+    '',
+    `Rincian Tagihan:`,
+    `- Nomor Invoice: ${invoice.invoiceNumber}`,
+    `- Proyek: ${invoice.project.projectCode} — ${invoice.project.title}`,
+    `- Total Tagihan: ${formatCurrency(invoice.amount)}`,
+  ]
+
+  if (invoice.totalPaid > 0) {
+    lines.push(`- Sudah Dibayar: ${formatCurrency(invoice.totalPaid)}`)
+  }
+
+  lines.push(
+    `- Sisa Tagihan yang Harus Dibayar: ${formatCurrency(invoice.remaining)}`,
+    `- Jatuh Tempo: ${dueDateLabel}`,
+  )
+
+  if (invoice.remaining > 0) {
+    lines.push(
+      '',
+      `Pembayaran dapat ditransfer ke:`,
+      `Bank Mandiri • No. Rekening 123-00-0987654-3 • a.n. PT KaryaOps Indonesia`,
+      `Mohon cantumkan nomor ${invoice.invoiceNumber} pada berita transfer serta kirimkan bukti pembayaran kepada kami. Lampiran PDF invoice kami sertakan bersama pesan ini.`,
+    )
+  }
+
+  lines.push('', `Terima kasih atas kerja samanya.`, `Tim Finance — PT KaryaOps Indonesia`)
+  return lines.join('\n')
 }
 
 export function getEffectiveInvoiceStatus(

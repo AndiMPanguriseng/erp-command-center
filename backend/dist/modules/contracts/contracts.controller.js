@@ -17,6 +17,7 @@ import { ContractsService } from './contracts.service.js';
 import { CreateContractFromQuotationDto } from './dto/create-contract-from-quotation.dto.js';
 import { GetContractsQueryDto } from './dto/get-contracts-query.dto.js';
 import { RejectContractDto } from './dto/reject-contract.dto.js';
+import { ResubmitContractDto } from './dto/resubmit-contract.dto.js';
 import { UploadSignedContractDto } from './dto/upload-signed-contract.dto.js';
 let ContractsController = class ContractsController {
     contractsService;
@@ -34,6 +35,9 @@ let ContractsController = class ContractsController {
     }
     reject(id, dto, user) {
         return this.contractsService.reject(id, dto, user);
+    }
+    resubmit(id, dto, user) {
+        return this.contractsService.resubmit(id, dto, user);
     }
     uploadSigned(id, dto, user) {
         return this.contractsService.uploadSigned(id, dto, user);
@@ -77,6 +81,16 @@ __decorate([
     __metadata("design:paramtypes", [String, RejectContractDto, Object]),
     __metadata("design:returntype", void 0)
 ], ContractsController.prototype, "reject", null);
+__decorate([
+    Patch(':id/resubmit'),
+    Roles(Role.SALES),
+    __param(0, Param('id', ParseUUIDPipe)),
+    __param(1, Body()),
+    __param(2, CurrentUser()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, ResubmitContractDto, Object]),
+    __metadata("design:returntype", void 0)
+], ContractsController.prototype, "resubmit", null);
 __decorate([
     Patch(':id/upload-signed'),
     Roles(Role.SALES),

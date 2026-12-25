@@ -11,8 +11,11 @@ export declare class InvoicesController {
             id: string;
             client: {
                 id: string;
+                email: string | null;
                 companyName: string;
                 contactPerson: string;
+                phone: string;
+                address: string | null;
             };
             status: import("../../generated/prisma/enums.js").ProjectStatus;
             title: string;
@@ -57,8 +60,11 @@ export declare class InvoicesController {
             id: string;
             client: {
                 id: string;
+                email: string | null;
                 companyName: string;
                 contactPerson: string;
+                phone: string;
+                address: string | null;
             };
             status: import("../../generated/prisma/enums.js").ProjectStatus;
             title: string;

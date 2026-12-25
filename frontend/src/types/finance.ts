@@ -36,6 +36,9 @@ export interface InvoiceRecord {
       id: string
       companyName: string
       contactPerson: string
+      phone?: string | null
+      email?: string | null
+      address?: string | null
     }
   }
   payments: InvoicePayment[]

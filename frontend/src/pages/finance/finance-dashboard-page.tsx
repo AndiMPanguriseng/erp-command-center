@@ -23,7 +23,7 @@ import { useDashboardSummary } from '@/hooks/use-owner-dashboard'
 import {
   buildCashFlowSeries,
   countPayments,
-  getDaysUntilDue,
+  isInvoiceDueWithinWeek,
   isInvoiceOverdue,
   sumOpenReceivables,
   sumPayments,
@@ -122,10 +122,9 @@ export function FinanceDashboardPage() {
     0,
   )
 
-  const dueThisWeek = openInvoices.filter((invoice) => {
-    const days = getDaysUntilDue(invoice.dueDate)
-    return days >= 0 && days <= 7
-  })
+  const dueThisWeek = openInvoices.filter((invoice) =>
+    isInvoiceDueWithinWeek(invoice),
+  )
   const dueThisWeekTotal = dueThisWeek.reduce(
     (total, invoice) => total + invoice.remaining,
     0,
@@ -291,7 +290,7 @@ export function FinanceDashboardPage() {
                     title="Invoice Jatuh Tempo"
                     description={`${overdueInvoices.length} invoice terlambat • ${formatCurrency(overdueTotal)}`}
                     actionLabel="Tagih"
-                    to="/finance/receivables"
+                    to="/finance/receivables?filter=overdue"
                     tone="rose"
                   />
                 ) : null}
@@ -301,7 +300,7 @@ export function FinanceDashboardPage() {
                     title="Jatuh Tempo Minggu Ini"
                     description={`${dueThisWeek.length} invoice jatuh tempo ≤ 7 hari • ${formatCurrency(dueThisWeekTotal)}`}
                     actionLabel="Periksa"
-                    to="/finance/invoices"
+                    to="/finance/invoices?due=week"
                     tone="indigo"
                   />
                 ) : null}

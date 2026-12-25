@@ -13,6 +13,7 @@ import { MONEY_MAX } from '../../../common/index.js';
 export class CreateProjectDto {
     contractId;
     clientId;
+    fieldLeadId;
     title;
     contractValue;
     estimatedCost;
@@ -34,6 +35,11 @@ __decorate([
     IsUUID('all', { message: 'ID klien tidak valid' }),
     __metadata("design:type", String)
 ], CreateProjectDto.prototype, "clientId", void 0);
+__decorate([
+    IsOptional(),
+    IsUUID('all', { message: 'ID PIC lapangan tidak valid' }),
+    __metadata("design:type", String)
+], CreateProjectDto.prototype, "fieldLeadId", void 0);
 __decorate([
     IsString(),
     IsNotEmpty({ message: 'Judul proyek wajib diisi' }),

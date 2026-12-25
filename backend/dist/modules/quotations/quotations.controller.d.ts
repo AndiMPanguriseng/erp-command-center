@@ -10,70 +10,70 @@ export declare class QuotationsController {
     findAll(query: GetQuotationsQueryDto, user: AuthenticatedUser): Promise<({
         client: {
             id: string;
+            email: string | null;
             companyName: string;
             contactPerson: string;
             phone: string;
-            email: string | null;
             type: import("../../generated/prisma/enums.js").ClientType;
-        };
-        sales: {
-            id: string;
-            email: string;
-            fullName: string;
-            role: Role;
         };
         contract: {
             id: string;
             status: import("../../generated/prisma/enums.js").ContractStatus;
             contractNumber: string;
         } | null;
+        sales: {
+            id: string;
+            email: string;
+            fullName: string;
+            role: Role;
+        };
     } & {
         id: string;
-        quotationCode: string;
+        createdAt: Date;
+        updatedAt: Date;
+        status: import("../../generated/prisma/enums.js").QuotationStatus;
         clientId: string;
+        quotationCode: string;
         salesId: string;
         title: string;
         scopeOfWork: string;
         totalAmount: import("@prisma/client-runtime-utils").Decimal;
-        status: import("../../generated/prisma/enums.js").QuotationStatus;
         validUntil: Date | null;
-        createdAt: Date;
-        updatedAt: Date;
     } & {
         totalAmount: number;
     })[] | {
         data: ({
             client: {
                 id: string;
+                email: string | null;
                 companyName: string;
                 contactPerson: string;
                 phone: string;
-                email: string | null;
                 type: import("../../generated/prisma/enums.js").ClientType;
-            };
-            sales: {
-                id: string;
-                email: string;
-                fullName: string;
-                role: Role;
             };
             contract: {
                 id: string;
                 status: import("../../generated/prisma/enums.js").ContractStatus;
                 contractNumber: string;
             } | null;
+            sales: {
+                id: string;
+                email: string;
+                fullName: string;
+                role: Role;
+            };
         } & {
             id: string;
-            quotationCode: string;
+            createdAt: Date;
+            updatedAt: Date;
+            status: import("../../generated/prisma/enums.js").QuotationStatus;
             clientId: string;
+            quotationCode: string;
             salesId: string;
             title: string;
             scopeOfWork: string;
             totalAmount: import("@prisma/client-runtime-utils").Decimal;
-            status: import("../../generated/prisma/enums.js").QuotationStatus;
             validUntil: Date | null;
-            createdAt: Date;
-            updatedAt: Date;
         } & {
             totalAmount: number;
         })[];
@@ -87,105 +87,105 @@ export declare class QuotationsController {
     findOne(id: string, user: AuthenticatedUser): Promise<{
         client: {
             id: string;
+            email: string | null;
             companyName: string;
             contactPerson: string;
             phone: string;
-            email: string | null;
             type: import("../../generated/prisma/enums.js").ClientType;
-        };
-        sales: {
-            id: string;
-            email: string;
-            fullName: string;
-            role: Role;
         };
         contract: {
             id: string;
             status: import("../../generated/prisma/enums.js").ContractStatus;
             contractNumber: string;
         } | null;
+        sales: {
+            id: string;
+            email: string;
+            fullName: string;
+            role: Role;
+        };
     } & {
         id: string;
-        quotationCode: string;
+        createdAt: Date;
+        updatedAt: Date;
+        status: import("../../generated/prisma/enums.js").QuotationStatus;
         clientId: string;
+        quotationCode: string;
         salesId: string;
         title: string;
         scopeOfWork: string;
         totalAmount: import("@prisma/client-runtime-utils").Decimal;
-        status: import("../../generated/prisma/enums.js").QuotationStatus;
         validUntil: Date | null;
-        createdAt: Date;
-        updatedAt: Date;
     } & {
         totalAmount: number;
     }>;
     create(dto: CreateQuotationDto, user: AuthenticatedUser): Promise<{
         client: {
             id: string;
+            email: string | null;
             companyName: string;
             contactPerson: string;
             phone: string;
-            email: string | null;
             type: import("../../generated/prisma/enums.js").ClientType;
-        };
-        sales: {
-            id: string;
-            email: string;
-            fullName: string;
-            role: Role;
         };
         contract: {
             id: string;
             status: import("../../generated/prisma/enums.js").ContractStatus;
             contractNumber: string;
         } | null;
+        sales: {
+            id: string;
+            email: string;
+            fullName: string;
+            role: Role;
+        };
     } & {
         id: string;
-        quotationCode: string;
+        createdAt: Date;
+        updatedAt: Date;
+        status: import("../../generated/prisma/enums.js").QuotationStatus;
         clientId: string;
+        quotationCode: string;
         salesId: string;
         title: string;
         scopeOfWork: string;
         totalAmount: import("@prisma/client-runtime-utils").Decimal;
-        status: import("../../generated/prisma/enums.js").QuotationStatus;
         validUntil: Date | null;
-        createdAt: Date;
-        updatedAt: Date;
     } & {
         totalAmount: number;
     }>;
     updateStatus(id: string, dto: UpdateQuotationStatusDto, user: AuthenticatedUser): Promise<{
         client: {
             id: string;
+            email: string | null;
             companyName: string;
             contactPerson: string;
             phone: string;
-            email: string | null;
             type: import("../../generated/prisma/enums.js").ClientType;
-        };
-        sales: {
-            id: string;
-            email: string;
-            fullName: string;
-            role: Role;
         };
         contract: {
             id: string;
             status: import("../../generated/prisma/enums.js").ContractStatus;
             contractNumber: string;
         } | null;
+        sales: {
+            id: string;
+            email: string;
+            fullName: string;
+            role: Role;
+        };
     } & {
         id: string;
-        quotationCode: string;
+        createdAt: Date;
+        updatedAt: Date;
+        status: import("../../generated/prisma/enums.js").QuotationStatus;
         clientId: string;
+        quotationCode: string;
         salesId: string;
         title: string;
         scopeOfWork: string;
         totalAmount: import("@prisma/client-runtime-utils").Decimal;
-        status: import("../../generated/prisma/enums.js").QuotationStatus;
         validUntil: Date | null;
-        createdAt: Date;
-        updatedAt: Date;
     } & {
         totalAmount: number;
     }>;

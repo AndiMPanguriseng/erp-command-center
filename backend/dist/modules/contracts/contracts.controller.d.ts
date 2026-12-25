@@ -4,6 +4,7 @@ import { ContractsService } from './contracts.service.js';
 import { CreateContractFromQuotationDto } from './dto/create-contract-from-quotation.dto.js';
 import { GetContractsQueryDto } from './dto/get-contracts-query.dto.js';
 import { RejectContractDto } from './dto/reject-contract.dto.js';
+import { ResubmitContractDto } from './dto/resubmit-contract.dto.js';
 import { UploadSignedContractDto } from './dto/upload-signed-contract.dto.js';
 export declare class ContractsController {
     private readonly contractsService;
@@ -159,6 +160,56 @@ export declare class ContractsController {
         totalValue: number;
     }>;
     reject(id: string, dto: RejectContractDto, user: AuthenticatedUser): Promise<{
+        client: {
+            id: string;
+            email: string | null;
+            companyName: string;
+            contactPerson: string;
+            phone: string;
+            address: string | null;
+            type: import("../../generated/prisma/enums.js").ClientType;
+        };
+        quotation: {
+            id: string;
+            status: import("../../generated/prisma/enums.js").QuotationStatus;
+            quotationCode: string;
+            title: string;
+            scopeOfWork: string;
+            totalAmount: import("@prisma/client-runtime-utils").Decimal;
+            sales: {
+                id: string;
+                email: string;
+                fullName: string;
+                role: Role;
+            };
+        };
+        approvedBy: {
+            id: string;
+            email: string;
+            fullName: string;
+            role: Role;
+        } | null;
+    } & {
+        id: string;
+        createdAt: Date;
+        updatedAt: Date;
+        termsAndCond: string;
+        totalValue: import("@prisma/client-runtime-utils").Decimal;
+        status: import("../../generated/prisma/enums.js").ContractStatus;
+        rejectionReason: string | null;
+        signedDocUrl: string | null;
+        contractNumber: string;
+        approvedAt: Date | null;
+        quotationId: string;
+        clientId: string;
+        approvedById: string | null;
+    } & {
+        quotation?: {
+            totalAmount: number;
+        } | undefined;
+        totalValue: number;
+    }>;
+    resubmit(id: string, dto: ResubmitContractDto, user: AuthenticatedUser): Promise<{
         client: {
             id: string;
             email: string | null;

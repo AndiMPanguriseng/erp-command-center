@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 import { BadRequestException, ConflictException, Injectable, NotFoundException, } from '@nestjs/common';
 import { decimalToNumber, toPrismaDecimal, } from '../../common/index.js';
-import { ContractStatus, QuotationStatus, Role, } from '../../generated/prisma/enums.js';
+import { ClientType, ContractStatus, QuotationStatus, Role, } from '../../generated/prisma/enums.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 const CONTRACT_INCLUDE = {
     quotation: {
@@ -211,6 +211,82 @@ let ContractsService = class ContractsService {
             return this.serializeContract(updated);
         });
     }
+    async resubmit(id, dto, currentUser) {
+        return this.prisma.$transaction(async (tx) => {
+            const existing = await tx.contract.findUnique({
+                where: { id },
+                select: {
+                    id: true,
+                    status: true,
+                    contractNumber: true,
+                    termsAndCond: true,
+                    totalValue: true,
+                    rejectionReason: true,
+                    quotation: { select: { salesId: true } },
+                },
+            });
+            if (!existing ||
+                (currentUser.role === Role.SALES &&
+                    existing.quotation.salesId !== currentUser.id)) {
+                throw new NotFoundException('Kontrak tidak ditemukan');
+            }
+            if (existing.status !== ContractStatus.REJECTED) {
+                throw new BadRequestException('Hanya kontrak berstatus REJECTED yang dapat diajukan ulang');
+            }
+            let nextTermsAndCond;
+            if (dto.termsAndCond !== undefined) {
+                const trimmed = dto.termsAndCond.trim();
+                if (trimmed.length < 5) {
+                    throw new BadRequestException('Syarat dan ketentuan minimal 5 karakter');
+                }
+                nextTermsAndCond = trimmed;
+            }
+            const nextTotalValue = dto.totalValue !== undefined
+                ? toPrismaDecimal(dto.totalValue)
+                : undefined;
+            const result = await tx.contract.updateMany({
+                where: { id, status: ContractStatus.REJECTED },
+                data: {
+                    status: ContractStatus.PENDING_APPROVAL,
+                    rejectionReason: null,
+                    approvedById: null,
+                    approvedAt: null,
+                    ...(nextTermsAndCond !== undefined
+                        ? { termsAndCond: nextTermsAndCond }
+                        : {}),
+                    ...(nextTotalValue !== undefined
+                        ? { totalValue: nextTotalValue }
+                        : {}),
+                },
+            });
+            if (result.count !== 1) {
+                throw new BadRequestException('Hanya kontrak berstatus REJECTED yang dapat diajukan ulang');
+            }
+            const updated = await tx.contract.findUniqueOrThrow({
+                where: { id },
+                include: CONTRACT_INCLUDE,
+            });
+            await tx.auditLog.create({
+                data: {
+                    userId: currentUser.id,
+                    entityName: 'Contract',
+                    entityId: updated.id,
+                    action: 'RESUBMIT_CONTRACT',
+                    oldValue: {
+                        status: existing.status,
+                        totalValue: decimalToNumber(existing.totalValue),
+                        rejectionReason: existing.rejectionReason,
+                    },
+                    newValue: {
+                        status: ContractStatus.PENDING_APPROVAL,
+                        contractNumber: updated.contractNumber,
+                        totalValue: decimalToNumber(updated.totalValue),
+                    },
+                },
+            });
+            return this.serializeContract(updated);
+        });
+    }
     async uploadSigned(id, dto, currentUser) {
         return this.prisma.$transaction(async (tx) => {
             const existing = await tx.contract.findUnique({
@@ -220,6 +296,8 @@ let ContractsService = class ContractsService {
                     status: true,
                     signedDocUrl: true,
                     contractNumber: true,
+                    clientId: true,
+                    client: { select: { id: true, type: true } },
                     quotation: { select: { salesId: true } },
                 },
             });
@@ -238,6 +316,12 @@ let ContractsService = class ContractsService {
             });
             if (result.count !== 1) {
                 throw new BadRequestException('Hanya kontrak berstatus APPROVED yang dapat diunggah dokumen bertanda tangannya');
+            }
+            if (existing.client.type === ClientType.NEW_LEAD) {
+                await tx.client.updateMany({
+                    where: { id: existing.clientId, type: ClientType.NEW_LEAD },
+                    data: { type: ClientType.ONE_TIME },
+                });
             }
             const updated = await tx.contract.findUniqueOrThrow({
                 where: { id },

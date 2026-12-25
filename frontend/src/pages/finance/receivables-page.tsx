@@ -1,17 +1,18 @@
 import {
   Banknote,
   CheckCircle2,
+  FileText,
   Loader2,
-  Printer,
   RefreshCw,
   Search,
   Wallet,
+  X,
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { AgingBuckets } from '@/components/finance/aging-buckets'
+import { InvoiceBillingDialog } from '@/components/finance/invoice-billing-dialog'
 import { PaymentFormSheet } from '@/components/finance/payment-form-sheet'
-import { InvoiceA4 } from '@/components/print/invoice-a4'
-import { PrintDocumentDialog } from '@/components/print/print-document-dialog'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -47,12 +48,28 @@ import {
 import { cn } from '@/lib/utils'
 
 export function ReceivablesPage() {
+  const [searchParams, setSearchParams] = useSearchParams()
   const { data: invoices = [], isPending, isFetching, refetch } = useInvoices()
   const [search, setSearch] = useState('')
   const [bucketFilter, setBucketFilter] = useState<AgingBucketKey | null>(null)
   const [paymentOpen, setPaymentOpen] = useState(false)
   const [paymentInvoiceId, setPaymentInvoiceId] = useState<string | null>(null)
   const [printId, setPrintId] = useState<string | null>(null)
+
+  const isOverdueFilter = searchParams.get('filter') === 'overdue'
+
+  const clearOverdueFilter = () => {
+    const next = new URLSearchParams(searchParams)
+    next.delete('filter')
+    setSearchParams(next, { replace: true })
+  }
+
+  const handleSelectBucket = (key: AgingBucketKey | null) => {
+    setBucketFilter(key)
+    if (key === 'CURRENT' && isOverdueFilter) {
+      clearOverdueFilter()
+    }
+  }
 
   const buckets = useMemo(() => summarizeReceivables(invoices), [invoices])
 
@@ -79,6 +96,9 @@ export function ReceivablesPage() {
 
   const keyword = search.trim().toLowerCase()
   const filteredRows = rows.filter((row) => {
+    if (isOverdueFilter && row.daysOverdue <= 0) {
+      return false
+    }
     if (bucketFilter && row.bucketKey !== bucketFilter) {
       return false
     }
@@ -160,9 +180,32 @@ export function ReceivablesPage() {
         <AgingBuckets
           buckets={buckets}
           selectedKey={bucketFilter}
-          onSelect={setBucketFilter}
+          onSelect={handleSelectBucket}
         />
       </section>
+
+      {isOverdueFilter ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose-200 bg-rose-50/70 px-3.5 py-2 text-xs text-rose-700">
+          <span>
+            Menampilkan khusus{' '}
+            <strong className="font-semibold">
+              invoice jatuh tempo (terlambat)
+            </strong>{' '}
+            siap ditagih. Klik tombol <strong>Tagih</strong> untuk membuka
+            pratinjau invoice, simpan PDF, atau salin pesan penagihan.
+          </span>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={clearOverdueFilter}
+            className="h-7 gap-1 border-rose-200 bg-white text-xs text-rose-700 hover:bg-rose-100"
+          >
+            <X className="size-3.5" />
+            Tampilkan semua
+          </Button>
+        </div>
+      ) : null}
 
       <Card className="border border-slate-200 shadow-sm">
         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -283,20 +326,21 @@ export function ReceivablesPage() {
                           <div className="flex items-center justify-end gap-1">
                             <Button
                               type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setPrintId(invoice.id)}
+                              className="h-7 gap-1 border-indigo-200 bg-indigo-50/60 px-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+                            >
+                              <FileText className="size-3.5" />
+                              Tagih
+                            </Button>
+                            <Button
+                              type="button"
                               size="sm"
                               onClick={() => openPayment(invoice.id)}
                               className="h-7 bg-indigo-600 px-2 text-xs hover:bg-indigo-700"
                             >
                               Bayar
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="icon-sm"
-                              aria-label={`Cetak invoice ${invoice.invoiceNumber}`}
-                              onClick={() => setPrintId(invoice.id)}
-                            >
-                              <Printer className="size-3.5" />
                             </Button>
                           </div>
                         </TableCell>
@@ -322,22 +366,14 @@ export function ReceivablesPage() {
         initialInvoiceId={paymentInvoiceId}
       />
 
-      <PrintDocumentDialog
-        open={Boolean(printInvoice)}
+      <InvoiceBillingDialog
+        invoice={printInvoice}
         onOpenChange={(open) => {
           if (!open) {
             setPrintId(null)
           }
         }}
-        title="Pratinjau Cetak Invoice (A4)"
-        documentCode={
-          printInvoice
-            ? `${printInvoice.invoiceNumber} • ${printInvoice.project.client.companyName}`
-            : ''
-        }
-      >
-        {printInvoice ? <InvoiceA4 invoice={printInvoice} /> : null}
-      </PrintDocumentDialog>
+      />
     </div>
   )
 }

@@ -1,20 +1,21 @@
 import {
   Banknote,
+  CalendarClock,
   CheckCircle2,
   FileText,
   Loader2,
   Plus,
-  Printer,
   RefreshCw,
   Search,
   Wallet,
+  X,
 } from 'lucide-react'
 import { useMemo, useState, type FormEvent } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
+import { InvoiceBillingDialog } from '@/components/finance/invoice-billing-dialog'
 import { PaymentFormSheet } from '@/components/finance/payment-form-sheet'
 import { KpiCard } from '@/components/dashboard/kpi-card'
-import { InvoiceA4 } from '@/components/print/invoice-a4'
-import { PrintDocumentDialog } from '@/components/print/print-document-dialog'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -50,6 +51,7 @@ import {
   getDaysOverdue,
   getDaysUntilDue,
   getEffectiveInvoiceStatus,
+  isInvoiceDueWithinWeek,
   sumOpenReceivables,
   sumPayments,
 } from '@/lib/finance'
@@ -82,9 +84,18 @@ function defaultDueDate(): string {
 }
 
 export function InvoicesPage() {
+  const [searchParams, setSearchParams] = useSearchParams()
   const { data: invoices = [], isPending, isFetching, refetch } = useInvoices()
   const { data: projects = [] } = useProjects()
   const createInvoice = useCreateInvoice()
+
+  const isDueWeekFilter = searchParams.get('due') === 'week'
+
+  const clearDueWeekFilter = () => {
+    const next = new URLSearchParams(searchParams)
+    next.delete('due')
+    setSearchParams(next, { replace: true })
+  }
 
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<StatusTab>('ALL')
@@ -117,6 +128,9 @@ export function InvoicesPage() {
   const filtered = useMemo(
     () =>
       invoices.filter((invoice) => {
+        if (isDueWeekFilter && !isInvoiceDueWithinWeek(invoice)) {
+          return false
+        }
         if (
           statusFilter !== 'ALL' &&
           getEffectiveInvoiceStatus(invoice) !== statusFilter
@@ -133,7 +147,7 @@ export function InvoicesPage() {
           invoice.project.client.companyName.toLowerCase().includes(keyword)
         )
       }),
-    [invoices, statusFilter, keyword],
+    [invoices, isDueWeekFilter, statusFilter, keyword],
   )
 
   const detailInvoice =
@@ -317,6 +331,32 @@ export function InvoicesPage() {
         </div>
       </Tabs>
 
+      {isDueWeekFilter ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-indigo-200 bg-indigo-50/70 px-3.5 py-2 text-xs text-indigo-800">
+          <span className="inline-flex items-center gap-2">
+            <CalendarClock className="size-4 shrink-0 text-indigo-600" />
+            <span>
+              Menampilkan invoice yang{' '}
+              <strong className="font-semibold">
+                jatuh tempo ≤ 7 hari (minggu ini)
+              </strong>
+              . Klik <strong>Tagih</strong> untuk membuka invoice sisa pembayaran,
+              simpan PDF, atau salin pesan penagihan.
+            </span>
+          </span>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={clearDueWeekFilter}
+            className="h-7 gap-1 border-indigo-200 bg-white text-xs text-indigo-700 hover:bg-indigo-100"
+          >
+            <X className="size-3.5" />
+            Tampilkan semua
+          </Button>
+        </div>
+      ) : null}
+
       <Card className="border border-slate-200 shadow-sm">
         <CardContent className="p-0">
           {filtered.length === 0 ? (
@@ -425,6 +465,21 @@ export function InvoicesPage() {
                             >
                               Detail
                             </Button>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setPrintId(invoice.id)}
+                              className={cn(
+                                'h-7 gap-1 px-2 text-xs',
+                                !isPaid
+                                  ? 'border-indigo-200 bg-indigo-50/60 font-semibold text-indigo-700 hover:bg-indigo-100'
+                                  : '',
+                              )}
+                            >
+                              <FileText className="size-3.5" />
+                              {isPaid ? 'Invoice' : 'Tagih'}
+                            </Button>
                             {!isPaid ? (
                               <Button
                                 type="button"
@@ -435,15 +490,6 @@ export function InvoicesPage() {
                                 Bayar
                               </Button>
                             ) : null}
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="icon-sm"
-                              aria-label={`Cetak invoice ${invoice.invoiceNumber}`}
-                              onClick={() => setPrintId(invoice.id)}
-                            >
-                              <Printer className="size-3.5" />
-                            </Button>
                           </div>
                         </TableCell>
                       </TableRow>
@@ -624,8 +670,10 @@ export function InvoicesPage() {
                   className="gap-2 border-slate-200 sm:flex-1"
                   onClick={() => setPrintId(detailInvoice.id)}
                 >
-                  <Printer className="size-4" />
-                  Cetak Invoice
+                  <FileText className="size-4" />
+                  {getEffectiveInvoiceStatus(detailInvoice) === 'PAID'
+                    ? 'Cetak Invoice'
+                    : 'Tagih / Cetak Invoice'}
                 </Button>
                 <Button
                   type="button"
@@ -770,22 +818,14 @@ export function InvoicesPage() {
         initialInvoiceId={paymentInvoiceId}
       />
 
-      <PrintDocumentDialog
-        open={Boolean(printInvoice)}
+      <InvoiceBillingDialog
+        invoice={printInvoice}
         onOpenChange={(open) => {
           if (!open) {
             setPrintId(null)
           }
         }}
-        title="Pratinjau Cetak Invoice (A4)"
-        documentCode={
-          printInvoice
-            ? `${printInvoice.invoiceNumber} • ${printInvoice.project.client.companyName}`
-            : ''
-        }
-      >
-        {printInvoice ? <InvoiceA4 invoice={printInvoice} /> : null}
-      </PrintDocumentDialog>
+      />
     </div>
   )
 }

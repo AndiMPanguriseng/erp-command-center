@@ -1,6 +1,7 @@
 export declare class CreateProjectDto {
     contractId?: string;
     clientId?: string;
+    fieldLeadId?: string;
     title: string;
     contractValue?: number;
     estimatedCost?: number;

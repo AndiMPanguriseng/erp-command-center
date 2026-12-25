@@ -4,6 +4,8 @@ import { ApproveSpkDto } from './dto/approve-spk.dto.js';
 import { CreateProjectLogDto } from './dto/create-project-log.dto.js';
 import { CreateProjectDto } from './dto/create-project.dto.js';
 import { GetProjectsQueryDto } from './dto/get-projects-query.dto.js';
+import { RejectSpkDto } from './dto/reject-spk.dto.js';
+import { ResubmitSpkDto } from './dto/resubmit-spk.dto.js';
 import { ProjectsService } from './projects.service.js';
 export declare class ProjectsController {
     private readonly projectsService;
@@ -74,7 +76,8 @@ export declare class ProjectsController {
         contractValue: number;
         estimatedCost: number;
     }>;
-    findAll(query: GetProjectsQueryDto, user: AuthenticatedUser): Promise<{
+    findAll(query: GetProjectsQueryDto, user: AuthenticatedUser): Promise<({
+        rejectionReason: string | null;
         id: string;
         projectCode: string;
         clientId: string;
@@ -94,8 +97,70 @@ export declare class ProjectsController {
         updatedAt: Date;
         client: unknown;
         fieldLead: unknown;
-    }[]>;
+    } | {
+        rejectionReason: string | null;
+        client: {
+            id: string;
+            email: string | null;
+            companyName: string;
+            contactPerson: string;
+            phone: string;
+            address: string | null;
+            type: import("../../generated/prisma/enums.js").ClientType;
+            assignedSalesId: string;
+            assignedSales: {
+                id: string;
+                email: string;
+                fullName: string;
+                role: Role;
+            };
+        };
+        contract: {
+            id: string;
+            totalValue: import("@prisma/client-runtime-utils").Decimal;
+            status: import("../../generated/prisma/enums.js").ContractStatus;
+            signedDocUrl: string | null;
+            contractNumber: string;
+        } & {
+            totalValue: number;
+        };
+        fieldLead: {
+            id: string;
+            email: string;
+            fullName: string;
+            role: Role;
+        } | null;
+        id: string;
+        createdAt: Date;
+        updatedAt: Date;
+        status: import("../../generated/prisma/enums.js").ProjectStatus;
+        clientId: string;
+        title: string;
+        province: string | null;
+        city: string | null;
+        projectCode: string;
+        contractId: string | null;
+        fieldLeadId: string | null;
+        contractValue: import("@prisma/client-runtime-utils").Decimal & number;
+        estimatedCost: import("@prisma/client-runtime-utils").Decimal & number;
+        progressPercent: number;
+        locationAddress: string | null;
+        latitude: number | null;
+        longitude: number | null;
+        startDate: Date | null;
+        deadline: Date | null;
+        invoices?: {
+            payments?: {
+                amountPaid: import("../../common/index.js").DecimalLike;
+            }[];
+            amount: number;
+        }[] | undefined;
+        expenses?: {
+            amount: number;
+        }[] | undefined;
+    })[]>;
     findOne(id: string, user: AuthenticatedUser): Promise<{
+        rejectionReason: string | null;
         contract: {
             id: string;
             contractNumber: string;
@@ -164,9 +229,10 @@ export declare class ProjectsController {
         client: unknown;
         fieldLead: unknown;
     } | {
-        estimatedCost: undefined;
         expenses: undefined;
         invoices: undefined;
+        estimatedCost: import("@prisma/client-runtime-utils").Decimal & number;
+        rejectionReason: string | null;
         client: {
             id: string;
             email: string | null;
@@ -233,6 +299,7 @@ export declare class ProjectsController {
         startDate: Date | null;
         deadline: Date | null;
     } | {
+        rejectionReason: string | null;
         realProfit: number;
         totalApprovedExpenses: number;
         totalInvoiced: number;
@@ -505,6 +572,200 @@ export declare class ProjectsController {
         } | undefined;
         contractValue: number;
         estimatedCost: number;
+    }>;
+    rejectSpk(id: string, dto: RejectSpkDto, user: AuthenticatedUser): Promise<{
+        rejectionReason: string;
+        client: {
+            id: string;
+            email: string | null;
+            companyName: string;
+            contactPerson: string;
+            phone: string;
+            address: string | null;
+            type: import("../../generated/prisma/enums.js").ClientType;
+            assignedSalesId: string;
+            assignedSales: {
+                id: string;
+                email: string;
+                fullName: string;
+                role: Role;
+            };
+        };
+        contract: {
+            id: string;
+            totalValue: import("@prisma/client-runtime-utils").Decimal;
+            status: import("../../generated/prisma/enums.js").ContractStatus;
+            signedDocUrl: string | null;
+            contractNumber: string;
+        } & {
+            totalValue: number;
+        };
+        fieldLead: {
+            id: string;
+            email: string;
+            fullName: string;
+            role: Role;
+        } | null;
+        logs: ({
+            fieldStaff: {
+                id: string;
+                email: string;
+                fullName: string;
+                role: Role;
+            };
+        } & {
+            id: string;
+            createdAt: Date;
+            progressPercent: number;
+            projectId: string;
+            fieldStaffId: string;
+            notes: string;
+            photoUrl: string | null;
+        })[];
+        expenses: ({
+            approvedBy: {
+                id: string;
+                email: string;
+                fullName: string;
+                role: Role;
+            } | null;
+            submittedBy: {
+                id: string;
+                email: string;
+                fullName: string;
+                role: Role;
+            };
+        } & {
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            status: import("../../generated/prisma/enums.js").ExpenseStatus;
+            rejectionReason: string | null;
+            approvedById: string | null;
+            projectId: string;
+            submittedById: string;
+            category: string;
+            description: string;
+            amount: import("@prisma/client-runtime-utils").Decimal;
+            receiptUrl: string | null;
+            expenseDate: Date;
+        })[] & {
+            amount: number;
+        }[];
+        invoices: ({
+            payments: ({
+                verifiedBy: {
+                    id: string;
+                    email: string;
+                    fullName: string;
+                    role: Role;
+                };
+            } & {
+                id: string;
+                createdAt: Date;
+                invoiceId: string;
+                amountPaid: import("@prisma/client-runtime-utils").Decimal;
+                paymentDate: Date;
+                method: string;
+                proofUrl: string | null;
+                verifiedById: string;
+            })[];
+        } & {
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            status: import("../../generated/prisma/enums.js").InvoiceStatus;
+            projectId: string;
+            amount: import("@prisma/client-runtime-utils").Decimal;
+            invoiceNumber: string;
+            dueDate: Date;
+        })[] & {
+            payments?: {
+                amountPaid: import("../../common/index.js").DecimalLike;
+            }[];
+            amount: number;
+        }[];
+        id: string;
+        createdAt: Date;
+        updatedAt: Date;
+        status: import("../../generated/prisma/enums.js").ProjectStatus;
+        clientId: string;
+        title: string;
+        province: string | null;
+        city: string | null;
+        projectCode: string;
+        contractId: string | null;
+        fieldLeadId: string | null;
+        contractValue: import("@prisma/client-runtime-utils").Decimal & number;
+        estimatedCost: import("@prisma/client-runtime-utils").Decimal & number;
+        progressPercent: number;
+        locationAddress: string | null;
+        latitude: number | null;
+        longitude: number | null;
+        startDate: Date | null;
+        deadline: Date | null;
+    }>;
+    resubmitSpk(id: string, dto: ResubmitSpkDto, user: AuthenticatedUser): Promise<{
+        rejectionReason: null;
+        client: {
+            id: string;
+            email: string | null;
+            companyName: string;
+            contactPerson: string;
+            phone: string;
+            address: string | null;
+            type: import("../../generated/prisma/enums.js").ClientType;
+            assignedSalesId: string;
+            assignedSales: {
+                id: string;
+                email: string;
+                fullName: string;
+                role: Role;
+            };
+        };
+        contract: {
+            id: string;
+            totalValue: import("@prisma/client-runtime-utils").Decimal;
+            status: import("../../generated/prisma/enums.js").ContractStatus;
+            signedDocUrl: string | null;
+            contractNumber: string;
+        } & {
+            totalValue: number;
+        };
+        fieldLead: {
+            id: string;
+            email: string;
+            fullName: string;
+            role: Role;
+        } | null;
+        id: string;
+        createdAt: Date;
+        updatedAt: Date;
+        status: import("../../generated/prisma/enums.js").ProjectStatus;
+        clientId: string;
+        title: string;
+        province: string | null;
+        city: string | null;
+        projectCode: string;
+        contractId: string | null;
+        fieldLeadId: string | null;
+        contractValue: import("@prisma/client-runtime-utils").Decimal & number;
+        estimatedCost: import("@prisma/client-runtime-utils").Decimal & number;
+        progressPercent: number;
+        locationAddress: string | null;
+        latitude: number | null;
+        longitude: number | null;
+        startDate: Date | null;
+        deadline: Date | null;
+        invoices?: {
+            payments?: {
+                amountPaid: import("../../common/index.js").DecimalLike;
+            }[];
+            amount: number;
+        }[] | undefined;
+        expenses?: {
+            amount: number;
+        }[] | undefined;
     }>;
     createLog(id: string, dto: CreateProjectLogDto, user: AuthenticatedUser): Promise<{
         fieldStaff: {

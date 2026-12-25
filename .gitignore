@@ -5,6 +5,7 @@ AGENTS.md
 PROGRESS.md
 /docs/stitch-refs/
 security-skills.zip
+invoice-pt-xyz.pdf
 
 # Secrets: never commit real environment files or keys
 .env
