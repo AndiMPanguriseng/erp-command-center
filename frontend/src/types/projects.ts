@@ -58,6 +58,7 @@ export interface ProjectSummary {
   longitude: number | null
   startDate: string | null
   deadline: string | null
+  rejectionReason?: string | null
   createdAt: string
   updatedAt: string
   client: ProjectClient
@@ -130,4 +131,8 @@ export interface ProjectDetail extends ProjectSummary {
 
 export interface ApproveSpkPayload {
   fieldLeadId: string
+}
+
+export interface RejectSpkPayload {
+  rejectionReason: string
 }

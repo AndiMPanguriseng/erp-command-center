@@ -133,7 +133,11 @@ export function ContractsPage() {
   }
 
   const detailContent = selectedContract ? (
-    <ContractSalesDetail contract={selectedContract} projects={projects} />
+    <ContractSalesDetail
+      key={selectedContract.id}
+      contract={selectedContract}
+      projects={projects}
+    />
   ) : null
 
   return (
@@ -143,8 +147,8 @@ export function ContractsPage() {
           Alur Kontrak &amp; Tanda Tangan
         </h1>
         <p className="text-sm text-slate-500">
-          Pantau approval kontrak, unggah dokumen bertanda tangan, dan cetak
-          PDF. Urutan daftar: Menunggu, Disetujui, Signed, lalu Ditolak.
+          Pantau approval kontrak, revisi kontrak yang ditolak, unggah dokumen
+          bertanda tangan, dan lanjutkan ke pengajuan SPK.
         </p>
       </header>
 
@@ -192,47 +196,67 @@ export function ContractsPage() {
                 </p>
               </div>
             ) : (
-              filteredContracts.map((contract) => (
-                <button
-                  key={contract.id}
-                  type="button"
-                  onClick={() => selectContract(contract.id)}
-                  className={cn(
-                    'flex w-full flex-col gap-1.5 rounded-xl border p-3 text-left transition-colors',
-                    contract.id === selectedId
-                      ? 'border-indigo-300 bg-indigo-50/60'
-                      : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50',
-                  )}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-semibold text-indigo-600">
-                      {contract.contractNumber}
-                    </span>
-                    <span
-                      className={cn(
-                        'shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold',
-                        CONTRACT_STATUS_BADGES[contract.status],
-                      )}
-                    >
-                      {CONTRACT_STATUS_LABELS[contract.status]}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex min-w-0 flex-col">
-                      <span className="truncate text-sm font-semibold text-slate-900">
-                        {contract.client.companyName}
+              filteredContracts.map((contract) => {
+                const hasSpk = projects.some(
+                  (project) => project.contractId === contract.id,
+                )
+                return (
+                  <button
+                    key={contract.id}
+                    type="button"
+                    onClick={() => selectContract(contract.id)}
+                    className={cn(
+                      'flex w-full flex-col gap-1.5 rounded-xl border p-3 text-left transition-colors',
+                      contract.id === selectedId
+                        ? 'border-indigo-300 bg-indigo-50/60'
+                        : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50',
+                    )}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-xs font-semibold text-indigo-600">
+                        {contract.contractNumber}
                       </span>
-                      <span className="truncate text-xs text-slate-500">
-                        {contract.quotation.title} • Ref{' '}
-                        {contract.quotation.quotationCode}
+                      <div className="flex items-center gap-1.5">
+                        {contract.status === 'SIGNED' && !hasSpk ? (
+                          <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700">
+                            Siap Ajukan SPK
+                          </span>
+                        ) : null}
+                        <span
+                          className={cn(
+                            'shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold',
+                            CONTRACT_STATUS_BADGES[contract.status],
+                          )}
+                        >
+                          {CONTRACT_STATUS_LABELS[contract.status]}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex min-w-0 flex-col">
+                        <span className="truncate text-sm font-semibold text-slate-900">
+                          {contract.client.companyName}
+                        </span>
+                        <span className="truncate text-xs text-slate-500">
+                          {contract.quotation.title} • Ref{' '}
+                          {contract.quotation.quotationCode}
+                        </span>
+                      </div>
+                      <span className="shrink-0 text-xs font-semibold tabular-nums text-slate-900">
+                        {formatCurrency(contract.totalValue)}
                       </span>
                     </div>
-                    <span className="shrink-0 text-xs font-semibold tabular-nums text-slate-900">
-                      {formatCurrency(contract.totalValue)}
-                    </span>
-                  </div>
-                </button>
-              ))
+                    {contract.status === 'REJECTED' ? (
+                      <p className="truncate rounded-md border border-rose-200 bg-rose-50 px-2 py-1 text-[11px] font-medium text-rose-700">
+                        Perlu revisi
+                        {contract.rejectionReason
+                          ? `: ${contract.rejectionReason}`
+                          : ''}
+                      </p>
+                    ) : null}
+                  </button>
+                )
+              })
             )}
           </CardContent>
         </Card>

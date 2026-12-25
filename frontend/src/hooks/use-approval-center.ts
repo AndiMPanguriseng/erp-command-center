@@ -12,6 +12,7 @@ import type {
   ProjectDetail,
   ProjectStatus,
   ProjectSummary,
+  RejectSpkPayload,
 } from '@/types/projects'
 
 async function fetchContracts(status?: ContractStatus): Promise<Contract[]> {
@@ -128,6 +129,27 @@ export function useApproveSpk() {
     }) => {
       const response = await api.patch<ApiResponse<ProjectSummary>>(
         `/projects/${id}/approve-spk`,
+        payload,
+      )
+      return response.data.data
+    },
+    onSuccess: invalidate,
+  })
+}
+
+export function useRejectSpk() {
+  const invalidate = useInvalidateApprovalData()
+
+  return useMutation({
+    mutationFn: async ({
+      id,
+      payload,
+    }: {
+      id: string
+      payload: RejectSpkPayload
+    }) => {
+      const response = await api.patch<ApiResponse<ProjectSummary>>(
+        `/projects/${id}/reject-spk`,
         payload,
       )
       return response.data.data

@@ -1,16 +1,18 @@
 import {
   ArrowRight,
-  Check,
   CircleAlert,
   ExternalLink,
   FileSignature,
   Loader2,
   Printer,
+  RotateCcw,
+  Send,
   UploadCloud,
 } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
+import { DealWorkflowStepper } from '@/components/common/deal-workflow-stepper'
 import { ContractA4 } from '@/components/print/contract-a4'
 import { PrintDocumentDialog } from '@/components/print/print-document-dialog'
 import { Button } from '@/components/ui/button'
@@ -21,7 +23,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { useUploadSignedContract } from '@/hooks/use-sales'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
+import {
+  useResubmitContract,
+  useUploadSignedContract,
+} from '@/hooks/use-sales'
 import { getApiErrorMessage } from '@/lib/api'
 import {
   loadAttachmentObjectUrl,
@@ -41,29 +49,6 @@ import { cn } from '@/lib/utils'
 import type { Contract } from '@/types/contracts'
 import type { ProjectSummary } from '@/types/projects'
 
-const STEPS = [
-  'Draft Kontrak',
-  'Menunggu Approval Owner',
-  'Disetujui',
-  'Ditandatangani (SIGNED)',
-] as const
-
-function getStepState(contract: Contract): {
-  done: number[]
-  current: number | null
-} {
-  switch (contract.status) {
-    case 'PENDING_APPROVAL':
-      return { done: [0], current: 1 }
-    case 'APPROVED':
-      return { done: [0, 1], current: 2 }
-    case 'SIGNED':
-      return { done: [0, 1, 2, 3], current: 3 }
-    default:
-      return { done: [0], current: null }
-  }
-}
-
 export function ContractSalesDetail({
   contract,
   projects,
@@ -78,14 +63,71 @@ export function ContractSalesDetail({
   const [preview, setPreview] = useState<AttachmentPreview | null>(null)
   const [previewOpen, setPreviewOpen] = useState(false)
   const [previewLoading, setPreviewLoading] = useState(false)
+  const [resubmitOpen, setResubmitOpen] = useState(false)
+  const [reviseTotalValue, setReviseTotalValue] = useState(
+    String(contract.totalValue),
+  )
+  const [reviseTerms, setReviseTerms] = useState(contract.termsAndCond)
+  const [resubmitError, setResubmitError] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement | null>(null)
 
   const uploadMutation = useUploadSignedContract()
+  const resubmitMutation = useResubmitContract()
   const relatedProject =
     projects.find((project) => project.contractId === contract.id) ?? null
   const ownerName = contract.approvedBy?.fullName ?? 'Owner'
-  const stepState = getStepState(contract)
   const isRejected = contract.status === 'REJECTED'
+
+  const openResubmitDialog = () => {
+    setReviseTotalValue(String(contract.totalValue))
+    setReviseTerms(contract.termsAndCond)
+    setResubmitError(null)
+    setResubmitOpen(true)
+  }
+
+  const handleResubmitContract = () => {
+    const parsedValue = Number(reviseTotalValue)
+    if (!Number.isFinite(parsedValue) || parsedValue < 1) {
+      setResubmitError('Nilai kontrak harus lebih dari 0.')
+      return
+    }
+    const trimmedTerms = reviseTerms.trim()
+    if (trimmedTerms.length < 5) {
+      setResubmitError('Syarat & ketentuan minimal 5 karakter.')
+      return
+    }
+    if (trimmedTerms.length > 5000) {
+      setResubmitError('Syarat & ketentuan maksimal 5.000 karakter.')
+      return
+    }
+
+    setResubmitError(null)
+    resubmitMutation.mutate(
+      {
+        id: contract.id,
+        payload: {
+          totalValue: parsedValue,
+          termsAndCond: trimmedTerms,
+        },
+      },
+      {
+        onSuccess: (updated) => {
+          toast.success(
+            `Kontrak ${updated.contractNumber} diajukan ulang ke Owner`,
+          )
+          setResubmitOpen(false)
+        },
+        onError: (error) => {
+          const message = getApiErrorMessage(
+            error,
+            'Gagal mengajukan ulang kontrak.',
+          )
+          setResubmitError(message)
+          toast.error(message)
+        },
+      },
+    )
+  }
 
   const handleUploadSigned = async () => {
     if (!selectedFile) {
@@ -178,67 +220,55 @@ export function ContractSalesDetail({
         </div>
 
         <div className="flex flex-col gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <span className="text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
-              Alur Kontrak &amp; Tanda Tangan
+              Alur Kerja Deal
             </span>
             <Button
               type="button"
               variant="outline"
               size="xs"
-              className="gap-1.5"
+              className="gap-1.5 bg-white"
               onClick={() => setPrintOpen(true)}
             >
               <Printer className="size-3" />
               Cetak / Unduh PDF
             </Button>
           </div>
-          <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {STEPS.map((label, index) => {
-              const done = stepState.done.includes(index)
-              const current = stepState.current === index
-              return (
-                <li
-                  key={label}
-                  className={cn(
-                    'flex items-start gap-1.5 rounded-md border px-2 py-1.5',
-                    done
-                      ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                      : current
-                        ? 'border-indigo-300 bg-indigo-50 text-indigo-700'
-                        : 'border-slate-200 bg-white text-slate-400',
-                  )}
-                >
-                  <span
-                    className={cn(
-                      'mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border text-[9px] font-bold',
-                      done
-                        ? 'border-emerald-500 bg-emerald-500 text-white'
-                        : current
-                          ? 'border-indigo-500 bg-indigo-500 text-white'
-                          : 'border-slate-300 bg-white text-slate-400',
-                    )}
-                  >
-                    {done ? <Check className="size-2.5" /> : index + 1}
-                  </span>
-                  <span className="text-[10px] leading-tight font-semibold">
-                    {label}
-                  </span>
-                </li>
-              )
-            })}
-          </ol>
+          <DealWorkflowStepper
+            quotationStatus={contract.quotation.status}
+            contractStatus={contract.status}
+            projectStatus={relatedProject?.status ?? null}
+            compact
+          />
         </div>
 
         {isRejected ? (
-          <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs text-rose-700">
-            <CircleAlert className="mt-0.5 size-4 shrink-0" />
-            <div className="flex flex-col gap-0.5">
-              <span className="font-semibold">Kontrak Ditolak oleh Owner</span>
-              {contract.rejectionReason ? (
-                <span>Alasan: &ldquo;{contract.rejectionReason}&rdquo;</span>
-              ) : null}
+          <div className="flex flex-col gap-2.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-3 text-xs text-rose-700">
+            <div className="flex items-start gap-2">
+              <CircleAlert className="mt-0.5 size-4 shrink-0 text-rose-600" />
+              <div className="flex flex-col gap-0.5">
+                <span className="font-semibold text-rose-800">
+                  Kontrak Ditolak oleh Owner — Perlu Revisi
+                </span>
+                {contract.rejectionReason ? (
+                  <span className="leading-relaxed">
+                    Alasan: &ldquo;{contract.rejectionReason}&rdquo;
+                  </span>
+                ) : (
+                  <span>Silakan perbaiki nilai atau syarat kontrak lalu ajukan ulang.</span>
+                )}
+              </div>
             </div>
+            <Button
+              type="button"
+              size="sm"
+              className="w-full gap-1.5 bg-rose-600 text-white hover:bg-rose-700"
+              onClick={openResubmitDialog}
+            >
+              <RotateCcw className="size-3.5" />
+              Revisi &amp; Ajukan Ulang
+            </Button>
           </div>
         ) : null}
 
@@ -464,16 +494,27 @@ export function ContractSalesDetail({
                 </span>
               </div>
             ) : (
-              <Button
-                type="button"
-                className="w-full gap-2 bg-indigo-600 hover:bg-indigo-700"
-                render={
-                  <Link to={`/sales/projects?contractId=${contract.id}`} />
-                }
-              >
-                Lanjut: Ajukan SPK ke Owner
-                <ArrowRight className="size-4" />
-              </Button>
+              <div className="flex flex-col gap-2 rounded-xl border border-indigo-200 bg-indigo-50/80 p-3">
+                <div className="flex flex-col gap-0.5 text-xs">
+                  <span className="font-semibold text-indigo-900">
+                    Langkah Berikutnya: Pengajuan SPK
+                  </span>
+                  <span className="text-[11px] text-indigo-700">
+                    Kontrak sudah ditandatangani klien. Segera ajukan SPK ke
+                    Owner agar proyek dapat dijadwalkan ke lapangan.
+                  </span>
+                </div>
+                <Button
+                  type="button"
+                  className="h-10 w-full gap-2 bg-indigo-600 font-semibold hover:bg-indigo-700"
+                  render={
+                    <Link to={`/sales/projects?contractId=${contract.id}`} />
+                  }
+                >
+                  Ajukan SPK Sekarang
+                  <ArrowRight className="size-4" />
+                </Button>
+              </div>
             )}
           </div>
         ) : null}
@@ -487,6 +528,106 @@ export function ContractSalesDetail({
       >
         <ContractA4 contract={contract} ownerName={ownerName} />
       </PrintDocumentDialog>
+
+      <Dialog
+        open={resubmitOpen}
+        onOpenChange={(open) => {
+          setResubmitOpen(open)
+          if (!open) {
+            setResubmitError(null)
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-base font-semibold text-slate-900">
+              <RotateCcw className="size-4 text-indigo-600" />
+              Revisi &amp; Ajukan Ulang Kontrak
+            </DialogTitle>
+            <DialogDescription className="text-xs">
+              {contract.contractNumber} • {contract.client.companyName}. Setelah
+              dikirim, status kontrak kembali ke Menunggu Approval Owner.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="flex flex-col gap-3">
+            {contract.rejectionReason ? (
+              <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+                <CircleAlert className="mt-0.5 size-4 shrink-0" />
+                <div className="flex flex-col gap-0.5">
+                  <span className="font-semibold">Alasan Penolakan Owner:</span>
+                  <span>&ldquo;{contract.rejectionReason}&rdquo;</span>
+                </div>
+              </div>
+            ) : null}
+
+            <div className="flex flex-col gap-1.5">
+              <Label
+                htmlFor="resubmit-contract-value"
+                className="text-xs font-semibold"
+              >
+                Nilai Kontrak (Rp) <span className="text-rose-600">*</span>
+              </Label>
+              <Input
+                id="resubmit-contract-value"
+                type="number"
+                min={1}
+                step={1000}
+                value={reviseTotalValue}
+                onChange={(event) => setReviseTotalValue(event.target.value)}
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <Label
+                htmlFor="resubmit-contract-terms"
+                className="text-xs font-semibold"
+              >
+                Syarat &amp; Ketentuan <span className="text-rose-600">*</span>
+              </Label>
+              <Textarea
+                id="resubmit-contract-terms"
+                rows={5}
+                value={reviseTerms}
+                onChange={(event) => setReviseTerms(event.target.value)}
+                placeholder="Perbarui termin pembayaran, jadwal, atau ketentuan kontrak..."
+              />
+            </div>
+
+            {resubmitError ? (
+              <p className="text-[11px] font-semibold text-rose-600">
+                {resubmitError}
+              </p>
+            ) : null}
+
+            <div className="flex justify-end gap-2 pt-1">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={resubmitMutation.isPending}
+                onClick={() => setResubmitOpen(false)}
+              >
+                Batal
+              </Button>
+              <Button
+                type="button"
+                className="gap-1.5 bg-indigo-600 hover:bg-indigo-700"
+                disabled={resubmitMutation.isPending}
+                onClick={handleResubmitContract}
+              >
+                {resubmitMutation.isPending ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : (
+                  <Send className="size-3.5" />
+                )}
+                {resubmitMutation.isPending
+                  ? 'Mengajukan Ulang...'
+                  : 'Simpan & Ajukan Ulang'}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <Dialog
         open={previewOpen}

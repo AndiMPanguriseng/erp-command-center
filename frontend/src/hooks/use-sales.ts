@@ -7,7 +7,11 @@ import {
 import { INVALIDATION_KEYS, queryKeys } from '@/hooks/query-keys'
 import { api } from '@/lib/api'
 import type { ApiResponse } from '@/types/auth'
-import type { ClientType, Contract } from '@/types/contracts'
+import type {
+  ClientType,
+  Contract,
+  ResubmitContractPayload,
+} from '@/types/contracts'
 import type { ProjectSummary } from '@/types/projects'
 import type {
   Client,
@@ -18,6 +22,7 @@ import type {
   Quotation,
   QuotationListMeta,
   QuotationListParams,
+  ResubmitSpkPayload,
   UpdateQuotationStatusPayload,
   UploadSignedPayload,
 } from '@/types/sales'
@@ -203,6 +208,48 @@ export function useCreateProject() {
     mutationFn: async (payload: CreateProjectPayload) => {
       const response = await api.post<ApiResponse<ProjectSummary>>(
         '/projects',
+        payload,
+      )
+      return response.data.data
+    },
+    onSuccess: invalidate,
+  })
+}
+
+export function useResubmitContract() {
+  const invalidate = useInvalidateSalesData()
+
+  return useMutation({
+    mutationFn: async ({
+      id,
+      payload,
+    }: {
+      id: string
+      payload: ResubmitContractPayload
+    }) => {
+      const response = await api.patch<ApiResponse<Contract>>(
+        `/contracts/${id}/resubmit`,
+        payload,
+      )
+      return response.data.data
+    },
+    onSuccess: invalidate,
+  })
+}
+
+export function useResubmitSpk() {
+  const invalidate = useInvalidateSalesData()
+
+  return useMutation({
+    mutationFn: async ({
+      id,
+      payload,
+    }: {
+      id: string
+      payload: ResubmitSpkPayload
+    }) => {
+      const response = await api.patch<ApiResponse<ProjectSummary>>(
+        `/projects/${id}/resubmit-spk`,
         payload,
       )
       return response.data.data
