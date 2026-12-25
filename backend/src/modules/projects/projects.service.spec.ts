@@ -25,6 +25,7 @@ const OWNER_USER: AuthenticatedUser = {
   email: 'owner@karyaops.id',
   fullName: 'Owner',
   role: Role.OWNER,
+  isActive: true,
 };
 
 const SALES_USER: AuthenticatedUser = {
@@ -32,6 +33,7 @@ const SALES_USER: AuthenticatedUser = {
   email: 'sales@karyaops.id',
   fullName: 'Sales One',
   role: Role.SALES,
+  isActive: true,
 };
 
 const OTHER_SALES_ID = '20000000-0000-4000-8000-000000000099';
@@ -41,6 +43,7 @@ const FIELD_USER: AuthenticatedUser = {
   email: 'field@karyaops.id',
   fullName: 'Field Lead',
   role: Role.FIELD_STAFF,
+  isActive: true,
 };
 
 const PROJECT_ID = '40000000-0000-4000-8000-000000000004';
