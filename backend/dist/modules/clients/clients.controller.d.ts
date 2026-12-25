@@ -8,8 +8,8 @@ export declare class ClientsController {
     constructor(clientsService: ClientsService);
     findAll(query: GetClientsQueryDto, user: AuthenticatedUser): Promise<({
         _count: {
-            contracts: number;
             quotations: number;
+            contracts: number;
             projects: number;
         };
         assignedSales: {
