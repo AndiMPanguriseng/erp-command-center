@@ -1,5 +1,5 @@
 import { AlertCircle, Camera, FileImage, RefreshCw, Trash2 } from 'lucide-react'
-import { type ChangeEvent, useEffect, useMemo, useRef } from 'react'
+import { type ChangeEvent, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -40,21 +40,21 @@ export function PhotoUploadField({
 }: PhotoUploadFieldProps) {
   const inputRef = useRef<HTMLInputElement | null>(null)
 
-  const previewUrl = useMemo(() => {
-    if (!file || !file.type.startsWith('image/')) {
-      return null
-    }
-    return URL.createObjectURL(file)
-  }, [file])
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!previewUrl) {
+    if (!file || !file.type.startsWith('image/')) {
+      setPreviewUrl(null)
       return
     }
+
+    const objectUrl = URL.createObjectURL(file)
+    setPreviewUrl(objectUrl)
+
     return () => {
-      URL.revokeObjectURL(previewUrl)
+      URL.revokeObjectURL(objectUrl)
     }
-  }, [previewUrl])
+  }, [file])
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const selected = event.target.files?.[0] ?? null
