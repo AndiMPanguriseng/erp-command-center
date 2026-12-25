@@ -1,6 +1,7 @@
-import { ArrowLeft, MapPin, Printer, RefreshCw } from 'lucide-react'
+import { AlertCircle, ArrowLeft, MapPin, Printer, RefreshCw } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { DealWorkflowStepper } from '@/components/common/deal-workflow-stepper'
 import {
   FullscreenPhotoViewer,
   type ViewerPhoto,
@@ -171,6 +172,11 @@ export function ProjectDetailPage() {
   }
 
   const paymentStatus = paymentStatusOf(project)
+  const hasInvoices = project.invoices.length > 0
+  const allInvoicesPaid =
+    hasInvoices &&
+    project.invoices.every((invoice) => invoice.status === 'PAID') &&
+    project.remainingReceivables <= 0
   const pendingExpenses = project.expenses
     .filter((expense) => expense.status === 'PENDING')
     .reduce((sum, expense) => sum + expense.amount, 0)
@@ -257,6 +263,38 @@ export function ProjectDetailPage() {
           </div>
         </div>
       </div>
+
+      <Card className="border border-slate-200 shadow-sm">
+        <CardContent className="flex flex-col gap-2 py-3.5">
+          <p className="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
+            Alur Kerja Proyek
+          </p>
+          <DealWorkflowStepper
+            quotationStatus={contract?.quotation.status ?? null}
+            contractStatus={contract?.status ?? project.contract?.status ?? null}
+            projectStatus={project.status}
+            hasInvoices={hasInvoices}
+            allInvoicesPaid={allInvoicesPaid}
+          />
+        </CardContent>
+      </Card>
+
+      {project.status === 'CANCELLED' && project.rejectionReason ? (
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800"
+        >
+          <AlertCircle className="mt-0.5 size-4 shrink-0 text-rose-600" />
+          <div className="flex flex-col gap-0.5">
+            <span className="font-semibold text-rose-900">
+              SPK Ditolak Owner
+            </span>
+            <p className="leading-relaxed text-rose-700">
+              {project.rejectionReason}
+            </p>
+          </div>
+        </div>
+      ) : null}
 
       <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <article className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">

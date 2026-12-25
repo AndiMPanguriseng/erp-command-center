@@ -3,11 +3,20 @@ import {
   FolderKanban,
   RefreshCw,
   Search,
+  Zap,
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { RetainerSpkForm } from '@/components/sales/retainer-spk-form'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import {
   Table,
@@ -18,6 +27,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { useProjects } from '@/hooks/use-approval-center'
+import { useAuth } from '@/hooks/use-auth'
 import { useMapProjects } from '@/hooks/use-command-center'
 import { formatCurrency } from '@/lib/format'
 import {
@@ -110,11 +120,16 @@ function sortProjects(
 }
 
 export function ProjectsPage() {
+  const { user } = useAuth()
+  const navigate = useNavigate()
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState<ProjectStatus | 'ALL'>('ALL')
   const [payment, setPayment] = useState<InvoiceStatus | 'ALL'>('ALL')
   const [salesId, setSalesId] = useState('ALL')
   const [sort, setSort] = useState<SortKey>('newest')
+  const [retainerOpen, setRetainerOpen] = useState(false)
+
+  const isOwner = user?.role === 'OWNER'
 
   const projectsQuery = useProjects()
   const mapQuery = useMapProjects()
@@ -184,14 +199,26 @@ export function ProjectsPage() {
             proyek.
           </p>
         </div>
-        <Button
-          variant="outline"
-          className="w-fit gap-2"
-          render={<Link to="/map" />}
-        >
-          <FolderKanban className="size-4" />
-          Buka Peta Command Center
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="outline"
+            className="w-fit gap-2"
+            render={<Link to="/map" />}
+          >
+            <FolderKanban className="size-4" />
+            Buka Peta Command Center
+          </Button>
+          {isOwner ? (
+            <Button
+              type="button"
+              className="w-fit gap-2 bg-indigo-600 text-white hover:bg-indigo-700"
+              onClick={() => setRetainerOpen(true)}
+            >
+              <Zap className="size-4" />
+              Buat SPK Retainer
+            </Button>
+          ) : null}
+        </div>
       </header>
 
       <Card className="border border-slate-200 shadow-sm">
@@ -516,6 +543,35 @@ export function ProjectsPage() {
           </p>
         </>
       )}
+
+      {isOwner ? (
+        <Dialog open={retainerOpen} onOpenChange={setRetainerOpen}>
+          <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2 text-base font-semibold text-slate-900">
+                <Zap className="size-4 text-indigo-600" />
+                Buat SPK Retainer Langsung
+              </DialogTitle>
+              <DialogDescription className="text-xs">
+                Terbitkan SPK repeat order untuk klien retainer dan tugaskan
+                PIC Lapangan sekaligus. SPK akan langsung berstatus APPROVED.
+              </DialogDescription>
+            </DialogHeader>
+            {retainerOpen ? (
+              <RetainerSpkForm
+                mode="owner"
+                onSuccess={(project) => {
+                  setRetainerOpen(false)
+                  void projectsQuery.refetch()
+                  void mapQuery.refetch()
+                  navigate(`/projects/${project.id}`)
+                }}
+                onCancel={() => setRetainerOpen(false)}
+              />
+            ) : null}
+          </DialogContent>
+        </Dialog>
+      ) : null}
     </div>
   )
 }
