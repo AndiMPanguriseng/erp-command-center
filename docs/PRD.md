@@ -81,12 +81,12 @@ $$\text{Profit Riil} = \text{Contract Value} - \sum \text{Approved Expenses}$$
 
 ## 5. Batasan Ruang Lingkup (Scope Fase 1 — 1 Minggu)
 **Termasuk (In-Scope):**
-- Autentikasi JWT standar + RBAC 4 Role.
+- Autentikasi JWT (`15m` access token) + *Refresh Token rotation* (`httpOnly` cookie) & *token revocation* (`logout` / `logout-all`) + RBAC 4 Role.
 - Upload foto bukti progres, struk biaya, dan scan kontrak ke *Supabase Storage (private bucket)* lewat signed URL dari backend.
 - Data dummy (*seed*) realistis mencakup 4 role dan 6–8 proyek dengan koordinat peta asli.
 
 **Ditunda untuk Fase Berikutnya (Out-of-Scope):**
 - Modul Manajemen Stok Gudang / Inventory Material.
-- *Forgot Password*, verifikasi email, dan *Refresh Token rotation*.
+- *Forgot Password* dan verifikasi email.
 - Pemisahan role khusus `LEGAL` dan `OPS_MANAGER` (saat ini ditangani oleh `OWNER`).
 - Notifikasi WhatsApp/Email otomatis.

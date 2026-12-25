@@ -29,10 +29,10 @@ export declare class ProjectsService {
         };
         contract: {
             id: string;
-            totalValue: import("@prisma/client-runtime-utils").Decimal;
             status: ContractStatus;
-            signedDocUrl: string | null;
             contractNumber: string;
+            totalValue: import("@prisma/client-runtime-utils").Decimal;
+            signedDocUrl: string | null;
         } | null;
         fieldLead: {
             id: string;
@@ -44,11 +44,9 @@ export declare class ProjectsService {
         id: string;
         createdAt: Date;
         updatedAt: Date;
-        status: ProjectStatus;
         clientId: string;
         title: string;
-        province: string | null;
-        city: string | null;
+        status: ProjectStatus;
         projectCode: string;
         contractId: string | null;
         fieldLeadId: string | null;
@@ -56,6 +54,8 @@ export declare class ProjectsService {
         estimatedCost: import("@prisma/client-runtime-utils").Decimal;
         progressPercent: number;
         locationAddress: string | null;
+        province: string | null;
+        city: string | null;
         latitude: number | null;
         longitude: number | null;
         startDate: Date | null;
@@ -117,10 +117,10 @@ export declare class ProjectsService {
         };
         contract: {
             id: string;
-            totalValue: import("@prisma/client-runtime-utils").Decimal;
             status: ContractStatus;
-            signedDocUrl: string | null;
             contractNumber: string;
+            totalValue: import("@prisma/client-runtime-utils").Decimal;
+            signedDocUrl: string | null;
         } & {
             totalValue: number;
         };
@@ -133,11 +133,9 @@ export declare class ProjectsService {
         id: string;
         createdAt: Date;
         updatedAt: Date;
-        status: ProjectStatus;
         clientId: string;
         title: string;
-        province: string | null;
-        city: string | null;
+        status: ProjectStatus;
         projectCode: string;
         contractId: string | null;
         fieldLeadId: string | null;
@@ -145,6 +143,8 @@ export declare class ProjectsService {
         estimatedCost: import("@prisma/client-runtime-utils").Decimal & number;
         progressPercent: number;
         locationAddress: string | null;
+        province: string | null;
+        city: string | null;
         latitude: number | null;
         longitude: number | null;
         startDate: Date | null;
@@ -200,8 +200,8 @@ export declare class ProjectsService {
             createdAt: Date;
             updatedAt: Date;
             status: ExpenseStatus;
-            rejectionReason: string | null;
             approvedById: string | null;
+            rejectionReason: string | null;
             projectId: string;
             submittedById: string;
             category: string;
@@ -251,10 +251,10 @@ export declare class ProjectsService {
         };
         contract: {
             id: string;
-            totalValue: import("@prisma/client-runtime-utils").Decimal;
             status: ContractStatus;
-            signedDocUrl: string | null;
             contractNumber: string;
+            totalValue: import("@prisma/client-runtime-utils").Decimal;
+            signedDocUrl: string | null;
         } & {
             totalValue: number;
         };
@@ -283,17 +283,17 @@ export declare class ProjectsService {
         id: string;
         createdAt: Date;
         updatedAt: Date;
-        status: ProjectStatus;
         clientId: string;
         title: string;
-        province: string | null;
-        city: string | null;
+        status: ProjectStatus;
         projectCode: string;
         contractId: string | null;
         fieldLeadId: string | null;
         contractValue: import("@prisma/client-runtime-utils").Decimal & number;
         progressPercent: number;
         locationAddress: string | null;
+        province: string | null;
+        city: string | null;
         latitude: number | null;
         longitude: number | null;
         startDate: Date | null;
@@ -323,10 +323,10 @@ export declare class ProjectsService {
         };
         contract: {
             id: string;
-            totalValue: import("@prisma/client-runtime-utils").Decimal;
             status: ContractStatus;
-            signedDocUrl: string | null;
             contractNumber: string;
+            totalValue: import("@prisma/client-runtime-utils").Decimal;
+            signedDocUrl: string | null;
         } & {
             totalValue: number;
         };
@@ -370,8 +370,8 @@ export declare class ProjectsService {
             createdAt: Date;
             updatedAt: Date;
             status: ExpenseStatus;
-            rejectionReason: string | null;
             approvedById: string | null;
+            rejectionReason: string | null;
             projectId: string;
             submittedById: string;
             category: string;
@@ -418,11 +418,9 @@ export declare class ProjectsService {
         id: string;
         createdAt: Date;
         updatedAt: Date;
-        status: ProjectStatus;
         clientId: string;
         title: string;
-        province: string | null;
-        city: string | null;
+        status: ProjectStatus;
         projectCode: string;
         contractId: string | null;
         fieldLeadId: string | null;
@@ -430,6 +428,8 @@ export declare class ProjectsService {
         estimatedCost: import("@prisma/client-runtime-utils").Decimal & number;
         progressPercent: number;
         locationAddress: string | null;
+        province: string | null;
+        city: string | null;
         latitude: number | null;
         longitude: number | null;
         startDate: Date | null;
@@ -454,10 +454,10 @@ export declare class ProjectsService {
         };
         contract: {
             id: string;
-            totalValue: import("@prisma/client-runtime-utils").Decimal;
             status: ContractStatus;
-            signedDocUrl: string | null;
             contractNumber: string;
+            totalValue: import("@prisma/client-runtime-utils").Decimal;
+            signedDocUrl: string | null;
         } | null;
         fieldLead: {
             id: string;
@@ -499,8 +499,8 @@ export declare class ProjectsService {
             createdAt: Date;
             updatedAt: Date;
             status: ExpenseStatus;
-            rejectionReason: string | null;
             approvedById: string | null;
+            rejectionReason: string | null;
             projectId: string;
             submittedById: string;
             category: string;
@@ -541,11 +541,9 @@ export declare class ProjectsService {
         id: string;
         createdAt: Date;
         updatedAt: Date;
-        status: ProjectStatus;
         clientId: string;
         title: string;
-        province: string | null;
-        city: string | null;
+        status: ProjectStatus;
         projectCode: string;
         contractId: string | null;
         fieldLeadId: string | null;
@@ -553,6 +551,8 @@ export declare class ProjectsService {
         estimatedCost: import("@prisma/client-runtime-utils").Decimal;
         progressPercent: number;
         locationAddress: string | null;
+        province: string | null;
+        city: string | null;
         latitude: number | null;
         longitude: number | null;
         startDate: Date | null;
@@ -593,10 +593,10 @@ export declare class ProjectsService {
         };
         contract: {
             id: string;
-            totalValue: import("@prisma/client-runtime-utils").Decimal;
             status: ContractStatus;
-            signedDocUrl: string | null;
             contractNumber: string;
+            totalValue: import("@prisma/client-runtime-utils").Decimal;
+            signedDocUrl: string | null;
         } & {
             totalValue: number;
         };
@@ -640,8 +640,8 @@ export declare class ProjectsService {
             createdAt: Date;
             updatedAt: Date;
             status: ExpenseStatus;
-            rejectionReason: string | null;
             approvedById: string | null;
+            rejectionReason: string | null;
             projectId: string;
             submittedById: string;
             category: string;
@@ -688,11 +688,9 @@ export declare class ProjectsService {
         id: string;
         createdAt: Date;
         updatedAt: Date;
-        status: ProjectStatus;
         clientId: string;
         title: string;
-        province: string | null;
-        city: string | null;
+        status: ProjectStatus;
         projectCode: string;
         contractId: string | null;
         fieldLeadId: string | null;
@@ -700,6 +698,8 @@ export declare class ProjectsService {
         estimatedCost: import("@prisma/client-runtime-utils").Decimal & number;
         progressPercent: number;
         locationAddress: string | null;
+        province: string | null;
+        city: string | null;
         latitude: number | null;
         longitude: number | null;
         startDate: Date | null;
@@ -725,10 +725,10 @@ export declare class ProjectsService {
         };
         contract: {
             id: string;
-            totalValue: import("@prisma/client-runtime-utils").Decimal;
             status: ContractStatus;
-            signedDocUrl: string | null;
             contractNumber: string;
+            totalValue: import("@prisma/client-runtime-utils").Decimal;
+            signedDocUrl: string | null;
         } & {
             totalValue: number;
         };
@@ -741,11 +741,9 @@ export declare class ProjectsService {
         id: string;
         createdAt: Date;
         updatedAt: Date;
-        status: ProjectStatus;
         clientId: string;
         title: string;
-        province: string | null;
-        city: string | null;
+        status: ProjectStatus;
         projectCode: string;
         contractId: string | null;
         fieldLeadId: string | null;
@@ -753,6 +751,8 @@ export declare class ProjectsService {
         estimatedCost: import("@prisma/client-runtime-utils").Decimal & number;
         progressPercent: number;
         locationAddress: string | null;
+        province: string | null;
+        city: string | null;
         latitude: number | null;
         longitude: number | null;
         startDate: Date | null;

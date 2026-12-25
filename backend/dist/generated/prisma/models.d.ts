@@ -8,4 +8,5 @@ export type * from './models/Expense.js';
 export type * from './models/Invoice.js';
 export type * from './models/Payment.js';
 export type * from './models/AuditLog.js';
+export type * from './models/RefreshToken.js';
 export type * from './commonInputTypes.js';

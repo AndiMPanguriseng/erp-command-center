@@ -33,7 +33,8 @@ export const ModelName = {
     Expense: 'Expense',
     Invoice: 'Invoice',
     Payment: 'Payment',
-    AuditLog: 'AuditLog'
+    AuditLog: 'AuditLog',
+    RefreshToken: 'RefreshToken'
 };
 export const TransactionIsolationLevel = runtime.makeStrictEnum({
     ReadUncommitted: 'ReadUncommitted',
@@ -48,6 +49,7 @@ export const UserScalarFieldEnum = {
     fullName: 'fullName',
     role: 'role',
     isActive: 'isActive',
+    tokenVersion: 'tokenVersion',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
 };
@@ -164,6 +166,18 @@ export const AuditLogScalarFieldEnum = {
     action: 'action',
     oldValue: 'oldValue',
     newValue: 'newValue',
+    createdAt: 'createdAt'
+};
+export const RefreshTokenScalarFieldEnum = {
+    id: 'id',
+    userId: 'userId',
+    tokenHash: 'tokenHash',
+    familyId: 'familyId',
+    expiresAt: 'expiresAt',
+    revokedAt: 'revokedAt',
+    replacedByTokenId: 'replacedByTokenId',
+    userAgent: 'userAgent',
+    ipAddress: 'ipAddress',
     createdAt: 'createdAt'
 };
 export const SortOrder = {

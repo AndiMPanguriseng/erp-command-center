@@ -16,3 +16,4 @@ export type Expense = Prisma.ExpenseModel;
 export type Invoice = Prisma.InvoiceModel;
 export type Payment = Prisma.PaymentModel;
 export type AuditLog = Prisma.AuditLogModel;
+export type RefreshToken = Prisma.RefreshTokenModel;

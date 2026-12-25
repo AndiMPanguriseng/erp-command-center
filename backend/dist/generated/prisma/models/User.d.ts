@@ -4,8 +4,16 @@ import type * as Prisma from "../internal/prismaNamespace.js";
 export type UserModel = runtime.Types.Result.DefaultSelection<Prisma.$UserPayload>;
 export type AggregateUser = {
     _count: UserCountAggregateOutputType | null;
+    _avg: UserAvgAggregateOutputType | null;
+    _sum: UserSumAggregateOutputType | null;
     _min: UserMinAggregateOutputType | null;
     _max: UserMaxAggregateOutputType | null;
+};
+export type UserAvgAggregateOutputType = {
+    tokenVersion: number | null;
+};
+export type UserSumAggregateOutputType = {
+    tokenVersion: number | null;
 };
 export type UserMinAggregateOutputType = {
     id: string | null;
@@ -14,6 +22,7 @@ export type UserMinAggregateOutputType = {
     fullName: string | null;
     role: $Enums.Role | null;
     isActive: boolean | null;
+    tokenVersion: number | null;
     createdAt: Date | null;
     updatedAt: Date | null;
 };
@@ -24,6 +33,7 @@ export type UserMaxAggregateOutputType = {
     fullName: string | null;
     role: $Enums.Role | null;
     isActive: boolean | null;
+    tokenVersion: number | null;
     createdAt: Date | null;
     updatedAt: Date | null;
 };
@@ -34,9 +44,16 @@ export type UserCountAggregateOutputType = {
     fullName: number;
     role: number;
     isActive: number;
+    tokenVersion: number;
     createdAt: number;
     updatedAt: number;
     _all: number;
+};
+export type UserAvgAggregateInputType = {
+    tokenVersion?: true;
+};
+export type UserSumAggregateInputType = {
+    tokenVersion?: true;
 };
 export type UserMinAggregateInputType = {
     id?: true;
@@ -45,6 +62,7 @@ export type UserMinAggregateInputType = {
     fullName?: true;
     role?: true;
     isActive?: true;
+    tokenVersion?: true;
     createdAt?: true;
     updatedAt?: true;
 };
@@ -55,6 +73,7 @@ export type UserMaxAggregateInputType = {
     fullName?: true;
     role?: true;
     isActive?: true;
+    tokenVersion?: true;
     createdAt?: true;
     updatedAt?: true;
 };
@@ -65,6 +84,7 @@ export type UserCountAggregateInputType = {
     fullName?: true;
     role?: true;
     isActive?: true;
+    tokenVersion?: true;
     createdAt?: true;
     updatedAt?: true;
     _all?: true;
@@ -76,6 +96,8 @@ export type UserAggregateArgs<ExtArgs extends runtime.Types.Extensions.InternalA
     take?: number;
     skip?: number;
     _count?: true | UserCountAggregateInputType;
+    _avg?: UserAvgAggregateInputType;
+    _sum?: UserSumAggregateInputType;
     _min?: UserMinAggregateInputType;
     _max?: UserMaxAggregateInputType;
 };
@@ -90,6 +112,8 @@ export type UserGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
     take?: number;
     skip?: number;
     _count?: UserCountAggregateInputType | true;
+    _avg?: UserAvgAggregateInputType;
+    _sum?: UserSumAggregateInputType;
     _min?: UserMinAggregateInputType;
     _max?: UserMaxAggregateInputType;
 };
@@ -100,9 +124,12 @@ export type UserGroupByOutputType = {
     fullName: string;
     role: $Enums.Role;
     isActive: boolean;
+    tokenVersion: number;
     createdAt: Date;
     updatedAt: Date;
     _count: UserCountAggregateOutputType | null;
+    _avg: UserAvgAggregateOutputType | null;
+    _sum: UserSumAggregateOutputType | null;
     _min: UserMinAggregateOutputType | null;
     _max: UserMaxAggregateOutputType | null;
 };
@@ -119,6 +146,7 @@ export type UserWhereInput = {
     fullName?: Prisma.StringFilter<"User"> | string;
     role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role;
     isActive?: Prisma.BoolFilter<"User"> | boolean;
+    tokenVersion?: Prisma.IntFilter<"User"> | number;
     createdAt?: Prisma.DateTimeFilter<"User"> | Date | string;
     updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string;
     assignedClients?: Prisma.ClientListRelationFilter;
@@ -130,6 +158,7 @@ export type UserWhereInput = {
     approvedExpenses?: Prisma.ExpenseListRelationFilter;
     verifiedPayments?: Prisma.PaymentListRelationFilter;
     auditLogs?: Prisma.AuditLogListRelationFilter;
+    refreshTokens?: Prisma.RefreshTokenListRelationFilter;
 };
 export type UserOrderByWithRelationInput = {
     id?: Prisma.SortOrder;
@@ -138,6 +167,7 @@ export type UserOrderByWithRelationInput = {
     fullName?: Prisma.SortOrder;
     role?: Prisma.SortOrder;
     isActive?: Prisma.SortOrder;
+    tokenVersion?: Prisma.SortOrder;
     createdAt?: Prisma.SortOrder;
     updatedAt?: Prisma.SortOrder;
     assignedClients?: Prisma.ClientOrderByRelationAggregateInput;
@@ -149,6 +179,7 @@ export type UserOrderByWithRelationInput = {
     approvedExpenses?: Prisma.ExpenseOrderByRelationAggregateInput;
     verifiedPayments?: Prisma.PaymentOrderByRelationAggregateInput;
     auditLogs?: Prisma.AuditLogOrderByRelationAggregateInput;
+    refreshTokens?: Prisma.RefreshTokenOrderByRelationAggregateInput;
 };
 export type UserWhereUniqueInput = Prisma.AtLeast<{
     id?: string;
@@ -160,6 +191,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
     fullName?: Prisma.StringFilter<"User"> | string;
     role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role;
     isActive?: Prisma.BoolFilter<"User"> | boolean;
+    tokenVersion?: Prisma.IntFilter<"User"> | number;
     createdAt?: Prisma.DateTimeFilter<"User"> | Date | string;
     updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string;
     assignedClients?: Prisma.ClientListRelationFilter;
@@ -171,6 +203,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
     approvedExpenses?: Prisma.ExpenseListRelationFilter;
     verifiedPayments?: Prisma.PaymentListRelationFilter;
     auditLogs?: Prisma.AuditLogListRelationFilter;
+    refreshTokens?: Prisma.RefreshTokenListRelationFilter;
 }, "id" | "email">;
 export type UserOrderByWithAggregationInput = {
     id?: Prisma.SortOrder;
@@ -179,11 +212,14 @@ export type UserOrderByWithAggregationInput = {
     fullName?: Prisma.SortOrder;
     role?: Prisma.SortOrder;
     isActive?: Prisma.SortOrder;
+    tokenVersion?: Prisma.SortOrder;
     createdAt?: Prisma.SortOrder;
     updatedAt?: Prisma.SortOrder;
     _count?: Prisma.UserCountOrderByAggregateInput;
+    _avg?: Prisma.UserAvgOrderByAggregateInput;
     _max?: Prisma.UserMaxOrderByAggregateInput;
     _min?: Prisma.UserMinOrderByAggregateInput;
+    _sum?: Prisma.UserSumOrderByAggregateInput;
 };
 export type UserScalarWhereWithAggregatesInput = {
     AND?: Prisma.UserScalarWhereWithAggregatesInput | Prisma.UserScalarWhereWithAggregatesInput[];
@@ -195,6 +231,7 @@ export type UserScalarWhereWithAggregatesInput = {
     fullName?: Prisma.StringWithAggregatesFilter<"User"> | string;
     role?: Prisma.EnumRoleWithAggregatesFilter<"User"> | $Enums.Role;
     isActive?: Prisma.BoolWithAggregatesFilter<"User"> | boolean;
+    tokenVersion?: Prisma.IntWithAggregatesFilter<"User"> | number;
     createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string;
     updatedAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string;
 };
@@ -205,6 +242,7 @@ export type UserCreateInput = {
     fullName: string;
     role: $Enums.Role;
     isActive?: boolean;
+    tokenVersion?: number;
     createdAt?: Date | string;
     updatedAt?: Date | string;
     assignedClients?: Prisma.ClientCreateNestedManyWithoutAssignedSalesInput;
@@ -216,6 +254,7 @@ export type UserCreateInput = {
     approvedExpenses?: Prisma.ExpenseCreateNestedManyWithoutApprovedByInput;
     verifiedPayments?: Prisma.PaymentCreateNestedManyWithoutVerifiedByInput;
     auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput;
+    refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput;
 };
 export type UserUncheckedCreateInput = {
     id?: string;
@@ -224,6 +263,7 @@ export type UserUncheckedCreateInput = {
     fullName: string;
     role: $Enums.Role;
     isActive?: boolean;
+    tokenVersion?: number;
     createdAt?: Date | string;
     updatedAt?: Date | string;
     assignedClients?: Prisma.ClientUncheckedCreateNestedManyWithoutAssignedSalesInput;
@@ -235,6 +275,7 @@ export type UserUncheckedCreateInput = {
     approvedExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutApprovedByInput;
     verifiedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutVerifiedByInput;
     auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput;
+    refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput;
 };
 export type UserUpdateInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -243,6 +284,7 @@ export type UserUpdateInput = {
     fullName?: Prisma.StringFieldUpdateOperationsInput | string;
     role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role;
     isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     assignedClients?: Prisma.ClientUpdateManyWithoutAssignedSalesNestedInput;
@@ -254,6 +296,7 @@ export type UserUpdateInput = {
     approvedExpenses?: Prisma.ExpenseUpdateManyWithoutApprovedByNestedInput;
     verifiedPayments?: Prisma.PaymentUpdateManyWithoutVerifiedByNestedInput;
     auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput;
+    refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput;
 };
 export type UserUncheckedUpdateInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -262,6 +305,7 @@ export type UserUncheckedUpdateInput = {
     fullName?: Prisma.StringFieldUpdateOperationsInput | string;
     role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role;
     isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     assignedClients?: Prisma.ClientUncheckedUpdateManyWithoutAssignedSalesNestedInput;
@@ -273,6 +317,7 @@ export type UserUncheckedUpdateInput = {
     approvedExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutApprovedByNestedInput;
     verifiedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutVerifiedByNestedInput;
     auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput;
+    refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput;
 };
 export type UserCreateManyInput = {
     id?: string;
@@ -281,6 +326,7 @@ export type UserCreateManyInput = {
     fullName: string;
     role: $Enums.Role;
     isActive?: boolean;
+    tokenVersion?: number;
     createdAt?: Date | string;
     updatedAt?: Date | string;
 };
@@ -291,6 +337,7 @@ export type UserUpdateManyMutationInput = {
     fullName?: Prisma.StringFieldUpdateOperationsInput | string;
     role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role;
     isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
@@ -301,6 +348,7 @@ export type UserUncheckedUpdateManyInput = {
     fullName?: Prisma.StringFieldUpdateOperationsInput | string;
     role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role;
     isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
@@ -311,8 +359,12 @@ export type UserCountOrderByAggregateInput = {
     fullName?: Prisma.SortOrder;
     role?: Prisma.SortOrder;
     isActive?: Prisma.SortOrder;
+    tokenVersion?: Prisma.SortOrder;
     createdAt?: Prisma.SortOrder;
     updatedAt?: Prisma.SortOrder;
+};
+export type UserAvgOrderByAggregateInput = {
+    tokenVersion?: Prisma.SortOrder;
 };
 export type UserMaxOrderByAggregateInput = {
     id?: Prisma.SortOrder;
@@ -321,6 +373,7 @@ export type UserMaxOrderByAggregateInput = {
     fullName?: Prisma.SortOrder;
     role?: Prisma.SortOrder;
     isActive?: Prisma.SortOrder;
+    tokenVersion?: Prisma.SortOrder;
     createdAt?: Prisma.SortOrder;
     updatedAt?: Prisma.SortOrder;
 };
@@ -331,8 +384,12 @@ export type UserMinOrderByAggregateInput = {
     fullName?: Prisma.SortOrder;
     role?: Prisma.SortOrder;
     isActive?: Prisma.SortOrder;
+    tokenVersion?: Prisma.SortOrder;
     createdAt?: Prisma.SortOrder;
     updatedAt?: Prisma.SortOrder;
+};
+export type UserSumOrderByAggregateInput = {
+    tokenVersion?: Prisma.SortOrder;
 };
 export type UserScalarRelationFilter = {
     is?: Prisma.UserWhereInput;
@@ -350,6 +407,13 @@ export type EnumRoleFieldUpdateOperationsInput = {
 };
 export type BoolFieldUpdateOperationsInput = {
     set?: boolean;
+};
+export type IntFieldUpdateOperationsInput = {
+    set?: number;
+    increment?: number;
+    decrement?: number;
+    multiply?: number;
+    divide?: number;
 };
 export type DateTimeFieldUpdateOperationsInput = {
     set?: Date | string;
@@ -468,6 +532,18 @@ export type UserUpdateOneRequiredWithoutAuditLogsNestedInput = {
     connect?: Prisma.UserWhereUniqueInput;
     update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAuditLogsInput, Prisma.UserUpdateWithoutAuditLogsInput>, Prisma.UserUncheckedUpdateWithoutAuditLogsInput>;
 };
+export type UserCreateNestedOneWithoutRefreshTokensInput = {
+    create?: Prisma.XOR<Prisma.UserCreateWithoutRefreshTokensInput, Prisma.UserUncheckedCreateWithoutRefreshTokensInput>;
+    connectOrCreate?: Prisma.UserCreateOrConnectWithoutRefreshTokensInput;
+    connect?: Prisma.UserWhereUniqueInput;
+};
+export type UserUpdateOneRequiredWithoutRefreshTokensNestedInput = {
+    create?: Prisma.XOR<Prisma.UserCreateWithoutRefreshTokensInput, Prisma.UserUncheckedCreateWithoutRefreshTokensInput>;
+    connectOrCreate?: Prisma.UserCreateOrConnectWithoutRefreshTokensInput;
+    upsert?: Prisma.UserUpsertWithoutRefreshTokensInput;
+    connect?: Prisma.UserWhereUniqueInput;
+    update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutRefreshTokensInput, Prisma.UserUpdateWithoutRefreshTokensInput>, Prisma.UserUncheckedUpdateWithoutRefreshTokensInput>;
+};
 export type UserCreateWithoutAssignedClientsInput = {
     id?: string;
     email: string;
@@ -475,6 +551,7 @@ export type UserCreateWithoutAssignedClientsInput = {
     fullName: string;
     role: $Enums.Role;
     isActive?: boolean;
+    tokenVersion?: number;
     createdAt?: Date | string;
     updatedAt?: Date | string;
     quotations?: Prisma.QuotationCreateNestedManyWithoutSalesInput;
@@ -485,6 +562,7 @@ export type UserCreateWithoutAssignedClientsInput = {
     approvedExpenses?: Prisma.ExpenseCreateNestedManyWithoutApprovedByInput;
     verifiedPayments?: Prisma.PaymentCreateNestedManyWithoutVerifiedByInput;
     auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput;
+    refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput;
 };
 export type UserUncheckedCreateWithoutAssignedClientsInput = {
     id?: string;
@@ -493,6 +571,7 @@ export type UserUncheckedCreateWithoutAssignedClientsInput = {
     fullName: string;
     role: $Enums.Role;
     isActive?: boolean;
+    tokenVersion?: number;
     createdAt?: Date | string;
     updatedAt?: Date | string;
     quotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutSalesInput;
@@ -503,6 +582,7 @@ export type UserUncheckedCreateWithoutAssignedClientsInput = {
     approvedExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutApprovedByInput;
     verifiedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutVerifiedByInput;
     auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput;
+    refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput;
 };
 export type UserCreateOrConnectWithoutAssignedClientsInput = {
     where: Prisma.UserWhereUniqueInput;
@@ -524,6 +604,7 @@ export type UserUpdateWithoutAssignedClientsInput = {
     fullName?: Prisma.StringFieldUpdateOperationsInput | string;
     role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role;
     isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     quotations?: Prisma.QuotationUpdateManyWithoutSalesNestedInput;
@@ -534,6 +615,7 @@ export type UserUpdateWithoutAssignedClientsInput = {
     approvedExpenses?: Prisma.ExpenseUpdateManyWithoutApprovedByNestedInput;
     verifiedPayments?: Prisma.PaymentUpdateManyWithoutVerifiedByNestedInput;
     auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput;
+    refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput;
 };
 export type UserUncheckedUpdateWithoutAssignedClientsInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -542,6 +624,7 @@ export type UserUncheckedUpdateWithoutAssignedClientsInput = {
     fullName?: Prisma.StringFieldUpdateOperationsInput | string;
     role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role;
     isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     quotations?: Prisma.QuotationUncheckedUpdateManyWithoutSalesNestedInput;
@@ -552,6 +635,7 @@ export type UserUncheckedUpdateWithoutAssignedClientsInput = {
     approvedExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutApprovedByNestedInput;
     verifiedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutVerifiedByNestedInput;
     auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput;
+    refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput;
 };
 export type UserCreateWithoutQuotationsInput = {
     id?: string;
@@ -560,6 +644,7 @@ export type UserCreateWithoutQuotationsInput = {
     fullName: string;
     role: $Enums.Role;
     isActive?: boolean;
+    tokenVersion?: number;
     createdAt?: Date | string;
     updatedAt?: Date | string;
     assignedClients?: Prisma.ClientCreateNestedManyWithoutAssignedSalesInput;
@@ -570,6 +655,7 @@ export type UserCreateWithoutQuotationsInput = {
     approvedExpenses?: Prisma.ExpenseCreateNestedManyWithoutApprovedByInput;
     verifiedPayments?: Prisma.PaymentCreateNestedManyWithoutVerifiedByInput;
     auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput;
+    refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput;
 };
 export type UserUncheckedCreateWithoutQuotationsInput = {
     id?: string;
@@ -578,6 +664,7 @@ export type UserUncheckedCreateWithoutQuotationsInput = {
     fullName: string;
     role: $Enums.Role;
     isActive?: boolean;
+    tokenVersion?: number;
     createdAt?: Date | string;
     updatedAt?: Date | string;
     assignedClients?: Prisma.ClientUncheckedCreateNestedManyWithoutAssignedSalesInput;
@@ -588,6 +675,7 @@ export type UserUncheckedCreateWithoutQuotationsInput = {
     approvedExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutApprovedByInput;
     verifiedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutVerifiedByInput;
     auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput;
+    refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput;
 };
 export type UserCreateOrConnectWithoutQuotationsInput = {
     where: Prisma.UserWhereUniqueInput;
@@ -609,6 +697,7 @@ export type UserUpdateWithoutQuotationsInput = {
     fullName?: Prisma.StringFieldUpdateOperationsInput | string;
     role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role;
     isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     assignedClients?: Prisma.ClientUpdateManyWithoutAssignedSalesNestedInput;
@@ -619,6 +708,7 @@ export type UserUpdateWithoutQuotationsInput = {
     approvedExpenses?: Prisma.ExpenseUpdateManyWithoutApprovedByNestedInput;
     verifiedPayments?: Prisma.PaymentUpdateManyWithoutVerifiedByNestedInput;
     auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput;
+    refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput;
 };
 export type UserUncheckedUpdateWithoutQuotationsInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -627,6 +717,7 @@ export type UserUncheckedUpdateWithoutQuotationsInput = {
     fullName?: Prisma.StringFieldUpdateOperationsInput | string;
     role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role;
     isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     assignedClients?: Prisma.ClientUncheckedUpdateManyWithoutAssignedSalesNestedInput;
@@ -637,6 +728,7 @@ export type UserUncheckedUpdateWithoutQuotationsInput = {
     approvedExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutApprovedByNestedInput;
     verifiedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutVerifiedByNestedInput;
     auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput;
+    refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput;
 };
 export type UserCreateWithoutApprovedContractsInput = {
     id?: string;
@@ -645,6 +737,7 @@ export type UserCreateWithoutApprovedContractsInput = {
     fullName: string;
     role: $Enums.Role;
     isActive?: boolean;
+    tokenVersion?: number;
     createdAt?: Date | string;
     updatedAt?: Date | string;
     assignedClients?: Prisma.ClientCreateNestedManyWithoutAssignedSalesInput;
@@ -655,6 +748,7 @@ export type UserCreateWithoutApprovedContractsInput = {
     approvedExpenses?: Prisma.ExpenseCreateNestedManyWithoutApprovedByInput;
     verifiedPayments?: Prisma.PaymentCreateNestedManyWithoutVerifiedByInput;
     auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput;
+    refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput;
 };
 export type UserUncheckedCreateWithoutApprovedContractsInput = {
     id?: string;
@@ -663,6 +757,7 @@ export type UserUncheckedCreateWithoutApprovedContractsInput = {
     fullName: string;
     role: $Enums.Role;
     isActive?: boolean;
+    tokenVersion?: number;
     createdAt?: Date | string;
     updatedAt?: Date | string;
     assignedClients?: Prisma.ClientUncheckedCreateNestedManyWithoutAssignedSalesInput;
@@ -673,6 +768,7 @@ export type UserUncheckedCreateWithoutApprovedContractsInput = {
     approvedExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutApprovedByInput;
     verifiedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutVerifiedByInput;
     auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput;
+    refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput;
 };
 export type UserCreateOrConnectWithoutApprovedContractsInput = {
     where: Prisma.UserWhereUniqueInput;
@@ -694,6 +790,7 @@ export type UserUpdateWithoutApprovedContractsInput = {
     fullName?: Prisma.StringFieldUpdateOperationsInput | string;
     role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role;
     isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     assignedClients?: Prisma.ClientUpdateManyWithoutAssignedSalesNestedInput;
@@ -704,6 +801,7 @@ export type UserUpdateWithoutApprovedContractsInput = {
     approvedExpenses?: Prisma.ExpenseUpdateManyWithoutApprovedByNestedInput;
     verifiedPayments?: Prisma.PaymentUpdateManyWithoutVerifiedByNestedInput;
     auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput;
+    refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput;
 };
 export type UserUncheckedUpdateWithoutApprovedContractsInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -712,6 +810,7 @@ export type UserUncheckedUpdateWithoutApprovedContractsInput = {
     fullName?: Prisma.StringFieldUpdateOperationsInput | string;
     role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role;
     isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     assignedClients?: Prisma.ClientUncheckedUpdateManyWithoutAssignedSalesNestedInput;
@@ -722,6 +821,7 @@ export type UserUncheckedUpdateWithoutApprovedContractsInput = {
     approvedExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutApprovedByNestedInput;
     verifiedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutVerifiedByNestedInput;
     auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput;
+    refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput;
 };
 export type UserCreateWithoutAssignedProjectsInput = {
     id?: string;
@@ -730,6 +830,7 @@ export type UserCreateWithoutAssignedProjectsInput = {
     fullName: string;
     role: $Enums.Role;
     isActive?: boolean;
+    tokenVersion?: number;
     createdAt?: Date | string;
     updatedAt?: Date | string;
     assignedClients?: Prisma.ClientCreateNestedManyWithoutAssignedSalesInput;
@@ -740,6 +841,7 @@ export type UserCreateWithoutAssignedProjectsInput = {
     approvedExpenses?: Prisma.ExpenseCreateNestedManyWithoutApprovedByInput;
     verifiedPayments?: Prisma.PaymentCreateNestedManyWithoutVerifiedByInput;
     auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput;
+    refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput;
 };
 export type UserUncheckedCreateWithoutAssignedProjectsInput = {
     id?: string;
@@ -748,6 +850,7 @@ export type UserUncheckedCreateWithoutAssignedProjectsInput = {
     fullName: string;
     role: $Enums.Role;
     isActive?: boolean;
+    tokenVersion?: number;
     createdAt?: Date | string;
     updatedAt?: Date | string;
     assignedClients?: Prisma.ClientUncheckedCreateNestedManyWithoutAssignedSalesInput;
@@ -758,6 +861,7 @@ export type UserUncheckedCreateWithoutAssignedProjectsInput = {
     approvedExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutApprovedByInput;
     verifiedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutVerifiedByInput;
     auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput;
+    refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput;
 };
 export type UserCreateOrConnectWithoutAssignedProjectsInput = {
     where: Prisma.UserWhereUniqueInput;
@@ -779,6 +883,7 @@ export type UserUpdateWithoutAssignedProjectsInput = {
     fullName?: Prisma.StringFieldUpdateOperationsInput | string;
     role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role;
     isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     assignedClients?: Prisma.ClientUpdateManyWithoutAssignedSalesNestedInput;
@@ -789,6 +894,7 @@ export type UserUpdateWithoutAssignedProjectsInput = {
     approvedExpenses?: Prisma.ExpenseUpdateManyWithoutApprovedByNestedInput;
     verifiedPayments?: Prisma.PaymentUpdateManyWithoutVerifiedByNestedInput;
     auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput;
+    refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput;
 };
 export type UserUncheckedUpdateWithoutAssignedProjectsInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -797,6 +903,7 @@ export type UserUncheckedUpdateWithoutAssignedProjectsInput = {
     fullName?: Prisma.StringFieldUpdateOperationsInput | string;
     role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role;
     isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     assignedClients?: Prisma.ClientUncheckedUpdateManyWithoutAssignedSalesNestedInput;
@@ -807,6 +914,7 @@ export type UserUncheckedUpdateWithoutAssignedProjectsInput = {
     approvedExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutApprovedByNestedInput;
     verifiedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutVerifiedByNestedInput;
     auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput;
+    refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput;
 };
 export type UserCreateWithoutProjectLogsInput = {
     id?: string;
@@ -815,6 +923,7 @@ export type UserCreateWithoutProjectLogsInput = {
     fullName: string;
     role: $Enums.Role;
     isActive?: boolean;
+    tokenVersion?: number;
     createdAt?: Date | string;
     updatedAt?: Date | string;
     assignedClients?: Prisma.ClientCreateNestedManyWithoutAssignedSalesInput;
@@ -825,6 +934,7 @@ export type UserCreateWithoutProjectLogsInput = {
     approvedExpenses?: Prisma.ExpenseCreateNestedManyWithoutApprovedByInput;
     verifiedPayments?: Prisma.PaymentCreateNestedManyWithoutVerifiedByInput;
     auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput;
+    refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput;
 };
 export type UserUncheckedCreateWithoutProjectLogsInput = {
     id?: string;
@@ -833,6 +943,7 @@ export type UserUncheckedCreateWithoutProjectLogsInput = {
     fullName: string;
     role: $Enums.Role;
     isActive?: boolean;
+    tokenVersion?: number;
     createdAt?: Date | string;
     updatedAt?: Date | string;
     assignedClients?: Prisma.ClientUncheckedCreateNestedManyWithoutAssignedSalesInput;
@@ -843,6 +954,7 @@ export type UserUncheckedCreateWithoutProjectLogsInput = {
     approvedExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutApprovedByInput;
     verifiedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutVerifiedByInput;
     auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput;
+    refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput;
 };
 export type UserCreateOrConnectWithoutProjectLogsInput = {
     where: Prisma.UserWhereUniqueInput;
@@ -864,6 +976,7 @@ export type UserUpdateWithoutProjectLogsInput = {
     fullName?: Prisma.StringFieldUpdateOperationsInput | string;
     role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role;
     isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     assignedClients?: Prisma.ClientUpdateManyWithoutAssignedSalesNestedInput;
@@ -874,6 +987,7 @@ export type UserUpdateWithoutProjectLogsInput = {
     approvedExpenses?: Prisma.ExpenseUpdateManyWithoutApprovedByNestedInput;
     verifiedPayments?: Prisma.PaymentUpdateManyWithoutVerifiedByNestedInput;
     auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput;
+    refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput;
 };
 export type UserUncheckedUpdateWithoutProjectLogsInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -882,6 +996,7 @@ export type UserUncheckedUpdateWithoutProjectLogsInput = {
     fullName?: Prisma.StringFieldUpdateOperationsInput | string;
     role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role;
     isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     assignedClients?: Prisma.ClientUncheckedUpdateManyWithoutAssignedSalesNestedInput;
@@ -892,6 +1007,7 @@ export type UserUncheckedUpdateWithoutProjectLogsInput = {
     approvedExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutApprovedByNestedInput;
     verifiedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutVerifiedByNestedInput;
     auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput;
+    refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput;
 };
 export type UserCreateWithoutSubmittedExpensesInput = {
     id?: string;
@@ -900,6 +1016,7 @@ export type UserCreateWithoutSubmittedExpensesInput = {
     fullName: string;
     role: $Enums.Role;
     isActive?: boolean;
+    tokenVersion?: number;
     createdAt?: Date | string;
     updatedAt?: Date | string;
     assignedClients?: Prisma.ClientCreateNestedManyWithoutAssignedSalesInput;
@@ -910,6 +1027,7 @@ export type UserCreateWithoutSubmittedExpensesInput = {
     approvedExpenses?: Prisma.ExpenseCreateNestedManyWithoutApprovedByInput;
     verifiedPayments?: Prisma.PaymentCreateNestedManyWithoutVerifiedByInput;
     auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput;
+    refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput;
 };
 export type UserUncheckedCreateWithoutSubmittedExpensesInput = {
     id?: string;
@@ -918,6 +1036,7 @@ export type UserUncheckedCreateWithoutSubmittedExpensesInput = {
     fullName: string;
     role: $Enums.Role;
     isActive?: boolean;
+    tokenVersion?: number;
     createdAt?: Date | string;
     updatedAt?: Date | string;
     assignedClients?: Prisma.ClientUncheckedCreateNestedManyWithoutAssignedSalesInput;
@@ -928,6 +1047,7 @@ export type UserUncheckedCreateWithoutSubmittedExpensesInput = {
     approvedExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutApprovedByInput;
     verifiedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutVerifiedByInput;
     auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput;
+    refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput;
 };
 export type UserCreateOrConnectWithoutSubmittedExpensesInput = {
     where: Prisma.UserWhereUniqueInput;
@@ -940,6 +1060,7 @@ export type UserCreateWithoutApprovedExpensesInput = {
     fullName: string;
     role: $Enums.Role;
     isActive?: boolean;
+    tokenVersion?: number;
     createdAt?: Date | string;
     updatedAt?: Date | string;
     assignedClients?: Prisma.ClientCreateNestedManyWithoutAssignedSalesInput;
@@ -950,6 +1071,7 @@ export type UserCreateWithoutApprovedExpensesInput = {
     submittedExpenses?: Prisma.ExpenseCreateNestedManyWithoutSubmittedByInput;
     verifiedPayments?: Prisma.PaymentCreateNestedManyWithoutVerifiedByInput;
     auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput;
+    refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput;
 };
 export type UserUncheckedCreateWithoutApprovedExpensesInput = {
     id?: string;
@@ -958,6 +1080,7 @@ export type UserUncheckedCreateWithoutApprovedExpensesInput = {
     fullName: string;
     role: $Enums.Role;
     isActive?: boolean;
+    tokenVersion?: number;
     createdAt?: Date | string;
     updatedAt?: Date | string;
     assignedClients?: Prisma.ClientUncheckedCreateNestedManyWithoutAssignedSalesInput;
@@ -968,6 +1091,7 @@ export type UserUncheckedCreateWithoutApprovedExpensesInput = {
     submittedExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutSubmittedByInput;
     verifiedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutVerifiedByInput;
     auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput;
+    refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput;
 };
 export type UserCreateOrConnectWithoutApprovedExpensesInput = {
     where: Prisma.UserWhereUniqueInput;
@@ -989,6 +1113,7 @@ export type UserUpdateWithoutSubmittedExpensesInput = {
     fullName?: Prisma.StringFieldUpdateOperationsInput | string;
     role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role;
     isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     assignedClients?: Prisma.ClientUpdateManyWithoutAssignedSalesNestedInput;
@@ -999,6 +1124,7 @@ export type UserUpdateWithoutSubmittedExpensesInput = {
     approvedExpenses?: Prisma.ExpenseUpdateManyWithoutApprovedByNestedInput;
     verifiedPayments?: Prisma.PaymentUpdateManyWithoutVerifiedByNestedInput;
     auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput;
+    refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput;
 };
 export type UserUncheckedUpdateWithoutSubmittedExpensesInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -1007,6 +1133,7 @@ export type UserUncheckedUpdateWithoutSubmittedExpensesInput = {
     fullName?: Prisma.StringFieldUpdateOperationsInput | string;
     role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role;
     isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     assignedClients?: Prisma.ClientUncheckedUpdateManyWithoutAssignedSalesNestedInput;
@@ -1017,6 +1144,7 @@ export type UserUncheckedUpdateWithoutSubmittedExpensesInput = {
     approvedExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutApprovedByNestedInput;
     verifiedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutVerifiedByNestedInput;
     auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput;
+    refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput;
 };
 export type UserUpsertWithoutApprovedExpensesInput = {
     update: Prisma.XOR<Prisma.UserUpdateWithoutApprovedExpensesInput, Prisma.UserUncheckedUpdateWithoutApprovedExpensesInput>;
@@ -1034,6 +1162,7 @@ export type UserUpdateWithoutApprovedExpensesInput = {
     fullName?: Prisma.StringFieldUpdateOperationsInput | string;
     role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role;
     isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     assignedClients?: Prisma.ClientUpdateManyWithoutAssignedSalesNestedInput;
@@ -1044,6 +1173,7 @@ export type UserUpdateWithoutApprovedExpensesInput = {
     submittedExpenses?: Prisma.ExpenseUpdateManyWithoutSubmittedByNestedInput;
     verifiedPayments?: Prisma.PaymentUpdateManyWithoutVerifiedByNestedInput;
     auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput;
+    refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput;
 };
 export type UserUncheckedUpdateWithoutApprovedExpensesInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -1052,6 +1182,7 @@ export type UserUncheckedUpdateWithoutApprovedExpensesInput = {
     fullName?: Prisma.StringFieldUpdateOperationsInput | string;
     role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role;
     isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     assignedClients?: Prisma.ClientUncheckedUpdateManyWithoutAssignedSalesNestedInput;
@@ -1062,6 +1193,7 @@ export type UserUncheckedUpdateWithoutApprovedExpensesInput = {
     submittedExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutSubmittedByNestedInput;
     verifiedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutVerifiedByNestedInput;
     auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput;
+    refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput;
 };
 export type UserCreateWithoutVerifiedPaymentsInput = {
     id?: string;
@@ -1070,6 +1202,7 @@ export type UserCreateWithoutVerifiedPaymentsInput = {
     fullName: string;
     role: $Enums.Role;
     isActive?: boolean;
+    tokenVersion?: number;
     createdAt?: Date | string;
     updatedAt?: Date | string;
     assignedClients?: Prisma.ClientCreateNestedManyWithoutAssignedSalesInput;
@@ -1080,6 +1213,7 @@ export type UserCreateWithoutVerifiedPaymentsInput = {
     submittedExpenses?: Prisma.ExpenseCreateNestedManyWithoutSubmittedByInput;
     approvedExpenses?: Prisma.ExpenseCreateNestedManyWithoutApprovedByInput;
     auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput;
+    refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput;
 };
 export type UserUncheckedCreateWithoutVerifiedPaymentsInput = {
     id?: string;
@@ -1088,6 +1222,7 @@ export type UserUncheckedCreateWithoutVerifiedPaymentsInput = {
     fullName: string;
     role: $Enums.Role;
     isActive?: boolean;
+    tokenVersion?: number;
     createdAt?: Date | string;
     updatedAt?: Date | string;
     assignedClients?: Prisma.ClientUncheckedCreateNestedManyWithoutAssignedSalesInput;
@@ -1098,6 +1233,7 @@ export type UserUncheckedCreateWithoutVerifiedPaymentsInput = {
     submittedExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutSubmittedByInput;
     approvedExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutApprovedByInput;
     auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput;
+    refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput;
 };
 export type UserCreateOrConnectWithoutVerifiedPaymentsInput = {
     where: Prisma.UserWhereUniqueInput;
@@ -1119,6 +1255,7 @@ export type UserUpdateWithoutVerifiedPaymentsInput = {
     fullName?: Prisma.StringFieldUpdateOperationsInput | string;
     role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role;
     isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     assignedClients?: Prisma.ClientUpdateManyWithoutAssignedSalesNestedInput;
@@ -1129,6 +1266,7 @@ export type UserUpdateWithoutVerifiedPaymentsInput = {
     submittedExpenses?: Prisma.ExpenseUpdateManyWithoutSubmittedByNestedInput;
     approvedExpenses?: Prisma.ExpenseUpdateManyWithoutApprovedByNestedInput;
     auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput;
+    refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput;
 };
 export type UserUncheckedUpdateWithoutVerifiedPaymentsInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -1137,6 +1275,7 @@ export type UserUncheckedUpdateWithoutVerifiedPaymentsInput = {
     fullName?: Prisma.StringFieldUpdateOperationsInput | string;
     role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role;
     isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     assignedClients?: Prisma.ClientUncheckedUpdateManyWithoutAssignedSalesNestedInput;
@@ -1147,6 +1286,7 @@ export type UserUncheckedUpdateWithoutVerifiedPaymentsInput = {
     submittedExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutSubmittedByNestedInput;
     approvedExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutApprovedByNestedInput;
     auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput;
+    refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput;
 };
 export type UserCreateWithoutAuditLogsInput = {
     id?: string;
@@ -1155,6 +1295,7 @@ export type UserCreateWithoutAuditLogsInput = {
     fullName: string;
     role: $Enums.Role;
     isActive?: boolean;
+    tokenVersion?: number;
     createdAt?: Date | string;
     updatedAt?: Date | string;
     assignedClients?: Prisma.ClientCreateNestedManyWithoutAssignedSalesInput;
@@ -1165,6 +1306,7 @@ export type UserCreateWithoutAuditLogsInput = {
     submittedExpenses?: Prisma.ExpenseCreateNestedManyWithoutSubmittedByInput;
     approvedExpenses?: Prisma.ExpenseCreateNestedManyWithoutApprovedByInput;
     verifiedPayments?: Prisma.PaymentCreateNestedManyWithoutVerifiedByInput;
+    refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput;
 };
 export type UserUncheckedCreateWithoutAuditLogsInput = {
     id?: string;
@@ -1173,6 +1315,7 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
     fullName: string;
     role: $Enums.Role;
     isActive?: boolean;
+    tokenVersion?: number;
     createdAt?: Date | string;
     updatedAt?: Date | string;
     assignedClients?: Prisma.ClientUncheckedCreateNestedManyWithoutAssignedSalesInput;
@@ -1183,6 +1326,7 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
     submittedExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutSubmittedByInput;
     approvedExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutApprovedByInput;
     verifiedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutVerifiedByInput;
+    refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput;
 };
 export type UserCreateOrConnectWithoutAuditLogsInput = {
     where: Prisma.UserWhereUniqueInput;
@@ -1204,6 +1348,7 @@ export type UserUpdateWithoutAuditLogsInput = {
     fullName?: Prisma.StringFieldUpdateOperationsInput | string;
     role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role;
     isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     assignedClients?: Prisma.ClientUpdateManyWithoutAssignedSalesNestedInput;
@@ -1214,6 +1359,7 @@ export type UserUpdateWithoutAuditLogsInput = {
     submittedExpenses?: Prisma.ExpenseUpdateManyWithoutSubmittedByNestedInput;
     approvedExpenses?: Prisma.ExpenseUpdateManyWithoutApprovedByNestedInput;
     verifiedPayments?: Prisma.PaymentUpdateManyWithoutVerifiedByNestedInput;
+    refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput;
 };
 export type UserUncheckedUpdateWithoutAuditLogsInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -1222,6 +1368,7 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
     fullName?: Prisma.StringFieldUpdateOperationsInput | string;
     role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role;
     isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     assignedClients?: Prisma.ClientUncheckedUpdateManyWithoutAssignedSalesNestedInput;
@@ -1232,6 +1379,100 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
     submittedExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutSubmittedByNestedInput;
     approvedExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutApprovedByNestedInput;
     verifiedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutVerifiedByNestedInput;
+    refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput;
+};
+export type UserCreateWithoutRefreshTokensInput = {
+    id?: string;
+    email: string;
+    password: string;
+    fullName: string;
+    role: $Enums.Role;
+    isActive?: boolean;
+    tokenVersion?: number;
+    createdAt?: Date | string;
+    updatedAt?: Date | string;
+    assignedClients?: Prisma.ClientCreateNestedManyWithoutAssignedSalesInput;
+    quotations?: Prisma.QuotationCreateNestedManyWithoutSalesInput;
+    approvedContracts?: Prisma.ContractCreateNestedManyWithoutApprovedByInput;
+    assignedProjects?: Prisma.ProjectCreateNestedManyWithoutFieldLeadInput;
+    projectLogs?: Prisma.ProjectLogCreateNestedManyWithoutFieldStaffInput;
+    submittedExpenses?: Prisma.ExpenseCreateNestedManyWithoutSubmittedByInput;
+    approvedExpenses?: Prisma.ExpenseCreateNestedManyWithoutApprovedByInput;
+    verifiedPayments?: Prisma.PaymentCreateNestedManyWithoutVerifiedByInput;
+    auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput;
+};
+export type UserUncheckedCreateWithoutRefreshTokensInput = {
+    id?: string;
+    email: string;
+    password: string;
+    fullName: string;
+    role: $Enums.Role;
+    isActive?: boolean;
+    tokenVersion?: number;
+    createdAt?: Date | string;
+    updatedAt?: Date | string;
+    assignedClients?: Prisma.ClientUncheckedCreateNestedManyWithoutAssignedSalesInput;
+    quotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutSalesInput;
+    approvedContracts?: Prisma.ContractUncheckedCreateNestedManyWithoutApprovedByInput;
+    assignedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutFieldLeadInput;
+    projectLogs?: Prisma.ProjectLogUncheckedCreateNestedManyWithoutFieldStaffInput;
+    submittedExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutSubmittedByInput;
+    approvedExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutApprovedByInput;
+    verifiedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutVerifiedByInput;
+    auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput;
+};
+export type UserCreateOrConnectWithoutRefreshTokensInput = {
+    where: Prisma.UserWhereUniqueInput;
+    create: Prisma.XOR<Prisma.UserCreateWithoutRefreshTokensInput, Prisma.UserUncheckedCreateWithoutRefreshTokensInput>;
+};
+export type UserUpsertWithoutRefreshTokensInput = {
+    update: Prisma.XOR<Prisma.UserUpdateWithoutRefreshTokensInput, Prisma.UserUncheckedUpdateWithoutRefreshTokensInput>;
+    create: Prisma.XOR<Prisma.UserCreateWithoutRefreshTokensInput, Prisma.UserUncheckedCreateWithoutRefreshTokensInput>;
+    where?: Prisma.UserWhereInput;
+};
+export type UserUpdateToOneWithWhereWithoutRefreshTokensInput = {
+    where?: Prisma.UserWhereInput;
+    data: Prisma.XOR<Prisma.UserUpdateWithoutRefreshTokensInput, Prisma.UserUncheckedUpdateWithoutRefreshTokensInput>;
+};
+export type UserUpdateWithoutRefreshTokensInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    email?: Prisma.StringFieldUpdateOperationsInput | string;
+    password?: Prisma.StringFieldUpdateOperationsInput | string;
+    fullName?: Prisma.StringFieldUpdateOperationsInput | string;
+    role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role;
+    isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    assignedClients?: Prisma.ClientUpdateManyWithoutAssignedSalesNestedInput;
+    quotations?: Prisma.QuotationUpdateManyWithoutSalesNestedInput;
+    approvedContracts?: Prisma.ContractUpdateManyWithoutApprovedByNestedInput;
+    assignedProjects?: Prisma.ProjectUpdateManyWithoutFieldLeadNestedInput;
+    projectLogs?: Prisma.ProjectLogUpdateManyWithoutFieldStaffNestedInput;
+    submittedExpenses?: Prisma.ExpenseUpdateManyWithoutSubmittedByNestedInput;
+    approvedExpenses?: Prisma.ExpenseUpdateManyWithoutApprovedByNestedInput;
+    verifiedPayments?: Prisma.PaymentUpdateManyWithoutVerifiedByNestedInput;
+    auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput;
+};
+export type UserUncheckedUpdateWithoutRefreshTokensInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    email?: Prisma.StringFieldUpdateOperationsInput | string;
+    password?: Prisma.StringFieldUpdateOperationsInput | string;
+    fullName?: Prisma.StringFieldUpdateOperationsInput | string;
+    role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role;
+    isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    assignedClients?: Prisma.ClientUncheckedUpdateManyWithoutAssignedSalesNestedInput;
+    quotations?: Prisma.QuotationUncheckedUpdateManyWithoutSalesNestedInput;
+    approvedContracts?: Prisma.ContractUncheckedUpdateManyWithoutApprovedByNestedInput;
+    assignedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutFieldLeadNestedInput;
+    projectLogs?: Prisma.ProjectLogUncheckedUpdateManyWithoutFieldStaffNestedInput;
+    submittedExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutSubmittedByNestedInput;
+    approvedExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutApprovedByNestedInput;
+    verifiedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutVerifiedByNestedInput;
+    auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput;
 };
 export type UserCountOutputType = {
     assignedClients: number;
@@ -1243,6 +1484,7 @@ export type UserCountOutputType = {
     approvedExpenses: number;
     verifiedPayments: number;
     auditLogs: number;
+    refreshTokens: number;
 };
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     assignedClients?: boolean | UserCountOutputTypeCountAssignedClientsArgs;
@@ -1254,6 +1496,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
     approvedExpenses?: boolean | UserCountOutputTypeCountApprovedExpensesArgs;
     verifiedPayments?: boolean | UserCountOutputTypeCountVerifiedPaymentsArgs;
     auditLogs?: boolean | UserCountOutputTypeCountAuditLogsArgs;
+    refreshTokens?: boolean | UserCountOutputTypeCountRefreshTokensArgs;
 };
 export type UserCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     select?: Prisma.UserCountOutputTypeSelect<ExtArgs> | null;
@@ -1285,6 +1528,9 @@ export type UserCountOutputTypeCountVerifiedPaymentsArgs<ExtArgs extends runtime
 export type UserCountOutputTypeCountAuditLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     where?: Prisma.AuditLogWhereInput;
 };
+export type UserCountOutputTypeCountRefreshTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    where?: Prisma.RefreshTokenWhereInput;
+};
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
     id?: boolean;
     email?: boolean;
@@ -1292,6 +1538,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
     fullName?: boolean;
     role?: boolean;
     isActive?: boolean;
+    tokenVersion?: boolean;
     createdAt?: boolean;
     updatedAt?: boolean;
     assignedClients?: boolean | Prisma.User$assignedClientsArgs<ExtArgs>;
@@ -1303,6 +1550,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
     approvedExpenses?: boolean | Prisma.User$approvedExpensesArgs<ExtArgs>;
     verifiedPayments?: boolean | Prisma.User$verifiedPaymentsArgs<ExtArgs>;
     auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>;
+    refreshTokens?: boolean | Prisma.User$refreshTokensArgs<ExtArgs>;
     _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>;
 }, ExtArgs["result"]["user"]>;
 export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1312,6 +1560,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
     fullName?: boolean;
     role?: boolean;
     isActive?: boolean;
+    tokenVersion?: boolean;
     createdAt?: boolean;
     updatedAt?: boolean;
 }, ExtArgs["result"]["user"]>;
@@ -1322,6 +1571,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
     fullName?: boolean;
     role?: boolean;
     isActive?: boolean;
+    tokenVersion?: boolean;
     createdAt?: boolean;
     updatedAt?: boolean;
 }, ExtArgs["result"]["user"]>;
@@ -1332,10 +1582,11 @@ export type UserSelectScalar = {
     fullName?: boolean;
     role?: boolean;
     isActive?: boolean;
+    tokenVersion?: boolean;
     createdAt?: boolean;
     updatedAt?: boolean;
 };
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "password" | "fullName" | "role" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>;
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "password" | "fullName" | "role" | "isActive" | "tokenVersion" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>;
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     assignedClients?: boolean | Prisma.User$assignedClientsArgs<ExtArgs>;
     quotations?: boolean | Prisma.User$quotationsArgs<ExtArgs>;
@@ -1346,6 +1597,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
     approvedExpenses?: boolean | Prisma.User$approvedExpensesArgs<ExtArgs>;
     verifiedPayments?: boolean | Prisma.User$verifiedPaymentsArgs<ExtArgs>;
     auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>;
+    refreshTokens?: boolean | Prisma.User$refreshTokensArgs<ExtArgs>;
     _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>;
 };
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {};
@@ -1362,6 +1614,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
         approvedExpenses: Prisma.$ExpensePayload<ExtArgs>[];
         verifiedPayments: Prisma.$PaymentPayload<ExtArgs>[];
         auditLogs: Prisma.$AuditLogPayload<ExtArgs>[];
+        refreshTokens: Prisma.$RefreshTokenPayload<ExtArgs>[];
     };
     scalars: runtime.Types.Extensions.GetPayloadResult<{
         id: string;
@@ -1370,6 +1623,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
         fullName: string;
         role: $Enums.Role;
         isActive: boolean;
+        tokenVersion: number;
         createdAt: Date;
         updatedAt: Date;
     }, ExtArgs["result"]["user"]>;
@@ -1433,6 +1687,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
     approvedExpenses<T extends Prisma.User$approvedExpensesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$approvedExpensesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpensePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
     verifiedPayments<T extends Prisma.User$verifiedPaymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$verifiedPaymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
     auditLogs<T extends Prisma.User$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
+    refreshTokens<T extends Prisma.User$refreshTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$refreshTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RefreshTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
     then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): runtime.Types.Utils.JsPromise<TResult1 | TResult2>;
     catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): runtime.Types.Utils.JsPromise<T | TResult>;
     finally(onfinally?: (() => void) | undefined | null): runtime.Types.Utils.JsPromise<T>;
@@ -1444,6 +1699,7 @@ export interface UserFieldRefs {
     readonly fullName: Prisma.FieldRef<"User", 'String'>;
     readonly role: Prisma.FieldRef<"User", 'Role'>;
     readonly isActive: Prisma.FieldRef<"User", 'Boolean'>;
+    readonly tokenVersion: Prisma.FieldRef<"User", 'Int'>;
     readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>;
     readonly updatedAt: Prisma.FieldRef<"User", 'DateTime'>;
 }
@@ -1643,6 +1899,17 @@ export type User$auditLogsArgs<ExtArgs extends runtime.Types.Extensions.Internal
     take?: number;
     skip?: number;
     distinct?: Prisma.AuditLogScalarFieldEnum | Prisma.AuditLogScalarFieldEnum[];
+};
+export type User$refreshTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.RefreshTokenSelect<ExtArgs> | null;
+    omit?: Prisma.RefreshTokenOmit<ExtArgs> | null;
+    include?: Prisma.RefreshTokenInclude<ExtArgs> | null;
+    where?: Prisma.RefreshTokenWhereInput;
+    orderBy?: Prisma.RefreshTokenOrderByWithRelationInput | Prisma.RefreshTokenOrderByWithRelationInput[];
+    cursor?: Prisma.RefreshTokenWhereUniqueInput;
+    take?: number;
+    skip?: number;
+    distinct?: Prisma.RefreshTokenScalarFieldEnum | Prisma.RefreshTokenScalarFieldEnum[];
 };
 export type UserDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     select?: Prisma.UserSelect<ExtArgs> | null;

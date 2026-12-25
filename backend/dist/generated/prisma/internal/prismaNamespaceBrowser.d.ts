@@ -21,6 +21,7 @@ export declare const ModelName: {
     readonly Invoice: "Invoice";
     readonly Payment: "Payment";
     readonly AuditLog: "AuditLog";
+    readonly RefreshToken: "RefreshToken";
 };
 export type ModelName = (typeof ModelName)[keyof typeof ModelName];
 export declare const TransactionIsolationLevel: {
@@ -37,6 +38,7 @@ export declare const UserScalarFieldEnum: {
     readonly fullName: "fullName";
     readonly role: "role";
     readonly isActive: "isActive";
+    readonly tokenVersion: "tokenVersion";
     readonly createdAt: "createdAt";
     readonly updatedAt: "updatedAt";
 };
@@ -165,6 +167,19 @@ export declare const AuditLogScalarFieldEnum: {
     readonly createdAt: "createdAt";
 };
 export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typeof AuditLogScalarFieldEnum];
+export declare const RefreshTokenScalarFieldEnum: {
+    readonly id: "id";
+    readonly userId: "userId";
+    readonly tokenHash: "tokenHash";
+    readonly familyId: "familyId";
+    readonly expiresAt: "expiresAt";
+    readonly revokedAt: "revokedAt";
+    readonly replacedByTokenId: "replacedByTokenId";
+    readonly userAgent: "userAgent";
+    readonly ipAddress: "ipAddress";
+    readonly createdAt: "createdAt";
+};
+export type RefreshTokenScalarFieldEnum = (typeof RefreshTokenScalarFieldEnum)[keyof typeof RefreshTokenScalarFieldEnum];
 export declare const SortOrder: {
     readonly asc: "asc";
     readonly desc: "desc";

@@ -328,8 +328,8 @@ model AuditLog {
 ```
 
 
-* **Auth:** Bearer JWT (`Authorization: Bearer <token>`). Payload JWT menyimpan `{ sub: userId, email, role }`.
-* **RBAC:** Semua endpoint (kecuali `/auth/login`) wajib dilindungi `JwtAuthGuard` dan `RolesGuard` dengan decorator `@Roles(...)`.
+* **Auth:** Bearer JWT (`Authorization: Bearer <token>`, default TTL `15m`). Payload JWT menyimpan `{ sub: userId, email, role, tokenVersion }`. Refresh token disimpan ter-hash (`SHA-256`) di tabel `refresh_tokens` dan dikirim via `httpOnly` cookie (`karyaops_refresh_token`, path `/api/v1/auth`).
+* **RBAC:** Semua endpoint (kecuali `/auth/login`, `/auth/refresh`, `/auth/logout`) wajib dilindungi `JwtAuthGuard` dan `RolesGuard` dengan decorator `@Roles(...)`.
 
 ---
 
@@ -339,7 +339,10 @@ model AuditLog {
 
 | Method | Endpoint | Roles | Deskripsi |
 | --- | --- | --- | --- |
-| `POST` | `/auth/login` | Public | Login email & password, return `{ accessToken, user }`. |
+| `POST` | `/auth/login` | Public | Login email & password, set `httpOnly` refresh cookie, return `{ accessToken, user }`. |
+| `POST` | `/auth/refresh` | Public (Cookie) | Rotasi refresh token (dengan deteksi *reuse*), perbarui `httpOnly` cookie, return `{ accessToken, user }`. |
+| `POST` | `/auth/logout` | Public (Cookie) | Revoke refresh token sesi saat ini & hapus `httpOnly` cookie. |
+| `POST` | `/auth/logout-all` | All | Inkremen `user.tokenVersion` & revoke seluruh refresh token aktif user. |
 | `GET` | `/auth/me` | All | Ambil profil user yang sedang login. |
 | `GET` | `/users?role=FIELD_STAFF` | `OWNER`, `SALES` | Daftar karyawan (untuk dropdown pilih PIC Lapangan / Sales). |
 

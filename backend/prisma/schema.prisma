@@ -64,24 +64,26 @@ enum InvoiceStatus {
 }
 
 model User {
-  id        String   @id @default(uuid())
-  email     String   @unique
-  password  String
-  fullName  String
-  role      Role
-  isActive  Boolean  @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id           String   @id @default(uuid())
+  email        String   @unique
+  password     String
+  fullName     String
+  role         Role
+  isActive     Boolean  @default(true)
+  tokenVersion Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
-  assignedClients   Client[]     @relation("SalesClients")
+  assignedClients   Client[]       @relation("SalesClients")
   quotations        Quotation[]
-  approvedContracts Contract[]   @relation("ContractApprover")
-  assignedProjects  Project[]    @relation("FieldLeadProjects")
+  approvedContracts Contract[]     @relation("ContractApprover")
+  assignedProjects  Project[]      @relation("FieldLeadProjects")
   projectLogs       ProjectLog[]
-  submittedExpenses Expense[]    @relation("ExpenseSubmitter")
-  approvedExpenses  Expense[]    @relation("ExpenseApprover")
+  submittedExpenses Expense[]      @relation("ExpenseSubmitter")
+  approvedExpenses  Expense[]      @relation("ExpenseApprover")
   verifiedPayments  Payment[]
   auditLogs         AuditLog[]
+  refreshTokens     RefreshToken[]
 
   @@index([role, isActive])
   @@map("users")
@@ -279,4 +281,24 @@ model AuditLog {
   @@index([entityName, entityId])
   @@index([createdAt])
   @@map("audit_logs")
+}
+
+model RefreshToken {
+  id                String    @id @default(uuid())
+  userId            String
+  tokenHash         String    @unique
+  familyId          String
+  expiresAt         DateTime
+  revokedAt         DateTime?
+  replacedByTokenId String?
+  userAgent         String?
+  ipAddress         String?
+  createdAt         DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([familyId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
 }

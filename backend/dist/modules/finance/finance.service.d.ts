@@ -10,6 +10,9 @@ export declare class FinanceService {
     createInvoice(dto: CreateInvoiceDto, currentUser: AuthenticatedUser): Promise<{
         project: {
             id: string;
+            title: string;
+            status: ProjectStatus;
+            projectCode: string;
             client: {
                 id: string;
                 email: string | null;
@@ -18,9 +21,6 @@ export declare class FinanceService {
                 phone: string;
                 address: string | null;
             };
-            status: ProjectStatus;
-            title: string;
-            projectCode: string;
         };
         payments: ({
             verifiedBy: {
@@ -59,6 +59,9 @@ export declare class FinanceService {
     findAllInvoices(query: GetInvoicesQueryDto): Promise<({
         project: {
             id: string;
+            title: string;
+            status: ProjectStatus;
+            projectCode: string;
             client: {
                 id: string;
                 email: string | null;
@@ -67,9 +70,6 @@ export declare class FinanceService {
                 phone: string;
                 address: string | null;
             };
-            status: ProjectStatus;
-            title: string;
-            projectCode: string;
         };
         payments: ({
             verifiedBy: {

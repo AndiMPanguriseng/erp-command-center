@@ -21,11 +21,11 @@ export declare class ContractsController {
         };
         quotation: {
             id: string;
-            status: import("../../generated/prisma/enums.js").QuotationStatus;
             quotationCode: string;
             title: string;
             scopeOfWork: string;
             totalAmount: import("@prisma/client-runtime-utils").Decimal;
+            status: import("../../generated/prisma/enums.js").QuotationStatus;
             sales: {
                 id: string;
                 email: string;
@@ -43,16 +43,16 @@ export declare class ContractsController {
         id: string;
         createdAt: Date;
         updatedAt: Date;
+        clientId: string;
+        status: import("../../generated/prisma/enums.js").ContractStatus;
+        contractNumber: string;
+        quotationId: string;
         termsAndCond: string;
         totalValue: import("@prisma/client-runtime-utils").Decimal;
-        status: import("../../generated/prisma/enums.js").ContractStatus;
-        rejectionReason: string | null;
-        signedDocUrl: string | null;
-        contractNumber: string;
-        approvedAt: Date | null;
-        quotationId: string;
-        clientId: string;
         approvedById: string | null;
+        approvedAt: Date | null;
+        signedDocUrl: string | null;
+        rejectionReason: string | null;
     } & {
         quotation?: {
             totalAmount: number;
@@ -71,11 +71,11 @@ export declare class ContractsController {
         };
         quotation: {
             id: string;
-            status: import("../../generated/prisma/enums.js").QuotationStatus;
             quotationCode: string;
             title: string;
             scopeOfWork: string;
             totalAmount: import("@prisma/client-runtime-utils").Decimal;
+            status: import("../../generated/prisma/enums.js").QuotationStatus;
             sales: {
                 id: string;
                 email: string;
@@ -93,16 +93,16 @@ export declare class ContractsController {
         id: string;
         createdAt: Date;
         updatedAt: Date;
+        clientId: string;
+        status: import("../../generated/prisma/enums.js").ContractStatus;
+        contractNumber: string;
+        quotationId: string;
         termsAndCond: string;
         totalValue: import("@prisma/client-runtime-utils").Decimal;
-        status: import("../../generated/prisma/enums.js").ContractStatus;
-        rejectionReason: string | null;
-        signedDocUrl: string | null;
-        contractNumber: string;
-        approvedAt: Date | null;
-        quotationId: string;
-        clientId: string;
         approvedById: string | null;
+        approvedAt: Date | null;
+        signedDocUrl: string | null;
+        rejectionReason: string | null;
     } & {
         quotation?: {
             totalAmount: number;
@@ -121,11 +121,11 @@ export declare class ContractsController {
         };
         quotation: {
             id: string;
-            status: import("../../generated/prisma/enums.js").QuotationStatus;
             quotationCode: string;
             title: string;
             scopeOfWork: string;
             totalAmount: import("@prisma/client-runtime-utils").Decimal;
+            status: import("../../generated/prisma/enums.js").QuotationStatus;
             sales: {
                 id: string;
                 email: string;
@@ -143,16 +143,16 @@ export declare class ContractsController {
         id: string;
         createdAt: Date;
         updatedAt: Date;
+        clientId: string;
+        status: import("../../generated/prisma/enums.js").ContractStatus;
+        contractNumber: string;
+        quotationId: string;
         termsAndCond: string;
         totalValue: import("@prisma/client-runtime-utils").Decimal;
-        status: import("../../generated/prisma/enums.js").ContractStatus;
-        rejectionReason: string | null;
-        signedDocUrl: string | null;
-        contractNumber: string;
-        approvedAt: Date | null;
-        quotationId: string;
-        clientId: string;
         approvedById: string | null;
+        approvedAt: Date | null;
+        signedDocUrl: string | null;
+        rejectionReason: string | null;
     } & {
         quotation?: {
             totalAmount: number;
@@ -171,11 +171,11 @@ export declare class ContractsController {
         };
         quotation: {
             id: string;
-            status: import("../../generated/prisma/enums.js").QuotationStatus;
             quotationCode: string;
             title: string;
             scopeOfWork: string;
             totalAmount: import("@prisma/client-runtime-utils").Decimal;
+            status: import("../../generated/prisma/enums.js").QuotationStatus;
             sales: {
                 id: string;
                 email: string;
@@ -193,16 +193,16 @@ export declare class ContractsController {
         id: string;
         createdAt: Date;
         updatedAt: Date;
+        clientId: string;
+        status: import("../../generated/prisma/enums.js").ContractStatus;
+        contractNumber: string;
+        quotationId: string;
         termsAndCond: string;
         totalValue: import("@prisma/client-runtime-utils").Decimal;
-        status: import("../../generated/prisma/enums.js").ContractStatus;
-        rejectionReason: string | null;
-        signedDocUrl: string | null;
-        contractNumber: string;
-        approvedAt: Date | null;
-        quotationId: string;
-        clientId: string;
         approvedById: string | null;
+        approvedAt: Date | null;
+        signedDocUrl: string | null;
+        rejectionReason: string | null;
     } & {
         quotation?: {
             totalAmount: number;
@@ -221,11 +221,11 @@ export declare class ContractsController {
         };
         quotation: {
             id: string;
-            status: import("../../generated/prisma/enums.js").QuotationStatus;
             quotationCode: string;
             title: string;
             scopeOfWork: string;
             totalAmount: import("@prisma/client-runtime-utils").Decimal;
+            status: import("../../generated/prisma/enums.js").QuotationStatus;
             sales: {
                 id: string;
                 email: string;
@@ -243,16 +243,16 @@ export declare class ContractsController {
         id: string;
         createdAt: Date;
         updatedAt: Date;
+        clientId: string;
+        status: import("../../generated/prisma/enums.js").ContractStatus;
+        contractNumber: string;
+        quotationId: string;
         termsAndCond: string;
         totalValue: import("@prisma/client-runtime-utils").Decimal;
-        status: import("../../generated/prisma/enums.js").ContractStatus;
-        rejectionReason: string | null;
-        signedDocUrl: string | null;
-        contractNumber: string;
-        approvedAt: Date | null;
-        quotationId: string;
-        clientId: string;
         approvedById: string | null;
+        approvedAt: Date | null;
+        signedDocUrl: string | null;
+        rejectionReason: string | null;
     } & {
         quotation?: {
             totalAmount: number;
@@ -271,11 +271,11 @@ export declare class ContractsController {
         };
         quotation: {
             id: string;
-            status: import("../../generated/prisma/enums.js").QuotationStatus;
             quotationCode: string;
             title: string;
             scopeOfWork: string;
             totalAmount: import("@prisma/client-runtime-utils").Decimal;
+            status: import("../../generated/prisma/enums.js").QuotationStatus;
             sales: {
                 id: string;
                 email: string;
@@ -293,16 +293,16 @@ export declare class ContractsController {
         id: string;
         createdAt: Date;
         updatedAt: Date;
+        clientId: string;
+        status: import("../../generated/prisma/enums.js").ContractStatus;
+        contractNumber: string;
+        quotationId: string;
         termsAndCond: string;
         totalValue: import("@prisma/client-runtime-utils").Decimal;
-        status: import("../../generated/prisma/enums.js").ContractStatus;
-        rejectionReason: string | null;
-        signedDocUrl: string | null;
-        contractNumber: string;
-        approvedAt: Date | null;
-        quotationId: string;
-        clientId: string;
         approvedById: string | null;
+        approvedAt: Date | null;
+        signedDocUrl: string | null;
+        rejectionReason: string | null;
     } & {
         quotation?: {
             totalAmount: number;

@@ -33,15 +33,27 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
         fullName: true,
         role: true,
         isActive: true,
+        tokenVersion: true,
       },
     });
 
-    if (!user || !user.isActive) {
+    if (
+      !user ||
+      !user.isActive ||
+      typeof payload.tokenVersion !== 'number' ||
+      user.tokenVersion !== payload.tokenVersion
+    ) {
       throw new UnauthorizedException(
         'Sesi tidak valid atau akun tidak aktif',
       );
     }
 
-    return user;
+    return {
+      id: user.id,
+      email: user.email,
+      fullName: user.fullName,
+      role: user.role,
+      isActive: user.isActive,
+    };
   }
 }

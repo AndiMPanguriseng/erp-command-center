@@ -31,13 +31,13 @@ export declare class QuotationsController {
         id: string;
         createdAt: Date;
         updatedAt: Date;
-        status: import("../../generated/prisma/enums.js").QuotationStatus;
-        clientId: string;
         quotationCode: string;
+        clientId: string;
         salesId: string;
         title: string;
         scopeOfWork: string;
         totalAmount: import("@prisma/client-runtime-utils").Decimal;
+        status: import("../../generated/prisma/enums.js").QuotationStatus;
         validUntil: Date | null;
     } & {
         totalAmount: number;
@@ -66,13 +66,13 @@ export declare class QuotationsController {
             id: string;
             createdAt: Date;
             updatedAt: Date;
-            status: import("../../generated/prisma/enums.js").QuotationStatus;
-            clientId: string;
             quotationCode: string;
+            clientId: string;
             salesId: string;
             title: string;
             scopeOfWork: string;
             totalAmount: import("@prisma/client-runtime-utils").Decimal;
+            status: import("../../generated/prisma/enums.js").QuotationStatus;
             validUntil: Date | null;
         } & {
             totalAmount: number;
@@ -108,13 +108,13 @@ export declare class QuotationsController {
         id: string;
         createdAt: Date;
         updatedAt: Date;
-        status: import("../../generated/prisma/enums.js").QuotationStatus;
-        clientId: string;
         quotationCode: string;
+        clientId: string;
         salesId: string;
         title: string;
         scopeOfWork: string;
         totalAmount: import("@prisma/client-runtime-utils").Decimal;
+        status: import("../../generated/prisma/enums.js").QuotationStatus;
         validUntil: Date | null;
     } & {
         totalAmount: number;
@@ -143,13 +143,13 @@ export declare class QuotationsController {
         id: string;
         createdAt: Date;
         updatedAt: Date;
-        status: import("../../generated/prisma/enums.js").QuotationStatus;
-        clientId: string;
         quotationCode: string;
+        clientId: string;
         salesId: string;
         title: string;
         scopeOfWork: string;
         totalAmount: import("@prisma/client-runtime-utils").Decimal;
+        status: import("../../generated/prisma/enums.js").QuotationStatus;
         validUntil: Date | null;
     } & {
         totalAmount: number;
@@ -178,13 +178,13 @@ export declare class QuotationsController {
         id: string;
         createdAt: Date;
         updatedAt: Date;
-        status: import("../../generated/prisma/enums.js").QuotationStatus;
-        clientId: string;
         quotationCode: string;
+        clientId: string;
         salesId: string;
         title: string;
         scopeOfWork: string;
         totalAmount: import("@prisma/client-runtime-utils").Decimal;
+        status: import("../../generated/prisma/enums.js").QuotationStatus;
         validUntil: Date | null;
     } & {
         totalAmount: number;

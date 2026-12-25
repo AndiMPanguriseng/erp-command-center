@@ -10,13 +10,13 @@ export declare class ExpensesService {
     create(dto: CreateExpenseDto, currentUser: AuthenticatedUser): Promise<{
         project: {
             id: string;
+            title: string;
+            status: ProjectStatus;
+            projectCode: string;
             client: {
                 id: string;
                 companyName: string;
             };
-            status: ProjectStatus;
-            title: string;
-            projectCode: string;
         };
         approvedBy: {
             id: string;
@@ -35,8 +35,8 @@ export declare class ExpensesService {
         createdAt: Date;
         updatedAt: Date;
         status: ExpenseStatus;
-        rejectionReason: string | null;
         approvedById: string | null;
+        rejectionReason: string | null;
         projectId: string;
         submittedById: string;
         category: string;
@@ -50,13 +50,13 @@ export declare class ExpensesService {
     findAll(query: GetExpensesQueryDto, currentUser: AuthenticatedUser): Promise<({
         project: {
             id: string;
+            title: string;
+            status: ProjectStatus;
+            projectCode: string;
             client: {
                 id: string;
                 companyName: string;
             };
-            status: ProjectStatus;
-            title: string;
-            projectCode: string;
         };
         approvedBy: {
             id: string;
@@ -75,8 +75,8 @@ export declare class ExpensesService {
         createdAt: Date;
         updatedAt: Date;
         status: ExpenseStatus;
-        rejectionReason: string | null;
         approvedById: string | null;
+        rejectionReason: string | null;
         projectId: string;
         submittedById: string;
         category: string;
@@ -90,13 +90,13 @@ export declare class ExpensesService {
     approve(id: string, currentUser: AuthenticatedUser): Promise<{
         project: {
             id: string;
+            title: string;
+            status: ProjectStatus;
+            projectCode: string;
             client: {
                 id: string;
                 companyName: string;
             };
-            status: ProjectStatus;
-            title: string;
-            projectCode: string;
         };
         approvedBy: {
             id: string;
@@ -115,8 +115,8 @@ export declare class ExpensesService {
         createdAt: Date;
         updatedAt: Date;
         status: ExpenseStatus;
-        rejectionReason: string | null;
         approvedById: string | null;
+        rejectionReason: string | null;
         projectId: string;
         submittedById: string;
         category: string;
@@ -130,13 +130,13 @@ export declare class ExpensesService {
     reject(id: string, dto: RejectExpenseDto, currentUser: AuthenticatedUser): Promise<{
         project: {
             id: string;
+            title: string;
+            status: ProjectStatus;
+            projectCode: string;
             client: {
                 id: string;
                 companyName: string;
             };
-            status: ProjectStatus;
-            title: string;
-            projectCode: string;
         };
         approvedBy: {
             id: string;
@@ -155,8 +155,8 @@ export declare class ExpensesService {
         createdAt: Date;
         updatedAt: Date;
         status: ExpenseStatus;
-        rejectionReason: string | null;
         approvedById: string | null;
+        rejectionReason: string | null;
         projectId: string;
         submittedById: string;
         category: string;

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { AuthContext } from '@/contexts/auth-context'
 import {
   api,
+  SESSION_REFRESHED_EVENT,
   TOKEN_STORAGE_KEY,
   USER_STORAGE_KEY,
 } from '@/lib/api'
@@ -38,6 +39,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
+    const handleRefreshed = (event: Event) => {
+      const customEvent = event as CustomEvent<LoginResult>
+      if (customEvent.detail?.accessToken) {
+        setToken(customEvent.detail.accessToken)
+        setUser(customEvent.detail.user)
+      }
+    }
+
+    window.addEventListener(SESSION_REFRESHED_EVENT, handleRefreshed)
+    return () => {
+      window.removeEventListener(SESSION_REFRESHED_EVENT, handleRefreshed)
+    }
+  }, [])
+
+  useEffect(() => {
     let isActive = true
     const storedToken = localStorage.getItem(TOKEN_STORAGE_KEY)
 
@@ -60,8 +76,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return
         }
         const currentUser = response.data.data
+        const latestToken =
+          localStorage.getItem(TOKEN_STORAGE_KEY) ?? storedToken
         setUser(currentUser)
-        persistSession(storedToken, currentUser)
+        setToken(latestToken)
+        persistSession(latestToken, currentUser)
       })
       .catch(() => {
         if (!isActive) {
@@ -96,11 +115,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return currentUser
   }, [])
 
-  const logout = useCallback(() => {
-    clearSession()
-    setUser(null)
-    setToken(null)
-    queryClient.clear()
+  const logout = useCallback(async () => {
+    try {
+      await api.post('/auth/logout')
+    } catch {
+      // Ignore network/token errors during logout; local session is still cleared.
+    } finally {
+      clearSession()
+      setUser(null)
+      setToken(null)
+      queryClient.clear()
+    }
+  }, [])
+
+  const logoutAll = useCallback(async () => {
+    try {
+      await api.post('/auth/logout-all')
+    } finally {
+      clearSession()
+      setUser(null)
+      setToken(null)
+      queryClient.clear()
+    }
   }, [])
 
   const value = useMemo(
@@ -111,8 +147,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isAuthenticated: Boolean(user && token),
       login,
       logout,
+      logoutAll,
     }),
-    [user, token, isLoading, login, logout],
+    [user, token, isLoading, login, logout, logoutAll],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
