@@ -1,14 +1,17 @@
 import { Layers } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { getNavigationForRole } from '@/config/navigation'
+import { formatBadgeCount } from '@/hooks/use-nav-badges'
 import { cn } from '@/lib/utils'
 import type { Role } from '@/types/auth'
 
 export function SidebarNav({
   role,
+  badges = {},
   onNavigate,
 }: {
   role: Role
+  badges?: Record<string, number>
   onNavigate?: () => void
 }) {
   const navigation = getNavigationForRole(role)
@@ -34,25 +37,43 @@ export function SidebarNav({
         <p className="px-2 pb-1 text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
           Menu
         </p>
-        {navigation.map((item) => (
-          <NavLink
-            key={item.path}
-            to={item.path}
-            end
-            onClick={onNavigate}
-            className={({ isActive }) =>
-              cn(
-                'flex items-center gap-3 rounded-lg border px-3 py-2 text-sm font-medium transition-colors',
-                isActive
-                  ? 'border-indigo-100 bg-indigo-50 text-indigo-700'
-                  : 'border-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900',
-              )
-            }
-          >
-            <item.icon className="size-4 shrink-0" />
-            <span className="truncate">{item.title}</span>
-          </NavLink>
-        ))}
+        {navigation.map((item) => {
+          const count = badges[item.path] ?? 0
+          return (
+            <NavLink
+              key={item.path}
+              to={item.path}
+              end
+              onClick={onNavigate}
+              className={({ isActive }) =>
+                cn(
+                  'flex items-center gap-3 rounded-lg border px-3 py-2 text-sm font-medium transition-colors',
+                  isActive
+                    ? 'border-indigo-100 bg-indigo-50 text-indigo-700'
+                    : 'border-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900',
+                )
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  <item.icon className="size-4 shrink-0" />
+                  <span className="flex-1 truncate">{item.title}</span>
+                  {count > 0 ? (
+                    <span
+                      aria-label={`${count} item menunggu`}
+                      className={cn(
+                        'inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] font-bold tabular-nums text-white',
+                        isActive ? 'bg-indigo-600' : 'bg-rose-600',
+                      )}
+                    >
+                      {formatBadgeCount(count)}
+                    </span>
+                  ) : null}
+                </>
+              )}
+            </NavLink>
+          )
+        })}
       </nav>
 
       <div className="border-t border-slate-200 px-5 py-4">

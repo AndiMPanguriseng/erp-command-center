@@ -20,10 +20,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
 import {
   useApproveSpk,
   useFieldStaffOptions,
   useProjectDetail,
+  useRejectSpk,
 } from '@/hooks/use-approval-center'
 import { getApiErrorMessage } from '@/lib/api'
 import { formatCurrency, formatDate } from '@/lib/format'
@@ -58,12 +60,16 @@ export function SpkDetailPanel({
   onResolved: () => void
 }) {
   const [approveOpen, setApproveOpen] = useState(false)
+  const [rejectOpen, setRejectOpen] = useState(false)
   const [printOpen, setPrintOpen] = useState(false)
   const [fieldLeadId, setFieldLeadId] = useState('')
+  const [reason, setReason] = useState('')
+  const [reasonError, setReasonError] = useState<string | null>(null)
 
   const detailQuery = useProjectDetail(project.id)
   const fieldStaffQuery = useFieldStaffOptions()
   const approveMutation = useApproveSpk()
+  const rejectMutation = useRejectSpk()
 
   const fieldStaffItems = useMemo(() => {
     const items: Record<string, string> = {}
@@ -92,6 +98,31 @@ export function SpkDetailPanel({
           toast.success(`SPK ${project.projectCode} disetujui`)
           setApproveOpen(false)
           setFieldLeadId('')
+          onResolved()
+        },
+        onError: (error) => toast.error(getApiErrorMessage(error)),
+      },
+    )
+  }
+
+  const handleReject = () => {
+    const trimmed = reason.trim()
+    if (trimmed.length < 3) {
+      setReasonError('Alasan penolakan wajib diisi minimal 3 karakter.')
+      return
+    }
+    if (trimmed.length > 1000) {
+      setReasonError('Alasan penolakan maksimal 1000 karakter.')
+      return
+    }
+    setReasonError(null)
+    rejectMutation.mutate(
+      { id: project.id, payload: { rejectionReason: trimmed } },
+      {
+        onSuccess: () => {
+          toast.success(`SPK ${project.projectCode} ditolak`)
+          setRejectOpen(false)
+          setReason('')
           onResolved()
         },
         onError: (error) => toast.error(getApiErrorMessage(error)),
@@ -206,30 +237,51 @@ export function SpkDetailPanel({
             </p>
           )}
         </div>
+
+        {detail.rejectionReason ? (
+          <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+            <span className="font-semibold">Alasan penolakan: </span>
+            {detail.rejectionReason}
+          </div>
+        ) : null}
       </div>
 
       <div className="flex shrink-0 flex-col gap-2 border-t border-slate-200 bg-white p-3 sm:flex-row">
         <Button
           type="button"
           variant="outline"
-          className="gap-2 sm:flex-1"
+          className="gap-1.5"
           onClick={() => setPrintOpen(true)}
         >
           <Printer className="size-4" />
           Print SPK
         </Button>
         {canDecide ? (
-          <Button
-            type="button"
-            className="gap-2 bg-indigo-600 hover:bg-indigo-700 sm:flex-1"
-            onClick={() => {
-              setFieldLeadId('')
-              setApproveOpen(true)
-            }}
-          >
-            <ClipboardCheck className="size-4" />
-            Setujui &amp; Pilih PIC
-          </Button>
+          <>
+            <Button
+              type="button"
+              variant="outline"
+              className="gap-1.5 border-rose-200 text-rose-600 hover:bg-rose-50"
+              onClick={() => {
+                setReason('')
+                setReasonError(null)
+                setRejectOpen(true)
+              }}
+            >
+              Tolak SPK
+            </Button>
+            <Button
+              type="button"
+              className="gap-1.5 bg-indigo-600 hover:bg-indigo-700 sm:flex-1"
+              onClick={() => {
+                setFieldLeadId('')
+                setApproveOpen(true)
+              }}
+            >
+              <ClipboardCheck className="size-4" />
+              Setujui &amp; Pilih PIC
+            </Button>
+          </>
         ) : null}
       </div>
 
@@ -296,6 +348,60 @@ export function SpkDetailPanel({
               onClick={handleApprove}
             >
               {approveMutation.isPending ? 'Menyetujui...' : 'Setujui SPK'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={rejectOpen} onOpenChange={setRejectOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="text-base font-semibold text-slate-900">
+              Tolak SPK {project.projectCode}
+            </DialogTitle>
+            <DialogDescription className="text-xs">
+              Alasan penolakan wajib diisi minimal 3 karakter agar Sales dapat
+              merevisi pengajuan SPK.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="reject-spk-reason" className="text-xs font-semibold">
+              Alasan Penolakan <span className="text-rose-600">*</span>
+            </Label>
+            <Textarea
+              id="reject-spk-reason"
+              value={reason}
+              onChange={(event) => {
+                setReason(event.target.value)
+                const trimmedLen = event.target.value.trim().length
+                if (trimmedLen >= 3 && trimmedLen <= 1000) {
+                  setReasonError(null)
+                }
+              }}
+              placeholder="Contoh: Estimasi biaya belum sesuai pagu kontrak atau jadwal pengerjaan perlu disesuaikan."
+              rows={3}
+            />
+            {reasonError ? (
+              <p className="text-[11px] font-semibold text-rose-600">
+                {reasonError}
+              </p>
+            ) : null}
+          </div>
+          <DialogFooter className="flex-row justify-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setRejectOpen(false)}
+            >
+              Batal
+            </Button>
+            <Button
+              type="button"
+              className="bg-rose-600 hover:bg-rose-700"
+              disabled={rejectMutation.isPending}
+              onClick={handleReject}
+            >
+              {rejectMutation.isPending ? 'Menolak...' : 'Konfirmasi Tolak'}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -256,7 +256,7 @@ export function ApprovalCenterPage() {
                       Tidak ada SPK menunggu
                     </p>
                     <p className="max-w-xs text-xs text-slate-500">
-                      Semua SPK sudah disetujui beserta PIC lapangannya.
+                      Semua pengajuan SPK dari Sales sudah diputuskan.
                     </p>
                   </div>
                 ) : (

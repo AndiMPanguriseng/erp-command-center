@@ -16,6 +16,7 @@ import {
   getPageTitle,
 } from '@/config/navigation'
 import { useAuth } from '@/hooks/use-auth'
+import { formatBadgeCount, useNavBadges } from '@/hooks/use-nav-badges'
 import { ROLE_BADGE_CLASSES } from '@/lib/role'
 import { cn } from '@/lib/utils'
 import { ROLE_LABELS } from '@/types/auth'
@@ -24,6 +25,7 @@ export function AppLayout() {
   const { user } = useAuth()
   const location = useLocation()
   const [mobileOpen, setMobileOpen] = useState(false)
+  const navBadges = useNavBadges(user?.role)
 
   if (!user) {
     return null
@@ -31,6 +33,7 @@ export function AppLayout() {
 
   const pageTitle = getPageTitle(location.pathname)
   const navigation = getNavigationForRole(user.role)
+  const hasAnyBadge = Object.values(navBadges).some((count) => count > 0)
 
   if (user.role === 'FIELD_STAFF') {
     return (
@@ -63,24 +66,44 @@ export function AppLayout() {
           className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur"
         >
           <div className="mx-auto grid h-16 max-w-md grid-cols-3">
-            {navigation.map((item) => (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                end
-                className={({ isActive }) =>
-                  cn(
-                    'flex h-full flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors',
-                    isActive
-                      ? 'text-indigo-600'
-                      : 'text-slate-500 hover:text-slate-900',
-                  )
-                }
-              >
-                <item.icon className="size-5" />
-                <span>{item.title}</span>
-              </NavLink>
-            ))}
+            {navigation.map((item) => {
+              const count = navBadges[item.path] ?? 0
+              return (
+                <NavLink
+                  key={item.path}
+                  to={item.path}
+                  end
+                  className={({ isActive }) =>
+                    cn(
+                      'flex h-full flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors',
+                      isActive
+                        ? 'text-indigo-600'
+                        : 'text-slate-500 hover:text-slate-900',
+                    )
+                  }
+                >
+                  {({ isActive }) => (
+                    <>
+                      <span className="relative inline-flex items-center justify-center">
+                        <item.icon className="size-5" />
+                        {count > 0 ? (
+                          <span
+                            aria-label={`${count} item menunggu`}
+                            className={cn(
+                              'absolute -top-1.5 -right-3 inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] leading-none font-bold tabular-nums text-white ring-2 ring-white',
+                              isActive ? 'bg-indigo-600' : 'bg-rose-600',
+                            )}
+                          >
+                            {formatBadgeCount(count)}
+                          </span>
+                        ) : null}
+                      </span>
+                      <span>{item.title}</span>
+                    </>
+                  )}
+                </NavLink>
+              )
+            })}
           </div>
         </nav>
       </div>
@@ -90,7 +113,7 @@ export function AppLayout() {
   return (
     <div className="min-h-screen bg-slate-50">
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-slate-200 lg:block">
-        <SidebarNav role={user.role} />
+        <SidebarNav role={user.role} badges={navBadges} />
       </aside>
 
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
@@ -107,6 +130,7 @@ export function AppLayout() {
           </SheetHeader>
           <SidebarNav
             role={user.role}
+            badges={navBadges}
             onNavigate={() => setMobileOpen(false)}
           />
         </SheetContent>
@@ -120,9 +144,15 @@ export function AppLayout() {
             size="icon"
             aria-label="Buka menu navigasi"
             onClick={() => setMobileOpen(true)}
-            className="lg:hidden"
+            className="relative lg:hidden"
           >
             <Menu className="size-5" />
+            {hasAnyBadge ? (
+              <span
+                aria-hidden="true"
+                className="absolute top-1.5 right-1.5 size-2 rounded-full bg-rose-600 ring-2 ring-white"
+              />
+            ) : null}
           </Button>
 
           <h1 className="min-w-0 flex-1 truncate text-base font-semibold text-slate-900 lg:text-lg">
