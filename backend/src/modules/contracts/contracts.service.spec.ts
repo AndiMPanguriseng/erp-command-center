@@ -21,6 +21,7 @@ const SALES_USER: AuthenticatedUser = {
   email: 'sales@karyaops.id',
   fullName: 'Sales One',
   role: Role.SALES,
+  isActive: true,
 };
 
 const OTHER_SALES_ID = '22222222-2222-4222-8222-222222222222';

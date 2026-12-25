@@ -17,6 +17,7 @@ const FINANCE_USER: AuthenticatedUser = {
   email: 'finance@karyaops.id',
   fullName: 'Finance Staff',
   role: Role.FINANCE,
+  isActive: true,
 };
 
 const PROJECT_ID = '80000000-0000-4000-8000-000000000008';
