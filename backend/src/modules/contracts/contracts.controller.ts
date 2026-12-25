@@ -21,6 +21,7 @@ import { ContractsService } from './contracts.service.js';
 import { CreateContractFromQuotationDto } from './dto/create-contract-from-quotation.dto.js';
 import { GetContractsQueryDto } from './dto/get-contracts-query.dto.js';
 import { RejectContractDto } from './dto/reject-contract.dto.js';
+import { ResubmitContractDto } from './dto/resubmit-contract.dto.js';
 import { UploadSignedContractDto } from './dto/upload-signed-contract.dto.js';
 
 @Controller('contracts')
@@ -64,6 +65,16 @@ export class ContractsController {
     @CurrentUser() user: AuthenticatedUser,
   ) {
     return this.contractsService.reject(id, dto, user);
+  }
+
+  @Patch(':id/resubmit')
+  @Roles(Role.SALES)
+  resubmit(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ResubmitContractDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.contractsService.resubmit(id, dto, user);
   }
 
   @Patch(':id/upload-signed')

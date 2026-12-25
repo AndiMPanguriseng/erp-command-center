@@ -12,6 +12,7 @@ import {
 } from '../../common/index.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import {
+  ClientType,
   ContractStatus,
   QuotationStatus,
   Role,
@@ -20,6 +21,7 @@ import { PrismaService } from '../../prisma/prisma.service.js';
 import type { CreateContractFromQuotationDto } from './dto/create-contract-from-quotation.dto.js';
 import type { GetContractsQueryDto } from './dto/get-contracts-query.dto.js';
 import type { RejectContractDto } from './dto/reject-contract.dto.js';
+import type { ResubmitContractDto } from './dto/resubmit-contract.dto.js';
 import type { UploadSignedContractDto } from './dto/upload-signed-contract.dto.js';
 
 const CONTRACT_INCLUDE = {
@@ -279,6 +281,107 @@ export class ContractsService {
     });
   }
 
+  async resubmit(
+    id: string,
+    dto: ResubmitContractDto,
+    currentUser: AuthenticatedUser,
+  ) {
+    return this.prisma.$transaction(async (tx) => {
+      const existing = await tx.contract.findUnique({
+        where: { id },
+        select: {
+          id: true,
+          status: true,
+          contractNumber: true,
+          termsAndCond: true,
+          totalValue: true,
+          rejectionReason: true,
+          quotation: { select: { salesId: true } },
+        },
+      });
+
+      // IDOR guard: SALES may only resubmit own contracts.
+      if (
+        !existing ||
+        (currentUser.role === Role.SALES &&
+          existing.quotation.salesId !== currentUser.id)
+      ) {
+        throw new NotFoundException('Kontrak tidak ditemukan');
+      }
+
+      if (existing.status !== ContractStatus.REJECTED) {
+        throw new BadRequestException(
+          'Hanya kontrak berstatus REJECTED yang dapat diajukan ulang',
+        );
+      }
+
+      let nextTermsAndCond: string | undefined;
+      if (dto.termsAndCond !== undefined) {
+        const trimmed = dto.termsAndCond.trim();
+        if (trimmed.length < 5) {
+          throw new BadRequestException(
+            'Syarat dan ketentuan minimal 5 karakter',
+          );
+        }
+        nextTermsAndCond = trimmed;
+      }
+
+      const nextTotalValue =
+        dto.totalValue !== undefined
+          ? toPrismaDecimal(dto.totalValue)
+          : undefined;
+
+      // Atomic conditional update: only a REJECTED contract can be resubmitted.
+      const result = await tx.contract.updateMany({
+        where: { id, status: ContractStatus.REJECTED },
+        data: {
+          status: ContractStatus.PENDING_APPROVAL,
+          rejectionReason: null,
+          approvedById: null,
+          approvedAt: null,
+          ...(nextTermsAndCond !== undefined
+            ? { termsAndCond: nextTermsAndCond }
+            : {}),
+          ...(nextTotalValue !== undefined
+            ? { totalValue: nextTotalValue }
+            : {}),
+        },
+      });
+
+      if (result.count !== 1) {
+        throw new BadRequestException(
+          'Hanya kontrak berstatus REJECTED yang dapat diajukan ulang',
+        );
+      }
+
+      const updated = await tx.contract.findUniqueOrThrow({
+        where: { id },
+        include: CONTRACT_INCLUDE,
+      });
+
+      await tx.auditLog.create({
+        data: {
+          userId: currentUser.id,
+          entityName: 'Contract',
+          entityId: updated.id,
+          action: 'RESUBMIT_CONTRACT',
+          oldValue: {
+            status: existing.status,
+            totalValue: decimalToNumber(existing.totalValue),
+            rejectionReason: existing.rejectionReason,
+          },
+          newValue: {
+            status: ContractStatus.PENDING_APPROVAL,
+            contractNumber: updated.contractNumber,
+            totalValue: decimalToNumber(updated.totalValue),
+          },
+        },
+      });
+
+      return this.serializeContract(updated);
+    });
+  }
+
   async uploadSigned(
     id: string,
     dto: UploadSignedContractDto,
@@ -292,6 +395,8 @@ export class ContractsService {
           status: true,
           signedDocUrl: true,
           contractNumber: true,
+          clientId: true,
+          client: { select: { id: true, type: true } },
           quotation: { select: { salesId: true } },
         },
       });
@@ -320,6 +425,14 @@ export class ContractsService {
         throw new BadRequestException(
           'Hanya kontrak berstatus APPROVED yang dapat diunggah dokumen bertanda tangannya',
         );
+      }
+
+      // Automatically promote NEW_LEAD client to ONE_TIME once a contract is signed.
+      if (existing.client.type === ClientType.NEW_LEAD) {
+        await tx.client.updateMany({
+          where: { id: existing.clientId, type: ClientType.NEW_LEAD },
+          data: { type: ClientType.ONE_TIME },
+        });
       }
 
       const updated = await tx.contract.findUniqueOrThrow({

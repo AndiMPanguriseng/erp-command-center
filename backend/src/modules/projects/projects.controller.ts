@@ -21,6 +21,8 @@ import { ApproveSpkDto } from './dto/approve-spk.dto.js';
 import { CreateProjectLogDto } from './dto/create-project-log.dto.js';
 import { CreateProjectDto } from './dto/create-project.dto.js';
 import { GetProjectsQueryDto } from './dto/get-projects-query.dto.js';
+import { RejectSpkDto } from './dto/reject-spk.dto.js';
+import { ResubmitSpkDto } from './dto/resubmit-spk.dto.js';
 import { ProjectsService } from './projects.service.js';
 
 @Controller('projects')
@@ -63,6 +65,26 @@ export class ProjectsController {
     @CurrentUser() user: AuthenticatedUser,
   ) {
     return this.projectsService.approveSpk(id, dto, user);
+  }
+
+  @Patch(':id/reject-spk')
+  @Roles(Role.OWNER)
+  rejectSpk(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: RejectSpkDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.projectsService.rejectSpk(id, dto, user);
+  }
+
+  @Patch(':id/resubmit-spk')
+  @Roles(Role.SALES)
+  resubmitSpk(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ResubmitSpkDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.projectsService.resubmitSpk(id, dto, user);
   }
 
   @Post(':id/logs')

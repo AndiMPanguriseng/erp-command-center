@@ -22,6 +22,10 @@ export class CreateProjectDto {
   @IsUUID('all', { message: 'ID klien tidak valid' })
   clientId?: string;
 
+  @IsOptional()
+  @IsUUID('all', { message: 'ID PIC lapangan tidak valid' })
+  fieldLeadId?: string;
+
   @IsString()
   @IsNotEmpty({ message: 'Judul proyek wajib diisi' })
   @MaxLength(200, { message: 'Judul proyek maksimal 200 karakter' })

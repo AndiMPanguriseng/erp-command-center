@@ -23,6 +23,8 @@ import type { ApproveSpkDto } from './dto/approve-spk.dto.js';
 import type { CreateProjectDto } from './dto/create-project.dto.js';
 import type { CreateProjectLogDto } from './dto/create-project-log.dto.js';
 import type { GetProjectsQueryDto } from './dto/get-projects-query.dto.js';
+import type { RejectSpkDto } from './dto/reject-spk.dto.js';
+import type { ResubmitSpkDto } from './dto/resubmit-spk.dto.js';
 
 const USER_SUMMARY_SELECT = {
   id: true,
@@ -98,6 +100,7 @@ export class ProjectsService {
       let clientId: string;
       let contractId: string | null = null;
       let contractValueDecimal: Prisma.Decimal;
+      let directFieldLeadId: string | null = null;
 
       if (dto.contractId) {
         const contract = await tx.contract.findUnique({
@@ -167,6 +170,27 @@ export class ProjectsService {
 
         clientId = client.id;
         contractValueDecimal = toPrismaDecimal(dto.contractValue);
+
+        // OWNER direct repeat order for RETAINER client can assign field lead and approve immediately.
+        // SALES cannot self-approve or assign a fieldLeadId (ignored; stays PENDING_APPROVAL).
+        if (currentUser.role === Role.OWNER && dto.fieldLeadId) {
+          const fieldLead = await tx.user.findUnique({
+            where: { id: dto.fieldLeadId },
+            select: { id: true, role: true, isActive: true },
+          });
+
+          if (!fieldLead) {
+            throw new NotFoundException('PIC lapangan tidak ditemukan');
+          }
+
+          if (fieldLead.role !== Role.FIELD_STAFF || !fieldLead.isActive) {
+            throw new BadRequestException(
+              'PIC lapangan harus pengguna aktif dengan role FIELD_STAFF',
+            );
+          }
+
+          directFieldLeadId = fieldLead.id;
+        }
       }
 
       const projectCode = await this.generateProjectCode(tx);
@@ -174,16 +198,20 @@ export class ProjectsService {
         dto.estimatedCost !== undefined
           ? toPrismaDecimal(dto.estimatedCost)
           : new Prisma.Decimal(0);
+      const isDirectApproved = directFieldLeadId !== null;
 
       const created = await tx.project.create({
         data: {
           projectCode,
           clientId,
           contractId,
+          fieldLeadId: directFieldLeadId,
           title: dto.title.trim(),
           contractValue: contractValueDecimal,
           estimatedCost: estimatedCostDecimal,
-          status: ProjectStatus.PENDING_APPROVAL,
+          status: isDirectApproved
+            ? ProjectStatus.APPROVED
+            : ProjectStatus.PENDING_APPROVAL,
           locationAddress: dto.locationAddress?.trim() || null,
           province: dto.province?.trim() || null,
           city: dto.city?.trim() || null,
@@ -194,6 +222,23 @@ export class ProjectsService {
         },
         include: PROJECT_BASE_INCLUDE,
       });
+
+      if (isDirectApproved) {
+        await tx.auditLog.create({
+          data: {
+            userId: currentUser.id,
+            entityName: 'Project',
+            entityId: created.id,
+            action: 'APPROVE_SPK',
+            newValue: {
+              status: ProjectStatus.APPROVED,
+              projectCode: created.projectCode,
+              fieldLeadId: directFieldLeadId,
+              source: 'OWNER_RETAINER_DIRECT',
+            },
+          },
+        });
+      }
 
       return this.serializeProject(created);
     });
@@ -227,11 +272,22 @@ export class ProjectsService {
       take: LIST_LIMIT,
     });
 
-    return projects.map((project) =>
-      currentUser.role === Role.FIELD_STAFF
-        ? this.serializeFieldStaffProject(project)
-        : this.serializeProject(project),
-    );
+    const cancelledIds = projects
+      .filter((project) => project.status === ProjectStatus.CANCELLED)
+      .map((project) => project.id);
+    const rejectionReasonMap =
+      await this.getSpkRejectionReasonMap(cancelledIds);
+
+    return projects.map((project) => {
+      const rejectionReason =
+        project.status === ProjectStatus.CANCELLED
+          ? (rejectionReasonMap.get(project.id) ?? null)
+          : null;
+
+      return currentUser.role === Role.FIELD_STAFF
+        ? { ...this.serializeFieldStaffProject(project), rejectionReason }
+        : { ...this.serializeProject(project), rejectionReason };
+    });
   }
 
   async findOne(id: string, currentUser: AuthenticatedUser) {
@@ -252,10 +308,26 @@ export class ProjectsService {
       throw new NotFoundException('Proyek tidak ditemukan');
     }
 
+    // IDOR guard: SALES may only view projects of own clients.
+    if (
+      currentUser.role === Role.SALES &&
+      project.client.assignedSalesId !== currentUser.id
+    ) {
+      throw new NotFoundException('Proyek tidak ditemukan');
+    }
+
+    const rejectionReason =
+      project.status === ProjectStatus.CANCELLED
+        ? ((await this.getSpkRejectionReasonMap([project.id])).get(
+            project.id,
+          ) ?? null)
+        : null;
+
     // Everything except OWNER/FINANCE gets a reduced, non-financial view.
     if (currentUser.role === Role.FIELD_STAFF) {
       return {
         ...this.serializeFieldStaffProject(project),
+        rejectionReason,
         // Contract document and costs are not part of the field view.
         contract: project.contract
           ? {
@@ -276,10 +348,16 @@ export class ProjectsService {
     }
 
     if (currentUser.role === Role.SALES) {
+      const canSeeEstimatedCost =
+        project.status === ProjectStatus.PENDING_APPROVAL ||
+        project.status === ProjectStatus.CANCELLED;
+
       return {
         ...this.serializeProject(project),
-        // SALES must not see cost estimates, expenses or invoice/payment data.
-        estimatedCost: undefined,
+        rejectionReason,
+        // SALES can inspect own estimatedCost while SPK is pending/cancelled for revision,
+        // but must never see expenses or invoice/payment data.
+        ...(canSeeEstimatedCost ? {} : { estimatedCost: undefined }),
         expenses: undefined,
         invoices: undefined,
       };
@@ -313,6 +391,7 @@ export class ProjectsService {
 
     return {
       ...this.serializeProject(project),
+      rejectionReason,
       realProfit: decimalToNumber(realProfit),
       totalApprovedExpenses: decimalToNumber(totalApprovedExpenses),
       totalInvoiced: decimalToNumber(totalInvoiced),
@@ -409,6 +488,230 @@ export class ProjectsService {
     });
   }
 
+  async rejectSpk(
+    id: string,
+    dto: RejectSpkDto,
+    currentUser: AuthenticatedUser,
+  ) {
+    const rejectionReason = dto.rejectionReason.trim();
+    if (rejectionReason.length < 3) {
+      throw new BadRequestException('Alasan penolakan minimal 3 karakter');
+    }
+
+    return this.prisma.$transaction(async (tx) => {
+      const existing = await tx.project.findUnique({
+        where: { id },
+        select: {
+          id: true,
+          projectCode: true,
+          status: true,
+        },
+      });
+
+      if (!existing) {
+        throw new NotFoundException('Proyek tidak ditemukan');
+      }
+
+      if (existing.status !== ProjectStatus.PENDING_APPROVAL) {
+        throw new BadRequestException(
+          'Hanya SPK berstatus PENDING_APPROVAL yang dapat ditolak',
+        );
+      }
+
+      const result = await tx.project.updateMany({
+        where: { id, status: ProjectStatus.PENDING_APPROVAL },
+        data: { status: ProjectStatus.CANCELLED },
+      });
+
+      if (result.count !== 1) {
+        throw new BadRequestException(
+          'Hanya SPK berstatus PENDING_APPROVAL yang dapat ditolak',
+        );
+      }
+
+      const updated = await tx.project.findUniqueOrThrow({
+        where: { id },
+        include: PROJECT_DETAIL_INCLUDE,
+      });
+
+      await tx.auditLog.create({
+        data: {
+          userId: currentUser.id,
+          entityName: 'Project',
+          entityId: updated.id,
+          action: 'REJECT_SPK',
+          oldValue: { status: ProjectStatus.PENDING_APPROVAL },
+          newValue: {
+            status: ProjectStatus.CANCELLED,
+            projectCode: updated.projectCode,
+            rejectionReason,
+          },
+        },
+      });
+
+      return {
+        ...this.serializeProject(updated),
+        rejectionReason,
+      };
+    });
+  }
+
+  async resubmitSpk(
+    id: string,
+    dto: ResubmitSpkDto,
+    currentUser: AuthenticatedUser,
+  ) {
+    return this.prisma.$transaction(async (tx) => {
+      const existing = await tx.project.findUnique({
+        where: { id },
+        select: {
+          id: true,
+          projectCode: true,
+          status: true,
+          contractId: true,
+          fieldLeadId: true,
+          title: true,
+          contractValue: true,
+          estimatedCost: true,
+          client: { select: { assignedSalesId: true } },
+          contract: { select: { totalValue: true } },
+          _count: {
+            select: { logs: true, expenses: true, invoices: true },
+          },
+        },
+      });
+
+      // IDOR guard: SALES may only revise projects of own clients.
+      if (
+        !existing ||
+        (currentUser.role === Role.SALES &&
+          existing.client.assignedSalesId !== currentUser.id)
+      ) {
+        throw new NotFoundException('Proyek tidak ditemukan');
+      }
+
+      if (existing.status !== ProjectStatus.CANCELLED) {
+        throw new BadRequestException(
+          'Hanya SPK berstatus CANCELLED yang dapat diajukan ulang',
+        );
+      }
+
+      if (existing.fieldLeadId !== null) {
+        throw new BadRequestException(
+          'SPK yang sudah memiliki PIC lapangan tidak dapat diajukan ulang',
+        );
+      }
+
+      if (
+        existing._count.logs > 0 ||
+        existing._count.expenses > 0 ||
+        existing._count.invoices > 0
+      ) {
+        throw new BadRequestException(
+          'SPK yang sudah memiliki log progres, pengeluaran, atau tagihan tidak dapat diajukan ulang',
+        );
+      }
+
+      const updateData: Prisma.ProjectUpdateManyMutationInput = {
+        status: ProjectStatus.PENDING_APPROVAL,
+      };
+
+      if (dto.title !== undefined) {
+        const trimmedTitle = dto.title.trim();
+        if (!trimmedTitle) {
+          throw new BadRequestException('Judul proyek tidak boleh kosong');
+        }
+        updateData.title = trimmedTitle;
+      }
+
+      if (existing.contractId !== null) {
+        // Contract-backed SPK always preserves the contract's totalValue.
+        if (existing.contract) {
+          updateData.contractValue = toPrismaDecimal(
+            existing.contract.totalValue,
+          );
+        }
+      } else if (dto.contractValue !== undefined) {
+        if (dto.contractValue <= 0) {
+          throw new BadRequestException('Nilai kontrak harus lebih dari 0');
+        }
+        updateData.contractValue = toPrismaDecimal(dto.contractValue);
+      }
+
+      if (dto.estimatedCost !== undefined) {
+        updateData.estimatedCost = toPrismaDecimal(dto.estimatedCost);
+      }
+      if (dto.locationAddress !== undefined) {
+        updateData.locationAddress = dto.locationAddress.trim() || null;
+      }
+      if (dto.province !== undefined) {
+        updateData.province = dto.province.trim() || null;
+      }
+      if (dto.city !== undefined) {
+        updateData.city = dto.city.trim() || null;
+      }
+      if (dto.latitude !== undefined) {
+        updateData.latitude = dto.latitude;
+      }
+      if (dto.longitude !== undefined) {
+        updateData.longitude = dto.longitude;
+      }
+      if (dto.startDate !== undefined) {
+        updateData.startDate = new Date(dto.startDate);
+      }
+      if (dto.deadline !== undefined) {
+        updateData.deadline = new Date(dto.deadline);
+      }
+
+      const result = await tx.project.updateMany({
+        where: {
+          id,
+          status: ProjectStatus.CANCELLED,
+          fieldLeadId: null,
+        },
+        data: updateData,
+      });
+
+      if (result.count !== 1) {
+        throw new BadRequestException(
+          'Hanya SPK berstatus CANCELLED yang dapat diajukan ulang',
+        );
+      }
+
+      const updated = await tx.project.findUniqueOrThrow({
+        where: { id },
+        include: PROJECT_BASE_INCLUDE,
+      });
+
+      await tx.auditLog.create({
+        data: {
+          userId: currentUser.id,
+          entityName: 'Project',
+          entityId: updated.id,
+          action: 'RESUBMIT_SPK',
+          oldValue: {
+            status: existing.status,
+            title: existing.title,
+            contractValue: decimalToNumber(existing.contractValue),
+            estimatedCost: decimalToNumber(existing.estimatedCost),
+          },
+          newValue: {
+            status: ProjectStatus.PENDING_APPROVAL,
+            projectCode: updated.projectCode,
+            title: updated.title,
+            contractValue: decimalToNumber(updated.contractValue),
+            estimatedCost: decimalToNumber(updated.estimatedCost),
+          },
+        },
+      });
+
+      return {
+        ...this.serializeProject(updated),
+        rejectionReason: null,
+      };
+    });
+  }
+
   async createLog(
     projectId: string,
     dto: CreateProjectLogDto,
@@ -449,6 +752,12 @@ export class ProjectsService {
       if (dto.progressPercent < project.progressPercent) {
         throw new BadRequestException(
           'Persentase progres tidak boleh lebih kecil dari progres saat ini',
+        );
+      }
+
+      if (dto.progressPercent === 100 && !dto.photoUrl?.trim()) {
+        throw new BadRequestException(
+          'Foto bukti penyelesaian wajib diunggah saat progres mencapai 100%',
         );
       }
 
@@ -609,5 +918,48 @@ export class ProjectsService {
     }
 
     return `${prefix}${String(nextSeq).padStart(3, '0')}`;
+  }
+
+  private async getSpkRejectionReasonMap(
+    projectIds: string[],
+  ): Promise<Map<string, string | null>> {
+    const reasonMap = new Map<string, string | null>();
+    if (projectIds.length === 0) {
+      return reasonMap;
+    }
+
+    const logs = await this.prisma.auditLog.findMany({
+      where: {
+        entityName: 'Project',
+        action: 'REJECT_SPK',
+        entityId: { in: projectIds },
+      },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        entityId: true,
+        newValue: true,
+      },
+    });
+
+    for (const log of logs) {
+      if (reasonMap.has(log.entityId)) {
+        continue;
+      }
+      reasonMap.set(log.entityId, this.extractRejectionReason(log.newValue));
+    }
+
+    return reasonMap;
+  }
+
+  private extractRejectionReason(
+    newValue: Prisma.JsonValue | null,
+  ): string | null {
+    if (newValue && typeof newValue === 'object' && !Array.isArray(newValue)) {
+      const reason = (newValue as Record<string, unknown>).rejectionReason;
+      if (typeof reason === 'string' && reason.trim().length > 0) {
+        return reason.trim();
+      }
+    }
+    return null;
   }
 }

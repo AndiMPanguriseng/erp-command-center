@@ -48,6 +48,9 @@ const INVOICE_INCLUDE = {
           id: true,
           companyName: true,
           contactPerson: true,
+          phone: true,
+          email: true,
+          address: true,
         },
       },
     },
@@ -63,32 +66,61 @@ export class FinanceService {
   constructor(private readonly prisma: PrismaService) {}
 
   async createInvoice(dto: CreateInvoiceDto, currentUser: AuthenticatedUser) {
-    const project = await this.prisma.project.findUnique({
-      where: { id: dto.projectId },
-      select: { id: true, projectCode: true, status: true },
-    });
-
-    if (!project) {
-      throw new NotFoundException('Proyek tidak ditemukan');
-    }
-
-    if (
-      project.status === ProjectStatus.PENDING_APPROVAL ||
-      project.status === ProjectStatus.CANCELLED
-    ) {
-      throw new BadRequestException(
-        'Tagihan hanya dapat dibuat untuk proyek yang sudah disetujui',
-      );
-    }
-
     return this.prisma.$transaction(async (tx) => {
+      // Lock the project row so concurrent invoices cannot both pass the
+      // over-billing cap check (TOCTOU). The lock is released at commit.
+      const locked = await tx.$queryRaw<{ id: string }[]>`
+        SELECT id FROM projects WHERE id = ${dto.projectId} FOR UPDATE
+      `;
+
+      if (locked.length === 0) {
+        throw new NotFoundException('Proyek tidak ditemukan');
+      }
+
+      const project = await tx.project.findUnique({
+        where: { id: dto.projectId },
+        select: {
+          id: true,
+          projectCode: true,
+          status: true,
+          contractValue: true,
+          invoices: { select: { amount: true } },
+        },
+      });
+
+      if (!project) {
+        throw new NotFoundException('Proyek tidak ditemukan');
+      }
+
+      if (
+        project.status === ProjectStatus.PENDING_APPROVAL ||
+        project.status === ProjectStatus.CANCELLED
+      ) {
+        throw new BadRequestException(
+          'Tagihan hanya dapat dibuat untuk proyek yang sudah disetujui',
+        );
+      }
+
+      const contractValue = toPrismaDecimal(project.contractValue);
+      const existingTotal = project.invoices.reduce(
+        (sum, invoice) => sum.add(toPrismaDecimal(invoice.amount)),
+        new Prisma.Decimal(0),
+      );
+      const amountDecimal = toPrismaDecimal(dto.amount);
+
+      if (existingTotal.add(amountDecimal).gt(contractValue)) {
+        throw new BadRequestException(
+          'Total tagihan melebihi nilai kontrak proyek',
+        );
+      }
+
       const invoiceNumber = await this.generateInvoiceNumber(tx);
 
       const created = await tx.invoice.create({
         data: {
           invoiceNumber,
           projectId: dto.projectId,
-          amount: toPrismaDecimal(dto.amount),
+          amount: amountDecimal,
           dueDate: new Date(dto.dueDate),
           status: InvoiceStatus.UNPAID,
         },
