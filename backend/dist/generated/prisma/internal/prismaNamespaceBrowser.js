@@ -12,8 +12,10 @@ export const ModelName = {
     User: 'User',
     Client: 'Client',
     Quotation: 'Quotation',
+    QuotationItem: 'QuotationItem',
     Contract: 'Contract',
     Project: 'Project',
+    ProjectChecklistItem: 'ProjectChecklistItem',
     ProjectLog: 'ProjectLog',
     Expense: 'Expense',
     Invoice: 'Invoice',
@@ -55,13 +57,28 @@ export const QuotationScalarFieldEnum = {
     quotationCode: 'quotationCode',
     clientId: 'clientId',
     salesId: 'salesId',
+    serviceType: 'serviceType',
     title: 'title',
     scopeOfWork: 'scopeOfWork',
+    subtotal: 'subtotal',
+    taxRate: 'taxRate',
+    taxAmount: 'taxAmount',
     totalAmount: 'totalAmount',
     status: 'status',
     validUntil: 'validUntil',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
+};
+export const QuotationItemScalarFieldEnum = {
+    id: 'id',
+    quotationId: 'quotationId',
+    category: 'category',
+    description: 'description',
+    quantity: 'quantity',
+    unit: 'unit',
+    unitPrice: 'unitPrice',
+    lineTotal: 'lineTotal',
+    sortOrder: 'sortOrder'
 };
 export const ContractScalarFieldEnum = {
     id: 'id',
@@ -84,7 +101,9 @@ export const ProjectScalarFieldEnum = {
     clientId: 'clientId',
     contractId: 'contractId',
     fieldLeadId: 'fieldLeadId',
+    serviceType: 'serviceType',
     title: 'title',
+    unitSummary: 'unitSummary',
     contractValue: 'contractValue',
     estimatedCost: 'estimatedCost',
     progressPercent: 'progressPercent',
@@ -99,12 +118,23 @@ export const ProjectScalarFieldEnum = {
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
 };
+export const ProjectChecklistItemScalarFieldEnum = {
+    id: 'id',
+    projectId: 'projectId',
+    unitTag: 'unitTag',
+    label: 'label',
+    isChecked: 'isChecked',
+    checkedAt: 'checkedAt',
+    checkedById: 'checkedById',
+    sortOrder: 'sortOrder'
+};
 export const ProjectLogScalarFieldEnum = {
     id: 'id',
     projectId: 'projectId',
     fieldStaffId: 'fieldStaffId',
     progressPercent: 'progressPercent',
     notes: 'notes',
+    beforePhotoUrl: 'beforePhotoUrl',
     photoUrl: 'photoUrl',
     createdAt: 'createdAt'
 };
@@ -127,6 +157,10 @@ export const InvoiceScalarFieldEnum = {
     id: 'id',
     invoiceNumber: 'invoiceNumber',
     projectId: 'projectId',
+    termLabel: 'termLabel',
+    subtotal: 'subtotal',
+    taxRate: 'taxRate',
+    taxAmount: 'taxAmount',
     amount: 'amount',
     dueDate: 'dueDate',
     status: 'status',

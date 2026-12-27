@@ -10,9 +10,15 @@ export type AggregateQuotation = {
     _max: QuotationMaxAggregateOutputType | null;
 };
 export type QuotationAvgAggregateOutputType = {
+    subtotal: runtime.Decimal | null;
+    taxRate: runtime.Decimal | null;
+    taxAmount: runtime.Decimal | null;
     totalAmount: runtime.Decimal | null;
 };
 export type QuotationSumAggregateOutputType = {
+    subtotal: runtime.Decimal | null;
+    taxRate: runtime.Decimal | null;
+    taxAmount: runtime.Decimal | null;
     totalAmount: runtime.Decimal | null;
 };
 export type QuotationMinAggregateOutputType = {
@@ -20,8 +26,12 @@ export type QuotationMinAggregateOutputType = {
     quotationCode: string | null;
     clientId: string | null;
     salesId: string | null;
+    serviceType: $Enums.ServiceType | null;
     title: string | null;
     scopeOfWork: string | null;
+    subtotal: runtime.Decimal | null;
+    taxRate: runtime.Decimal | null;
+    taxAmount: runtime.Decimal | null;
     totalAmount: runtime.Decimal | null;
     status: $Enums.QuotationStatus | null;
     validUntil: Date | null;
@@ -33,8 +43,12 @@ export type QuotationMaxAggregateOutputType = {
     quotationCode: string | null;
     clientId: string | null;
     salesId: string | null;
+    serviceType: $Enums.ServiceType | null;
     title: string | null;
     scopeOfWork: string | null;
+    subtotal: runtime.Decimal | null;
+    taxRate: runtime.Decimal | null;
+    taxAmount: runtime.Decimal | null;
     totalAmount: runtime.Decimal | null;
     status: $Enums.QuotationStatus | null;
     validUntil: Date | null;
@@ -46,8 +60,12 @@ export type QuotationCountAggregateOutputType = {
     quotationCode: number;
     clientId: number;
     salesId: number;
+    serviceType: number;
     title: number;
     scopeOfWork: number;
+    subtotal: number;
+    taxRate: number;
+    taxAmount: number;
     totalAmount: number;
     status: number;
     validUntil: number;
@@ -56,9 +74,15 @@ export type QuotationCountAggregateOutputType = {
     _all: number;
 };
 export type QuotationAvgAggregateInputType = {
+    subtotal?: true;
+    taxRate?: true;
+    taxAmount?: true;
     totalAmount?: true;
 };
 export type QuotationSumAggregateInputType = {
+    subtotal?: true;
+    taxRate?: true;
+    taxAmount?: true;
     totalAmount?: true;
 };
 export type QuotationMinAggregateInputType = {
@@ -66,8 +90,12 @@ export type QuotationMinAggregateInputType = {
     quotationCode?: true;
     clientId?: true;
     salesId?: true;
+    serviceType?: true;
     title?: true;
     scopeOfWork?: true;
+    subtotal?: true;
+    taxRate?: true;
+    taxAmount?: true;
     totalAmount?: true;
     status?: true;
     validUntil?: true;
@@ -79,8 +107,12 @@ export type QuotationMaxAggregateInputType = {
     quotationCode?: true;
     clientId?: true;
     salesId?: true;
+    serviceType?: true;
     title?: true;
     scopeOfWork?: true;
+    subtotal?: true;
+    taxRate?: true;
+    taxAmount?: true;
     totalAmount?: true;
     status?: true;
     validUntil?: true;
@@ -92,8 +124,12 @@ export type QuotationCountAggregateInputType = {
     quotationCode?: true;
     clientId?: true;
     salesId?: true;
+    serviceType?: true;
     title?: true;
     scopeOfWork?: true;
+    subtotal?: true;
+    taxRate?: true;
+    taxAmount?: true;
     totalAmount?: true;
     status?: true;
     validUntil?: true;
@@ -134,8 +170,12 @@ export type QuotationGroupByOutputType = {
     quotationCode: string;
     clientId: string;
     salesId: string;
+    serviceType: $Enums.ServiceType;
     title: string;
     scopeOfWork: string;
+    subtotal: runtime.Decimal;
+    taxRate: runtime.Decimal;
+    taxAmount: runtime.Decimal;
     totalAmount: runtime.Decimal;
     status: $Enums.QuotationStatus;
     validUntil: Date | null;
@@ -158,8 +198,12 @@ export type QuotationWhereInput = {
     quotationCode?: Prisma.StringFilter<"Quotation"> | string;
     clientId?: Prisma.StringFilter<"Quotation"> | string;
     salesId?: Prisma.StringFilter<"Quotation"> | string;
+    serviceType?: Prisma.EnumServiceTypeFilter<"Quotation"> | $Enums.ServiceType;
     title?: Prisma.StringFilter<"Quotation"> | string;
     scopeOfWork?: Prisma.StringFilter<"Quotation"> | string;
+    subtotal?: Prisma.DecimalFilter<"Quotation"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: Prisma.DecimalFilter<"Quotation"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: Prisma.DecimalFilter<"Quotation"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     totalAmount?: Prisma.DecimalFilter<"Quotation"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     status?: Prisma.EnumQuotationStatusFilter<"Quotation"> | $Enums.QuotationStatus;
     validUntil?: Prisma.DateTimeNullableFilter<"Quotation"> | Date | string | null;
@@ -167,6 +211,7 @@ export type QuotationWhereInput = {
     updatedAt?: Prisma.DateTimeFilter<"Quotation"> | Date | string;
     client?: Prisma.XOR<Prisma.ClientScalarRelationFilter, Prisma.ClientWhereInput>;
     sales?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>;
+    items?: Prisma.QuotationItemListRelationFilter;
     contract?: Prisma.XOR<Prisma.ContractNullableScalarRelationFilter, Prisma.ContractWhereInput> | null;
 };
 export type QuotationOrderByWithRelationInput = {
@@ -174,8 +219,12 @@ export type QuotationOrderByWithRelationInput = {
     quotationCode?: Prisma.SortOrder;
     clientId?: Prisma.SortOrder;
     salesId?: Prisma.SortOrder;
+    serviceType?: Prisma.SortOrder;
     title?: Prisma.SortOrder;
     scopeOfWork?: Prisma.SortOrder;
+    subtotal?: Prisma.SortOrder;
+    taxRate?: Prisma.SortOrder;
+    taxAmount?: Prisma.SortOrder;
     totalAmount?: Prisma.SortOrder;
     status?: Prisma.SortOrder;
     validUntil?: Prisma.SortOrderInput | Prisma.SortOrder;
@@ -183,6 +232,7 @@ export type QuotationOrderByWithRelationInput = {
     updatedAt?: Prisma.SortOrder;
     client?: Prisma.ClientOrderByWithRelationInput;
     sales?: Prisma.UserOrderByWithRelationInput;
+    items?: Prisma.QuotationItemOrderByRelationAggregateInput;
     contract?: Prisma.ContractOrderByWithRelationInput;
 };
 export type QuotationWhereUniqueInput = Prisma.AtLeast<{
@@ -193,8 +243,12 @@ export type QuotationWhereUniqueInput = Prisma.AtLeast<{
     NOT?: Prisma.QuotationWhereInput | Prisma.QuotationWhereInput[];
     clientId?: Prisma.StringFilter<"Quotation"> | string;
     salesId?: Prisma.StringFilter<"Quotation"> | string;
+    serviceType?: Prisma.EnumServiceTypeFilter<"Quotation"> | $Enums.ServiceType;
     title?: Prisma.StringFilter<"Quotation"> | string;
     scopeOfWork?: Prisma.StringFilter<"Quotation"> | string;
+    subtotal?: Prisma.DecimalFilter<"Quotation"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: Prisma.DecimalFilter<"Quotation"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: Prisma.DecimalFilter<"Quotation"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     totalAmount?: Prisma.DecimalFilter<"Quotation"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     status?: Prisma.EnumQuotationStatusFilter<"Quotation"> | $Enums.QuotationStatus;
     validUntil?: Prisma.DateTimeNullableFilter<"Quotation"> | Date | string | null;
@@ -202,6 +256,7 @@ export type QuotationWhereUniqueInput = Prisma.AtLeast<{
     updatedAt?: Prisma.DateTimeFilter<"Quotation"> | Date | string;
     client?: Prisma.XOR<Prisma.ClientScalarRelationFilter, Prisma.ClientWhereInput>;
     sales?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>;
+    items?: Prisma.QuotationItemListRelationFilter;
     contract?: Prisma.XOR<Prisma.ContractNullableScalarRelationFilter, Prisma.ContractWhereInput> | null;
 }, "id" | "quotationCode">;
 export type QuotationOrderByWithAggregationInput = {
@@ -209,8 +264,12 @@ export type QuotationOrderByWithAggregationInput = {
     quotationCode?: Prisma.SortOrder;
     clientId?: Prisma.SortOrder;
     salesId?: Prisma.SortOrder;
+    serviceType?: Prisma.SortOrder;
     title?: Prisma.SortOrder;
     scopeOfWork?: Prisma.SortOrder;
+    subtotal?: Prisma.SortOrder;
+    taxRate?: Prisma.SortOrder;
+    taxAmount?: Prisma.SortOrder;
     totalAmount?: Prisma.SortOrder;
     status?: Prisma.SortOrder;
     validUntil?: Prisma.SortOrderInput | Prisma.SortOrder;
@@ -230,8 +289,12 @@ export type QuotationScalarWhereWithAggregatesInput = {
     quotationCode?: Prisma.StringWithAggregatesFilter<"Quotation"> | string;
     clientId?: Prisma.StringWithAggregatesFilter<"Quotation"> | string;
     salesId?: Prisma.StringWithAggregatesFilter<"Quotation"> | string;
+    serviceType?: Prisma.EnumServiceTypeWithAggregatesFilter<"Quotation"> | $Enums.ServiceType;
     title?: Prisma.StringWithAggregatesFilter<"Quotation"> | string;
     scopeOfWork?: Prisma.StringWithAggregatesFilter<"Quotation"> | string;
+    subtotal?: Prisma.DecimalWithAggregatesFilter<"Quotation"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: Prisma.DecimalWithAggregatesFilter<"Quotation"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: Prisma.DecimalWithAggregatesFilter<"Quotation"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     totalAmount?: Prisma.DecimalWithAggregatesFilter<"Quotation"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     status?: Prisma.EnumQuotationStatusWithAggregatesFilter<"Quotation"> | $Enums.QuotationStatus;
     validUntil?: Prisma.DateTimeNullableWithAggregatesFilter<"Quotation"> | Date | string | null;
@@ -241,8 +304,12 @@ export type QuotationScalarWhereWithAggregatesInput = {
 export type QuotationCreateInput = {
     id?: string;
     quotationCode: string;
+    serviceType?: $Enums.ServiceType;
     title: string;
     scopeOfWork: string;
+    subtotal?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string;
     status?: $Enums.QuotationStatus;
     validUntil?: Date | string | null;
@@ -250,6 +317,7 @@ export type QuotationCreateInput = {
     updatedAt?: Date | string;
     client: Prisma.ClientCreateNestedOneWithoutQuotationsInput;
     sales: Prisma.UserCreateNestedOneWithoutQuotationsInput;
+    items?: Prisma.QuotationItemCreateNestedManyWithoutQuotationInput;
     contract?: Prisma.ContractCreateNestedOneWithoutQuotationInput;
 };
 export type QuotationUncheckedCreateInput = {
@@ -257,20 +325,29 @@ export type QuotationUncheckedCreateInput = {
     quotationCode: string;
     clientId: string;
     salesId: string;
+    serviceType?: $Enums.ServiceType;
     title: string;
     scopeOfWork: string;
+    subtotal?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string;
     status?: $Enums.QuotationStatus;
     validUntil?: Date | string | null;
     createdAt?: Date | string;
     updatedAt?: Date | string;
+    items?: Prisma.QuotationItemUncheckedCreateNestedManyWithoutQuotationInput;
     contract?: Prisma.ContractUncheckedCreateNestedOneWithoutQuotationInput;
 };
 export type QuotationUpdateInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     quotationCode?: Prisma.StringFieldUpdateOperationsInput | string;
+    serviceType?: Prisma.EnumServiceTypeFieldUpdateOperationsInput | $Enums.ServiceType;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
     scopeOfWork?: Prisma.StringFieldUpdateOperationsInput | string;
+    subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     status?: Prisma.EnumQuotationStatusFieldUpdateOperationsInput | $Enums.QuotationStatus;
     validUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
@@ -278,6 +355,7 @@ export type QuotationUpdateInput = {
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     client?: Prisma.ClientUpdateOneRequiredWithoutQuotationsNestedInput;
     sales?: Prisma.UserUpdateOneRequiredWithoutQuotationsNestedInput;
+    items?: Prisma.QuotationItemUpdateManyWithoutQuotationNestedInput;
     contract?: Prisma.ContractUpdateOneWithoutQuotationNestedInput;
 };
 export type QuotationUncheckedUpdateInput = {
@@ -285,13 +363,18 @@ export type QuotationUncheckedUpdateInput = {
     quotationCode?: Prisma.StringFieldUpdateOperationsInput | string;
     clientId?: Prisma.StringFieldUpdateOperationsInput | string;
     salesId?: Prisma.StringFieldUpdateOperationsInput | string;
+    serviceType?: Prisma.EnumServiceTypeFieldUpdateOperationsInput | $Enums.ServiceType;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
     scopeOfWork?: Prisma.StringFieldUpdateOperationsInput | string;
+    subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     status?: Prisma.EnumQuotationStatusFieldUpdateOperationsInput | $Enums.QuotationStatus;
     validUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    items?: Prisma.QuotationItemUncheckedUpdateManyWithoutQuotationNestedInput;
     contract?: Prisma.ContractUncheckedUpdateOneWithoutQuotationNestedInput;
 };
 export type QuotationCreateManyInput = {
@@ -299,8 +382,12 @@ export type QuotationCreateManyInput = {
     quotationCode: string;
     clientId: string;
     salesId: string;
+    serviceType?: $Enums.ServiceType;
     title: string;
     scopeOfWork: string;
+    subtotal?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string;
     status?: $Enums.QuotationStatus;
     validUntil?: Date | string | null;
@@ -310,8 +397,12 @@ export type QuotationCreateManyInput = {
 export type QuotationUpdateManyMutationInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     quotationCode?: Prisma.StringFieldUpdateOperationsInput | string;
+    serviceType?: Prisma.EnumServiceTypeFieldUpdateOperationsInput | $Enums.ServiceType;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
     scopeOfWork?: Prisma.StringFieldUpdateOperationsInput | string;
+    subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     status?: Prisma.EnumQuotationStatusFieldUpdateOperationsInput | $Enums.QuotationStatus;
     validUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
@@ -323,8 +414,12 @@ export type QuotationUncheckedUpdateManyInput = {
     quotationCode?: Prisma.StringFieldUpdateOperationsInput | string;
     clientId?: Prisma.StringFieldUpdateOperationsInput | string;
     salesId?: Prisma.StringFieldUpdateOperationsInput | string;
+    serviceType?: Prisma.EnumServiceTypeFieldUpdateOperationsInput | $Enums.ServiceType;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
     scopeOfWork?: Prisma.StringFieldUpdateOperationsInput | string;
+    subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     status?: Prisma.EnumQuotationStatusFieldUpdateOperationsInput | $Enums.QuotationStatus;
     validUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
@@ -344,8 +439,12 @@ export type QuotationCountOrderByAggregateInput = {
     quotationCode?: Prisma.SortOrder;
     clientId?: Prisma.SortOrder;
     salesId?: Prisma.SortOrder;
+    serviceType?: Prisma.SortOrder;
     title?: Prisma.SortOrder;
     scopeOfWork?: Prisma.SortOrder;
+    subtotal?: Prisma.SortOrder;
+    taxRate?: Prisma.SortOrder;
+    taxAmount?: Prisma.SortOrder;
     totalAmount?: Prisma.SortOrder;
     status?: Prisma.SortOrder;
     validUntil?: Prisma.SortOrder;
@@ -353,6 +452,9 @@ export type QuotationCountOrderByAggregateInput = {
     updatedAt?: Prisma.SortOrder;
 };
 export type QuotationAvgOrderByAggregateInput = {
+    subtotal?: Prisma.SortOrder;
+    taxRate?: Prisma.SortOrder;
+    taxAmount?: Prisma.SortOrder;
     totalAmount?: Prisma.SortOrder;
 };
 export type QuotationMaxOrderByAggregateInput = {
@@ -360,8 +462,12 @@ export type QuotationMaxOrderByAggregateInput = {
     quotationCode?: Prisma.SortOrder;
     clientId?: Prisma.SortOrder;
     salesId?: Prisma.SortOrder;
+    serviceType?: Prisma.SortOrder;
     title?: Prisma.SortOrder;
     scopeOfWork?: Prisma.SortOrder;
+    subtotal?: Prisma.SortOrder;
+    taxRate?: Prisma.SortOrder;
+    taxAmount?: Prisma.SortOrder;
     totalAmount?: Prisma.SortOrder;
     status?: Prisma.SortOrder;
     validUntil?: Prisma.SortOrder;
@@ -373,8 +479,12 @@ export type QuotationMinOrderByAggregateInput = {
     quotationCode?: Prisma.SortOrder;
     clientId?: Prisma.SortOrder;
     salesId?: Prisma.SortOrder;
+    serviceType?: Prisma.SortOrder;
     title?: Prisma.SortOrder;
     scopeOfWork?: Prisma.SortOrder;
+    subtotal?: Prisma.SortOrder;
+    taxRate?: Prisma.SortOrder;
+    taxAmount?: Prisma.SortOrder;
     totalAmount?: Prisma.SortOrder;
     status?: Prisma.SortOrder;
     validUntil?: Prisma.SortOrder;
@@ -382,6 +492,9 @@ export type QuotationMinOrderByAggregateInput = {
     updatedAt?: Prisma.SortOrder;
 };
 export type QuotationSumOrderByAggregateInput = {
+    subtotal?: Prisma.SortOrder;
+    taxRate?: Prisma.SortOrder;
+    taxAmount?: Prisma.SortOrder;
     totalAmount?: Prisma.SortOrder;
 };
 export type QuotationScalarRelationFilter = {
@@ -464,6 +577,9 @@ export type QuotationUncheckedUpdateManyWithoutClientNestedInput = {
     updateMany?: Prisma.QuotationUpdateManyWithWhereWithoutClientInput | Prisma.QuotationUpdateManyWithWhereWithoutClientInput[];
     deleteMany?: Prisma.QuotationScalarWhereInput | Prisma.QuotationScalarWhereInput[];
 };
+export type EnumServiceTypeFieldUpdateOperationsInput = {
+    set?: $Enums.ServiceType;
+};
 export type DecimalFieldUpdateOperationsInput = {
     set?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     increment?: runtime.Decimal | runtime.DecimalJsLike | number | string;
@@ -476,6 +592,18 @@ export type EnumQuotationStatusFieldUpdateOperationsInput = {
 };
 export type NullableDateTimeFieldUpdateOperationsInput = {
     set?: Date | string | null;
+};
+export type QuotationCreateNestedOneWithoutItemsInput = {
+    create?: Prisma.XOR<Prisma.QuotationCreateWithoutItemsInput, Prisma.QuotationUncheckedCreateWithoutItemsInput>;
+    connectOrCreate?: Prisma.QuotationCreateOrConnectWithoutItemsInput;
+    connect?: Prisma.QuotationWhereUniqueInput;
+};
+export type QuotationUpdateOneRequiredWithoutItemsNestedInput = {
+    create?: Prisma.XOR<Prisma.QuotationCreateWithoutItemsInput, Prisma.QuotationUncheckedCreateWithoutItemsInput>;
+    connectOrCreate?: Prisma.QuotationCreateOrConnectWithoutItemsInput;
+    upsert?: Prisma.QuotationUpsertWithoutItemsInput;
+    connect?: Prisma.QuotationWhereUniqueInput;
+    update?: Prisma.XOR<Prisma.XOR<Prisma.QuotationUpdateToOneWithWhereWithoutItemsInput, Prisma.QuotationUpdateWithoutItemsInput>, Prisma.QuotationUncheckedUpdateWithoutItemsInput>;
 };
 export type QuotationCreateNestedOneWithoutContractInput = {
     create?: Prisma.XOR<Prisma.QuotationCreateWithoutContractInput, Prisma.QuotationUncheckedCreateWithoutContractInput>;
@@ -492,27 +620,37 @@ export type QuotationUpdateOneRequiredWithoutContractNestedInput = {
 export type QuotationCreateWithoutSalesInput = {
     id?: string;
     quotationCode: string;
+    serviceType?: $Enums.ServiceType;
     title: string;
     scopeOfWork: string;
+    subtotal?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string;
     status?: $Enums.QuotationStatus;
     validUntil?: Date | string | null;
     createdAt?: Date | string;
     updatedAt?: Date | string;
     client: Prisma.ClientCreateNestedOneWithoutQuotationsInput;
+    items?: Prisma.QuotationItemCreateNestedManyWithoutQuotationInput;
     contract?: Prisma.ContractCreateNestedOneWithoutQuotationInput;
 };
 export type QuotationUncheckedCreateWithoutSalesInput = {
     id?: string;
     quotationCode: string;
     clientId: string;
+    serviceType?: $Enums.ServiceType;
     title: string;
     scopeOfWork: string;
+    subtotal?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string;
     status?: $Enums.QuotationStatus;
     validUntil?: Date | string | null;
     createdAt?: Date | string;
     updatedAt?: Date | string;
+    items?: Prisma.QuotationItemUncheckedCreateNestedManyWithoutQuotationInput;
     contract?: Prisma.ContractUncheckedCreateNestedOneWithoutQuotationInput;
 };
 export type QuotationCreateOrConnectWithoutSalesInput = {
@@ -544,8 +682,12 @@ export type QuotationScalarWhereInput = {
     quotationCode?: Prisma.StringFilter<"Quotation"> | string;
     clientId?: Prisma.StringFilter<"Quotation"> | string;
     salesId?: Prisma.StringFilter<"Quotation"> | string;
+    serviceType?: Prisma.EnumServiceTypeFilter<"Quotation"> | $Enums.ServiceType;
     title?: Prisma.StringFilter<"Quotation"> | string;
     scopeOfWork?: Prisma.StringFilter<"Quotation"> | string;
+    subtotal?: Prisma.DecimalFilter<"Quotation"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: Prisma.DecimalFilter<"Quotation"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: Prisma.DecimalFilter<"Quotation"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     totalAmount?: Prisma.DecimalFilter<"Quotation"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     status?: Prisma.EnumQuotationStatusFilter<"Quotation"> | $Enums.QuotationStatus;
     validUntil?: Prisma.DateTimeNullableFilter<"Quotation"> | Date | string | null;
@@ -555,27 +697,37 @@ export type QuotationScalarWhereInput = {
 export type QuotationCreateWithoutClientInput = {
     id?: string;
     quotationCode: string;
+    serviceType?: $Enums.ServiceType;
     title: string;
     scopeOfWork: string;
+    subtotal?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string;
     status?: $Enums.QuotationStatus;
     validUntil?: Date | string | null;
     createdAt?: Date | string;
     updatedAt?: Date | string;
     sales: Prisma.UserCreateNestedOneWithoutQuotationsInput;
+    items?: Prisma.QuotationItemCreateNestedManyWithoutQuotationInput;
     contract?: Prisma.ContractCreateNestedOneWithoutQuotationInput;
 };
 export type QuotationUncheckedCreateWithoutClientInput = {
     id?: string;
     quotationCode: string;
     salesId: string;
+    serviceType?: $Enums.ServiceType;
     title: string;
     scopeOfWork: string;
+    subtotal?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string;
     status?: $Enums.QuotationStatus;
     validUntil?: Date | string | null;
     createdAt?: Date | string;
     updatedAt?: Date | string;
+    items?: Prisma.QuotationItemUncheckedCreateNestedManyWithoutQuotationInput;
     contract?: Prisma.ContractUncheckedCreateNestedOneWithoutQuotationInput;
 };
 export type QuotationCreateOrConnectWithoutClientInput = {
@@ -599,11 +751,15 @@ export type QuotationUpdateManyWithWhereWithoutClientInput = {
     where: Prisma.QuotationScalarWhereInput;
     data: Prisma.XOR<Prisma.QuotationUpdateManyMutationInput, Prisma.QuotationUncheckedUpdateManyWithoutClientInput>;
 };
-export type QuotationCreateWithoutContractInput = {
+export type QuotationCreateWithoutItemsInput = {
     id?: string;
     quotationCode: string;
+    serviceType?: $Enums.ServiceType;
     title: string;
     scopeOfWork: string;
+    subtotal?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string;
     status?: $Enums.QuotationStatus;
     validUntil?: Date | string | null;
@@ -611,19 +767,110 @@ export type QuotationCreateWithoutContractInput = {
     updatedAt?: Date | string;
     client: Prisma.ClientCreateNestedOneWithoutQuotationsInput;
     sales: Prisma.UserCreateNestedOneWithoutQuotationsInput;
+    contract?: Prisma.ContractCreateNestedOneWithoutQuotationInput;
+};
+export type QuotationUncheckedCreateWithoutItemsInput = {
+    id?: string;
+    quotationCode: string;
+    clientId: string;
+    salesId: string;
+    serviceType?: $Enums.ServiceType;
+    title: string;
+    scopeOfWork: string;
+    subtotal?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    status?: $Enums.QuotationStatus;
+    validUntil?: Date | string | null;
+    createdAt?: Date | string;
+    updatedAt?: Date | string;
+    contract?: Prisma.ContractUncheckedCreateNestedOneWithoutQuotationInput;
+};
+export type QuotationCreateOrConnectWithoutItemsInput = {
+    where: Prisma.QuotationWhereUniqueInput;
+    create: Prisma.XOR<Prisma.QuotationCreateWithoutItemsInput, Prisma.QuotationUncheckedCreateWithoutItemsInput>;
+};
+export type QuotationUpsertWithoutItemsInput = {
+    update: Prisma.XOR<Prisma.QuotationUpdateWithoutItemsInput, Prisma.QuotationUncheckedUpdateWithoutItemsInput>;
+    create: Prisma.XOR<Prisma.QuotationCreateWithoutItemsInput, Prisma.QuotationUncheckedCreateWithoutItemsInput>;
+    where?: Prisma.QuotationWhereInput;
+};
+export type QuotationUpdateToOneWithWhereWithoutItemsInput = {
+    where?: Prisma.QuotationWhereInput;
+    data: Prisma.XOR<Prisma.QuotationUpdateWithoutItemsInput, Prisma.QuotationUncheckedUpdateWithoutItemsInput>;
+};
+export type QuotationUpdateWithoutItemsInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    quotationCode?: Prisma.StringFieldUpdateOperationsInput | string;
+    serviceType?: Prisma.EnumServiceTypeFieldUpdateOperationsInput | $Enums.ServiceType;
+    title?: Prisma.StringFieldUpdateOperationsInput | string;
+    scopeOfWork?: Prisma.StringFieldUpdateOperationsInput | string;
+    subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    status?: Prisma.EnumQuotationStatusFieldUpdateOperationsInput | $Enums.QuotationStatus;
+    validUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    client?: Prisma.ClientUpdateOneRequiredWithoutQuotationsNestedInput;
+    sales?: Prisma.UserUpdateOneRequiredWithoutQuotationsNestedInput;
+    contract?: Prisma.ContractUpdateOneWithoutQuotationNestedInput;
+};
+export type QuotationUncheckedUpdateWithoutItemsInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    quotationCode?: Prisma.StringFieldUpdateOperationsInput | string;
+    clientId?: Prisma.StringFieldUpdateOperationsInput | string;
+    salesId?: Prisma.StringFieldUpdateOperationsInput | string;
+    serviceType?: Prisma.EnumServiceTypeFieldUpdateOperationsInput | $Enums.ServiceType;
+    title?: Prisma.StringFieldUpdateOperationsInput | string;
+    scopeOfWork?: Prisma.StringFieldUpdateOperationsInput | string;
+    subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    status?: Prisma.EnumQuotationStatusFieldUpdateOperationsInput | $Enums.QuotationStatus;
+    validUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    contract?: Prisma.ContractUncheckedUpdateOneWithoutQuotationNestedInput;
+};
+export type QuotationCreateWithoutContractInput = {
+    id?: string;
+    quotationCode: string;
+    serviceType?: $Enums.ServiceType;
+    title: string;
+    scopeOfWork: string;
+    subtotal?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    status?: $Enums.QuotationStatus;
+    validUntil?: Date | string | null;
+    createdAt?: Date | string;
+    updatedAt?: Date | string;
+    client: Prisma.ClientCreateNestedOneWithoutQuotationsInput;
+    sales: Prisma.UserCreateNestedOneWithoutQuotationsInput;
+    items?: Prisma.QuotationItemCreateNestedManyWithoutQuotationInput;
 };
 export type QuotationUncheckedCreateWithoutContractInput = {
     id?: string;
     quotationCode: string;
     clientId: string;
     salesId: string;
+    serviceType?: $Enums.ServiceType;
     title: string;
     scopeOfWork: string;
+    subtotal?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string;
     status?: $Enums.QuotationStatus;
     validUntil?: Date | string | null;
     createdAt?: Date | string;
     updatedAt?: Date | string;
+    items?: Prisma.QuotationItemUncheckedCreateNestedManyWithoutQuotationInput;
 };
 export type QuotationCreateOrConnectWithoutContractInput = {
     where: Prisma.QuotationWhereUniqueInput;
@@ -641,8 +888,12 @@ export type QuotationUpdateToOneWithWhereWithoutContractInput = {
 export type QuotationUpdateWithoutContractInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     quotationCode?: Prisma.StringFieldUpdateOperationsInput | string;
+    serviceType?: Prisma.EnumServiceTypeFieldUpdateOperationsInput | $Enums.ServiceType;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
     scopeOfWork?: Prisma.StringFieldUpdateOperationsInput | string;
+    subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     status?: Prisma.EnumQuotationStatusFieldUpdateOperationsInput | $Enums.QuotationStatus;
     validUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
@@ -650,26 +901,36 @@ export type QuotationUpdateWithoutContractInput = {
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     client?: Prisma.ClientUpdateOneRequiredWithoutQuotationsNestedInput;
     sales?: Prisma.UserUpdateOneRequiredWithoutQuotationsNestedInput;
+    items?: Prisma.QuotationItemUpdateManyWithoutQuotationNestedInput;
 };
 export type QuotationUncheckedUpdateWithoutContractInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     quotationCode?: Prisma.StringFieldUpdateOperationsInput | string;
     clientId?: Prisma.StringFieldUpdateOperationsInput | string;
     salesId?: Prisma.StringFieldUpdateOperationsInput | string;
+    serviceType?: Prisma.EnumServiceTypeFieldUpdateOperationsInput | $Enums.ServiceType;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
     scopeOfWork?: Prisma.StringFieldUpdateOperationsInput | string;
+    subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     status?: Prisma.EnumQuotationStatusFieldUpdateOperationsInput | $Enums.QuotationStatus;
     validUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    items?: Prisma.QuotationItemUncheckedUpdateManyWithoutQuotationNestedInput;
 };
 export type QuotationCreateManySalesInput = {
     id?: string;
     quotationCode: string;
     clientId: string;
+    serviceType?: $Enums.ServiceType;
     title: string;
     scopeOfWork: string;
+    subtotal?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string;
     status?: $Enums.QuotationStatus;
     validUntil?: Date | string | null;
@@ -679,35 +940,49 @@ export type QuotationCreateManySalesInput = {
 export type QuotationUpdateWithoutSalesInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     quotationCode?: Prisma.StringFieldUpdateOperationsInput | string;
+    serviceType?: Prisma.EnumServiceTypeFieldUpdateOperationsInput | $Enums.ServiceType;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
     scopeOfWork?: Prisma.StringFieldUpdateOperationsInput | string;
+    subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     status?: Prisma.EnumQuotationStatusFieldUpdateOperationsInput | $Enums.QuotationStatus;
     validUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     client?: Prisma.ClientUpdateOneRequiredWithoutQuotationsNestedInput;
+    items?: Prisma.QuotationItemUpdateManyWithoutQuotationNestedInput;
     contract?: Prisma.ContractUpdateOneWithoutQuotationNestedInput;
 };
 export type QuotationUncheckedUpdateWithoutSalesInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     quotationCode?: Prisma.StringFieldUpdateOperationsInput | string;
     clientId?: Prisma.StringFieldUpdateOperationsInput | string;
+    serviceType?: Prisma.EnumServiceTypeFieldUpdateOperationsInput | $Enums.ServiceType;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
     scopeOfWork?: Prisma.StringFieldUpdateOperationsInput | string;
+    subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     status?: Prisma.EnumQuotationStatusFieldUpdateOperationsInput | $Enums.QuotationStatus;
     validUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    items?: Prisma.QuotationItemUncheckedUpdateManyWithoutQuotationNestedInput;
     contract?: Prisma.ContractUncheckedUpdateOneWithoutQuotationNestedInput;
 };
 export type QuotationUncheckedUpdateManyWithoutSalesInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     quotationCode?: Prisma.StringFieldUpdateOperationsInput | string;
     clientId?: Prisma.StringFieldUpdateOperationsInput | string;
+    serviceType?: Prisma.EnumServiceTypeFieldUpdateOperationsInput | $Enums.ServiceType;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
     scopeOfWork?: Prisma.StringFieldUpdateOperationsInput | string;
+    subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     status?: Prisma.EnumQuotationStatusFieldUpdateOperationsInput | $Enums.QuotationStatus;
     validUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
@@ -718,8 +993,12 @@ export type QuotationCreateManyClientInput = {
     id?: string;
     quotationCode: string;
     salesId: string;
+    serviceType?: $Enums.ServiceType;
     title: string;
     scopeOfWork: string;
+    subtotal?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string;
     status?: $Enums.QuotationStatus;
     validUntil?: Date | string | null;
@@ -729,48 +1008,78 @@ export type QuotationCreateManyClientInput = {
 export type QuotationUpdateWithoutClientInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     quotationCode?: Prisma.StringFieldUpdateOperationsInput | string;
+    serviceType?: Prisma.EnumServiceTypeFieldUpdateOperationsInput | $Enums.ServiceType;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
     scopeOfWork?: Prisma.StringFieldUpdateOperationsInput | string;
+    subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     status?: Prisma.EnumQuotationStatusFieldUpdateOperationsInput | $Enums.QuotationStatus;
     validUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     sales?: Prisma.UserUpdateOneRequiredWithoutQuotationsNestedInput;
+    items?: Prisma.QuotationItemUpdateManyWithoutQuotationNestedInput;
     contract?: Prisma.ContractUpdateOneWithoutQuotationNestedInput;
 };
 export type QuotationUncheckedUpdateWithoutClientInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     quotationCode?: Prisma.StringFieldUpdateOperationsInput | string;
     salesId?: Prisma.StringFieldUpdateOperationsInput | string;
+    serviceType?: Prisma.EnumServiceTypeFieldUpdateOperationsInput | $Enums.ServiceType;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
     scopeOfWork?: Prisma.StringFieldUpdateOperationsInput | string;
+    subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     status?: Prisma.EnumQuotationStatusFieldUpdateOperationsInput | $Enums.QuotationStatus;
     validUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    items?: Prisma.QuotationItemUncheckedUpdateManyWithoutQuotationNestedInput;
     contract?: Prisma.ContractUncheckedUpdateOneWithoutQuotationNestedInput;
 };
 export type QuotationUncheckedUpdateManyWithoutClientInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     quotationCode?: Prisma.StringFieldUpdateOperationsInput | string;
     salesId?: Prisma.StringFieldUpdateOperationsInput | string;
+    serviceType?: Prisma.EnumServiceTypeFieldUpdateOperationsInput | $Enums.ServiceType;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
     scopeOfWork?: Prisma.StringFieldUpdateOperationsInput | string;
+    subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     status?: Prisma.EnumQuotationStatusFieldUpdateOperationsInput | $Enums.QuotationStatus;
     validUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
+export type QuotationCountOutputType = {
+    items: number;
+};
+export type QuotationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    items?: boolean | QuotationCountOutputTypeCountItemsArgs;
+};
+export type QuotationCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.QuotationCountOutputTypeSelect<ExtArgs> | null;
+};
+export type QuotationCountOutputTypeCountItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    where?: Prisma.QuotationItemWhereInput;
+};
 export type QuotationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
     id?: boolean;
     quotationCode?: boolean;
     clientId?: boolean;
     salesId?: boolean;
+    serviceType?: boolean;
     title?: boolean;
     scopeOfWork?: boolean;
+    subtotal?: boolean;
+    taxRate?: boolean;
+    taxAmount?: boolean;
     totalAmount?: boolean;
     status?: boolean;
     validUntil?: boolean;
@@ -778,15 +1087,21 @@ export type QuotationSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
     updatedAt?: boolean;
     client?: boolean | Prisma.ClientDefaultArgs<ExtArgs>;
     sales?: boolean | Prisma.UserDefaultArgs<ExtArgs>;
+    items?: boolean | Prisma.Quotation$itemsArgs<ExtArgs>;
     contract?: boolean | Prisma.Quotation$contractArgs<ExtArgs>;
+    _count?: boolean | Prisma.QuotationCountOutputTypeDefaultArgs<ExtArgs>;
 }, ExtArgs["result"]["quotation"]>;
 export type QuotationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
     id?: boolean;
     quotationCode?: boolean;
     clientId?: boolean;
     salesId?: boolean;
+    serviceType?: boolean;
     title?: boolean;
     scopeOfWork?: boolean;
+    subtotal?: boolean;
+    taxRate?: boolean;
+    taxAmount?: boolean;
     totalAmount?: boolean;
     status?: boolean;
     validUntil?: boolean;
@@ -800,8 +1115,12 @@ export type QuotationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
     quotationCode?: boolean;
     clientId?: boolean;
     salesId?: boolean;
+    serviceType?: boolean;
     title?: boolean;
     scopeOfWork?: boolean;
+    subtotal?: boolean;
+    taxRate?: boolean;
+    taxAmount?: boolean;
     totalAmount?: boolean;
     status?: boolean;
     validUntil?: boolean;
@@ -815,19 +1134,25 @@ export type QuotationSelectScalar = {
     quotationCode?: boolean;
     clientId?: boolean;
     salesId?: boolean;
+    serviceType?: boolean;
     title?: boolean;
     scopeOfWork?: boolean;
+    subtotal?: boolean;
+    taxRate?: boolean;
+    taxAmount?: boolean;
     totalAmount?: boolean;
     status?: boolean;
     validUntil?: boolean;
     createdAt?: boolean;
     updatedAt?: boolean;
 };
-export type QuotationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "quotationCode" | "clientId" | "salesId" | "title" | "scopeOfWork" | "totalAmount" | "status" | "validUntil" | "createdAt" | "updatedAt", ExtArgs["result"]["quotation"]>;
+export type QuotationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "quotationCode" | "clientId" | "salesId" | "serviceType" | "title" | "scopeOfWork" | "subtotal" | "taxRate" | "taxAmount" | "totalAmount" | "status" | "validUntil" | "createdAt" | "updatedAt", ExtArgs["result"]["quotation"]>;
 export type QuotationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     client?: boolean | Prisma.ClientDefaultArgs<ExtArgs>;
     sales?: boolean | Prisma.UserDefaultArgs<ExtArgs>;
+    items?: boolean | Prisma.Quotation$itemsArgs<ExtArgs>;
     contract?: boolean | Prisma.Quotation$contractArgs<ExtArgs>;
+    _count?: boolean | Prisma.QuotationCountOutputTypeDefaultArgs<ExtArgs>;
 };
 export type QuotationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     client?: boolean | Prisma.ClientDefaultArgs<ExtArgs>;
@@ -842,6 +1167,7 @@ export type $QuotationPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     objects: {
         client: Prisma.$ClientPayload<ExtArgs>;
         sales: Prisma.$UserPayload<ExtArgs>;
+        items: Prisma.$QuotationItemPayload<ExtArgs>[];
         contract: Prisma.$ContractPayload<ExtArgs> | null;
     };
     scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -849,8 +1175,12 @@ export type $QuotationPayload<ExtArgs extends runtime.Types.Extensions.InternalA
         quotationCode: string;
         clientId: string;
         salesId: string;
+        serviceType: $Enums.ServiceType;
         title: string;
         scopeOfWork: string;
+        subtotal: runtime.Decimal;
+        taxRate: runtime.Decimal;
+        taxAmount: runtime.Decimal;
         totalAmount: runtime.Decimal;
         status: $Enums.QuotationStatus;
         validUntil: Date | null;
@@ -910,6 +1240,7 @@ export interface Prisma__QuotationClient<T, Null = never, ExtArgs extends runtim
     readonly [Symbol.toStringTag]: "PrismaPromise";
     client<T extends Prisma.ClientDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClientDefaultArgs<ExtArgs>>): Prisma.Prisma__ClientClient<runtime.Types.Result.GetResult<Prisma.$ClientPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>;
     sales<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>;
+    items<T extends Prisma.Quotation$itemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Quotation$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuotationItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
     contract<T extends Prisma.Quotation$contractArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Quotation$contractArgs<ExtArgs>>): Prisma.Prisma__ContractClient<runtime.Types.Result.GetResult<Prisma.$ContractPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>;
     then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): runtime.Types.Utils.JsPromise<TResult1 | TResult2>;
     catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): runtime.Types.Utils.JsPromise<T | TResult>;
@@ -920,8 +1251,12 @@ export interface QuotationFieldRefs {
     readonly quotationCode: Prisma.FieldRef<"Quotation", 'String'>;
     readonly clientId: Prisma.FieldRef<"Quotation", 'String'>;
     readonly salesId: Prisma.FieldRef<"Quotation", 'String'>;
+    readonly serviceType: Prisma.FieldRef<"Quotation", 'ServiceType'>;
     readonly title: Prisma.FieldRef<"Quotation", 'String'>;
     readonly scopeOfWork: Prisma.FieldRef<"Quotation", 'String'>;
+    readonly subtotal: Prisma.FieldRef<"Quotation", 'Decimal'>;
+    readonly taxRate: Prisma.FieldRef<"Quotation", 'Decimal'>;
+    readonly taxAmount: Prisma.FieldRef<"Quotation", 'Decimal'>;
     readonly totalAmount: Prisma.FieldRef<"Quotation", 'Decimal'>;
     readonly status: Prisma.FieldRef<"Quotation", 'QuotationStatus'>;
     readonly validUntil: Prisma.FieldRef<"Quotation", 'DateTime'>;
@@ -1027,6 +1362,17 @@ export type QuotationDeleteArgs<ExtArgs extends runtime.Types.Extensions.Interna
 export type QuotationDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     where?: Prisma.QuotationWhereInput;
     limit?: number;
+};
+export type Quotation$itemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.QuotationItemSelect<ExtArgs> | null;
+    omit?: Prisma.QuotationItemOmit<ExtArgs> | null;
+    include?: Prisma.QuotationItemInclude<ExtArgs> | null;
+    where?: Prisma.QuotationItemWhereInput;
+    orderBy?: Prisma.QuotationItemOrderByWithRelationInput | Prisma.QuotationItemOrderByWithRelationInput[];
+    cursor?: Prisma.QuotationItemWhereUniqueInput;
+    take?: number;
+    skip?: number;
+    distinct?: Prisma.QuotationItemScalarFieldEnum | Prisma.QuotationItemScalarFieldEnum[];
 };
 export type Quotation$contractArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     select?: Prisma.ContractSelect<ExtArgs> | null;

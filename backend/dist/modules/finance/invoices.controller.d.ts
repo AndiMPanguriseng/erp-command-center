@@ -9,9 +9,6 @@ export declare class InvoicesController {
     create(dto: CreateInvoiceDto, user: AuthenticatedUser): Promise<{
         project: {
             id: string;
-            title: string;
-            status: import("../../generated/prisma/enums.js").ProjectStatus;
-            projectCode: string;
             client: {
                 id: string;
                 email: string | null;
@@ -20,6 +17,9 @@ export declare class InvoicesController {
                 phone: string;
                 address: string | null;
             };
+            status: import("../../generated/prisma/enums.js").ProjectStatus;
+            title: string;
+            projectCode: string;
         };
         payments: ({
             verifiedBy: {
@@ -43,14 +43,21 @@ export declare class InvoicesController {
         createdAt: Date;
         updatedAt: Date;
         status: import("../../generated/prisma/enums.js").InvoiceStatus;
+        subtotal: import("@prisma/client-runtime-utils").Decimal;
+        taxRate: import("@prisma/client-runtime-utils").Decimal;
+        taxAmount: import("@prisma/client-runtime-utils").Decimal;
         projectId: string;
         amount: import("@prisma/client-runtime-utils").Decimal;
         invoiceNumber: string;
+        termLabel: string | null;
         dueDate: Date;
     } & {
         payments?: {
             amountPaid: number;
         }[] | undefined;
+        subtotal: number;
+        taxRate: number;
+        taxAmount: number;
         amount: number;
         totalPaid: number;
         remaining: number;
@@ -58,9 +65,6 @@ export declare class InvoicesController {
     findAll(query: GetInvoicesQueryDto): Promise<({
         project: {
             id: string;
-            title: string;
-            status: import("../../generated/prisma/enums.js").ProjectStatus;
-            projectCode: string;
             client: {
                 id: string;
                 email: string | null;
@@ -69,6 +73,9 @@ export declare class InvoicesController {
                 phone: string;
                 address: string | null;
             };
+            status: import("../../generated/prisma/enums.js").ProjectStatus;
+            title: string;
+            projectCode: string;
         };
         payments: ({
             verifiedBy: {
@@ -92,14 +99,21 @@ export declare class InvoicesController {
         createdAt: Date;
         updatedAt: Date;
         status: import("../../generated/prisma/enums.js").InvoiceStatus;
+        subtotal: import("@prisma/client-runtime-utils").Decimal;
+        taxRate: import("@prisma/client-runtime-utils").Decimal;
+        taxAmount: import("@prisma/client-runtime-utils").Decimal;
         projectId: string;
         amount: import("@prisma/client-runtime-utils").Decimal;
         invoiceNumber: string;
+        termLabel: string | null;
         dueDate: Date;
     } & {
         payments?: {
             amountPaid: number;
         }[] | undefined;
+        subtotal: number;
+        taxRate: number;
+        taxAmount: number;
         amount: number;
         totalPaid: number;
         remaining: number;

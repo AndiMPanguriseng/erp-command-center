@@ -8,12 +8,14 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 import { Type } from 'class-transformer';
-import { IsInt, IsNotEmpty, IsOptional, IsString, Max, MaxLength, Min, } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Max, MaxLength, Min, } from 'class-validator';
 import { IsStoragePath } from '../../../common/index.js';
 export class CreateProjectLogDto {
     progressPercent;
     notes;
+    beforePhotoUrl;
     photoUrl;
+    checkedItemIds;
 }
 __decorate([
     Type(() => Number),
@@ -30,6 +32,18 @@ __decorate([
 ], CreateProjectLogDto.prototype, "notes", void 0);
 __decorate([
     IsOptional(),
-    IsStoragePath(),
+    IsStoragePath({ folder: 'progress' }),
+    __metadata("design:type", String)
+], CreateProjectLogDto.prototype, "beforePhotoUrl", void 0);
+__decorate([
+    IsOptional(),
+    IsStoragePath({ folder: 'progress' }),
     __metadata("design:type", String)
 ], CreateProjectLogDto.prototype, "photoUrl", void 0);
+__decorate([
+    IsOptional(),
+    IsArray({ message: 'Daftar item checklist harus berupa array' }),
+    ArrayMaxSize(50, { message: 'Maksimal 50 item checklist' }),
+    IsUUID('all', { each: true, message: 'ID item checklist tidak valid' }),
+    __metadata("design:type", Array)
+], CreateProjectLogDto.prototype, "checkedItemIds", void 0);

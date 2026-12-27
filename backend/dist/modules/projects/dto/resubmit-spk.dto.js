@@ -8,10 +8,15 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 import { Type } from 'class-transformer';
-import { IsDateString, IsNotEmpty, IsNumber, IsOptional, IsPositive, IsString, Max, MaxLength, Min, } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsDateString, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsPositive, IsString, Max, MaxLength, Min, ValidateNested, } from 'class-validator';
 import { MONEY_MAX } from '../../../common/index.js';
+import { ServiceType } from '../../../generated/prisma/enums.js';
+import { ProjectChecklistItemInputDto } from './create-project.dto.js';
 export class ResubmitSpkDto {
+    serviceType;
     title;
+    unitSummary;
+    checklistItems;
     contractValue;
     estimatedCost;
     locationAddress;
@@ -24,11 +29,32 @@ export class ResubmitSpkDto {
 }
 __decorate([
     IsOptional(),
+    IsEnum(ServiceType, {
+        message: 'Tipe layanan harus INSTALLATION atau PREVENTIVE_MAINTENANCE',
+    }),
+    __metadata("design:type", String)
+], ResubmitSpkDto.prototype, "serviceType", void 0);
+__decorate([
+    IsOptional(),
     IsString(),
     IsNotEmpty({ message: 'Judul proyek tidak boleh kosong' }),
     MaxLength(200, { message: 'Judul proyek maksimal 200 karakter' }),
     __metadata("design:type", String)
 ], ResubmitSpkDto.prototype, "title", void 0);
+__decorate([
+    IsOptional(),
+    IsString(),
+    MaxLength(300, { message: 'Ringkasan unit maksimal 300 karakter' }),
+    __metadata("design:type", String)
+], ResubmitSpkDto.prototype, "unitSummary", void 0);
+__decorate([
+    IsOptional(),
+    IsArray({ message: 'Checklist teknis harus berupa array' }),
+    ArrayMaxSize(50, { message: 'Maksimal 50 item checklist per SPK' }),
+    ValidateNested({ each: true }),
+    Type(() => ProjectChecklistItemInputDto),
+    __metadata("design:type", Array)
+], ResubmitSpkDto.prototype, "checklistItems", void 0);
 __decorate([
     IsOptional(),
     Type(() => Number),

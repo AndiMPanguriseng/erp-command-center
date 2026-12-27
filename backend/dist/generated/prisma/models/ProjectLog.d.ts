@@ -20,6 +20,7 @@ export type ProjectLogMinAggregateOutputType = {
     fieldStaffId: string | null;
     progressPercent: number | null;
     notes: string | null;
+    beforePhotoUrl: string | null;
     photoUrl: string | null;
     createdAt: Date | null;
 };
@@ -29,6 +30,7 @@ export type ProjectLogMaxAggregateOutputType = {
     fieldStaffId: string | null;
     progressPercent: number | null;
     notes: string | null;
+    beforePhotoUrl: string | null;
     photoUrl: string | null;
     createdAt: Date | null;
 };
@@ -38,6 +40,7 @@ export type ProjectLogCountAggregateOutputType = {
     fieldStaffId: number;
     progressPercent: number;
     notes: number;
+    beforePhotoUrl: number;
     photoUrl: number;
     createdAt: number;
     _all: number;
@@ -54,6 +57,7 @@ export type ProjectLogMinAggregateInputType = {
     fieldStaffId?: true;
     progressPercent?: true;
     notes?: true;
+    beforePhotoUrl?: true;
     photoUrl?: true;
     createdAt?: true;
 };
@@ -63,6 +67,7 @@ export type ProjectLogMaxAggregateInputType = {
     fieldStaffId?: true;
     progressPercent?: true;
     notes?: true;
+    beforePhotoUrl?: true;
     photoUrl?: true;
     createdAt?: true;
 };
@@ -72,6 +77,7 @@ export type ProjectLogCountAggregateInputType = {
     fieldStaffId?: true;
     progressPercent?: true;
     notes?: true;
+    beforePhotoUrl?: true;
     photoUrl?: true;
     createdAt?: true;
     _all?: true;
@@ -110,6 +116,7 @@ export type ProjectLogGroupByOutputType = {
     fieldStaffId: string;
     progressPercent: number;
     notes: string;
+    beforePhotoUrl: string | null;
     photoUrl: string | null;
     createdAt: Date;
     _count: ProjectLogCountAggregateOutputType | null;
@@ -130,6 +137,7 @@ export type ProjectLogWhereInput = {
     fieldStaffId?: Prisma.StringFilter<"ProjectLog"> | string;
     progressPercent?: Prisma.IntFilter<"ProjectLog"> | number;
     notes?: Prisma.StringFilter<"ProjectLog"> | string;
+    beforePhotoUrl?: Prisma.StringNullableFilter<"ProjectLog"> | string | null;
     photoUrl?: Prisma.StringNullableFilter<"ProjectLog"> | string | null;
     createdAt?: Prisma.DateTimeFilter<"ProjectLog"> | Date | string;
     project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>;
@@ -141,6 +149,7 @@ export type ProjectLogOrderByWithRelationInput = {
     fieldStaffId?: Prisma.SortOrder;
     progressPercent?: Prisma.SortOrder;
     notes?: Prisma.SortOrder;
+    beforePhotoUrl?: Prisma.SortOrderInput | Prisma.SortOrder;
     photoUrl?: Prisma.SortOrderInput | Prisma.SortOrder;
     createdAt?: Prisma.SortOrder;
     project?: Prisma.ProjectOrderByWithRelationInput;
@@ -155,6 +164,7 @@ export type ProjectLogWhereUniqueInput = Prisma.AtLeast<{
     fieldStaffId?: Prisma.StringFilter<"ProjectLog"> | string;
     progressPercent?: Prisma.IntFilter<"ProjectLog"> | number;
     notes?: Prisma.StringFilter<"ProjectLog"> | string;
+    beforePhotoUrl?: Prisma.StringNullableFilter<"ProjectLog"> | string | null;
     photoUrl?: Prisma.StringNullableFilter<"ProjectLog"> | string | null;
     createdAt?: Prisma.DateTimeFilter<"ProjectLog"> | Date | string;
     project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>;
@@ -166,6 +176,7 @@ export type ProjectLogOrderByWithAggregationInput = {
     fieldStaffId?: Prisma.SortOrder;
     progressPercent?: Prisma.SortOrder;
     notes?: Prisma.SortOrder;
+    beforePhotoUrl?: Prisma.SortOrderInput | Prisma.SortOrder;
     photoUrl?: Prisma.SortOrderInput | Prisma.SortOrder;
     createdAt?: Prisma.SortOrder;
     _count?: Prisma.ProjectLogCountOrderByAggregateInput;
@@ -183,6 +194,7 @@ export type ProjectLogScalarWhereWithAggregatesInput = {
     fieldStaffId?: Prisma.StringWithAggregatesFilter<"ProjectLog"> | string;
     progressPercent?: Prisma.IntWithAggregatesFilter<"ProjectLog"> | number;
     notes?: Prisma.StringWithAggregatesFilter<"ProjectLog"> | string;
+    beforePhotoUrl?: Prisma.StringNullableWithAggregatesFilter<"ProjectLog"> | string | null;
     photoUrl?: Prisma.StringNullableWithAggregatesFilter<"ProjectLog"> | string | null;
     createdAt?: Prisma.DateTimeWithAggregatesFilter<"ProjectLog"> | Date | string;
 };
@@ -190,6 +202,7 @@ export type ProjectLogCreateInput = {
     id?: string;
     progressPercent: number;
     notes: string;
+    beforePhotoUrl?: string | null;
     photoUrl?: string | null;
     createdAt?: Date | string;
     project: Prisma.ProjectCreateNestedOneWithoutLogsInput;
@@ -201,6 +214,7 @@ export type ProjectLogUncheckedCreateInput = {
     fieldStaffId: string;
     progressPercent: number;
     notes: string;
+    beforePhotoUrl?: string | null;
     photoUrl?: string | null;
     createdAt?: Date | string;
 };
@@ -208,6 +222,7 @@ export type ProjectLogUpdateInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     progressPercent?: Prisma.IntFieldUpdateOperationsInput | number;
     notes?: Prisma.StringFieldUpdateOperationsInput | string;
+    beforePhotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     project?: Prisma.ProjectUpdateOneRequiredWithoutLogsNestedInput;
@@ -219,6 +234,7 @@ export type ProjectLogUncheckedUpdateInput = {
     fieldStaffId?: Prisma.StringFieldUpdateOperationsInput | string;
     progressPercent?: Prisma.IntFieldUpdateOperationsInput | number;
     notes?: Prisma.StringFieldUpdateOperationsInput | string;
+    beforePhotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
@@ -228,6 +244,7 @@ export type ProjectLogCreateManyInput = {
     fieldStaffId: string;
     progressPercent: number;
     notes: string;
+    beforePhotoUrl?: string | null;
     photoUrl?: string | null;
     createdAt?: Date | string;
 };
@@ -235,6 +252,7 @@ export type ProjectLogUpdateManyMutationInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     progressPercent?: Prisma.IntFieldUpdateOperationsInput | number;
     notes?: Prisma.StringFieldUpdateOperationsInput | string;
+    beforePhotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
@@ -244,6 +262,7 @@ export type ProjectLogUncheckedUpdateManyInput = {
     fieldStaffId?: Prisma.StringFieldUpdateOperationsInput | string;
     progressPercent?: Prisma.IntFieldUpdateOperationsInput | number;
     notes?: Prisma.StringFieldUpdateOperationsInput | string;
+    beforePhotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
@@ -261,6 +280,7 @@ export type ProjectLogCountOrderByAggregateInput = {
     fieldStaffId?: Prisma.SortOrder;
     progressPercent?: Prisma.SortOrder;
     notes?: Prisma.SortOrder;
+    beforePhotoUrl?: Prisma.SortOrder;
     photoUrl?: Prisma.SortOrder;
     createdAt?: Prisma.SortOrder;
 };
@@ -273,6 +293,7 @@ export type ProjectLogMaxOrderByAggregateInput = {
     fieldStaffId?: Prisma.SortOrder;
     progressPercent?: Prisma.SortOrder;
     notes?: Prisma.SortOrder;
+    beforePhotoUrl?: Prisma.SortOrder;
     photoUrl?: Prisma.SortOrder;
     createdAt?: Prisma.SortOrder;
 };
@@ -282,6 +303,7 @@ export type ProjectLogMinOrderByAggregateInput = {
     fieldStaffId?: Prisma.SortOrder;
     progressPercent?: Prisma.SortOrder;
     notes?: Prisma.SortOrder;
+    beforePhotoUrl?: Prisma.SortOrder;
     photoUrl?: Prisma.SortOrder;
     createdAt?: Prisma.SortOrder;
 };
@@ -368,6 +390,7 @@ export type ProjectLogCreateWithoutFieldStaffInput = {
     id?: string;
     progressPercent: number;
     notes: string;
+    beforePhotoUrl?: string | null;
     photoUrl?: string | null;
     createdAt?: Date | string;
     project: Prisma.ProjectCreateNestedOneWithoutLogsInput;
@@ -377,6 +400,7 @@ export type ProjectLogUncheckedCreateWithoutFieldStaffInput = {
     projectId: string;
     progressPercent: number;
     notes: string;
+    beforePhotoUrl?: string | null;
     photoUrl?: string | null;
     createdAt?: Date | string;
 };
@@ -410,6 +434,7 @@ export type ProjectLogScalarWhereInput = {
     fieldStaffId?: Prisma.StringFilter<"ProjectLog"> | string;
     progressPercent?: Prisma.IntFilter<"ProjectLog"> | number;
     notes?: Prisma.StringFilter<"ProjectLog"> | string;
+    beforePhotoUrl?: Prisma.StringNullableFilter<"ProjectLog"> | string | null;
     photoUrl?: Prisma.StringNullableFilter<"ProjectLog"> | string | null;
     createdAt?: Prisma.DateTimeFilter<"ProjectLog"> | Date | string;
 };
@@ -417,6 +442,7 @@ export type ProjectLogCreateWithoutProjectInput = {
     id?: string;
     progressPercent: number;
     notes: string;
+    beforePhotoUrl?: string | null;
     photoUrl?: string | null;
     createdAt?: Date | string;
     fieldStaff: Prisma.UserCreateNestedOneWithoutProjectLogsInput;
@@ -426,6 +452,7 @@ export type ProjectLogUncheckedCreateWithoutProjectInput = {
     fieldStaffId: string;
     progressPercent: number;
     notes: string;
+    beforePhotoUrl?: string | null;
     photoUrl?: string | null;
     createdAt?: Date | string;
 };
@@ -455,6 +482,7 @@ export type ProjectLogCreateManyFieldStaffInput = {
     projectId: string;
     progressPercent: number;
     notes: string;
+    beforePhotoUrl?: string | null;
     photoUrl?: string | null;
     createdAt?: Date | string;
 };
@@ -462,6 +490,7 @@ export type ProjectLogUpdateWithoutFieldStaffInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     progressPercent?: Prisma.IntFieldUpdateOperationsInput | number;
     notes?: Prisma.StringFieldUpdateOperationsInput | string;
+    beforePhotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     project?: Prisma.ProjectUpdateOneRequiredWithoutLogsNestedInput;
@@ -471,6 +500,7 @@ export type ProjectLogUncheckedUpdateWithoutFieldStaffInput = {
     projectId?: Prisma.StringFieldUpdateOperationsInput | string;
     progressPercent?: Prisma.IntFieldUpdateOperationsInput | number;
     notes?: Prisma.StringFieldUpdateOperationsInput | string;
+    beforePhotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
@@ -479,6 +509,7 @@ export type ProjectLogUncheckedUpdateManyWithoutFieldStaffInput = {
     projectId?: Prisma.StringFieldUpdateOperationsInput | string;
     progressPercent?: Prisma.IntFieldUpdateOperationsInput | number;
     notes?: Prisma.StringFieldUpdateOperationsInput | string;
+    beforePhotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
@@ -487,6 +518,7 @@ export type ProjectLogCreateManyProjectInput = {
     fieldStaffId: string;
     progressPercent: number;
     notes: string;
+    beforePhotoUrl?: string | null;
     photoUrl?: string | null;
     createdAt?: Date | string;
 };
@@ -494,6 +526,7 @@ export type ProjectLogUpdateWithoutProjectInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     progressPercent?: Prisma.IntFieldUpdateOperationsInput | number;
     notes?: Prisma.StringFieldUpdateOperationsInput | string;
+    beforePhotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     fieldStaff?: Prisma.UserUpdateOneRequiredWithoutProjectLogsNestedInput;
@@ -503,6 +536,7 @@ export type ProjectLogUncheckedUpdateWithoutProjectInput = {
     fieldStaffId?: Prisma.StringFieldUpdateOperationsInput | string;
     progressPercent?: Prisma.IntFieldUpdateOperationsInput | number;
     notes?: Prisma.StringFieldUpdateOperationsInput | string;
+    beforePhotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
@@ -511,6 +545,7 @@ export type ProjectLogUncheckedUpdateManyWithoutProjectInput = {
     fieldStaffId?: Prisma.StringFieldUpdateOperationsInput | string;
     progressPercent?: Prisma.IntFieldUpdateOperationsInput | number;
     notes?: Prisma.StringFieldUpdateOperationsInput | string;
+    beforePhotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
@@ -520,6 +555,7 @@ export type ProjectLogSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
     fieldStaffId?: boolean;
     progressPercent?: boolean;
     notes?: boolean;
+    beforePhotoUrl?: boolean;
     photoUrl?: boolean;
     createdAt?: boolean;
     project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>;
@@ -531,6 +567,7 @@ export type ProjectLogSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
     fieldStaffId?: boolean;
     progressPercent?: boolean;
     notes?: boolean;
+    beforePhotoUrl?: boolean;
     photoUrl?: boolean;
     createdAt?: boolean;
     project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>;
@@ -542,6 +579,7 @@ export type ProjectLogSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
     fieldStaffId?: boolean;
     progressPercent?: boolean;
     notes?: boolean;
+    beforePhotoUrl?: boolean;
     photoUrl?: boolean;
     createdAt?: boolean;
     project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>;
@@ -553,10 +591,11 @@ export type ProjectLogSelectScalar = {
     fieldStaffId?: boolean;
     progressPercent?: boolean;
     notes?: boolean;
+    beforePhotoUrl?: boolean;
     photoUrl?: boolean;
     createdAt?: boolean;
 };
-export type ProjectLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "projectId" | "fieldStaffId" | "progressPercent" | "notes" | "photoUrl" | "createdAt", ExtArgs["result"]["projectLog"]>;
+export type ProjectLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "projectId" | "fieldStaffId" | "progressPercent" | "notes" | "beforePhotoUrl" | "photoUrl" | "createdAt", ExtArgs["result"]["projectLog"]>;
 export type ProjectLogInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>;
     fieldStaff?: boolean | Prisma.UserDefaultArgs<ExtArgs>;
@@ -581,6 +620,7 @@ export type $ProjectLogPayload<ExtArgs extends runtime.Types.Extensions.Internal
         fieldStaffId: string;
         progressPercent: number;
         notes: string;
+        beforePhotoUrl: string | null;
         photoUrl: string | null;
         createdAt: Date;
     }, ExtArgs["result"]["projectLog"]>;
@@ -647,6 +687,7 @@ export interface ProjectLogFieldRefs {
     readonly fieldStaffId: Prisma.FieldRef<"ProjectLog", 'String'>;
     readonly progressPercent: Prisma.FieldRef<"ProjectLog", 'Int'>;
     readonly notes: Prisma.FieldRef<"ProjectLog", 'String'>;
+    readonly beforePhotoUrl: Prisma.FieldRef<"ProjectLog", 'String'>;
     readonly photoUrl: Prisma.FieldRef<"ProjectLog", 'String'>;
     readonly createdAt: Prisma.FieldRef<"ProjectLog", 'DateTime'>;
 }

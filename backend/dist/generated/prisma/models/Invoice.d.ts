@@ -10,15 +10,25 @@ export type AggregateInvoice = {
     _max: InvoiceMaxAggregateOutputType | null;
 };
 export type InvoiceAvgAggregateOutputType = {
+    subtotal: runtime.Decimal | null;
+    taxRate: runtime.Decimal | null;
+    taxAmount: runtime.Decimal | null;
     amount: runtime.Decimal | null;
 };
 export type InvoiceSumAggregateOutputType = {
+    subtotal: runtime.Decimal | null;
+    taxRate: runtime.Decimal | null;
+    taxAmount: runtime.Decimal | null;
     amount: runtime.Decimal | null;
 };
 export type InvoiceMinAggregateOutputType = {
     id: string | null;
     invoiceNumber: string | null;
     projectId: string | null;
+    termLabel: string | null;
+    subtotal: runtime.Decimal | null;
+    taxRate: runtime.Decimal | null;
+    taxAmount: runtime.Decimal | null;
     amount: runtime.Decimal | null;
     dueDate: Date | null;
     status: $Enums.InvoiceStatus | null;
@@ -29,6 +39,10 @@ export type InvoiceMaxAggregateOutputType = {
     id: string | null;
     invoiceNumber: string | null;
     projectId: string | null;
+    termLabel: string | null;
+    subtotal: runtime.Decimal | null;
+    taxRate: runtime.Decimal | null;
+    taxAmount: runtime.Decimal | null;
     amount: runtime.Decimal | null;
     dueDate: Date | null;
     status: $Enums.InvoiceStatus | null;
@@ -39,6 +53,10 @@ export type InvoiceCountAggregateOutputType = {
     id: number;
     invoiceNumber: number;
     projectId: number;
+    termLabel: number;
+    subtotal: number;
+    taxRate: number;
+    taxAmount: number;
     amount: number;
     dueDate: number;
     status: number;
@@ -47,15 +65,25 @@ export type InvoiceCountAggregateOutputType = {
     _all: number;
 };
 export type InvoiceAvgAggregateInputType = {
+    subtotal?: true;
+    taxRate?: true;
+    taxAmount?: true;
     amount?: true;
 };
 export type InvoiceSumAggregateInputType = {
+    subtotal?: true;
+    taxRate?: true;
+    taxAmount?: true;
     amount?: true;
 };
 export type InvoiceMinAggregateInputType = {
     id?: true;
     invoiceNumber?: true;
     projectId?: true;
+    termLabel?: true;
+    subtotal?: true;
+    taxRate?: true;
+    taxAmount?: true;
     amount?: true;
     dueDate?: true;
     status?: true;
@@ -66,6 +94,10 @@ export type InvoiceMaxAggregateInputType = {
     id?: true;
     invoiceNumber?: true;
     projectId?: true;
+    termLabel?: true;
+    subtotal?: true;
+    taxRate?: true;
+    taxAmount?: true;
     amount?: true;
     dueDate?: true;
     status?: true;
@@ -76,6 +108,10 @@ export type InvoiceCountAggregateInputType = {
     id?: true;
     invoiceNumber?: true;
     projectId?: true;
+    termLabel?: true;
+    subtotal?: true;
+    taxRate?: true;
+    taxAmount?: true;
     amount?: true;
     dueDate?: true;
     status?: true;
@@ -115,6 +151,10 @@ export type InvoiceGroupByOutputType = {
     id: string;
     invoiceNumber: string;
     projectId: string;
+    termLabel: string | null;
+    subtotal: runtime.Decimal;
+    taxRate: runtime.Decimal;
+    taxAmount: runtime.Decimal;
     amount: runtime.Decimal;
     dueDate: Date;
     status: $Enums.InvoiceStatus;
@@ -136,6 +176,10 @@ export type InvoiceWhereInput = {
     id?: Prisma.StringFilter<"Invoice"> | string;
     invoiceNumber?: Prisma.StringFilter<"Invoice"> | string;
     projectId?: Prisma.StringFilter<"Invoice"> | string;
+    termLabel?: Prisma.StringNullableFilter<"Invoice"> | string | null;
+    subtotal?: Prisma.DecimalFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: Prisma.DecimalFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: Prisma.DecimalFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     amount?: Prisma.DecimalFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     dueDate?: Prisma.DateTimeFilter<"Invoice"> | Date | string;
     status?: Prisma.EnumInvoiceStatusFilter<"Invoice"> | $Enums.InvoiceStatus;
@@ -148,6 +192,10 @@ export type InvoiceOrderByWithRelationInput = {
     id?: Prisma.SortOrder;
     invoiceNumber?: Prisma.SortOrder;
     projectId?: Prisma.SortOrder;
+    termLabel?: Prisma.SortOrderInput | Prisma.SortOrder;
+    subtotal?: Prisma.SortOrder;
+    taxRate?: Prisma.SortOrder;
+    taxAmount?: Prisma.SortOrder;
     amount?: Prisma.SortOrder;
     dueDate?: Prisma.SortOrder;
     status?: Prisma.SortOrder;
@@ -163,6 +211,10 @@ export type InvoiceWhereUniqueInput = Prisma.AtLeast<{
     OR?: Prisma.InvoiceWhereInput[];
     NOT?: Prisma.InvoiceWhereInput | Prisma.InvoiceWhereInput[];
     projectId?: Prisma.StringFilter<"Invoice"> | string;
+    termLabel?: Prisma.StringNullableFilter<"Invoice"> | string | null;
+    subtotal?: Prisma.DecimalFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: Prisma.DecimalFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: Prisma.DecimalFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     amount?: Prisma.DecimalFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     dueDate?: Prisma.DateTimeFilter<"Invoice"> | Date | string;
     status?: Prisma.EnumInvoiceStatusFilter<"Invoice"> | $Enums.InvoiceStatus;
@@ -175,6 +227,10 @@ export type InvoiceOrderByWithAggregationInput = {
     id?: Prisma.SortOrder;
     invoiceNumber?: Prisma.SortOrder;
     projectId?: Prisma.SortOrder;
+    termLabel?: Prisma.SortOrderInput | Prisma.SortOrder;
+    subtotal?: Prisma.SortOrder;
+    taxRate?: Prisma.SortOrder;
+    taxAmount?: Prisma.SortOrder;
     amount?: Prisma.SortOrder;
     dueDate?: Prisma.SortOrder;
     status?: Prisma.SortOrder;
@@ -193,6 +249,10 @@ export type InvoiceScalarWhereWithAggregatesInput = {
     id?: Prisma.StringWithAggregatesFilter<"Invoice"> | string;
     invoiceNumber?: Prisma.StringWithAggregatesFilter<"Invoice"> | string;
     projectId?: Prisma.StringWithAggregatesFilter<"Invoice"> | string;
+    termLabel?: Prisma.StringNullableWithAggregatesFilter<"Invoice"> | string | null;
+    subtotal?: Prisma.DecimalWithAggregatesFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: Prisma.DecimalWithAggregatesFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: Prisma.DecimalWithAggregatesFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     amount?: Prisma.DecimalWithAggregatesFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     dueDate?: Prisma.DateTimeWithAggregatesFilter<"Invoice"> | Date | string;
     status?: Prisma.EnumInvoiceStatusWithAggregatesFilter<"Invoice"> | $Enums.InvoiceStatus;
@@ -202,6 +262,10 @@ export type InvoiceScalarWhereWithAggregatesInput = {
 export type InvoiceCreateInput = {
     id?: string;
     invoiceNumber: string;
+    termLabel?: string | null;
+    subtotal?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     amount: runtime.Decimal | runtime.DecimalJsLike | number | string;
     dueDate: Date | string;
     status?: $Enums.InvoiceStatus;
@@ -214,6 +278,10 @@ export type InvoiceUncheckedCreateInput = {
     id?: string;
     invoiceNumber: string;
     projectId: string;
+    termLabel?: string | null;
+    subtotal?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     amount: runtime.Decimal | runtime.DecimalJsLike | number | string;
     dueDate: Date | string;
     status?: $Enums.InvoiceStatus;
@@ -224,6 +292,10 @@ export type InvoiceUncheckedCreateInput = {
 export type InvoiceUpdateInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     invoiceNumber?: Prisma.StringFieldUpdateOperationsInput | string;
+    termLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     dueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     status?: Prisma.EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus;
@@ -236,6 +308,10 @@ export type InvoiceUncheckedUpdateInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     invoiceNumber?: Prisma.StringFieldUpdateOperationsInput | string;
     projectId?: Prisma.StringFieldUpdateOperationsInput | string;
+    termLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     dueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     status?: Prisma.EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus;
@@ -247,6 +323,10 @@ export type InvoiceCreateManyInput = {
     id?: string;
     invoiceNumber: string;
     projectId: string;
+    termLabel?: string | null;
+    subtotal?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     amount: runtime.Decimal | runtime.DecimalJsLike | number | string;
     dueDate: Date | string;
     status?: $Enums.InvoiceStatus;
@@ -256,6 +336,10 @@ export type InvoiceCreateManyInput = {
 export type InvoiceUpdateManyMutationInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     invoiceNumber?: Prisma.StringFieldUpdateOperationsInput | string;
+    termLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     dueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     status?: Prisma.EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus;
@@ -266,6 +350,10 @@ export type InvoiceUncheckedUpdateManyInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     invoiceNumber?: Prisma.StringFieldUpdateOperationsInput | string;
     projectId?: Prisma.StringFieldUpdateOperationsInput | string;
+    termLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     dueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     status?: Prisma.EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus;
@@ -284,6 +372,10 @@ export type InvoiceCountOrderByAggregateInput = {
     id?: Prisma.SortOrder;
     invoiceNumber?: Prisma.SortOrder;
     projectId?: Prisma.SortOrder;
+    termLabel?: Prisma.SortOrder;
+    subtotal?: Prisma.SortOrder;
+    taxRate?: Prisma.SortOrder;
+    taxAmount?: Prisma.SortOrder;
     amount?: Prisma.SortOrder;
     dueDate?: Prisma.SortOrder;
     status?: Prisma.SortOrder;
@@ -291,12 +383,19 @@ export type InvoiceCountOrderByAggregateInput = {
     updatedAt?: Prisma.SortOrder;
 };
 export type InvoiceAvgOrderByAggregateInput = {
+    subtotal?: Prisma.SortOrder;
+    taxRate?: Prisma.SortOrder;
+    taxAmount?: Prisma.SortOrder;
     amount?: Prisma.SortOrder;
 };
 export type InvoiceMaxOrderByAggregateInput = {
     id?: Prisma.SortOrder;
     invoiceNumber?: Prisma.SortOrder;
     projectId?: Prisma.SortOrder;
+    termLabel?: Prisma.SortOrder;
+    subtotal?: Prisma.SortOrder;
+    taxRate?: Prisma.SortOrder;
+    taxAmount?: Prisma.SortOrder;
     amount?: Prisma.SortOrder;
     dueDate?: Prisma.SortOrder;
     status?: Prisma.SortOrder;
@@ -307,6 +406,10 @@ export type InvoiceMinOrderByAggregateInput = {
     id?: Prisma.SortOrder;
     invoiceNumber?: Prisma.SortOrder;
     projectId?: Prisma.SortOrder;
+    termLabel?: Prisma.SortOrder;
+    subtotal?: Prisma.SortOrder;
+    taxRate?: Prisma.SortOrder;
+    taxAmount?: Prisma.SortOrder;
     amount?: Prisma.SortOrder;
     dueDate?: Prisma.SortOrder;
     status?: Prisma.SortOrder;
@@ -314,6 +417,9 @@ export type InvoiceMinOrderByAggregateInput = {
     updatedAt?: Prisma.SortOrder;
 };
 export type InvoiceSumOrderByAggregateInput = {
+    subtotal?: Prisma.SortOrder;
+    taxRate?: Prisma.SortOrder;
+    taxAmount?: Prisma.SortOrder;
     amount?: Prisma.SortOrder;
 };
 export type InvoiceScalarRelationFilter = {
@@ -376,6 +482,10 @@ export type InvoiceUpdateOneRequiredWithoutPaymentsNestedInput = {
 export type InvoiceCreateWithoutProjectInput = {
     id?: string;
     invoiceNumber: string;
+    termLabel?: string | null;
+    subtotal?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     amount: runtime.Decimal | runtime.DecimalJsLike | number | string;
     dueDate: Date | string;
     status?: $Enums.InvoiceStatus;
@@ -386,6 +496,10 @@ export type InvoiceCreateWithoutProjectInput = {
 export type InvoiceUncheckedCreateWithoutProjectInput = {
     id?: string;
     invoiceNumber: string;
+    termLabel?: string | null;
+    subtotal?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     amount: runtime.Decimal | runtime.DecimalJsLike | number | string;
     dueDate: Date | string;
     status?: $Enums.InvoiceStatus;
@@ -421,6 +535,10 @@ export type InvoiceScalarWhereInput = {
     id?: Prisma.StringFilter<"Invoice"> | string;
     invoiceNumber?: Prisma.StringFilter<"Invoice"> | string;
     projectId?: Prisma.StringFilter<"Invoice"> | string;
+    termLabel?: Prisma.StringNullableFilter<"Invoice"> | string | null;
+    subtotal?: Prisma.DecimalFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: Prisma.DecimalFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: Prisma.DecimalFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     amount?: Prisma.DecimalFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     dueDate?: Prisma.DateTimeFilter<"Invoice"> | Date | string;
     status?: Prisma.EnumInvoiceStatusFilter<"Invoice"> | $Enums.InvoiceStatus;
@@ -430,6 +548,10 @@ export type InvoiceScalarWhereInput = {
 export type InvoiceCreateWithoutPaymentsInput = {
     id?: string;
     invoiceNumber: string;
+    termLabel?: string | null;
+    subtotal?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     amount: runtime.Decimal | runtime.DecimalJsLike | number | string;
     dueDate: Date | string;
     status?: $Enums.InvoiceStatus;
@@ -441,6 +563,10 @@ export type InvoiceUncheckedCreateWithoutPaymentsInput = {
     id?: string;
     invoiceNumber: string;
     projectId: string;
+    termLabel?: string | null;
+    subtotal?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     amount: runtime.Decimal | runtime.DecimalJsLike | number | string;
     dueDate: Date | string;
     status?: $Enums.InvoiceStatus;
@@ -463,6 +589,10 @@ export type InvoiceUpdateToOneWithWhereWithoutPaymentsInput = {
 export type InvoiceUpdateWithoutPaymentsInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     invoiceNumber?: Prisma.StringFieldUpdateOperationsInput | string;
+    termLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     dueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     status?: Prisma.EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus;
@@ -474,6 +604,10 @@ export type InvoiceUncheckedUpdateWithoutPaymentsInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     invoiceNumber?: Prisma.StringFieldUpdateOperationsInput | string;
     projectId?: Prisma.StringFieldUpdateOperationsInput | string;
+    termLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     dueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     status?: Prisma.EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus;
@@ -483,6 +617,10 @@ export type InvoiceUncheckedUpdateWithoutPaymentsInput = {
 export type InvoiceCreateManyProjectInput = {
     id?: string;
     invoiceNumber: string;
+    termLabel?: string | null;
+    subtotal?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     amount: runtime.Decimal | runtime.DecimalJsLike | number | string;
     dueDate: Date | string;
     status?: $Enums.InvoiceStatus;
@@ -492,6 +630,10 @@ export type InvoiceCreateManyProjectInput = {
 export type InvoiceUpdateWithoutProjectInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     invoiceNumber?: Prisma.StringFieldUpdateOperationsInput | string;
+    termLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     dueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     status?: Prisma.EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus;
@@ -502,6 +644,10 @@ export type InvoiceUpdateWithoutProjectInput = {
 export type InvoiceUncheckedUpdateWithoutProjectInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     invoiceNumber?: Prisma.StringFieldUpdateOperationsInput | string;
+    termLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     dueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     status?: Prisma.EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus;
@@ -512,6 +658,10 @@ export type InvoiceUncheckedUpdateWithoutProjectInput = {
 export type InvoiceUncheckedUpdateManyWithoutProjectInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     invoiceNumber?: Prisma.StringFieldUpdateOperationsInput | string;
+    termLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     dueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     status?: Prisma.EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus;
@@ -534,6 +684,10 @@ export type InvoiceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     id?: boolean;
     invoiceNumber?: boolean;
     projectId?: boolean;
+    termLabel?: boolean;
+    subtotal?: boolean;
+    taxRate?: boolean;
+    taxAmount?: boolean;
     amount?: boolean;
     dueDate?: boolean;
     status?: boolean;
@@ -547,6 +701,10 @@ export type InvoiceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
     id?: boolean;
     invoiceNumber?: boolean;
     projectId?: boolean;
+    termLabel?: boolean;
+    subtotal?: boolean;
+    taxRate?: boolean;
+    taxAmount?: boolean;
     amount?: boolean;
     dueDate?: boolean;
     status?: boolean;
@@ -558,6 +716,10 @@ export type InvoiceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
     id?: boolean;
     invoiceNumber?: boolean;
     projectId?: boolean;
+    termLabel?: boolean;
+    subtotal?: boolean;
+    taxRate?: boolean;
+    taxAmount?: boolean;
     amount?: boolean;
     dueDate?: boolean;
     status?: boolean;
@@ -569,13 +731,17 @@ export type InvoiceSelectScalar = {
     id?: boolean;
     invoiceNumber?: boolean;
     projectId?: boolean;
+    termLabel?: boolean;
+    subtotal?: boolean;
+    taxRate?: boolean;
+    taxAmount?: boolean;
     amount?: boolean;
     dueDate?: boolean;
     status?: boolean;
     createdAt?: boolean;
     updatedAt?: boolean;
 };
-export type InvoiceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "invoiceNumber" | "projectId" | "amount" | "dueDate" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["invoice"]>;
+export type InvoiceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "invoiceNumber" | "projectId" | "termLabel" | "subtotal" | "taxRate" | "taxAmount" | "amount" | "dueDate" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["invoice"]>;
 export type InvoiceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>;
     payments?: boolean | Prisma.Invoice$paymentsArgs<ExtArgs>;
@@ -597,6 +763,10 @@ export type $InvoicePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
         id: string;
         invoiceNumber: string;
         projectId: string;
+        termLabel: string | null;
+        subtotal: runtime.Decimal;
+        taxRate: runtime.Decimal;
+        taxAmount: runtime.Decimal;
         amount: runtime.Decimal;
         dueDate: Date;
         status: $Enums.InvoiceStatus;
@@ -664,6 +834,10 @@ export interface InvoiceFieldRefs {
     readonly id: Prisma.FieldRef<"Invoice", 'String'>;
     readonly invoiceNumber: Prisma.FieldRef<"Invoice", 'String'>;
     readonly projectId: Prisma.FieldRef<"Invoice", 'String'>;
+    readonly termLabel: Prisma.FieldRef<"Invoice", 'String'>;
+    readonly subtotal: Prisma.FieldRef<"Invoice", 'Decimal'>;
+    readonly taxRate: Prisma.FieldRef<"Invoice", 'Decimal'>;
+    readonly taxAmount: Prisma.FieldRef<"Invoice", 'Decimal'>;
     readonly amount: Prisma.FieldRef<"Invoice", 'Decimal'>;
     readonly dueDate: Prisma.FieldRef<"Invoice", 'DateTime'>;
     readonly status: Prisma.FieldRef<"Invoice", 'InvoiceStatus'>;

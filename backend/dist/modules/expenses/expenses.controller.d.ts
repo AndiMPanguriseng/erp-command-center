@@ -7,16 +7,17 @@ import { ExpensesService } from './expenses.service.js';
 export declare class ExpensesController {
     private readonly expensesService;
     constructor(expensesService: ExpensesService);
-    create(dto: CreateExpenseDto, user: AuthenticatedUser): Promise<{
+    create(dto: CreateExpenseDto, user: AuthenticatedUser): Promise<Omit<{
         project: {
             id: string;
-            title: string;
-            status: import("../../generated/prisma/enums.js").ProjectStatus;
-            projectCode: string;
             client: {
                 id: string;
                 companyName: string;
             };
+            status: import("../../generated/prisma/enums.js").ProjectStatus;
+            title: string;
+            projectCode: string;
+            estimatedCost: import("@prisma/client-runtime-utils").Decimal;
         };
         approvedBy: {
             id: string;
@@ -35,28 +36,32 @@ export declare class ExpensesController {
         createdAt: Date;
         updatedAt: Date;
         status: import("../../generated/prisma/enums.js").ExpenseStatus;
-        approvedById: string | null;
         rejectionReason: string | null;
-        projectId: string;
-        submittedById: string;
+        approvedById: string | null;
         category: string;
         description: string;
+        projectId: string;
+        submittedById: string;
         amount: import("@prisma/client-runtime-utils").Decimal;
         receiptUrl: string | null;
         expenseDate: Date;
-    } & {
+    }, "project"> & {
+        project?: {
+            estimatedCost?: import("../../common/index.js").DecimalLike;
+        } | undefined;
         amount: number;
     }>;
-    findAll(query: GetExpensesQueryDto, user: AuthenticatedUser): Promise<({
+    findAll(query: GetExpensesQueryDto, user: AuthenticatedUser): Promise<(Omit<{
         project: {
             id: string;
-            title: string;
-            status: import("../../generated/prisma/enums.js").ProjectStatus;
-            projectCode: string;
             client: {
                 id: string;
                 companyName: string;
             };
+            status: import("../../generated/prisma/enums.js").ProjectStatus;
+            title: string;
+            projectCode: string;
+            estimatedCost: import("@prisma/client-runtime-utils").Decimal;
         };
         approvedBy: {
             id: string;
@@ -75,28 +80,32 @@ export declare class ExpensesController {
         createdAt: Date;
         updatedAt: Date;
         status: import("../../generated/prisma/enums.js").ExpenseStatus;
-        approvedById: string | null;
         rejectionReason: string | null;
-        projectId: string;
-        submittedById: string;
+        approvedById: string | null;
         category: string;
         description: string;
+        projectId: string;
+        submittedById: string;
         amount: import("@prisma/client-runtime-utils").Decimal;
         receiptUrl: string | null;
         expenseDate: Date;
-    } & {
+    }, "project"> & {
+        project?: {
+            estimatedCost?: import("../../common/index.js").DecimalLike;
+        } | undefined;
         amount: number;
     })[]>;
-    approve(id: string, user: AuthenticatedUser): Promise<{
+    approve(id: string, user: AuthenticatedUser): Promise<Omit<{
         project: {
             id: string;
-            title: string;
-            status: import("../../generated/prisma/enums.js").ProjectStatus;
-            projectCode: string;
             client: {
                 id: string;
                 companyName: string;
             };
+            status: import("../../generated/prisma/enums.js").ProjectStatus;
+            title: string;
+            projectCode: string;
+            estimatedCost: import("@prisma/client-runtime-utils").Decimal;
         };
         approvedBy: {
             id: string;
@@ -115,28 +124,32 @@ export declare class ExpensesController {
         createdAt: Date;
         updatedAt: Date;
         status: import("../../generated/prisma/enums.js").ExpenseStatus;
-        approvedById: string | null;
         rejectionReason: string | null;
-        projectId: string;
-        submittedById: string;
+        approvedById: string | null;
         category: string;
         description: string;
+        projectId: string;
+        submittedById: string;
         amount: import("@prisma/client-runtime-utils").Decimal;
         receiptUrl: string | null;
         expenseDate: Date;
-    } & {
+    }, "project"> & {
+        project?: {
+            estimatedCost?: import("../../common/index.js").DecimalLike;
+        } | undefined;
         amount: number;
     }>;
-    reject(id: string, dto: RejectExpenseDto, user: AuthenticatedUser): Promise<{
+    reject(id: string, dto: RejectExpenseDto, user: AuthenticatedUser): Promise<Omit<{
         project: {
             id: string;
-            title: string;
-            status: import("../../generated/prisma/enums.js").ProjectStatus;
-            projectCode: string;
             client: {
                 id: string;
                 companyName: string;
             };
+            status: import("../../generated/prisma/enums.js").ProjectStatus;
+            title: string;
+            projectCode: string;
+            estimatedCost: import("@prisma/client-runtime-utils").Decimal;
         };
         approvedBy: {
             id: string;
@@ -155,16 +168,19 @@ export declare class ExpensesController {
         createdAt: Date;
         updatedAt: Date;
         status: import("../../generated/prisma/enums.js").ExpenseStatus;
-        approvedById: string | null;
         rejectionReason: string | null;
-        projectId: string;
-        submittedById: string;
+        approvedById: string | null;
         category: string;
         description: string;
+        projectId: string;
+        submittedById: string;
         amount: import("@prisma/client-runtime-utils").Decimal;
         receiptUrl: string | null;
         expenseDate: Date;
-    } & {
+    }, "project"> & {
+        project?: {
+            estimatedCost?: import("../../common/index.js").DecimalLike;
+        } | undefined;
         amount: number;
     }>;
 }

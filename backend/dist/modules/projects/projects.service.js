@@ -10,8 +10,9 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException, } from '@nestjs/common';
 import { decimalToNumber, toPrismaDecimal, } from '../../common/index.js';
 import { Prisma } from '../../generated/prisma/client.js';
-import { ClientType, ContractStatus, ExpenseStatus, ProjectStatus, Role, } from '../../generated/prisma/enums.js';
+import { ClientType, ContractStatus, ExpenseStatus, ProjectStatus, Role, ServiceType, } from '../../generated/prisma/enums.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { getMepChecklistPreset } from './mep-checklist.presets.js';
 const USER_SUMMARY_SELECT = {
     id: true,
     fullName: true,
@@ -42,6 +43,12 @@ const PROJECT_BASE_INCLUDE = {
         },
     },
     fieldLead: { select: USER_SUMMARY_SELECT },
+    checklistItems: {
+        orderBy: { sortOrder: 'asc' },
+        include: {
+            checkedBy: { select: USER_SUMMARY_SELECT },
+        },
+    },
 };
 const LIST_LIMIT = 200;
 const PROJECT_DETAIL_INCLUDE = {
@@ -81,12 +88,13 @@ let ProjectsService = class ProjectsService {
             let contractId = null;
             let contractValueDecimal;
             let directFieldLeadId = null;
+            let resolvedServiceType;
             if (dto.contractId) {
                 const contract = await tx.contract.findUnique({
                     where: { id: dto.contractId },
                     include: {
                         project: { select: { id: true } },
-                        quotation: { select: { salesId: true } },
+                        quotation: { select: { salesId: true, serviceType: true } },
                     },
                 });
                 if (!contract) {
@@ -105,6 +113,8 @@ let ProjectsService = class ProjectsService {
                 clientId = contract.clientId;
                 contractId = contract.id;
                 contractValueDecimal = toPrismaDecimal(contract.totalValue);
+                resolvedServiceType =
+                    dto.serviceType ?? contract.quotation.serviceType;
             }
             else {
                 const client = await tx.client.findUnique({
@@ -126,6 +136,8 @@ let ProjectsService = class ProjectsService {
                 }
                 clientId = client.id;
                 contractValueDecimal = toPrismaDecimal(dto.contractValue);
+                resolvedServiceType =
+                    dto.serviceType ?? ServiceType.PREVENTIVE_MAINTENANCE;
                 if (currentUser.role === Role.OWNER && dto.fieldLeadId) {
                     const fieldLead = await tx.user.findUnique({
                         where: { id: dto.fieldLeadId },
@@ -145,13 +157,23 @@ let ProjectsService = class ProjectsService {
                 ? toPrismaDecimal(dto.estimatedCost)
                 : new Prisma.Decimal(0);
             const isDirectApproved = directFieldLeadId !== null;
+            const checklistSource = dto.checklistItems && dto.checklistItems.length > 0
+                ? dto.checklistItems
+                : getMepChecklistPreset(resolvedServiceType);
+            const checklistCreates = checklistSource.map((item, index) => ({
+                unitTag: item.unitTag?.trim() || null,
+                label: item.label.trim(),
+                sortOrder: index,
+            }));
             const created = await tx.project.create({
                 data: {
                     projectCode,
                     clientId,
                     contractId,
                     fieldLeadId: directFieldLeadId,
+                    serviceType: resolvedServiceType,
                     title: dto.title.trim(),
+                    unitSummary: dto.unitSummary?.trim() || null,
                     contractValue: contractValueDecimal,
                     estimatedCost: estimatedCostDecimal,
                     status: isDirectApproved
@@ -164,6 +186,9 @@ let ProjectsService = class ProjectsService {
                     longitude: dto.longitude ?? null,
                     startDate: dto.startDate ? new Date(dto.startDate) : null,
                     deadline: dto.deadline ? new Date(dto.deadline) : null,
+                    ...(checklistCreates.length > 0
+                        ? { checklistItems: { create: checklistCreates } }
+                        : {}),
                 },
                 include: PROJECT_BASE_INCLUDE,
             });
@@ -446,12 +471,18 @@ let ProjectsService = class ProjectsService {
             const updateData = {
                 status: ProjectStatus.PENDING_APPROVAL,
             };
+            if (dto.serviceType !== undefined) {
+                updateData.serviceType = dto.serviceType;
+            }
             if (dto.title !== undefined) {
                 const trimmedTitle = dto.title.trim();
                 if (!trimmedTitle) {
                     throw new BadRequestException('Judul proyek tidak boleh kosong');
                 }
                 updateData.title = trimmedTitle;
+            }
+            if (dto.unitSummary !== undefined) {
+                updateData.unitSummary = dto.unitSummary.trim() || null;
             }
             if (existing.contractId !== null) {
                 if (existing.contract) {
@@ -499,6 +530,19 @@ let ProjectsService = class ProjectsService {
             if (result.count !== 1) {
                 throw new BadRequestException('Hanya SPK berstatus CANCELLED yang dapat diajukan ulang');
             }
+            if (dto.checklistItems !== undefined) {
+                await tx.projectChecklistItem.deleteMany({ where: { projectId: id } });
+                if (dto.checklistItems.length > 0) {
+                    await tx.projectChecklistItem.createMany({
+                        data: dto.checklistItems.map((item, index) => ({
+                            projectId: id,
+                            unitTag: item.unitTag?.trim() || null,
+                            label: item.label.trim(),
+                            sortOrder: index,
+                        })),
+                    });
+                }
+            }
             const updated = await tx.project.findUniqueOrThrow({
                 where: { id },
                 include: PROJECT_BASE_INCLUDE,
@@ -527,6 +571,60 @@ let ProjectsService = class ProjectsService {
             return {
                 ...this.serializeProject(updated),
                 rejectionReason: null,
+            };
+        });
+    }
+    async toggleChecklistItem(projectId, itemId, dto, currentUser) {
+        return this.prisma.$transaction(async (tx) => {
+            const project = await tx.project.findUnique({
+                where: { id: projectId },
+                select: {
+                    id: true,
+                    fieldLeadId: true,
+                    status: true,
+                },
+            });
+            if (!project) {
+                throw new NotFoundException('Proyek tidak ditemukan');
+            }
+            if (currentUser.role === Role.FIELD_STAFF &&
+                project.fieldLeadId !== currentUser.id) {
+                throw new ForbiddenException('Anda bukan PIC lapangan untuk proyek ini');
+            }
+            if (project.status === ProjectStatus.PENDING_APPROVAL ||
+                project.status === ProjectStatus.CANCELLED ||
+                project.status === ProjectStatus.COMPLETED) {
+                throw new BadRequestException('Checklist tidak dapat diubah pada status proyek saat ini');
+            }
+            const item = await tx.projectChecklistItem.findFirst({
+                where: { id: itemId, projectId },
+                select: { id: true },
+            });
+            if (!item) {
+                throw new NotFoundException('Item checklist tidak ditemukan');
+            }
+            const updatedItem = await tx.projectChecklistItem.update({
+                where: { id: itemId },
+                data: {
+                    isChecked: dto.isChecked,
+                    checkedAt: dto.isChecked ? new Date() : null,
+                    checkedById: dto.isChecked ? currentUser.id : null,
+                },
+                include: {
+                    checkedBy: { select: USER_SUMMARY_SELECT },
+                },
+            });
+            const items = await tx.projectChecklistItem.findMany({
+                where: { projectId },
+                select: { isChecked: true },
+            });
+            const total = items.length;
+            const completed = items.filter((entry) => entry.isChecked).length;
+            const suggestedProgressPercent = total > 0 ? Math.round((completed / total) * 100) : 0;
+            return {
+                item: updatedItem,
+                checklistSummary: { total, completed },
+                suggestedProgressPercent,
             };
         });
     }
@@ -559,6 +657,39 @@ let ProjectsService = class ProjectsService {
             if (dto.progressPercent === 100 && !dto.photoUrl?.trim()) {
                 throw new BadRequestException('Foto bukti penyelesaian wajib diunggah saat progres mencapai 100%');
             }
+            if (dto.checkedItemIds !== undefined) {
+                const checkedSet = new Set(dto.checkedItemIds);
+                const existingItems = await tx.projectChecklistItem.findMany({
+                    where: { projectId: project.id },
+                    select: { id: true, isChecked: true },
+                });
+                const toCheckIds = existingItems
+                    .filter((item) => checkedSet.has(item.id) && !item.isChecked)
+                    .map((item) => item.id);
+                const toUncheckIds = existingItems
+                    .filter((item) => !checkedSet.has(item.id) && item.isChecked)
+                    .map((item) => item.id);
+                if (toCheckIds.length > 0) {
+                    await tx.projectChecklistItem.updateMany({
+                        where: { projectId: project.id, id: { in: toCheckIds } },
+                        data: {
+                            isChecked: true,
+                            checkedAt: new Date(),
+                            checkedById: currentUser.id,
+                        },
+                    });
+                }
+                if (toUncheckIds.length > 0) {
+                    await tx.projectChecklistItem.updateMany({
+                        where: { projectId: project.id, id: { in: toUncheckIds } },
+                        data: {
+                            isChecked: false,
+                            checkedAt: null,
+                            checkedById: null,
+                        },
+                    });
+                }
+            }
             const nextStatus = dto.progressPercent >= 100
                 ? ProjectStatus.COMPLETED
                 : dto.progressPercent === 0
@@ -570,6 +701,7 @@ let ProjectsService = class ProjectsService {
                     fieldStaffId: currentUser.id,
                     progressPercent: dto.progressPercent,
                     notes: dto.notes.trim(),
+                    beforePhotoUrl: dto.beforePhotoUrl?.trim() || null,
                     photoUrl: dto.photoUrl?.trim() || null,
                 },
                 include: {
@@ -586,11 +718,19 @@ let ProjectsService = class ProjectsService {
             return log;
         });
     }
+    buildChecklistSummary(checklistItems) {
+        const items = checklistItems ?? [];
+        return {
+            total: items.length,
+            completed: items.filter((item) => item.isChecked).length,
+        };
+    }
     serializeProject(project) {
         return {
             ...project,
             contractValue: decimalToNumber(project.contractValue),
             estimatedCost: decimalToNumber(project.estimatedCost),
+            checklistSummary: this.buildChecklistSummary(project.checklistItems),
             ...(project.contract
                 ? {
                     contract: {
@@ -632,7 +772,9 @@ let ProjectsService = class ProjectsService {
             clientId: project.clientId,
             contractId: project.contractId,
             fieldLeadId: project.fieldLeadId,
+            serviceType: project.serviceType,
             title: project.title,
+            unitSummary: project.unitSummary,
             progressPercent: project.progressPercent,
             status: project.status,
             locationAddress: project.locationAddress,
@@ -646,6 +788,10 @@ let ProjectsService = class ProjectsService {
             updatedAt: project.updatedAt,
             client: project.client,
             fieldLead: project.fieldLead,
+            ...(project.checklistItems
+                ? { checklistItems: project.checklistItems }
+                : {}),
+            checklistSummary: this.buildChecklistSummary(project.checklistItems),
         };
     }
     async generateProjectCode(tx) {

@@ -29,7 +29,9 @@ export type ProjectMinAggregateOutputType = {
     clientId: string | null;
     contractId: string | null;
     fieldLeadId: string | null;
+    serviceType: $Enums.ServiceType | null;
     title: string | null;
+    unitSummary: string | null;
     contractValue: runtime.Decimal | null;
     estimatedCost: runtime.Decimal | null;
     progressPercent: number | null;
@@ -50,7 +52,9 @@ export type ProjectMaxAggregateOutputType = {
     clientId: string | null;
     contractId: string | null;
     fieldLeadId: string | null;
+    serviceType: $Enums.ServiceType | null;
     title: string | null;
+    unitSummary: string | null;
     contractValue: runtime.Decimal | null;
     estimatedCost: runtime.Decimal | null;
     progressPercent: number | null;
@@ -71,7 +75,9 @@ export type ProjectCountAggregateOutputType = {
     clientId: number;
     contractId: number;
     fieldLeadId: number;
+    serviceType: number;
     title: number;
+    unitSummary: number;
     contractValue: number;
     estimatedCost: number;
     progressPercent: number;
@@ -107,7 +113,9 @@ export type ProjectMinAggregateInputType = {
     clientId?: true;
     contractId?: true;
     fieldLeadId?: true;
+    serviceType?: true;
     title?: true;
+    unitSummary?: true;
     contractValue?: true;
     estimatedCost?: true;
     progressPercent?: true;
@@ -128,7 +136,9 @@ export type ProjectMaxAggregateInputType = {
     clientId?: true;
     contractId?: true;
     fieldLeadId?: true;
+    serviceType?: true;
     title?: true;
+    unitSummary?: true;
     contractValue?: true;
     estimatedCost?: true;
     progressPercent?: true;
@@ -149,7 +159,9 @@ export type ProjectCountAggregateInputType = {
     clientId?: true;
     contractId?: true;
     fieldLeadId?: true;
+    serviceType?: true;
     title?: true;
+    unitSummary?: true;
     contractValue?: true;
     estimatedCost?: true;
     progressPercent?: true;
@@ -199,7 +211,9 @@ export type ProjectGroupByOutputType = {
     clientId: string;
     contractId: string | null;
     fieldLeadId: string | null;
+    serviceType: $Enums.ServiceType;
     title: string;
+    unitSummary: string | null;
     contractValue: runtime.Decimal;
     estimatedCost: runtime.Decimal;
     progressPercent: number;
@@ -231,7 +245,9 @@ export type ProjectWhereInput = {
     clientId?: Prisma.StringFilter<"Project"> | string;
     contractId?: Prisma.StringNullableFilter<"Project"> | string | null;
     fieldLeadId?: Prisma.StringNullableFilter<"Project"> | string | null;
+    serviceType?: Prisma.EnumServiceTypeFilter<"Project"> | $Enums.ServiceType;
     title?: Prisma.StringFilter<"Project"> | string;
+    unitSummary?: Prisma.StringNullableFilter<"Project"> | string | null;
     contractValue?: Prisma.DecimalFilter<"Project"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     estimatedCost?: Prisma.DecimalFilter<"Project"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     progressPercent?: Prisma.IntFilter<"Project"> | number;
@@ -248,6 +264,7 @@ export type ProjectWhereInput = {
     client?: Prisma.XOR<Prisma.ClientScalarRelationFilter, Prisma.ClientWhereInput>;
     contract?: Prisma.XOR<Prisma.ContractNullableScalarRelationFilter, Prisma.ContractWhereInput> | null;
     fieldLead?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null;
+    checklistItems?: Prisma.ProjectChecklistItemListRelationFilter;
     logs?: Prisma.ProjectLogListRelationFilter;
     expenses?: Prisma.ExpenseListRelationFilter;
     invoices?: Prisma.InvoiceListRelationFilter;
@@ -258,7 +275,9 @@ export type ProjectOrderByWithRelationInput = {
     clientId?: Prisma.SortOrder;
     contractId?: Prisma.SortOrderInput | Prisma.SortOrder;
     fieldLeadId?: Prisma.SortOrderInput | Prisma.SortOrder;
+    serviceType?: Prisma.SortOrder;
     title?: Prisma.SortOrder;
+    unitSummary?: Prisma.SortOrderInput | Prisma.SortOrder;
     contractValue?: Prisma.SortOrder;
     estimatedCost?: Prisma.SortOrder;
     progressPercent?: Prisma.SortOrder;
@@ -275,6 +294,7 @@ export type ProjectOrderByWithRelationInput = {
     client?: Prisma.ClientOrderByWithRelationInput;
     contract?: Prisma.ContractOrderByWithRelationInput;
     fieldLead?: Prisma.UserOrderByWithRelationInput;
+    checklistItems?: Prisma.ProjectChecklistItemOrderByRelationAggregateInput;
     logs?: Prisma.ProjectLogOrderByRelationAggregateInput;
     expenses?: Prisma.ExpenseOrderByRelationAggregateInput;
     invoices?: Prisma.InvoiceOrderByRelationAggregateInput;
@@ -288,7 +308,9 @@ export type ProjectWhereUniqueInput = Prisma.AtLeast<{
     NOT?: Prisma.ProjectWhereInput | Prisma.ProjectWhereInput[];
     clientId?: Prisma.StringFilter<"Project"> | string;
     fieldLeadId?: Prisma.StringNullableFilter<"Project"> | string | null;
+    serviceType?: Prisma.EnumServiceTypeFilter<"Project"> | $Enums.ServiceType;
     title?: Prisma.StringFilter<"Project"> | string;
+    unitSummary?: Prisma.StringNullableFilter<"Project"> | string | null;
     contractValue?: Prisma.DecimalFilter<"Project"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     estimatedCost?: Prisma.DecimalFilter<"Project"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     progressPercent?: Prisma.IntFilter<"Project"> | number;
@@ -305,6 +327,7 @@ export type ProjectWhereUniqueInput = Prisma.AtLeast<{
     client?: Prisma.XOR<Prisma.ClientScalarRelationFilter, Prisma.ClientWhereInput>;
     contract?: Prisma.XOR<Prisma.ContractNullableScalarRelationFilter, Prisma.ContractWhereInput> | null;
     fieldLead?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null;
+    checklistItems?: Prisma.ProjectChecklistItemListRelationFilter;
     logs?: Prisma.ProjectLogListRelationFilter;
     expenses?: Prisma.ExpenseListRelationFilter;
     invoices?: Prisma.InvoiceListRelationFilter;
@@ -315,7 +338,9 @@ export type ProjectOrderByWithAggregationInput = {
     clientId?: Prisma.SortOrder;
     contractId?: Prisma.SortOrderInput | Prisma.SortOrder;
     fieldLeadId?: Prisma.SortOrderInput | Prisma.SortOrder;
+    serviceType?: Prisma.SortOrder;
     title?: Prisma.SortOrder;
+    unitSummary?: Prisma.SortOrderInput | Prisma.SortOrder;
     contractValue?: Prisma.SortOrder;
     estimatedCost?: Prisma.SortOrder;
     progressPercent?: Prisma.SortOrder;
@@ -344,7 +369,9 @@ export type ProjectScalarWhereWithAggregatesInput = {
     clientId?: Prisma.StringWithAggregatesFilter<"Project"> | string;
     contractId?: Prisma.StringNullableWithAggregatesFilter<"Project"> | string | null;
     fieldLeadId?: Prisma.StringNullableWithAggregatesFilter<"Project"> | string | null;
+    serviceType?: Prisma.EnumServiceTypeWithAggregatesFilter<"Project"> | $Enums.ServiceType;
     title?: Prisma.StringWithAggregatesFilter<"Project"> | string;
+    unitSummary?: Prisma.StringNullableWithAggregatesFilter<"Project"> | string | null;
     contractValue?: Prisma.DecimalWithAggregatesFilter<"Project"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     estimatedCost?: Prisma.DecimalWithAggregatesFilter<"Project"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     progressPercent?: Prisma.IntWithAggregatesFilter<"Project"> | number;
@@ -362,7 +389,9 @@ export type ProjectScalarWhereWithAggregatesInput = {
 export type ProjectCreateInput = {
     id?: string;
     projectCode: string;
+    serviceType?: $Enums.ServiceType;
     title: string;
+    unitSummary?: string | null;
     contractValue: runtime.Decimal | runtime.DecimalJsLike | number | string;
     estimatedCost?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     progressPercent?: number;
@@ -379,6 +408,7 @@ export type ProjectCreateInput = {
     client: Prisma.ClientCreateNestedOneWithoutProjectsInput;
     contract?: Prisma.ContractCreateNestedOneWithoutProjectInput;
     fieldLead?: Prisma.UserCreateNestedOneWithoutAssignedProjectsInput;
+    checklistItems?: Prisma.ProjectChecklistItemCreateNestedManyWithoutProjectInput;
     logs?: Prisma.ProjectLogCreateNestedManyWithoutProjectInput;
     expenses?: Prisma.ExpenseCreateNestedManyWithoutProjectInput;
     invoices?: Prisma.InvoiceCreateNestedManyWithoutProjectInput;
@@ -389,7 +419,9 @@ export type ProjectUncheckedCreateInput = {
     clientId: string;
     contractId?: string | null;
     fieldLeadId?: string | null;
+    serviceType?: $Enums.ServiceType;
     title: string;
+    unitSummary?: string | null;
     contractValue: runtime.Decimal | runtime.DecimalJsLike | number | string;
     estimatedCost?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     progressPercent?: number;
@@ -403,6 +435,7 @@ export type ProjectUncheckedCreateInput = {
     deadline?: Date | string | null;
     createdAt?: Date | string;
     updatedAt?: Date | string;
+    checklistItems?: Prisma.ProjectChecklistItemUncheckedCreateNestedManyWithoutProjectInput;
     logs?: Prisma.ProjectLogUncheckedCreateNestedManyWithoutProjectInput;
     expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutProjectInput;
     invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutProjectInput;
@@ -410,7 +443,9 @@ export type ProjectUncheckedCreateInput = {
 export type ProjectUpdateInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     projectCode?: Prisma.StringFieldUpdateOperationsInput | string;
+    serviceType?: Prisma.EnumServiceTypeFieldUpdateOperationsInput | $Enums.ServiceType;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
+    unitSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     contractValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     estimatedCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     progressPercent?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -427,6 +462,7 @@ export type ProjectUpdateInput = {
     client?: Prisma.ClientUpdateOneRequiredWithoutProjectsNestedInput;
     contract?: Prisma.ContractUpdateOneWithoutProjectNestedInput;
     fieldLead?: Prisma.UserUpdateOneWithoutAssignedProjectsNestedInput;
+    checklistItems?: Prisma.ProjectChecklistItemUpdateManyWithoutProjectNestedInput;
     logs?: Prisma.ProjectLogUpdateManyWithoutProjectNestedInput;
     expenses?: Prisma.ExpenseUpdateManyWithoutProjectNestedInput;
     invoices?: Prisma.InvoiceUpdateManyWithoutProjectNestedInput;
@@ -437,7 +473,9 @@ export type ProjectUncheckedUpdateInput = {
     clientId?: Prisma.StringFieldUpdateOperationsInput | string;
     contractId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     fieldLeadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    serviceType?: Prisma.EnumServiceTypeFieldUpdateOperationsInput | $Enums.ServiceType;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
+    unitSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     contractValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     estimatedCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     progressPercent?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -451,6 +489,7 @@ export type ProjectUncheckedUpdateInput = {
     deadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    checklistItems?: Prisma.ProjectChecklistItemUncheckedUpdateManyWithoutProjectNestedInput;
     logs?: Prisma.ProjectLogUncheckedUpdateManyWithoutProjectNestedInput;
     expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutProjectNestedInput;
     invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutProjectNestedInput;
@@ -461,7 +500,9 @@ export type ProjectCreateManyInput = {
     clientId: string;
     contractId?: string | null;
     fieldLeadId?: string | null;
+    serviceType?: $Enums.ServiceType;
     title: string;
+    unitSummary?: string | null;
     contractValue: runtime.Decimal | runtime.DecimalJsLike | number | string;
     estimatedCost?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     progressPercent?: number;
@@ -479,7 +520,9 @@ export type ProjectCreateManyInput = {
 export type ProjectUpdateManyMutationInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     projectCode?: Prisma.StringFieldUpdateOperationsInput | string;
+    serviceType?: Prisma.EnumServiceTypeFieldUpdateOperationsInput | $Enums.ServiceType;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
+    unitSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     contractValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     estimatedCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     progressPercent?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -500,7 +543,9 @@ export type ProjectUncheckedUpdateManyInput = {
     clientId?: Prisma.StringFieldUpdateOperationsInput | string;
     contractId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     fieldLeadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    serviceType?: Prisma.EnumServiceTypeFieldUpdateOperationsInput | $Enums.ServiceType;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
+    unitSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     contractValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     estimatedCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     progressPercent?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -533,7 +578,9 @@ export type ProjectCountOrderByAggregateInput = {
     clientId?: Prisma.SortOrder;
     contractId?: Prisma.SortOrder;
     fieldLeadId?: Prisma.SortOrder;
+    serviceType?: Prisma.SortOrder;
     title?: Prisma.SortOrder;
+    unitSummary?: Prisma.SortOrder;
     contractValue?: Prisma.SortOrder;
     estimatedCost?: Prisma.SortOrder;
     progressPercent?: Prisma.SortOrder;
@@ -561,7 +608,9 @@ export type ProjectMaxOrderByAggregateInput = {
     clientId?: Prisma.SortOrder;
     contractId?: Prisma.SortOrder;
     fieldLeadId?: Prisma.SortOrder;
+    serviceType?: Prisma.SortOrder;
     title?: Prisma.SortOrder;
+    unitSummary?: Prisma.SortOrder;
     contractValue?: Prisma.SortOrder;
     estimatedCost?: Prisma.SortOrder;
     progressPercent?: Prisma.SortOrder;
@@ -582,7 +631,9 @@ export type ProjectMinOrderByAggregateInput = {
     clientId?: Prisma.SortOrder;
     contractId?: Prisma.SortOrder;
     fieldLeadId?: Prisma.SortOrder;
+    serviceType?: Prisma.SortOrder;
     title?: Prisma.SortOrder;
+    unitSummary?: Prisma.SortOrder;
     contractValue?: Prisma.SortOrder;
     estimatedCost?: Prisma.SortOrder;
     progressPercent?: Prisma.SortOrder;
@@ -722,6 +773,18 @@ export type NullableFloatFieldUpdateOperationsInput = {
     multiply?: number;
     divide?: number;
 };
+export type ProjectCreateNestedOneWithoutChecklistItemsInput = {
+    create?: Prisma.XOR<Prisma.ProjectCreateWithoutChecklistItemsInput, Prisma.ProjectUncheckedCreateWithoutChecklistItemsInput>;
+    connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutChecklistItemsInput;
+    connect?: Prisma.ProjectWhereUniqueInput;
+};
+export type ProjectUpdateOneRequiredWithoutChecklistItemsNestedInput = {
+    create?: Prisma.XOR<Prisma.ProjectCreateWithoutChecklistItemsInput, Prisma.ProjectUncheckedCreateWithoutChecklistItemsInput>;
+    connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutChecklistItemsInput;
+    upsert?: Prisma.ProjectUpsertWithoutChecklistItemsInput;
+    connect?: Prisma.ProjectWhereUniqueInput;
+    update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectUpdateToOneWithWhereWithoutChecklistItemsInput, Prisma.ProjectUpdateWithoutChecklistItemsInput>, Prisma.ProjectUncheckedUpdateWithoutChecklistItemsInput>;
+};
 export type ProjectCreateNestedOneWithoutLogsInput = {
     create?: Prisma.XOR<Prisma.ProjectCreateWithoutLogsInput, Prisma.ProjectUncheckedCreateWithoutLogsInput>;
     connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutLogsInput;
@@ -761,7 +824,9 @@ export type ProjectUpdateOneRequiredWithoutInvoicesNestedInput = {
 export type ProjectCreateWithoutFieldLeadInput = {
     id?: string;
     projectCode: string;
+    serviceType?: $Enums.ServiceType;
     title: string;
+    unitSummary?: string | null;
     contractValue: runtime.Decimal | runtime.DecimalJsLike | number | string;
     estimatedCost?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     progressPercent?: number;
@@ -777,6 +842,7 @@ export type ProjectCreateWithoutFieldLeadInput = {
     updatedAt?: Date | string;
     client: Prisma.ClientCreateNestedOneWithoutProjectsInput;
     contract?: Prisma.ContractCreateNestedOneWithoutProjectInput;
+    checklistItems?: Prisma.ProjectChecklistItemCreateNestedManyWithoutProjectInput;
     logs?: Prisma.ProjectLogCreateNestedManyWithoutProjectInput;
     expenses?: Prisma.ExpenseCreateNestedManyWithoutProjectInput;
     invoices?: Prisma.InvoiceCreateNestedManyWithoutProjectInput;
@@ -786,7 +852,9 @@ export type ProjectUncheckedCreateWithoutFieldLeadInput = {
     projectCode: string;
     clientId: string;
     contractId?: string | null;
+    serviceType?: $Enums.ServiceType;
     title: string;
+    unitSummary?: string | null;
     contractValue: runtime.Decimal | runtime.DecimalJsLike | number | string;
     estimatedCost?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     progressPercent?: number;
@@ -800,6 +868,7 @@ export type ProjectUncheckedCreateWithoutFieldLeadInput = {
     deadline?: Date | string | null;
     createdAt?: Date | string;
     updatedAt?: Date | string;
+    checklistItems?: Prisma.ProjectChecklistItemUncheckedCreateNestedManyWithoutProjectInput;
     logs?: Prisma.ProjectLogUncheckedCreateNestedManyWithoutProjectInput;
     expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutProjectInput;
     invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutProjectInput;
@@ -834,7 +903,9 @@ export type ProjectScalarWhereInput = {
     clientId?: Prisma.StringFilter<"Project"> | string;
     contractId?: Prisma.StringNullableFilter<"Project"> | string | null;
     fieldLeadId?: Prisma.StringNullableFilter<"Project"> | string | null;
+    serviceType?: Prisma.EnumServiceTypeFilter<"Project"> | $Enums.ServiceType;
     title?: Prisma.StringFilter<"Project"> | string;
+    unitSummary?: Prisma.StringNullableFilter<"Project"> | string | null;
     contractValue?: Prisma.DecimalFilter<"Project"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     estimatedCost?: Prisma.DecimalFilter<"Project"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     progressPercent?: Prisma.IntFilter<"Project"> | number;
@@ -852,7 +923,9 @@ export type ProjectScalarWhereInput = {
 export type ProjectCreateWithoutClientInput = {
     id?: string;
     projectCode: string;
+    serviceType?: $Enums.ServiceType;
     title: string;
+    unitSummary?: string | null;
     contractValue: runtime.Decimal | runtime.DecimalJsLike | number | string;
     estimatedCost?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     progressPercent?: number;
@@ -868,6 +941,7 @@ export type ProjectCreateWithoutClientInput = {
     updatedAt?: Date | string;
     contract?: Prisma.ContractCreateNestedOneWithoutProjectInput;
     fieldLead?: Prisma.UserCreateNestedOneWithoutAssignedProjectsInput;
+    checklistItems?: Prisma.ProjectChecklistItemCreateNestedManyWithoutProjectInput;
     logs?: Prisma.ProjectLogCreateNestedManyWithoutProjectInput;
     expenses?: Prisma.ExpenseCreateNestedManyWithoutProjectInput;
     invoices?: Prisma.InvoiceCreateNestedManyWithoutProjectInput;
@@ -877,7 +951,9 @@ export type ProjectUncheckedCreateWithoutClientInput = {
     projectCode: string;
     contractId?: string | null;
     fieldLeadId?: string | null;
+    serviceType?: $Enums.ServiceType;
     title: string;
+    unitSummary?: string | null;
     contractValue: runtime.Decimal | runtime.DecimalJsLike | number | string;
     estimatedCost?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     progressPercent?: number;
@@ -891,6 +967,7 @@ export type ProjectUncheckedCreateWithoutClientInput = {
     deadline?: Date | string | null;
     createdAt?: Date | string;
     updatedAt?: Date | string;
+    checklistItems?: Prisma.ProjectChecklistItemUncheckedCreateNestedManyWithoutProjectInput;
     logs?: Prisma.ProjectLogUncheckedCreateNestedManyWithoutProjectInput;
     expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutProjectInput;
     invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutProjectInput;
@@ -919,7 +996,9 @@ export type ProjectUpdateManyWithWhereWithoutClientInput = {
 export type ProjectCreateWithoutContractInput = {
     id?: string;
     projectCode: string;
+    serviceType?: $Enums.ServiceType;
     title: string;
+    unitSummary?: string | null;
     contractValue: runtime.Decimal | runtime.DecimalJsLike | number | string;
     estimatedCost?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     progressPercent?: number;
@@ -935,6 +1014,7 @@ export type ProjectCreateWithoutContractInput = {
     updatedAt?: Date | string;
     client: Prisma.ClientCreateNestedOneWithoutProjectsInput;
     fieldLead?: Prisma.UserCreateNestedOneWithoutAssignedProjectsInput;
+    checklistItems?: Prisma.ProjectChecklistItemCreateNestedManyWithoutProjectInput;
     logs?: Prisma.ProjectLogCreateNestedManyWithoutProjectInput;
     expenses?: Prisma.ExpenseCreateNestedManyWithoutProjectInput;
     invoices?: Prisma.InvoiceCreateNestedManyWithoutProjectInput;
@@ -944,7 +1024,9 @@ export type ProjectUncheckedCreateWithoutContractInput = {
     projectCode: string;
     clientId: string;
     fieldLeadId?: string | null;
+    serviceType?: $Enums.ServiceType;
     title: string;
+    unitSummary?: string | null;
     contractValue: runtime.Decimal | runtime.DecimalJsLike | number | string;
     estimatedCost?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     progressPercent?: number;
@@ -958,6 +1040,7 @@ export type ProjectUncheckedCreateWithoutContractInput = {
     deadline?: Date | string | null;
     createdAt?: Date | string;
     updatedAt?: Date | string;
+    checklistItems?: Prisma.ProjectChecklistItemUncheckedCreateNestedManyWithoutProjectInput;
     logs?: Prisma.ProjectLogUncheckedCreateNestedManyWithoutProjectInput;
     expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutProjectInput;
     invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutProjectInput;
@@ -978,7 +1061,9 @@ export type ProjectUpdateToOneWithWhereWithoutContractInput = {
 export type ProjectUpdateWithoutContractInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     projectCode?: Prisma.StringFieldUpdateOperationsInput | string;
+    serviceType?: Prisma.EnumServiceTypeFieldUpdateOperationsInput | $Enums.ServiceType;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
+    unitSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     contractValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     estimatedCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     progressPercent?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -994,6 +1079,7 @@ export type ProjectUpdateWithoutContractInput = {
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     client?: Prisma.ClientUpdateOneRequiredWithoutProjectsNestedInput;
     fieldLead?: Prisma.UserUpdateOneWithoutAssignedProjectsNestedInput;
+    checklistItems?: Prisma.ProjectChecklistItemUpdateManyWithoutProjectNestedInput;
     logs?: Prisma.ProjectLogUpdateManyWithoutProjectNestedInput;
     expenses?: Prisma.ExpenseUpdateManyWithoutProjectNestedInput;
     invoices?: Prisma.InvoiceUpdateManyWithoutProjectNestedInput;
@@ -1003,7 +1089,127 @@ export type ProjectUncheckedUpdateWithoutContractInput = {
     projectCode?: Prisma.StringFieldUpdateOperationsInput | string;
     clientId?: Prisma.StringFieldUpdateOperationsInput | string;
     fieldLeadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    serviceType?: Prisma.EnumServiceTypeFieldUpdateOperationsInput | $Enums.ServiceType;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
+    unitSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    contractValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    estimatedCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    progressPercent?: Prisma.IntFieldUpdateOperationsInput | number;
+    status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus;
+    locationAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    province?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null;
+    longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null;
+    startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+    deadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    checklistItems?: Prisma.ProjectChecklistItemUncheckedUpdateManyWithoutProjectNestedInput;
+    logs?: Prisma.ProjectLogUncheckedUpdateManyWithoutProjectNestedInput;
+    expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutProjectNestedInput;
+    invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutProjectNestedInput;
+};
+export type ProjectCreateWithoutChecklistItemsInput = {
+    id?: string;
+    projectCode: string;
+    serviceType?: $Enums.ServiceType;
+    title: string;
+    unitSummary?: string | null;
+    contractValue: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    estimatedCost?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    progressPercent?: number;
+    status?: $Enums.ProjectStatus;
+    locationAddress?: string | null;
+    province?: string | null;
+    city?: string | null;
+    latitude?: number | null;
+    longitude?: number | null;
+    startDate?: Date | string | null;
+    deadline?: Date | string | null;
+    createdAt?: Date | string;
+    updatedAt?: Date | string;
+    client: Prisma.ClientCreateNestedOneWithoutProjectsInput;
+    contract?: Prisma.ContractCreateNestedOneWithoutProjectInput;
+    fieldLead?: Prisma.UserCreateNestedOneWithoutAssignedProjectsInput;
+    logs?: Prisma.ProjectLogCreateNestedManyWithoutProjectInput;
+    expenses?: Prisma.ExpenseCreateNestedManyWithoutProjectInput;
+    invoices?: Prisma.InvoiceCreateNestedManyWithoutProjectInput;
+};
+export type ProjectUncheckedCreateWithoutChecklistItemsInput = {
+    id?: string;
+    projectCode: string;
+    clientId: string;
+    contractId?: string | null;
+    fieldLeadId?: string | null;
+    serviceType?: $Enums.ServiceType;
+    title: string;
+    unitSummary?: string | null;
+    contractValue: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    estimatedCost?: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    progressPercent?: number;
+    status?: $Enums.ProjectStatus;
+    locationAddress?: string | null;
+    province?: string | null;
+    city?: string | null;
+    latitude?: number | null;
+    longitude?: number | null;
+    startDate?: Date | string | null;
+    deadline?: Date | string | null;
+    createdAt?: Date | string;
+    updatedAt?: Date | string;
+    logs?: Prisma.ProjectLogUncheckedCreateNestedManyWithoutProjectInput;
+    expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutProjectInput;
+    invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutProjectInput;
+};
+export type ProjectCreateOrConnectWithoutChecklistItemsInput = {
+    where: Prisma.ProjectWhereUniqueInput;
+    create: Prisma.XOR<Prisma.ProjectCreateWithoutChecklistItemsInput, Prisma.ProjectUncheckedCreateWithoutChecklistItemsInput>;
+};
+export type ProjectUpsertWithoutChecklistItemsInput = {
+    update: Prisma.XOR<Prisma.ProjectUpdateWithoutChecklistItemsInput, Prisma.ProjectUncheckedUpdateWithoutChecklistItemsInput>;
+    create: Prisma.XOR<Prisma.ProjectCreateWithoutChecklistItemsInput, Prisma.ProjectUncheckedCreateWithoutChecklistItemsInput>;
+    where?: Prisma.ProjectWhereInput;
+};
+export type ProjectUpdateToOneWithWhereWithoutChecklistItemsInput = {
+    where?: Prisma.ProjectWhereInput;
+    data: Prisma.XOR<Prisma.ProjectUpdateWithoutChecklistItemsInput, Prisma.ProjectUncheckedUpdateWithoutChecklistItemsInput>;
+};
+export type ProjectUpdateWithoutChecklistItemsInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    projectCode?: Prisma.StringFieldUpdateOperationsInput | string;
+    serviceType?: Prisma.EnumServiceTypeFieldUpdateOperationsInput | $Enums.ServiceType;
+    title?: Prisma.StringFieldUpdateOperationsInput | string;
+    unitSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    contractValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    estimatedCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    progressPercent?: Prisma.IntFieldUpdateOperationsInput | number;
+    status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus;
+    locationAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    province?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null;
+    longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null;
+    startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+    deadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    client?: Prisma.ClientUpdateOneRequiredWithoutProjectsNestedInput;
+    contract?: Prisma.ContractUpdateOneWithoutProjectNestedInput;
+    fieldLead?: Prisma.UserUpdateOneWithoutAssignedProjectsNestedInput;
+    logs?: Prisma.ProjectLogUpdateManyWithoutProjectNestedInput;
+    expenses?: Prisma.ExpenseUpdateManyWithoutProjectNestedInput;
+    invoices?: Prisma.InvoiceUpdateManyWithoutProjectNestedInput;
+};
+export type ProjectUncheckedUpdateWithoutChecklistItemsInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    projectCode?: Prisma.StringFieldUpdateOperationsInput | string;
+    clientId?: Prisma.StringFieldUpdateOperationsInput | string;
+    contractId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    fieldLeadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    serviceType?: Prisma.EnumServiceTypeFieldUpdateOperationsInput | $Enums.ServiceType;
+    title?: Prisma.StringFieldUpdateOperationsInput | string;
+    unitSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     contractValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     estimatedCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     progressPercent?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -1024,7 +1230,9 @@ export type ProjectUncheckedUpdateWithoutContractInput = {
 export type ProjectCreateWithoutLogsInput = {
     id?: string;
     projectCode: string;
+    serviceType?: $Enums.ServiceType;
     title: string;
+    unitSummary?: string | null;
     contractValue: runtime.Decimal | runtime.DecimalJsLike | number | string;
     estimatedCost?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     progressPercent?: number;
@@ -1041,6 +1249,7 @@ export type ProjectCreateWithoutLogsInput = {
     client: Prisma.ClientCreateNestedOneWithoutProjectsInput;
     contract?: Prisma.ContractCreateNestedOneWithoutProjectInput;
     fieldLead?: Prisma.UserCreateNestedOneWithoutAssignedProjectsInput;
+    checklistItems?: Prisma.ProjectChecklistItemCreateNestedManyWithoutProjectInput;
     expenses?: Prisma.ExpenseCreateNestedManyWithoutProjectInput;
     invoices?: Prisma.InvoiceCreateNestedManyWithoutProjectInput;
 };
@@ -1050,7 +1259,9 @@ export type ProjectUncheckedCreateWithoutLogsInput = {
     clientId: string;
     contractId?: string | null;
     fieldLeadId?: string | null;
+    serviceType?: $Enums.ServiceType;
     title: string;
+    unitSummary?: string | null;
     contractValue: runtime.Decimal | runtime.DecimalJsLike | number | string;
     estimatedCost?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     progressPercent?: number;
@@ -1064,6 +1275,7 @@ export type ProjectUncheckedCreateWithoutLogsInput = {
     deadline?: Date | string | null;
     createdAt?: Date | string;
     updatedAt?: Date | string;
+    checklistItems?: Prisma.ProjectChecklistItemUncheckedCreateNestedManyWithoutProjectInput;
     expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutProjectInput;
     invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutProjectInput;
 };
@@ -1083,7 +1295,9 @@ export type ProjectUpdateToOneWithWhereWithoutLogsInput = {
 export type ProjectUpdateWithoutLogsInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     projectCode?: Prisma.StringFieldUpdateOperationsInput | string;
+    serviceType?: Prisma.EnumServiceTypeFieldUpdateOperationsInput | $Enums.ServiceType;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
+    unitSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     contractValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     estimatedCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     progressPercent?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -1100,6 +1314,7 @@ export type ProjectUpdateWithoutLogsInput = {
     client?: Prisma.ClientUpdateOneRequiredWithoutProjectsNestedInput;
     contract?: Prisma.ContractUpdateOneWithoutProjectNestedInput;
     fieldLead?: Prisma.UserUpdateOneWithoutAssignedProjectsNestedInput;
+    checklistItems?: Prisma.ProjectChecklistItemUpdateManyWithoutProjectNestedInput;
     expenses?: Prisma.ExpenseUpdateManyWithoutProjectNestedInput;
     invoices?: Prisma.InvoiceUpdateManyWithoutProjectNestedInput;
 };
@@ -1109,7 +1324,9 @@ export type ProjectUncheckedUpdateWithoutLogsInput = {
     clientId?: Prisma.StringFieldUpdateOperationsInput | string;
     contractId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     fieldLeadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    serviceType?: Prisma.EnumServiceTypeFieldUpdateOperationsInput | $Enums.ServiceType;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
+    unitSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     contractValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     estimatedCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     progressPercent?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -1123,13 +1340,16 @@ export type ProjectUncheckedUpdateWithoutLogsInput = {
     deadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    checklistItems?: Prisma.ProjectChecklistItemUncheckedUpdateManyWithoutProjectNestedInput;
     expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutProjectNestedInput;
     invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutProjectNestedInput;
 };
 export type ProjectCreateWithoutExpensesInput = {
     id?: string;
     projectCode: string;
+    serviceType?: $Enums.ServiceType;
     title: string;
+    unitSummary?: string | null;
     contractValue: runtime.Decimal | runtime.DecimalJsLike | number | string;
     estimatedCost?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     progressPercent?: number;
@@ -1146,6 +1366,7 @@ export type ProjectCreateWithoutExpensesInput = {
     client: Prisma.ClientCreateNestedOneWithoutProjectsInput;
     contract?: Prisma.ContractCreateNestedOneWithoutProjectInput;
     fieldLead?: Prisma.UserCreateNestedOneWithoutAssignedProjectsInput;
+    checklistItems?: Prisma.ProjectChecklistItemCreateNestedManyWithoutProjectInput;
     logs?: Prisma.ProjectLogCreateNestedManyWithoutProjectInput;
     invoices?: Prisma.InvoiceCreateNestedManyWithoutProjectInput;
 };
@@ -1155,7 +1376,9 @@ export type ProjectUncheckedCreateWithoutExpensesInput = {
     clientId: string;
     contractId?: string | null;
     fieldLeadId?: string | null;
+    serviceType?: $Enums.ServiceType;
     title: string;
+    unitSummary?: string | null;
     contractValue: runtime.Decimal | runtime.DecimalJsLike | number | string;
     estimatedCost?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     progressPercent?: number;
@@ -1169,6 +1392,7 @@ export type ProjectUncheckedCreateWithoutExpensesInput = {
     deadline?: Date | string | null;
     createdAt?: Date | string;
     updatedAt?: Date | string;
+    checklistItems?: Prisma.ProjectChecklistItemUncheckedCreateNestedManyWithoutProjectInput;
     logs?: Prisma.ProjectLogUncheckedCreateNestedManyWithoutProjectInput;
     invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutProjectInput;
 };
@@ -1188,7 +1412,9 @@ export type ProjectUpdateToOneWithWhereWithoutExpensesInput = {
 export type ProjectUpdateWithoutExpensesInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     projectCode?: Prisma.StringFieldUpdateOperationsInput | string;
+    serviceType?: Prisma.EnumServiceTypeFieldUpdateOperationsInput | $Enums.ServiceType;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
+    unitSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     contractValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     estimatedCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     progressPercent?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -1205,6 +1431,7 @@ export type ProjectUpdateWithoutExpensesInput = {
     client?: Prisma.ClientUpdateOneRequiredWithoutProjectsNestedInput;
     contract?: Prisma.ContractUpdateOneWithoutProjectNestedInput;
     fieldLead?: Prisma.UserUpdateOneWithoutAssignedProjectsNestedInput;
+    checklistItems?: Prisma.ProjectChecklistItemUpdateManyWithoutProjectNestedInput;
     logs?: Prisma.ProjectLogUpdateManyWithoutProjectNestedInput;
     invoices?: Prisma.InvoiceUpdateManyWithoutProjectNestedInput;
 };
@@ -1214,7 +1441,9 @@ export type ProjectUncheckedUpdateWithoutExpensesInput = {
     clientId?: Prisma.StringFieldUpdateOperationsInput | string;
     contractId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     fieldLeadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    serviceType?: Prisma.EnumServiceTypeFieldUpdateOperationsInput | $Enums.ServiceType;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
+    unitSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     contractValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     estimatedCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     progressPercent?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -1228,13 +1457,16 @@ export type ProjectUncheckedUpdateWithoutExpensesInput = {
     deadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    checklistItems?: Prisma.ProjectChecklistItemUncheckedUpdateManyWithoutProjectNestedInput;
     logs?: Prisma.ProjectLogUncheckedUpdateManyWithoutProjectNestedInput;
     invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutProjectNestedInput;
 };
 export type ProjectCreateWithoutInvoicesInput = {
     id?: string;
     projectCode: string;
+    serviceType?: $Enums.ServiceType;
     title: string;
+    unitSummary?: string | null;
     contractValue: runtime.Decimal | runtime.DecimalJsLike | number | string;
     estimatedCost?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     progressPercent?: number;
@@ -1251,6 +1483,7 @@ export type ProjectCreateWithoutInvoicesInput = {
     client: Prisma.ClientCreateNestedOneWithoutProjectsInput;
     contract?: Prisma.ContractCreateNestedOneWithoutProjectInput;
     fieldLead?: Prisma.UserCreateNestedOneWithoutAssignedProjectsInput;
+    checklistItems?: Prisma.ProjectChecklistItemCreateNestedManyWithoutProjectInput;
     logs?: Prisma.ProjectLogCreateNestedManyWithoutProjectInput;
     expenses?: Prisma.ExpenseCreateNestedManyWithoutProjectInput;
 };
@@ -1260,7 +1493,9 @@ export type ProjectUncheckedCreateWithoutInvoicesInput = {
     clientId: string;
     contractId?: string | null;
     fieldLeadId?: string | null;
+    serviceType?: $Enums.ServiceType;
     title: string;
+    unitSummary?: string | null;
     contractValue: runtime.Decimal | runtime.DecimalJsLike | number | string;
     estimatedCost?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     progressPercent?: number;
@@ -1274,6 +1509,7 @@ export type ProjectUncheckedCreateWithoutInvoicesInput = {
     deadline?: Date | string | null;
     createdAt?: Date | string;
     updatedAt?: Date | string;
+    checklistItems?: Prisma.ProjectChecklistItemUncheckedCreateNestedManyWithoutProjectInput;
     logs?: Prisma.ProjectLogUncheckedCreateNestedManyWithoutProjectInput;
     expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutProjectInput;
 };
@@ -1293,7 +1529,9 @@ export type ProjectUpdateToOneWithWhereWithoutInvoicesInput = {
 export type ProjectUpdateWithoutInvoicesInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     projectCode?: Prisma.StringFieldUpdateOperationsInput | string;
+    serviceType?: Prisma.EnumServiceTypeFieldUpdateOperationsInput | $Enums.ServiceType;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
+    unitSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     contractValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     estimatedCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     progressPercent?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -1310,6 +1548,7 @@ export type ProjectUpdateWithoutInvoicesInput = {
     client?: Prisma.ClientUpdateOneRequiredWithoutProjectsNestedInput;
     contract?: Prisma.ContractUpdateOneWithoutProjectNestedInput;
     fieldLead?: Prisma.UserUpdateOneWithoutAssignedProjectsNestedInput;
+    checklistItems?: Prisma.ProjectChecklistItemUpdateManyWithoutProjectNestedInput;
     logs?: Prisma.ProjectLogUpdateManyWithoutProjectNestedInput;
     expenses?: Prisma.ExpenseUpdateManyWithoutProjectNestedInput;
 };
@@ -1319,7 +1558,9 @@ export type ProjectUncheckedUpdateWithoutInvoicesInput = {
     clientId?: Prisma.StringFieldUpdateOperationsInput | string;
     contractId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     fieldLeadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    serviceType?: Prisma.EnumServiceTypeFieldUpdateOperationsInput | $Enums.ServiceType;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
+    unitSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     contractValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     estimatedCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     progressPercent?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -1333,6 +1574,7 @@ export type ProjectUncheckedUpdateWithoutInvoicesInput = {
     deadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    checklistItems?: Prisma.ProjectChecklistItemUncheckedUpdateManyWithoutProjectNestedInput;
     logs?: Prisma.ProjectLogUncheckedUpdateManyWithoutProjectNestedInput;
     expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutProjectNestedInput;
 };
@@ -1341,7 +1583,9 @@ export type ProjectCreateManyFieldLeadInput = {
     projectCode: string;
     clientId: string;
     contractId?: string | null;
+    serviceType?: $Enums.ServiceType;
     title: string;
+    unitSummary?: string | null;
     contractValue: runtime.Decimal | runtime.DecimalJsLike | number | string;
     estimatedCost?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     progressPercent?: number;
@@ -1359,7 +1603,9 @@ export type ProjectCreateManyFieldLeadInput = {
 export type ProjectUpdateWithoutFieldLeadInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     projectCode?: Prisma.StringFieldUpdateOperationsInput | string;
+    serviceType?: Prisma.EnumServiceTypeFieldUpdateOperationsInput | $Enums.ServiceType;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
+    unitSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     contractValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     estimatedCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     progressPercent?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -1375,6 +1621,7 @@ export type ProjectUpdateWithoutFieldLeadInput = {
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     client?: Prisma.ClientUpdateOneRequiredWithoutProjectsNestedInput;
     contract?: Prisma.ContractUpdateOneWithoutProjectNestedInput;
+    checklistItems?: Prisma.ProjectChecklistItemUpdateManyWithoutProjectNestedInput;
     logs?: Prisma.ProjectLogUpdateManyWithoutProjectNestedInput;
     expenses?: Prisma.ExpenseUpdateManyWithoutProjectNestedInput;
     invoices?: Prisma.InvoiceUpdateManyWithoutProjectNestedInput;
@@ -1384,7 +1631,9 @@ export type ProjectUncheckedUpdateWithoutFieldLeadInput = {
     projectCode?: Prisma.StringFieldUpdateOperationsInput | string;
     clientId?: Prisma.StringFieldUpdateOperationsInput | string;
     contractId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    serviceType?: Prisma.EnumServiceTypeFieldUpdateOperationsInput | $Enums.ServiceType;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
+    unitSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     contractValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     estimatedCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     progressPercent?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -1398,6 +1647,7 @@ export type ProjectUncheckedUpdateWithoutFieldLeadInput = {
     deadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    checklistItems?: Prisma.ProjectChecklistItemUncheckedUpdateManyWithoutProjectNestedInput;
     logs?: Prisma.ProjectLogUncheckedUpdateManyWithoutProjectNestedInput;
     expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutProjectNestedInput;
     invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutProjectNestedInput;
@@ -1407,7 +1657,9 @@ export type ProjectUncheckedUpdateManyWithoutFieldLeadInput = {
     projectCode?: Prisma.StringFieldUpdateOperationsInput | string;
     clientId?: Prisma.StringFieldUpdateOperationsInput | string;
     contractId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    serviceType?: Prisma.EnumServiceTypeFieldUpdateOperationsInput | $Enums.ServiceType;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
+    unitSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     contractValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     estimatedCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     progressPercent?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -1427,7 +1679,9 @@ export type ProjectCreateManyClientInput = {
     projectCode: string;
     contractId?: string | null;
     fieldLeadId?: string | null;
+    serviceType?: $Enums.ServiceType;
     title: string;
+    unitSummary?: string | null;
     contractValue: runtime.Decimal | runtime.DecimalJsLike | number | string;
     estimatedCost?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     progressPercent?: number;
@@ -1445,7 +1699,9 @@ export type ProjectCreateManyClientInput = {
 export type ProjectUpdateWithoutClientInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     projectCode?: Prisma.StringFieldUpdateOperationsInput | string;
+    serviceType?: Prisma.EnumServiceTypeFieldUpdateOperationsInput | $Enums.ServiceType;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
+    unitSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     contractValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     estimatedCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     progressPercent?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -1461,6 +1717,7 @@ export type ProjectUpdateWithoutClientInput = {
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     contract?: Prisma.ContractUpdateOneWithoutProjectNestedInput;
     fieldLead?: Prisma.UserUpdateOneWithoutAssignedProjectsNestedInput;
+    checklistItems?: Prisma.ProjectChecklistItemUpdateManyWithoutProjectNestedInput;
     logs?: Prisma.ProjectLogUpdateManyWithoutProjectNestedInput;
     expenses?: Prisma.ExpenseUpdateManyWithoutProjectNestedInput;
     invoices?: Prisma.InvoiceUpdateManyWithoutProjectNestedInput;
@@ -1470,7 +1727,9 @@ export type ProjectUncheckedUpdateWithoutClientInput = {
     projectCode?: Prisma.StringFieldUpdateOperationsInput | string;
     contractId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     fieldLeadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    serviceType?: Prisma.EnumServiceTypeFieldUpdateOperationsInput | $Enums.ServiceType;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
+    unitSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     contractValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     estimatedCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     progressPercent?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -1484,6 +1743,7 @@ export type ProjectUncheckedUpdateWithoutClientInput = {
     deadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    checklistItems?: Prisma.ProjectChecklistItemUncheckedUpdateManyWithoutProjectNestedInput;
     logs?: Prisma.ProjectLogUncheckedUpdateManyWithoutProjectNestedInput;
     expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutProjectNestedInput;
     invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutProjectNestedInput;
@@ -1493,7 +1753,9 @@ export type ProjectUncheckedUpdateManyWithoutClientInput = {
     projectCode?: Prisma.StringFieldUpdateOperationsInput | string;
     contractId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     fieldLeadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    serviceType?: Prisma.EnumServiceTypeFieldUpdateOperationsInput | $Enums.ServiceType;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
+    unitSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     contractValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     estimatedCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     progressPercent?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -1509,17 +1771,22 @@ export type ProjectUncheckedUpdateManyWithoutClientInput = {
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
 export type ProjectCountOutputType = {
+    checklistItems: number;
     logs: number;
     expenses: number;
     invoices: number;
 };
 export type ProjectCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    checklistItems?: boolean | ProjectCountOutputTypeCountChecklistItemsArgs;
     logs?: boolean | ProjectCountOutputTypeCountLogsArgs;
     expenses?: boolean | ProjectCountOutputTypeCountExpensesArgs;
     invoices?: boolean | ProjectCountOutputTypeCountInvoicesArgs;
 };
 export type ProjectCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     select?: Prisma.ProjectCountOutputTypeSelect<ExtArgs> | null;
+};
+export type ProjectCountOutputTypeCountChecklistItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    where?: Prisma.ProjectChecklistItemWhereInput;
 };
 export type ProjectCountOutputTypeCountLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     where?: Prisma.ProjectLogWhereInput;
@@ -1536,7 +1803,9 @@ export type ProjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     clientId?: boolean;
     contractId?: boolean;
     fieldLeadId?: boolean;
+    serviceType?: boolean;
     title?: boolean;
+    unitSummary?: boolean;
     contractValue?: boolean;
     estimatedCost?: boolean;
     progressPercent?: boolean;
@@ -1553,6 +1822,7 @@ export type ProjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     client?: boolean | Prisma.ClientDefaultArgs<ExtArgs>;
     contract?: boolean | Prisma.Project$contractArgs<ExtArgs>;
     fieldLead?: boolean | Prisma.Project$fieldLeadArgs<ExtArgs>;
+    checklistItems?: boolean | Prisma.Project$checklistItemsArgs<ExtArgs>;
     logs?: boolean | Prisma.Project$logsArgs<ExtArgs>;
     expenses?: boolean | Prisma.Project$expensesArgs<ExtArgs>;
     invoices?: boolean | Prisma.Project$invoicesArgs<ExtArgs>;
@@ -1564,7 +1834,9 @@ export type ProjectSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
     clientId?: boolean;
     contractId?: boolean;
     fieldLeadId?: boolean;
+    serviceType?: boolean;
     title?: boolean;
+    unitSummary?: boolean;
     contractValue?: boolean;
     estimatedCost?: boolean;
     progressPercent?: boolean;
@@ -1588,7 +1860,9 @@ export type ProjectSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
     clientId?: boolean;
     contractId?: boolean;
     fieldLeadId?: boolean;
+    serviceType?: boolean;
     title?: boolean;
+    unitSummary?: boolean;
     contractValue?: boolean;
     estimatedCost?: boolean;
     progressPercent?: boolean;
@@ -1612,7 +1886,9 @@ export type ProjectSelectScalar = {
     clientId?: boolean;
     contractId?: boolean;
     fieldLeadId?: boolean;
+    serviceType?: boolean;
     title?: boolean;
+    unitSummary?: boolean;
     contractValue?: boolean;
     estimatedCost?: boolean;
     progressPercent?: boolean;
@@ -1627,11 +1903,12 @@ export type ProjectSelectScalar = {
     createdAt?: boolean;
     updatedAt?: boolean;
 };
-export type ProjectOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "projectCode" | "clientId" | "contractId" | "fieldLeadId" | "title" | "contractValue" | "estimatedCost" | "progressPercent" | "status" | "locationAddress" | "province" | "city" | "latitude" | "longitude" | "startDate" | "deadline" | "createdAt" | "updatedAt", ExtArgs["result"]["project"]>;
+export type ProjectOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "projectCode" | "clientId" | "contractId" | "fieldLeadId" | "serviceType" | "title" | "unitSummary" | "contractValue" | "estimatedCost" | "progressPercent" | "status" | "locationAddress" | "province" | "city" | "latitude" | "longitude" | "startDate" | "deadline" | "createdAt" | "updatedAt", ExtArgs["result"]["project"]>;
 export type ProjectInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     client?: boolean | Prisma.ClientDefaultArgs<ExtArgs>;
     contract?: boolean | Prisma.Project$contractArgs<ExtArgs>;
     fieldLead?: boolean | Prisma.Project$fieldLeadArgs<ExtArgs>;
+    checklistItems?: boolean | Prisma.Project$checklistItemsArgs<ExtArgs>;
     logs?: boolean | Prisma.Project$logsArgs<ExtArgs>;
     expenses?: boolean | Prisma.Project$expensesArgs<ExtArgs>;
     invoices?: boolean | Prisma.Project$invoicesArgs<ExtArgs>;
@@ -1653,6 +1930,7 @@ export type $ProjectPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
         client: Prisma.$ClientPayload<ExtArgs>;
         contract: Prisma.$ContractPayload<ExtArgs> | null;
         fieldLead: Prisma.$UserPayload<ExtArgs> | null;
+        checklistItems: Prisma.$ProjectChecklistItemPayload<ExtArgs>[];
         logs: Prisma.$ProjectLogPayload<ExtArgs>[];
         expenses: Prisma.$ExpensePayload<ExtArgs>[];
         invoices: Prisma.$InvoicePayload<ExtArgs>[];
@@ -1663,7 +1941,9 @@ export type $ProjectPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
         clientId: string;
         contractId: string | null;
         fieldLeadId: string | null;
+        serviceType: $Enums.ServiceType;
         title: string;
+        unitSummary: string | null;
         contractValue: runtime.Decimal;
         estimatedCost: runtime.Decimal;
         progressPercent: number;
@@ -1732,6 +2012,7 @@ export interface Prisma__ProjectClient<T, Null = never, ExtArgs extends runtime.
     client<T extends Prisma.ClientDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClientDefaultArgs<ExtArgs>>): Prisma.Prisma__ClientClient<runtime.Types.Result.GetResult<Prisma.$ClientPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>;
     contract<T extends Prisma.Project$contractArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$contractArgs<ExtArgs>>): Prisma.Prisma__ContractClient<runtime.Types.Result.GetResult<Prisma.$ContractPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>;
     fieldLead<T extends Prisma.Project$fieldLeadArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$fieldLeadArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>;
+    checklistItems<T extends Prisma.Project$checklistItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$checklistItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectChecklistItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
     logs<T extends Prisma.Project$logsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$logsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
     expenses<T extends Prisma.Project$expensesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$expensesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpensePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
     invoices<T extends Prisma.Project$invoicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$invoicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
@@ -1745,7 +2026,9 @@ export interface ProjectFieldRefs {
     readonly clientId: Prisma.FieldRef<"Project", 'String'>;
     readonly contractId: Prisma.FieldRef<"Project", 'String'>;
     readonly fieldLeadId: Prisma.FieldRef<"Project", 'String'>;
+    readonly serviceType: Prisma.FieldRef<"Project", 'ServiceType'>;
     readonly title: Prisma.FieldRef<"Project", 'String'>;
+    readonly unitSummary: Prisma.FieldRef<"Project", 'String'>;
     readonly contractValue: Prisma.FieldRef<"Project", 'Decimal'>;
     readonly estimatedCost: Prisma.FieldRef<"Project", 'Decimal'>;
     readonly progressPercent: Prisma.FieldRef<"Project", 'Int'>;
@@ -1871,6 +2154,17 @@ export type Project$fieldLeadArgs<ExtArgs extends runtime.Types.Extensions.Inter
     omit?: Prisma.UserOmit<ExtArgs> | null;
     include?: Prisma.UserInclude<ExtArgs> | null;
     where?: Prisma.UserWhereInput;
+};
+export type Project$checklistItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.ProjectChecklistItemSelect<ExtArgs> | null;
+    omit?: Prisma.ProjectChecklistItemOmit<ExtArgs> | null;
+    include?: Prisma.ProjectChecklistItemInclude<ExtArgs> | null;
+    where?: Prisma.ProjectChecklistItemWhereInput;
+    orderBy?: Prisma.ProjectChecklistItemOrderByWithRelationInput | Prisma.ProjectChecklistItemOrderByWithRelationInput[];
+    cursor?: Prisma.ProjectChecklistItemWhereUniqueInput;
+    take?: number;
+    skip?: number;
+    distinct?: Prisma.ProjectChecklistItemScalarFieldEnum | Prisma.ProjectChecklistItemScalarFieldEnum[];
 };
 export type Project$logsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     select?: Prisma.ProjectLogSelect<ExtArgs> | null;

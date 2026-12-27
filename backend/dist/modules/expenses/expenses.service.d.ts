@@ -1,4 +1,4 @@
-import { type AuthenticatedUser } from '../../common/index.js';
+import { type AuthenticatedUser, type DecimalLike } from '../../common/index.js';
 import { ExpenseStatus, ProjectStatus, Role } from '../../generated/prisma/enums.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { CreateExpenseDto } from './dto/create-expense.dto.js';
@@ -7,16 +7,17 @@ import type { RejectExpenseDto } from './dto/reject-expense.dto.js';
 export declare class ExpensesService {
     private readonly prisma;
     constructor(prisma: PrismaService);
-    create(dto: CreateExpenseDto, currentUser: AuthenticatedUser): Promise<{
+    create(dto: CreateExpenseDto, currentUser: AuthenticatedUser): Promise<Omit<{
         project: {
             id: string;
-            title: string;
-            status: ProjectStatus;
-            projectCode: string;
             client: {
                 id: string;
                 companyName: string;
             };
+            status: ProjectStatus;
+            title: string;
+            projectCode: string;
+            estimatedCost: import("@prisma/client-runtime-utils").Decimal;
         };
         approvedBy: {
             id: string;
@@ -35,28 +36,32 @@ export declare class ExpensesService {
         createdAt: Date;
         updatedAt: Date;
         status: ExpenseStatus;
-        approvedById: string | null;
         rejectionReason: string | null;
-        projectId: string;
-        submittedById: string;
+        approvedById: string | null;
         category: string;
         description: string;
+        projectId: string;
+        submittedById: string;
         amount: import("@prisma/client-runtime-utils").Decimal;
         receiptUrl: string | null;
         expenseDate: Date;
-    } & {
+    }, "project"> & {
+        project?: {
+            estimatedCost?: DecimalLike;
+        } | undefined;
         amount: number;
     }>;
-    findAll(query: GetExpensesQueryDto, currentUser: AuthenticatedUser): Promise<({
+    findAll(query: GetExpensesQueryDto, currentUser: AuthenticatedUser): Promise<(Omit<{
         project: {
             id: string;
-            title: string;
-            status: ProjectStatus;
-            projectCode: string;
             client: {
                 id: string;
                 companyName: string;
             };
+            status: ProjectStatus;
+            title: string;
+            projectCode: string;
+            estimatedCost: import("@prisma/client-runtime-utils").Decimal;
         };
         approvedBy: {
             id: string;
@@ -75,28 +80,32 @@ export declare class ExpensesService {
         createdAt: Date;
         updatedAt: Date;
         status: ExpenseStatus;
-        approvedById: string | null;
         rejectionReason: string | null;
-        projectId: string;
-        submittedById: string;
+        approvedById: string | null;
         category: string;
         description: string;
+        projectId: string;
+        submittedById: string;
         amount: import("@prisma/client-runtime-utils").Decimal;
         receiptUrl: string | null;
         expenseDate: Date;
-    } & {
+    }, "project"> & {
+        project?: {
+            estimatedCost?: DecimalLike;
+        } | undefined;
         amount: number;
     })[]>;
-    approve(id: string, currentUser: AuthenticatedUser): Promise<{
+    approve(id: string, currentUser: AuthenticatedUser): Promise<Omit<{
         project: {
             id: string;
-            title: string;
-            status: ProjectStatus;
-            projectCode: string;
             client: {
                 id: string;
                 companyName: string;
             };
+            status: ProjectStatus;
+            title: string;
+            projectCode: string;
+            estimatedCost: import("@prisma/client-runtime-utils").Decimal;
         };
         approvedBy: {
             id: string;
@@ -115,28 +124,32 @@ export declare class ExpensesService {
         createdAt: Date;
         updatedAt: Date;
         status: ExpenseStatus;
-        approvedById: string | null;
         rejectionReason: string | null;
-        projectId: string;
-        submittedById: string;
+        approvedById: string | null;
         category: string;
         description: string;
+        projectId: string;
+        submittedById: string;
         amount: import("@prisma/client-runtime-utils").Decimal;
         receiptUrl: string | null;
         expenseDate: Date;
-    } & {
+    }, "project"> & {
+        project?: {
+            estimatedCost?: DecimalLike;
+        } | undefined;
         amount: number;
     }>;
-    reject(id: string, dto: RejectExpenseDto, currentUser: AuthenticatedUser): Promise<{
+    reject(id: string, dto: RejectExpenseDto, currentUser: AuthenticatedUser): Promise<Omit<{
         project: {
             id: string;
-            title: string;
-            status: ProjectStatus;
-            projectCode: string;
             client: {
                 id: string;
                 companyName: string;
             };
+            status: ProjectStatus;
+            title: string;
+            projectCode: string;
+            estimatedCost: import("@prisma/client-runtime-utils").Decimal;
         };
         approvedBy: {
             id: string;
@@ -155,16 +168,19 @@ export declare class ExpensesService {
         createdAt: Date;
         updatedAt: Date;
         status: ExpenseStatus;
-        approvedById: string | null;
         rejectionReason: string | null;
-        projectId: string;
-        submittedById: string;
+        approvedById: string | null;
         category: string;
         description: string;
+        projectId: string;
+        submittedById: string;
         amount: import("@prisma/client-runtime-utils").Decimal;
         receiptUrl: string | null;
         expenseDate: Date;
-    } & {
+    }, "project"> & {
+        project?: {
+            estimatedCost?: DecimalLike;
+        } | undefined;
         amount: number;
     }>;
     private serializeExpense;

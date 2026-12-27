@@ -14,8 +14,10 @@ export declare const ModelName: {
     readonly User: "User";
     readonly Client: "Client";
     readonly Quotation: "Quotation";
+    readonly QuotationItem: "QuotationItem";
     readonly Contract: "Contract";
     readonly Project: "Project";
+    readonly ProjectChecklistItem: "ProjectChecklistItem";
     readonly ProjectLog: "ProjectLog";
     readonly Expense: "Expense";
     readonly Invoice: "Invoice";
@@ -61,8 +63,12 @@ export declare const QuotationScalarFieldEnum: {
     readonly quotationCode: "quotationCode";
     readonly clientId: "clientId";
     readonly salesId: "salesId";
+    readonly serviceType: "serviceType";
     readonly title: "title";
     readonly scopeOfWork: "scopeOfWork";
+    readonly subtotal: "subtotal";
+    readonly taxRate: "taxRate";
+    readonly taxAmount: "taxAmount";
     readonly totalAmount: "totalAmount";
     readonly status: "status";
     readonly validUntil: "validUntil";
@@ -70,6 +76,18 @@ export declare const QuotationScalarFieldEnum: {
     readonly updatedAt: "updatedAt";
 };
 export type QuotationScalarFieldEnum = (typeof QuotationScalarFieldEnum)[keyof typeof QuotationScalarFieldEnum];
+export declare const QuotationItemScalarFieldEnum: {
+    readonly id: "id";
+    readonly quotationId: "quotationId";
+    readonly category: "category";
+    readonly description: "description";
+    readonly quantity: "quantity";
+    readonly unit: "unit";
+    readonly unitPrice: "unitPrice";
+    readonly lineTotal: "lineTotal";
+    readonly sortOrder: "sortOrder";
+};
+export type QuotationItemScalarFieldEnum = (typeof QuotationItemScalarFieldEnum)[keyof typeof QuotationItemScalarFieldEnum];
 export declare const ContractScalarFieldEnum: {
     readonly id: "id";
     readonly contractNumber: "contractNumber";
@@ -92,7 +110,9 @@ export declare const ProjectScalarFieldEnum: {
     readonly clientId: "clientId";
     readonly contractId: "contractId";
     readonly fieldLeadId: "fieldLeadId";
+    readonly serviceType: "serviceType";
     readonly title: "title";
+    readonly unitSummary: "unitSummary";
     readonly contractValue: "contractValue";
     readonly estimatedCost: "estimatedCost";
     readonly progressPercent: "progressPercent";
@@ -108,12 +128,24 @@ export declare const ProjectScalarFieldEnum: {
     readonly updatedAt: "updatedAt";
 };
 export type ProjectScalarFieldEnum = (typeof ProjectScalarFieldEnum)[keyof typeof ProjectScalarFieldEnum];
+export declare const ProjectChecklistItemScalarFieldEnum: {
+    readonly id: "id";
+    readonly projectId: "projectId";
+    readonly unitTag: "unitTag";
+    readonly label: "label";
+    readonly isChecked: "isChecked";
+    readonly checkedAt: "checkedAt";
+    readonly checkedById: "checkedById";
+    readonly sortOrder: "sortOrder";
+};
+export type ProjectChecklistItemScalarFieldEnum = (typeof ProjectChecklistItemScalarFieldEnum)[keyof typeof ProjectChecklistItemScalarFieldEnum];
 export declare const ProjectLogScalarFieldEnum: {
     readonly id: "id";
     readonly projectId: "projectId";
     readonly fieldStaffId: "fieldStaffId";
     readonly progressPercent: "progressPercent";
     readonly notes: "notes";
+    readonly beforePhotoUrl: "beforePhotoUrl";
     readonly photoUrl: "photoUrl";
     readonly createdAt: "createdAt";
 };
@@ -138,6 +170,10 @@ export declare const InvoiceScalarFieldEnum: {
     readonly id: "id";
     readonly invoiceNumber: "invoiceNumber";
     readonly projectId: "projectId";
+    readonly termLabel: "termLabel";
+    readonly subtotal: "subtotal";
+    readonly taxRate: "taxRate";
+    readonly taxAmount: "taxAmount";
     readonly amount: "amount";
     readonly dueDate: "dueDate";
     readonly status: "status";

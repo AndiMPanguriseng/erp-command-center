@@ -1,4 +1,4 @@
-import { type AuthenticatedUser } from '../../common/index.js';
+import { type AuthenticatedUser, type DecimalLike } from '../../common/index.js';
 import { ClientType, ContractStatus, QuotationStatus, Role } from '../../generated/prisma/enums.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { CreateContractFromQuotationDto } from './dto/create-contract-from-quotation.dto.js';
@@ -21,11 +21,26 @@ export declare class ContractsService {
         };
         quotation: {
             id: string;
+            status: QuotationStatus;
+            subtotal: import("@prisma/client-runtime-utils").Decimal;
+            taxRate: import("@prisma/client-runtime-utils").Decimal;
+            taxAmount: import("@prisma/client-runtime-utils").Decimal;
+            items: {
+                id: string;
+                quotationId: string;
+                category: import("../../generated/prisma/enums.js").RabItemCategory;
+                description: string;
+                quantity: import("@prisma/client-runtime-utils").Decimal;
+                unit: string;
+                unitPrice: import("@prisma/client-runtime-utils").Decimal;
+                lineTotal: import("@prisma/client-runtime-utils").Decimal;
+                sortOrder: number;
+            }[];
             quotationCode: string;
+            serviceType: import("../../generated/prisma/enums.js").ServiceType;
             title: string;
             scopeOfWork: string;
             totalAmount: import("@prisma/client-runtime-utils").Decimal;
-            status: QuotationStatus;
             sales: {
                 id: string;
                 email: string;
@@ -43,19 +58,33 @@ export declare class ContractsService {
         id: string;
         createdAt: Date;
         updatedAt: Date;
-        clientId: string;
-        status: ContractStatus;
-        contractNumber: string;
-        quotationId: string;
         termsAndCond: string;
         totalValue: import("@prisma/client-runtime-utils").Decimal;
-        approvedById: string | null;
-        approvedAt: Date | null;
-        signedDocUrl: string | null;
+        status: ContractStatus;
         rejectionReason: string | null;
+        signedDocUrl: string | null;
+        contractNumber: string;
+        approvedAt: Date | null;
+        quotationId: string;
+        clientId: string;
+        approvedById: string | null;
     } & {
         quotation?: {
+            items?: {
+                quantity: DecimalLike;
+                unitPrice: DecimalLike;
+                lineTotal: DecimalLike;
+            }[];
             totalAmount: number;
+            taxAmount?: string | number | {
+                toNumber(): number;
+            } | undefined;
+            taxRate?: string | number | {
+                toNumber(): number;
+            } | undefined;
+            subtotal?: string | number | {
+                toNumber(): number;
+            } | undefined;
         } | undefined;
         totalValue: number;
     }>;
@@ -71,11 +100,26 @@ export declare class ContractsService {
         };
         quotation: {
             id: string;
+            status: QuotationStatus;
+            subtotal: import("@prisma/client-runtime-utils").Decimal;
+            taxRate: import("@prisma/client-runtime-utils").Decimal;
+            taxAmount: import("@prisma/client-runtime-utils").Decimal;
+            items: {
+                id: string;
+                quotationId: string;
+                category: import("../../generated/prisma/enums.js").RabItemCategory;
+                description: string;
+                quantity: import("@prisma/client-runtime-utils").Decimal;
+                unit: string;
+                unitPrice: import("@prisma/client-runtime-utils").Decimal;
+                lineTotal: import("@prisma/client-runtime-utils").Decimal;
+                sortOrder: number;
+            }[];
             quotationCode: string;
+            serviceType: import("../../generated/prisma/enums.js").ServiceType;
             title: string;
             scopeOfWork: string;
             totalAmount: import("@prisma/client-runtime-utils").Decimal;
-            status: QuotationStatus;
             sales: {
                 id: string;
                 email: string;
@@ -93,19 +137,33 @@ export declare class ContractsService {
         id: string;
         createdAt: Date;
         updatedAt: Date;
-        clientId: string;
-        status: ContractStatus;
-        contractNumber: string;
-        quotationId: string;
         termsAndCond: string;
         totalValue: import("@prisma/client-runtime-utils").Decimal;
-        approvedById: string | null;
-        approvedAt: Date | null;
-        signedDocUrl: string | null;
+        status: ContractStatus;
         rejectionReason: string | null;
+        signedDocUrl: string | null;
+        contractNumber: string;
+        approvedAt: Date | null;
+        quotationId: string;
+        clientId: string;
+        approvedById: string | null;
     } & {
         quotation?: {
+            items?: {
+                quantity: DecimalLike;
+                unitPrice: DecimalLike;
+                lineTotal: DecimalLike;
+            }[];
             totalAmount: number;
+            taxAmount?: string | number | {
+                toNumber(): number;
+            } | undefined;
+            taxRate?: string | number | {
+                toNumber(): number;
+            } | undefined;
+            subtotal?: string | number | {
+                toNumber(): number;
+            } | undefined;
         } | undefined;
         totalValue: number;
     })[]>;
@@ -121,11 +179,26 @@ export declare class ContractsService {
         };
         quotation: {
             id: string;
+            status: QuotationStatus;
+            subtotal: import("@prisma/client-runtime-utils").Decimal;
+            taxRate: import("@prisma/client-runtime-utils").Decimal;
+            taxAmount: import("@prisma/client-runtime-utils").Decimal;
+            items: {
+                id: string;
+                quotationId: string;
+                category: import("../../generated/prisma/enums.js").RabItemCategory;
+                description: string;
+                quantity: import("@prisma/client-runtime-utils").Decimal;
+                unit: string;
+                unitPrice: import("@prisma/client-runtime-utils").Decimal;
+                lineTotal: import("@prisma/client-runtime-utils").Decimal;
+                sortOrder: number;
+            }[];
             quotationCode: string;
+            serviceType: import("../../generated/prisma/enums.js").ServiceType;
             title: string;
             scopeOfWork: string;
             totalAmount: import("@prisma/client-runtime-utils").Decimal;
-            status: QuotationStatus;
             sales: {
                 id: string;
                 email: string;
@@ -143,19 +216,33 @@ export declare class ContractsService {
         id: string;
         createdAt: Date;
         updatedAt: Date;
-        clientId: string;
-        status: ContractStatus;
-        contractNumber: string;
-        quotationId: string;
         termsAndCond: string;
         totalValue: import("@prisma/client-runtime-utils").Decimal;
-        approvedById: string | null;
-        approvedAt: Date | null;
-        signedDocUrl: string | null;
+        status: ContractStatus;
         rejectionReason: string | null;
+        signedDocUrl: string | null;
+        contractNumber: string;
+        approvedAt: Date | null;
+        quotationId: string;
+        clientId: string;
+        approvedById: string | null;
     } & {
         quotation?: {
+            items?: {
+                quantity: DecimalLike;
+                unitPrice: DecimalLike;
+                lineTotal: DecimalLike;
+            }[];
             totalAmount: number;
+            taxAmount?: string | number | {
+                toNumber(): number;
+            } | undefined;
+            taxRate?: string | number | {
+                toNumber(): number;
+            } | undefined;
+            subtotal?: string | number | {
+                toNumber(): number;
+            } | undefined;
         } | undefined;
         totalValue: number;
     }>;
@@ -171,11 +258,26 @@ export declare class ContractsService {
         };
         quotation: {
             id: string;
+            status: QuotationStatus;
+            subtotal: import("@prisma/client-runtime-utils").Decimal;
+            taxRate: import("@prisma/client-runtime-utils").Decimal;
+            taxAmount: import("@prisma/client-runtime-utils").Decimal;
+            items: {
+                id: string;
+                quotationId: string;
+                category: import("../../generated/prisma/enums.js").RabItemCategory;
+                description: string;
+                quantity: import("@prisma/client-runtime-utils").Decimal;
+                unit: string;
+                unitPrice: import("@prisma/client-runtime-utils").Decimal;
+                lineTotal: import("@prisma/client-runtime-utils").Decimal;
+                sortOrder: number;
+            }[];
             quotationCode: string;
+            serviceType: import("../../generated/prisma/enums.js").ServiceType;
             title: string;
             scopeOfWork: string;
             totalAmount: import("@prisma/client-runtime-utils").Decimal;
-            status: QuotationStatus;
             sales: {
                 id: string;
                 email: string;
@@ -193,19 +295,33 @@ export declare class ContractsService {
         id: string;
         createdAt: Date;
         updatedAt: Date;
-        clientId: string;
-        status: ContractStatus;
-        contractNumber: string;
-        quotationId: string;
         termsAndCond: string;
         totalValue: import("@prisma/client-runtime-utils").Decimal;
-        approvedById: string | null;
-        approvedAt: Date | null;
-        signedDocUrl: string | null;
+        status: ContractStatus;
         rejectionReason: string | null;
+        signedDocUrl: string | null;
+        contractNumber: string;
+        approvedAt: Date | null;
+        quotationId: string;
+        clientId: string;
+        approvedById: string | null;
     } & {
         quotation?: {
+            items?: {
+                quantity: DecimalLike;
+                unitPrice: DecimalLike;
+                lineTotal: DecimalLike;
+            }[];
             totalAmount: number;
+            taxAmount?: string | number | {
+                toNumber(): number;
+            } | undefined;
+            taxRate?: string | number | {
+                toNumber(): number;
+            } | undefined;
+            subtotal?: string | number | {
+                toNumber(): number;
+            } | undefined;
         } | undefined;
         totalValue: number;
     }>;
@@ -221,11 +337,26 @@ export declare class ContractsService {
         };
         quotation: {
             id: string;
+            status: QuotationStatus;
+            subtotal: import("@prisma/client-runtime-utils").Decimal;
+            taxRate: import("@prisma/client-runtime-utils").Decimal;
+            taxAmount: import("@prisma/client-runtime-utils").Decimal;
+            items: {
+                id: string;
+                quotationId: string;
+                category: import("../../generated/prisma/enums.js").RabItemCategory;
+                description: string;
+                quantity: import("@prisma/client-runtime-utils").Decimal;
+                unit: string;
+                unitPrice: import("@prisma/client-runtime-utils").Decimal;
+                lineTotal: import("@prisma/client-runtime-utils").Decimal;
+                sortOrder: number;
+            }[];
             quotationCode: string;
+            serviceType: import("../../generated/prisma/enums.js").ServiceType;
             title: string;
             scopeOfWork: string;
             totalAmount: import("@prisma/client-runtime-utils").Decimal;
-            status: QuotationStatus;
             sales: {
                 id: string;
                 email: string;
@@ -243,19 +374,33 @@ export declare class ContractsService {
         id: string;
         createdAt: Date;
         updatedAt: Date;
-        clientId: string;
-        status: ContractStatus;
-        contractNumber: string;
-        quotationId: string;
         termsAndCond: string;
         totalValue: import("@prisma/client-runtime-utils").Decimal;
-        approvedById: string | null;
-        approvedAt: Date | null;
-        signedDocUrl: string | null;
+        status: ContractStatus;
         rejectionReason: string | null;
+        signedDocUrl: string | null;
+        contractNumber: string;
+        approvedAt: Date | null;
+        quotationId: string;
+        clientId: string;
+        approvedById: string | null;
     } & {
         quotation?: {
+            items?: {
+                quantity: DecimalLike;
+                unitPrice: DecimalLike;
+                lineTotal: DecimalLike;
+            }[];
             totalAmount: number;
+            taxAmount?: string | number | {
+                toNumber(): number;
+            } | undefined;
+            taxRate?: string | number | {
+                toNumber(): number;
+            } | undefined;
+            subtotal?: string | number | {
+                toNumber(): number;
+            } | undefined;
         } | undefined;
         totalValue: number;
     }>;
@@ -271,11 +416,26 @@ export declare class ContractsService {
         };
         quotation: {
             id: string;
+            status: QuotationStatus;
+            subtotal: import("@prisma/client-runtime-utils").Decimal;
+            taxRate: import("@prisma/client-runtime-utils").Decimal;
+            taxAmount: import("@prisma/client-runtime-utils").Decimal;
+            items: {
+                id: string;
+                quotationId: string;
+                category: import("../../generated/prisma/enums.js").RabItemCategory;
+                description: string;
+                quantity: import("@prisma/client-runtime-utils").Decimal;
+                unit: string;
+                unitPrice: import("@prisma/client-runtime-utils").Decimal;
+                lineTotal: import("@prisma/client-runtime-utils").Decimal;
+                sortOrder: number;
+            }[];
             quotationCode: string;
+            serviceType: import("../../generated/prisma/enums.js").ServiceType;
             title: string;
             scopeOfWork: string;
             totalAmount: import("@prisma/client-runtime-utils").Decimal;
-            status: QuotationStatus;
             sales: {
                 id: string;
                 email: string;
@@ -293,19 +453,33 @@ export declare class ContractsService {
         id: string;
         createdAt: Date;
         updatedAt: Date;
-        clientId: string;
-        status: ContractStatus;
-        contractNumber: string;
-        quotationId: string;
         termsAndCond: string;
         totalValue: import("@prisma/client-runtime-utils").Decimal;
-        approvedById: string | null;
-        approvedAt: Date | null;
-        signedDocUrl: string | null;
+        status: ContractStatus;
         rejectionReason: string | null;
+        signedDocUrl: string | null;
+        contractNumber: string;
+        approvedAt: Date | null;
+        quotationId: string;
+        clientId: string;
+        approvedById: string | null;
     } & {
         quotation?: {
+            items?: {
+                quantity: DecimalLike;
+                unitPrice: DecimalLike;
+                lineTotal: DecimalLike;
+            }[];
             totalAmount: number;
+            taxAmount?: string | number | {
+                toNumber(): number;
+            } | undefined;
+            taxRate?: string | number | {
+                toNumber(): number;
+            } | undefined;
+            subtotal?: string | number | {
+                toNumber(): number;
+            } | undefined;
         } | undefined;
         totalValue: number;
     }>;

@@ -8,10 +8,12 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 import { Type } from 'class-transformer';
-import { IsDateString, IsNotEmpty, IsNumber, IsPositive, IsUUID, Max, } from 'class-validator';
+import { IsDateString, IsIn, IsNotEmpty, IsNumber, IsOptional, IsPositive, IsString, IsUUID, Max, MaxLength, } from 'class-validator';
 import { MONEY_MAX } from '../../../common/index.js';
 export class CreateInvoiceDto {
     projectId;
+    termLabel;
+    taxRate;
     amount;
     dueDate;
 }
@@ -20,6 +22,18 @@ __decorate([
     IsNotEmpty({ message: 'Proyek wajib dipilih' }),
     __metadata("design:type", String)
 ], CreateInvoiceDto.prototype, "projectId", void 0);
+__decorate([
+    IsOptional(),
+    IsString(),
+    MaxLength(80, { message: 'Label termin maksimal 80 karakter' }),
+    __metadata("design:type", String)
+], CreateInvoiceDto.prototype, "termLabel", void 0);
+__decorate([
+    IsOptional(),
+    Type(() => Number),
+    IsIn([0, 11], { message: 'Tarif PPN harus 0% atau 11%' }),
+    __metadata("design:type", Number)
+], CreateInvoiceDto.prototype, "taxRate", void 0);
 __decorate([
     Type(() => Number),
     IsNumber({ maxDecimalPlaces: 2 }, { message: 'Nominal tagihan harus berupa angka yang valid' }),

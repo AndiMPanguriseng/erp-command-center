@@ -10,7 +10,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 import { Injectable } from '@nestjs/common';
 import { decimalToNumber, toPrismaDecimal, } from '../../common/index.js';
 import { Prisma } from '../../generated/prisma/client.js';
-import { ExpenseStatus, InvoiceStatus, ProjectStatus, } from '../../generated/prisma/enums.js';
+import { ContractStatus, ExpenseStatus, InvoiceStatus, ProjectStatus, ServiceType, } from '../../generated/prisma/enums.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 let DashboardService = class DashboardService {
     prisma;
@@ -18,45 +18,70 @@ let DashboardService = class DashboardService {
         this.prisma = prisma;
     }
     async getSummary() {
-        const projects = await this.prisma.project.findMany({
-            where: {
-                status: {
-                    notIn: [ProjectStatus.PENDING_APPROVAL, ProjectStatus.CANCELLED],
+        const [projects, openInvoices, pendingContracts, pendingSpks] = await Promise.all([
+            this.prisma.project.findMany({
+                where: {
+                    status: {
+                        notIn: [ProjectStatus.PENDING_APPROVAL, ProjectStatus.CANCELLED],
+                    },
                 },
-            },
-            select: {
-                id: true,
-                projectCode: true,
-                title: true,
-                contractValue: true,
-                estimatedCost: true,
-                status: true,
-                expenses: {
-                    where: { status: ExpenseStatus.APPROVED },
-                    select: { amount: true },
+                select: {
+                    id: true,
+                    projectCode: true,
+                    title: true,
+                    serviceType: true,
+                    progressPercent: true,
+                    contractValue: true,
+                    estimatedCost: true,
+                    status: true,
+                    client: { select: { companyName: true } },
+                    expenses: {
+                        where: { status: ExpenseStatus.APPROVED },
+                        select: { amount: true },
+                    },
+                    invoices: {
+                        select: { amount: true },
+                    },
                 },
-            },
-            orderBy: { createdAt: 'desc' },
-        });
-        const invoices = await this.prisma.invoice.findMany({
-            where: {
-                status: {
-                    in: [
-                        InvoiceStatus.UNPAID,
-                        InvoiceStatus.PARTIAL,
-                        InvoiceStatus.OVERDUE,
-                    ],
+                orderBy: { createdAt: 'desc' },
+            }),
+            this.prisma.invoice.findMany({
+                where: {
+                    status: {
+                        in: [
+                            InvoiceStatus.UNPAID,
+                            InvoiceStatus.PARTIAL,
+                            InvoiceStatus.OVERDUE,
+                        ],
+                    },
                 },
-            },
-            select: {
-                amount: true,
-                payments: { select: { amountPaid: true } },
-            },
-        });
+                select: {
+                    amount: true,
+                    payments: { select: { amountPaid: true } },
+                },
+            }),
+            this.prisma.contract.findMany({
+                where: { status: ContractStatus.PENDING_APPROVAL },
+                select: { totalValue: true },
+            }),
+            this.prisma.project.findMany({
+                where: { status: ProjectStatus.PENDING_APPROVAL },
+                select: { contractValue: true },
+            }),
+        ]);
         const zero = new Prisma.Decimal(0);
         let totalRevenue = zero;
         let realNetProfit = zero;
         let activeProjectsCount = 0;
+        let instCount = 0;
+        let instRevenue = zero;
+        let instProfit = zero;
+        let pmCount = 0;
+        let pmRevenue = zero;
+        let pmProfit = zero;
+        const burnRateAlerts = [];
+        let unbilledRevenueTotalDecimal = zero;
+        const unbilledProjects = [];
         const profitComparisonChart = projects.map((project) => {
             const contractValue = toPrismaDecimal(project.contractValue);
             const estimatedCost = toPrismaDecimal(project.estimatedCost);
@@ -65,10 +90,63 @@ let DashboardService = class DashboardService {
             const estimatedProfit = contractValue.sub(estimatedCost);
             totalRevenue = totalRevenue.add(contractValue);
             realNetProfit = realNetProfit.add(realProfit);
-            if (project.status === ProjectStatus.APPROVED ||
+            if (project.serviceType === ServiceType.PREVENTIVE_MAINTENANCE) {
+                pmCount += 1;
+                pmRevenue = pmRevenue.add(contractValue);
+                pmProfit = pmProfit.add(realProfit);
+            }
+            else {
+                instCount += 1;
+                instRevenue = instRevenue.add(contractValue);
+                instProfit = instProfit.add(realProfit);
+            }
+            const isActive = project.status === ProjectStatus.APPROVED ||
                 project.status === ProjectStatus.SURVEY ||
-                project.status === ProjectStatus.IN_PROGRESS) {
+                project.status === ProjectStatus.IN_PROGRESS;
+            if (isActive) {
                 activeProjectsCount += 1;
+            }
+            const estimatedCostNum = decimalToNumber(estimatedCost);
+            const approvedExpensesNum = decimalToNumber(approvedExpenses);
+            const absorptionPercent = estimatedCostNum > 0
+                ? Math.round((approvedExpensesNum / estimatedCostNum) * 100)
+                : approvedExpensesNum > 0
+                    ? 100
+                    : 0;
+            if (isActive &&
+                estimatedCostNum > 0 &&
+                (absorptionPercent >= 80 ||
+                    absorptionPercent > project.progressPercent + 20)) {
+                burnRateAlerts.push({
+                    projectId: project.id,
+                    projectCode: project.projectCode,
+                    title: project.title,
+                    clientName: project.client.companyName,
+                    serviceType: project.serviceType,
+                    progressPercent: project.progressPercent,
+                    estimatedCost: estimatedCostNum,
+                    approvedExpenses: approvedExpensesNum,
+                    absorptionPercent,
+                });
+            }
+            const totalInvoiced = project.invoices.reduce((sum, inv) => sum.add(toPrismaDecimal(inv.amount)), zero);
+            const unbilledDecimal = contractValue.sub(totalInvoiced);
+            if ((project.progressPercent >= 80 ||
+                project.status === ProjectStatus.COMPLETED) &&
+                unbilledDecimal.gt(0)) {
+                unbilledRevenueTotalDecimal =
+                    unbilledRevenueTotalDecimal.add(unbilledDecimal);
+                unbilledProjects.push({
+                    projectId: project.id,
+                    projectCode: project.projectCode,
+                    title: project.title,
+                    clientName: project.client.companyName,
+                    progressPercent: project.progressPercent,
+                    status: project.status,
+                    contractValue: decimalToNumber(contractValue),
+                    totalInvoiced: decimalToNumber(totalInvoiced),
+                    unbilledAmount: decimalToNumber(unbilledDecimal),
+                });
             }
             return {
                 projectId: project.id,
@@ -78,18 +156,45 @@ let DashboardService = class DashboardService {
                 realProfit: decimalToNumber(realProfit),
             };
         });
-        const pendingReceivables = invoices.reduce((sum, invoice) => {
+        burnRateAlerts.sort((a, b) => b.absorptionPercent - a.absorptionPercent);
+        unbilledProjects.sort((a, b) => b.unbilledAmount - a.unbilledAmount);
+        const pendingReceivables = openInvoices.reduce((sum, invoice) => {
             const amount = toPrismaDecimal(invoice.amount);
             const paid = invoice.payments.reduce((paidSum, payment) => paidSum.add(toPrismaDecimal(payment.amountPaid)), zero);
             const remaining = amount.sub(paid);
             return sum.add(remaining.isNegative() ? zero : remaining);
         }, zero);
+        const contractsValue = pendingContracts.reduce((sum, c) => sum.add(toPrismaDecimal(c.totalValue)), zero);
+        const spkValue = pendingSpks.reduce((sum, p) => sum.add(toPrismaDecimal(p.contractValue)), zero);
+        const totalHeldValue = contractsValue.add(spkValue);
         return {
             totalRevenue: decimalToNumber(totalRevenue),
             realNetProfit: decimalToNumber(realNetProfit),
             pendingReceivables: decimalToNumber(pendingReceivables),
             activeProjectsCount,
             profitComparisonChart,
+            pendingApprovalSummary: {
+                contractsCount: pendingContracts.length,
+                contractsValue: decimalToNumber(contractsValue),
+                spkCount: pendingSpks.length,
+                spkValue: decimalToNumber(spkValue),
+                totalHeldValue: decimalToNumber(totalHeldValue),
+            },
+            serviceTypeBreakdown: {
+                installation: {
+                    count: instCount,
+                    revenue: decimalToNumber(instRevenue),
+                    realProfit: decimalToNumber(instProfit),
+                },
+                preventiveMaintenance: {
+                    count: pmCount,
+                    revenue: decimalToNumber(pmRevenue),
+                    realProfit: decimalToNumber(pmProfit),
+                },
+            },
+            burnRateAlerts,
+            unbilledRevenueTotal: decimalToNumber(unbilledRevenueTotalDecimal),
+            unbilledProjects,
         };
     }
     async getMap(query) {
@@ -121,6 +226,9 @@ let DashboardService = class DashboardService {
                 fieldLead: {
                     select: { id: true, fullName: true },
                 },
+                checklistItems: {
+                    select: { isChecked: true },
+                },
                 expenses: {
                     select: { status: true, amount: true },
                 },
@@ -150,16 +258,25 @@ let DashboardService = class DashboardService {
                 .filter((expense) => expense.status === ExpenseStatus.APPROVED)
                 .reduce((sum, expense) => sum.add(toPrismaDecimal(expense.amount)), zero);
             const realNetProfit = contractValue.sub(approvedExpenses);
+            const estimatedCostNum = decimalToNumber(estimatedCost);
+            const approvedExpensesNum = decimalToNumber(approvedExpenses);
+            const budgetAbsorptionPercent = estimatedCostNum > 0
+                ? Math.round((approvedExpensesNum / estimatedCostNum) * 100)
+                : approvedExpensesNum > 0
+                    ? 100
+                    : 0;
             const isOverdue = project.deadline !== null &&
                 project.deadline.getTime() < now.getTime() &&
                 project.status !== ProjectStatus.COMPLETED;
-            const isOverBudget = approvedExpenses.gt(estimatedCost);
+            const isOverBudget = estimatedCostNum > 0 && approvedExpenses.gt(estimatedCost);
             const hasPendingExpense = project.expenses.some((expense) => expense.status === ExpenseStatus.PENDING);
             const hasOutstandingInvoice = project.invoices.some((invoice) => invoice.status === InvoiceStatus.UNPAID ||
                 invoice.status === InvoiceStatus.PARTIAL);
             const pinColor = isOverdue || isOverBudget
                 ? 'RED'
-                : hasPendingExpense || hasOutstandingInvoice
+                : hasPendingExpense ||
+                    hasOutstandingInvoice ||
+                    budgetAbsorptionPercent >= 80
                     ? 'AMBER'
                     : 'GREEN';
             let totalInvoiced = zero;
@@ -188,10 +305,14 @@ let DashboardService = class DashboardService {
             else {
                 paymentStatus = InvoiceStatus.UNPAID;
             }
+            const checklistTotal = project.checklistItems.length;
+            const checklistCompleted = project.checklistItems.filter((item) => item.isChecked).length;
             return {
                 id: project.id,
                 projectCode: project.projectCode,
                 title: project.title,
+                serviceType: project.serviceType,
+                unitSummary: project.unitSummary,
                 status: project.status,
                 province: project.province,
                 city: project.city,
@@ -200,6 +321,10 @@ let DashboardService = class DashboardService {
                 longitude: project.longitude,
                 deadline: project.deadline,
                 progressPercent: project.progressPercent,
+                checklistSummary: {
+                    total: checklistTotal,
+                    completed: checklistCompleted,
+                },
                 clientId: project.clientId,
                 clientName: project.client.companyName,
                 salesId: project.client.assignedSalesId,
@@ -208,8 +333,9 @@ let DashboardService = class DashboardService {
                 fieldLeadName: project.fieldLead?.fullName ?? null,
                 latestPhotoUrl: project.logs[0]?.photoUrl ?? null,
                 contractValue: decimalToNumber(contractValue),
-                estimatedCost: decimalToNumber(estimatedCost),
-                approvedExpenses: decimalToNumber(approvedExpenses),
+                estimatedCost: estimatedCostNum,
+                approvedExpenses: approvedExpensesNum,
+                budgetAbsorptionPercent,
                 realNetProfit: decimalToNumber(realNetProfit),
                 paymentStatus,
                 pinColor,

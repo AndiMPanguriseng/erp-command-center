@@ -16,10 +16,17 @@ const CONTRACT_INCLUDE = {
         select: {
             id: true,
             quotationCode: true,
+            serviceType: true,
             title: true,
             scopeOfWork: true,
+            subtotal: true,
+            taxRate: true,
+            taxAmount: true,
             totalAmount: true,
             status: true,
+            items: {
+                orderBy: { sortOrder: 'asc' },
+            },
             sales: {
                 select: {
                     id: true,
@@ -76,9 +83,10 @@ let ContractsService = class ContractsService {
             const totalValueDecimal = dto.totalValue !== undefined
                 ? toPrismaDecimal(dto.totalValue)
                 : toPrismaDecimal(quotation.totalAmount);
+            const taxRateNumber = decimalToNumber(quotation.taxRate);
             const termsAndCond = dto.termsAndCond?.trim()
                 ? dto.termsAndCond.trim()
-                : this.buildDefaultTerms(quotation.title, decimalToNumber(totalValueDecimal));
+                : this.buildDefaultTerms(quotation.title, decimalToNumber(totalValueDecimal), taxRateNumber);
             await tx.quotation.update({
                 where: { id: quotation.id },
                 data: { status: QuotationStatus.WON },
@@ -355,7 +363,26 @@ let ContractsService = class ContractsService {
                 ? {
                     quotation: {
                         ...contract.quotation,
+                        ...(contract.quotation.subtotal !== undefined
+                            ? { subtotal: decimalToNumber(contract.quotation.subtotal) }
+                            : {}),
+                        ...(contract.quotation.taxRate !== undefined
+                            ? { taxRate: decimalToNumber(contract.quotation.taxRate) }
+                            : {}),
+                        ...(contract.quotation.taxAmount !== undefined
+                            ? { taxAmount: decimalToNumber(contract.quotation.taxAmount) }
+                            : {}),
                         totalAmount: decimalToNumber(contract.quotation.totalAmount),
+                        ...(contract.quotation.items
+                            ? {
+                                items: contract.quotation.items.map((item) => ({
+                                    ...item,
+                                    quantity: decimalToNumber(item.quantity),
+                                    unitPrice: decimalToNumber(item.unitPrice),
+                                    lineTotal: decimalToNumber(item.lineTotal),
+                                })),
+                            }
+                            : {}),
                     },
                 }
                 : {}),
@@ -378,13 +405,16 @@ let ContractsService = class ContractsService {
         }
         return `${prefix}${String(nextSeq).padStart(3, '0')}`;
     }
-    buildDefaultTerms(title, totalValue) {
+    buildDefaultTerms(title, totalValue, taxRate = 11) {
+        const taxNote = taxRate > 0
+            ? `sudah termasuk PPN ${taxRate}%`
+            : 'nett / tidak dikenakan PPN';
         return [
-            `1. Lingkup Pekerjaan: ${title} sesuai Rencana Anggaran Biaya (RAB) terlampir.`,
-            `2. Nilai Kontrak: Rp ${totalValue.toLocaleString('id-ID')} (sudah termasuk PPN 11%).`,
-            '3. Termin Pembayaran: DP 30% setelah SPK terbit, termin progres sesuai Berita Acara Kemajuan Pekerjaan, pelunasan setelah BAST.',
-            '4. Masa Pemeliharaan: 90 (sembilan puluh) hari kalender setelah BAST.',
-            '5. Denda Keterlambatan: 1‰ (satu per mil) dari nilai kontrak per hari, maksimal 5%.',
+            `1. Lingkup Pekerjaan MEP/HVAC: ${title} sesuai Rencana Anggaran Biaya (RAB/BOQ) terlampir oleh PT KaryaOps Teknik Nusantara.`,
+            `2. Nilai Kontrak: Rp ${totalValue.toLocaleString('id-ID')} (${taxNote}).`,
+            '3. Termin Pembayaran: DP 30% setelah SPK terbit, termin progres 50% sesuai Berita Acara Pemeriksaan Pekerjaan, pelunasan 20% setelah BAST & Test Commissioning.',
+            '4. Garansi & Pemeliharaan: 90 (sembilan puluh) hari kalender untuk jasa instalasi dan sesuai garansi pabrikan untuk unit/sparepart resmi.',
+            '5. K3 & Akses Lapangan: Pihak Kedua menyediakan akses ruang mesin/panel/shaft serta izin kerja gedung selama jam operasional teknis.',
             '6. Perselisihan diselesaikan secara musyawarah, atau melalui Pengadilan Negeri domisili Pihak Pertama.',
         ].join('\n');
     }

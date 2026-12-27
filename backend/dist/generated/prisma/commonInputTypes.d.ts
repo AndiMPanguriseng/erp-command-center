@@ -156,6 +156,12 @@ export type EnumClientTypeWithAggregatesFilter<$PrismaModel = never> = {
     _min?: Prisma.NestedEnumClientTypeFilter<$PrismaModel>;
     _max?: Prisma.NestedEnumClientTypeFilter<$PrismaModel>;
 };
+export type EnumServiceTypeFilter<$PrismaModel = never> = {
+    equals?: $Enums.ServiceType | Prisma.EnumServiceTypeFieldRefInput<$PrismaModel>;
+    in?: $Enums.ServiceType[] | Prisma.ListEnumServiceTypeFieldRefInput<$PrismaModel>;
+    notIn?: $Enums.ServiceType[] | Prisma.ListEnumServiceTypeFieldRefInput<$PrismaModel>;
+    not?: Prisma.NestedEnumServiceTypeFilter<$PrismaModel> | $Enums.ServiceType;
+};
 export type DecimalFilter<$PrismaModel = never> = {
     equals?: runtime.Decimal | runtime.DecimalJsLike | number | string | Prisma.DecimalFieldRefInput<$PrismaModel>;
     in?: runtime.Decimal[] | runtime.DecimalJsLike[] | number[] | string[] | Prisma.ListDecimalFieldRefInput<$PrismaModel>;
@@ -181,6 +187,15 @@ export type DateTimeNullableFilter<$PrismaModel = never> = {
     gt?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>;
     gte?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>;
     not?: Prisma.NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null;
+};
+export type EnumServiceTypeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.ServiceType | Prisma.EnumServiceTypeFieldRefInput<$PrismaModel>;
+    in?: $Enums.ServiceType[] | Prisma.ListEnumServiceTypeFieldRefInput<$PrismaModel>;
+    notIn?: $Enums.ServiceType[] | Prisma.ListEnumServiceTypeFieldRefInput<$PrismaModel>;
+    not?: Prisma.NestedEnumServiceTypeWithAggregatesFilter<$PrismaModel> | $Enums.ServiceType;
+    _count?: Prisma.NestedIntFilter<$PrismaModel>;
+    _min?: Prisma.NestedEnumServiceTypeFilter<$PrismaModel>;
+    _max?: Prisma.NestedEnumServiceTypeFilter<$PrismaModel>;
 };
 export type DecimalWithAggregatesFilter<$PrismaModel = never> = {
     equals?: runtime.Decimal | runtime.DecimalJsLike | number | string | Prisma.DecimalFieldRefInput<$PrismaModel>;
@@ -218,6 +233,21 @@ export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
     _count?: Prisma.NestedIntNullableFilter<$PrismaModel>;
     _min?: Prisma.NestedDateTimeNullableFilter<$PrismaModel>;
     _max?: Prisma.NestedDateTimeNullableFilter<$PrismaModel>;
+};
+export type EnumRabItemCategoryFilter<$PrismaModel = never> = {
+    equals?: $Enums.RabItemCategory | Prisma.EnumRabItemCategoryFieldRefInput<$PrismaModel>;
+    in?: $Enums.RabItemCategory[] | Prisma.ListEnumRabItemCategoryFieldRefInput<$PrismaModel>;
+    notIn?: $Enums.RabItemCategory[] | Prisma.ListEnumRabItemCategoryFieldRefInput<$PrismaModel>;
+    not?: Prisma.NestedEnumRabItemCategoryFilter<$PrismaModel> | $Enums.RabItemCategory;
+};
+export type EnumRabItemCategoryWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.RabItemCategory | Prisma.EnumRabItemCategoryFieldRefInput<$PrismaModel>;
+    in?: $Enums.RabItemCategory[] | Prisma.ListEnumRabItemCategoryFieldRefInput<$PrismaModel>;
+    notIn?: $Enums.RabItemCategory[] | Prisma.ListEnumRabItemCategoryFieldRefInput<$PrismaModel>;
+    not?: Prisma.NestedEnumRabItemCategoryWithAggregatesFilter<$PrismaModel> | $Enums.RabItemCategory;
+    _count?: Prisma.NestedIntFilter<$PrismaModel>;
+    _min?: Prisma.NestedEnumRabItemCategoryFilter<$PrismaModel>;
+    _max?: Prisma.NestedEnumRabItemCategoryFilter<$PrismaModel>;
 };
 export type EnumContractStatusFilter<$PrismaModel = never> = {
     equals?: $Enums.ContractStatus | Prisma.EnumContractStatusFieldRefInput<$PrismaModel>;
@@ -508,6 +538,12 @@ export type NestedEnumClientTypeWithAggregatesFilter<$PrismaModel = never> = {
     _min?: Prisma.NestedEnumClientTypeFilter<$PrismaModel>;
     _max?: Prisma.NestedEnumClientTypeFilter<$PrismaModel>;
 };
+export type NestedEnumServiceTypeFilter<$PrismaModel = never> = {
+    equals?: $Enums.ServiceType | Prisma.EnumServiceTypeFieldRefInput<$PrismaModel>;
+    in?: $Enums.ServiceType[] | Prisma.ListEnumServiceTypeFieldRefInput<$PrismaModel>;
+    notIn?: $Enums.ServiceType[] | Prisma.ListEnumServiceTypeFieldRefInput<$PrismaModel>;
+    not?: Prisma.NestedEnumServiceTypeFilter<$PrismaModel> | $Enums.ServiceType;
+};
 export type NestedDecimalFilter<$PrismaModel = never> = {
     equals?: runtime.Decimal | runtime.DecimalJsLike | number | string | Prisma.DecimalFieldRefInput<$PrismaModel>;
     in?: runtime.Decimal[] | runtime.DecimalJsLike[] | number[] | string[] | Prisma.ListDecimalFieldRefInput<$PrismaModel>;
@@ -533,6 +569,15 @@ export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
     gt?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>;
     gte?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>;
     not?: Prisma.NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null;
+};
+export type NestedEnumServiceTypeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.ServiceType | Prisma.EnumServiceTypeFieldRefInput<$PrismaModel>;
+    in?: $Enums.ServiceType[] | Prisma.ListEnumServiceTypeFieldRefInput<$PrismaModel>;
+    notIn?: $Enums.ServiceType[] | Prisma.ListEnumServiceTypeFieldRefInput<$PrismaModel>;
+    not?: Prisma.NestedEnumServiceTypeWithAggregatesFilter<$PrismaModel> | $Enums.ServiceType;
+    _count?: Prisma.NestedIntFilter<$PrismaModel>;
+    _min?: Prisma.NestedEnumServiceTypeFilter<$PrismaModel>;
+    _max?: Prisma.NestedEnumServiceTypeFilter<$PrismaModel>;
 };
 export type NestedDecimalWithAggregatesFilter<$PrismaModel = never> = {
     equals?: runtime.Decimal | runtime.DecimalJsLike | number | string | Prisma.DecimalFieldRefInput<$PrismaModel>;
@@ -570,6 +615,21 @@ export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
     _count?: Prisma.NestedIntNullableFilter<$PrismaModel>;
     _min?: Prisma.NestedDateTimeNullableFilter<$PrismaModel>;
     _max?: Prisma.NestedDateTimeNullableFilter<$PrismaModel>;
+};
+export type NestedEnumRabItemCategoryFilter<$PrismaModel = never> = {
+    equals?: $Enums.RabItemCategory | Prisma.EnumRabItemCategoryFieldRefInput<$PrismaModel>;
+    in?: $Enums.RabItemCategory[] | Prisma.ListEnumRabItemCategoryFieldRefInput<$PrismaModel>;
+    notIn?: $Enums.RabItemCategory[] | Prisma.ListEnumRabItemCategoryFieldRefInput<$PrismaModel>;
+    not?: Prisma.NestedEnumRabItemCategoryFilter<$PrismaModel> | $Enums.RabItemCategory;
+};
+export type NestedEnumRabItemCategoryWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.RabItemCategory | Prisma.EnumRabItemCategoryFieldRefInput<$PrismaModel>;
+    in?: $Enums.RabItemCategory[] | Prisma.ListEnumRabItemCategoryFieldRefInput<$PrismaModel>;
+    notIn?: $Enums.RabItemCategory[] | Prisma.ListEnumRabItemCategoryFieldRefInput<$PrismaModel>;
+    not?: Prisma.NestedEnumRabItemCategoryWithAggregatesFilter<$PrismaModel> | $Enums.RabItemCategory;
+    _count?: Prisma.NestedIntFilter<$PrismaModel>;
+    _min?: Prisma.NestedEnumRabItemCategoryFilter<$PrismaModel>;
+    _max?: Prisma.NestedEnumRabItemCategoryFilter<$PrismaModel>;
 };
 export type NestedEnumContractStatusFilter<$PrismaModel = never> = {
     equals?: $Enums.ContractStatus | Prisma.EnumContractStatusFieldRefInput<$PrismaModel>;

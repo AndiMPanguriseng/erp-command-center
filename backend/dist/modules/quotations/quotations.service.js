@@ -8,9 +8,9 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 import { BadRequestException, Injectable, NotFoundException, } from '@nestjs/common';
-import { decimalToNumber, LIST_PAGE_SIZE_DEFAULT, toPrismaDecimal, } from '../../common/index.js';
+import { decimalToNumber, LIST_PAGE_SIZE_DEFAULT, MONEY_MAX, toPrismaDecimal, } from '../../common/index.js';
 import { Prisma } from '../../generated/prisma/client.js';
-import { QuotationStatus, Role } from '../../generated/prisma/enums.js';
+import { QuotationStatus, Role, ServiceType, } from '../../generated/prisma/enums.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 const QUOTATION_INCLUDE = {
     client: {
@@ -30,6 +30,9 @@ const QUOTATION_INCLUDE = {
             email: true,
             role: true,
         },
+    },
+    items: {
+        orderBy: { sortOrder: 'asc' },
     },
     contract: {
         select: {
@@ -124,17 +127,70 @@ let QuotationsService = class QuotationsService {
                 client.assignedSalesId !== currentUser.id)) {
             throw new NotFoundException('Klien tidak ditemukan');
         }
+        const hasItems = Array.isArray(dto.items) && dto.items.length > 0;
+        const zero = new Prisma.Decimal(0);
+        const taxRateDecimal = new Prisma.Decimal(dto.taxRate ?? (hasItems ? 11 : 0));
+        let subtotalDecimal;
+        let taxAmountDecimal;
+        let totalAmountDecimal;
+        const itemCreates = [];
+        if (hasItems && dto.items) {
+            subtotalDecimal = dto.items.reduce((acc, item, index) => {
+                const qtyDecimal = toPrismaDecimal(item.quantity);
+                const unitPriceDecimal = toPrismaDecimal(item.unitPrice);
+                const lineTotal = qtyDecimal.mul(unitPriceDecimal).toDecimalPlaces(2);
+                itemCreates.push({
+                    category: item.category,
+                    description: item.description.trim(),
+                    quantity: qtyDecimal,
+                    unit: item.unit.trim(),
+                    unitPrice: unitPriceDecimal,
+                    lineTotal,
+                    sortOrder: index,
+                });
+                return acc.add(lineTotal);
+            }, zero);
+            taxAmountDecimal = subtotalDecimal
+                .mul(taxRateDecimal)
+                .div(100)
+                .toDecimalPlaces(2);
+            totalAmountDecimal = subtotalDecimal.add(taxAmountDecimal);
+        }
+        else {
+            if (dto.totalAmount === undefined || dto.totalAmount <= 0) {
+                throw new BadRequestException('Total nilai penawaran harus lebih dari 0');
+            }
+            subtotalDecimal = toPrismaDecimal(dto.totalAmount);
+            taxAmountDecimal = subtotalDecimal
+                .mul(taxRateDecimal)
+                .div(100)
+                .toDecimalPlaces(2);
+            totalAmountDecimal = subtotalDecimal.add(taxAmountDecimal);
+        }
+        if (totalAmountDecimal.lte(0)) {
+            throw new BadRequestException('Total nilai penawaran harus lebih dari 0');
+        }
+        if (totalAmountDecimal.gt(MONEY_MAX)) {
+            throw new BadRequestException('Total nilai penawaran melebihi batas yang diizinkan');
+        }
         const quotationCode = await this.generateQuotationCode();
         const created = await this.prisma.quotation.create({
             data: {
                 quotationCode,
                 clientId: dto.clientId,
                 salesId: currentUser.id,
+                serviceType: dto.serviceType ?? ServiceType.INSTALLATION,
                 title: dto.title.trim(),
                 scopeOfWork: dto.scopeOfWork.trim(),
-                totalAmount: toPrismaDecimal(dto.totalAmount),
+                subtotal: subtotalDecimal,
+                taxRate: taxRateDecimal,
+                taxAmount: taxAmountDecimal,
+                totalAmount: totalAmountDecimal,
                 status: QuotationStatus.DRAFT,
                 validUntil: dto.validUntil ? new Date(dto.validUntil) : null,
+                ...(itemCreates.length > 0
+                    ? { items: { create: itemCreates } }
+                    : {}),
             },
             include: QUOTATION_INCLUDE,
         });
@@ -233,7 +289,20 @@ let QuotationsService = class QuotationsService {
     serializeQuotation(quotation) {
         return {
             ...quotation,
+            subtotal: decimalToNumber(quotation.subtotal),
+            taxRate: decimalToNumber(quotation.taxRate),
+            taxAmount: decimalToNumber(quotation.taxAmount),
             totalAmount: decimalToNumber(quotation.totalAmount),
+            ...(quotation.items
+                ? {
+                    items: quotation.items.map((item) => ({
+                        ...item,
+                        quantity: decimalToNumber(item.quantity),
+                        unitPrice: decimalToNumber(item.unitPrice),
+                        lineTotal: decimalToNumber(item.lineTotal),
+                    })),
+                }
+                : {}),
         };
     }
     async generateQuotationCode() {

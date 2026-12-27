@@ -1,5 +1,5 @@
 import { type AuthenticatedUser } from '../../common/index.js';
-import { QuotationStatus, Role } from '../../generated/prisma/enums.js';
+import { QuotationStatus, Role, ServiceType } from '../../generated/prisma/enums.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { CreateQuotationDto } from './dto/create-quotation.dto.js';
 import type { GetQuotationsQueryDto } from './dto/get-quotations-query.dto.js';
@@ -21,6 +21,17 @@ export declare class QuotationsService {
             status: import("../../generated/prisma/enums.js").ContractStatus;
             contractNumber: string;
         } | null;
+        items: {
+            id: string;
+            quotationId: string;
+            category: import("../../generated/prisma/enums.js").RabItemCategory;
+            description: string;
+            quantity: import("@prisma/client-runtime-utils").Decimal;
+            unit: string;
+            unitPrice: import("@prisma/client-runtime-utils").Decimal;
+            lineTotal: import("@prisma/client-runtime-utils").Decimal;
+            sortOrder: number;
+        }[];
         sales: {
             id: string;
             email: string;
@@ -31,15 +42,27 @@ export declare class QuotationsService {
         id: string;
         createdAt: Date;
         updatedAt: Date;
-        quotationCode: string;
+        status: QuotationStatus;
+        subtotal: import("@prisma/client-runtime-utils").Decimal;
+        taxRate: import("@prisma/client-runtime-utils").Decimal;
+        taxAmount: import("@prisma/client-runtime-utils").Decimal;
         clientId: string;
+        quotationCode: string;
         salesId: string;
+        serviceType: ServiceType;
         title: string;
         scopeOfWork: string;
         totalAmount: import("@prisma/client-runtime-utils").Decimal;
-        status: QuotationStatus;
         validUntil: Date | null;
     } & {
+        items?: {
+            quantity: number;
+            unitPrice: number;
+            lineTotal: number;
+        }[] | undefined;
+        subtotal: number;
+        taxRate: number;
+        taxAmount: number;
         totalAmount: number;
     })[] | {
         data: ({
@@ -56,6 +79,17 @@ export declare class QuotationsService {
                 status: import("../../generated/prisma/enums.js").ContractStatus;
                 contractNumber: string;
             } | null;
+            items: {
+                id: string;
+                quotationId: string;
+                category: import("../../generated/prisma/enums.js").RabItemCategory;
+                description: string;
+                quantity: import("@prisma/client-runtime-utils").Decimal;
+                unit: string;
+                unitPrice: import("@prisma/client-runtime-utils").Decimal;
+                lineTotal: import("@prisma/client-runtime-utils").Decimal;
+                sortOrder: number;
+            }[];
             sales: {
                 id: string;
                 email: string;
@@ -66,15 +100,27 @@ export declare class QuotationsService {
             id: string;
             createdAt: Date;
             updatedAt: Date;
-            quotationCode: string;
+            status: QuotationStatus;
+            subtotal: import("@prisma/client-runtime-utils").Decimal;
+            taxRate: import("@prisma/client-runtime-utils").Decimal;
+            taxAmount: import("@prisma/client-runtime-utils").Decimal;
             clientId: string;
+            quotationCode: string;
             salesId: string;
+            serviceType: ServiceType;
             title: string;
             scopeOfWork: string;
             totalAmount: import("@prisma/client-runtime-utils").Decimal;
-            status: QuotationStatus;
             validUntil: Date | null;
         } & {
+            items?: {
+                quantity: number;
+                unitPrice: number;
+                lineTotal: number;
+            }[] | undefined;
+            subtotal: number;
+            taxRate: number;
+            taxAmount: number;
             totalAmount: number;
         })[];
         meta: {
@@ -98,6 +144,17 @@ export declare class QuotationsService {
             status: import("../../generated/prisma/enums.js").ContractStatus;
             contractNumber: string;
         } | null;
+        items: {
+            id: string;
+            quotationId: string;
+            category: import("../../generated/prisma/enums.js").RabItemCategory;
+            description: string;
+            quantity: import("@prisma/client-runtime-utils").Decimal;
+            unit: string;
+            unitPrice: import("@prisma/client-runtime-utils").Decimal;
+            lineTotal: import("@prisma/client-runtime-utils").Decimal;
+            sortOrder: number;
+        }[];
         sales: {
             id: string;
             email: string;
@@ -108,15 +165,27 @@ export declare class QuotationsService {
         id: string;
         createdAt: Date;
         updatedAt: Date;
-        quotationCode: string;
+        status: QuotationStatus;
+        subtotal: import("@prisma/client-runtime-utils").Decimal;
+        taxRate: import("@prisma/client-runtime-utils").Decimal;
+        taxAmount: import("@prisma/client-runtime-utils").Decimal;
         clientId: string;
+        quotationCode: string;
         salesId: string;
+        serviceType: ServiceType;
         title: string;
         scopeOfWork: string;
         totalAmount: import("@prisma/client-runtime-utils").Decimal;
-        status: QuotationStatus;
         validUntil: Date | null;
     } & {
+        items?: {
+            quantity: number;
+            unitPrice: number;
+            lineTotal: number;
+        }[] | undefined;
+        subtotal: number;
+        taxRate: number;
+        taxAmount: number;
         totalAmount: number;
     }>;
     create(dto: CreateQuotationDto, currentUser: AuthenticatedUser): Promise<{
@@ -133,6 +202,17 @@ export declare class QuotationsService {
             status: import("../../generated/prisma/enums.js").ContractStatus;
             contractNumber: string;
         } | null;
+        items: {
+            id: string;
+            quotationId: string;
+            category: import("../../generated/prisma/enums.js").RabItemCategory;
+            description: string;
+            quantity: import("@prisma/client-runtime-utils").Decimal;
+            unit: string;
+            unitPrice: import("@prisma/client-runtime-utils").Decimal;
+            lineTotal: import("@prisma/client-runtime-utils").Decimal;
+            sortOrder: number;
+        }[];
         sales: {
             id: string;
             email: string;
@@ -143,15 +223,27 @@ export declare class QuotationsService {
         id: string;
         createdAt: Date;
         updatedAt: Date;
-        quotationCode: string;
+        status: QuotationStatus;
+        subtotal: import("@prisma/client-runtime-utils").Decimal;
+        taxRate: import("@prisma/client-runtime-utils").Decimal;
+        taxAmount: import("@prisma/client-runtime-utils").Decimal;
         clientId: string;
+        quotationCode: string;
         salesId: string;
+        serviceType: ServiceType;
         title: string;
         scopeOfWork: string;
         totalAmount: import("@prisma/client-runtime-utils").Decimal;
-        status: QuotationStatus;
         validUntil: Date | null;
     } & {
+        items?: {
+            quantity: number;
+            unitPrice: number;
+            lineTotal: number;
+        }[] | undefined;
+        subtotal: number;
+        taxRate: number;
+        taxAmount: number;
         totalAmount: number;
     }>;
     updateStatus(id: string, dto: UpdateQuotationStatusDto, currentUser: AuthenticatedUser): Promise<{
@@ -168,6 +260,17 @@ export declare class QuotationsService {
             status: import("../../generated/prisma/enums.js").ContractStatus;
             contractNumber: string;
         } | null;
+        items: {
+            id: string;
+            quotationId: string;
+            category: import("../../generated/prisma/enums.js").RabItemCategory;
+            description: string;
+            quantity: import("@prisma/client-runtime-utils").Decimal;
+            unit: string;
+            unitPrice: import("@prisma/client-runtime-utils").Decimal;
+            lineTotal: import("@prisma/client-runtime-utils").Decimal;
+            sortOrder: number;
+        }[];
         sales: {
             id: string;
             email: string;
@@ -178,15 +281,27 @@ export declare class QuotationsService {
         id: string;
         createdAt: Date;
         updatedAt: Date;
-        quotationCode: string;
+        status: QuotationStatus;
+        subtotal: import("@prisma/client-runtime-utils").Decimal;
+        taxRate: import("@prisma/client-runtime-utils").Decimal;
+        taxAmount: import("@prisma/client-runtime-utils").Decimal;
         clientId: string;
+        quotationCode: string;
         salesId: string;
+        serviceType: ServiceType;
         title: string;
         scopeOfWork: string;
         totalAmount: import("@prisma/client-runtime-utils").Decimal;
-        status: QuotationStatus;
         validUntil: Date | null;
     } & {
+        items?: {
+            quantity: number;
+            unitPrice: number;
+            lineTotal: number;
+        }[] | undefined;
+        subtotal: number;
+        taxRate: number;
+        taxAmount: number;
         totalAmount: number;
     }>;
     private findPaginatedIds;

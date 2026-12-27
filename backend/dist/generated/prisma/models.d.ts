@@ -1,8 +1,10 @@
 export type * from './models/User.js';
 export type * from './models/Client.js';
 export type * from './models/Quotation.js';
+export type * from './models/QuotationItem.js';
 export type * from './models/Contract.js';
 export type * from './models/Project.js';
+export type * from './models/ProjectChecklistItem.js';
 export type * from './models/ProjectLog.js';
 export type * from './models/Expense.js';
 export type * from './models/Invoice.js';

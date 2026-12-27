@@ -11,7 +11,7 @@ import {
   Max,
   MaxLength,
 } from 'class-validator';
-import { MONEY_MAX } from '../../../common/index.js';
+import { IsStoragePath, MONEY_MAX } from '../../../common/index.js';
 
 export const MEP_EXPENSE_CATEGORIES = [
   'SPAREPART',

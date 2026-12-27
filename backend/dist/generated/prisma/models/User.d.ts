@@ -154,6 +154,7 @@ export type UserWhereInput = {
     approvedContracts?: Prisma.ContractListRelationFilter;
     assignedProjects?: Prisma.ProjectListRelationFilter;
     projectLogs?: Prisma.ProjectLogListRelationFilter;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemListRelationFilter;
     submittedExpenses?: Prisma.ExpenseListRelationFilter;
     approvedExpenses?: Prisma.ExpenseListRelationFilter;
     verifiedPayments?: Prisma.PaymentListRelationFilter;
@@ -175,6 +176,7 @@ export type UserOrderByWithRelationInput = {
     approvedContracts?: Prisma.ContractOrderByRelationAggregateInput;
     assignedProjects?: Prisma.ProjectOrderByRelationAggregateInput;
     projectLogs?: Prisma.ProjectLogOrderByRelationAggregateInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemOrderByRelationAggregateInput;
     submittedExpenses?: Prisma.ExpenseOrderByRelationAggregateInput;
     approvedExpenses?: Prisma.ExpenseOrderByRelationAggregateInput;
     verifiedPayments?: Prisma.PaymentOrderByRelationAggregateInput;
@@ -199,6 +201,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
     approvedContracts?: Prisma.ContractListRelationFilter;
     assignedProjects?: Prisma.ProjectListRelationFilter;
     projectLogs?: Prisma.ProjectLogListRelationFilter;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemListRelationFilter;
     submittedExpenses?: Prisma.ExpenseListRelationFilter;
     approvedExpenses?: Prisma.ExpenseListRelationFilter;
     verifiedPayments?: Prisma.PaymentListRelationFilter;
@@ -250,6 +253,7 @@ export type UserCreateInput = {
     approvedContracts?: Prisma.ContractCreateNestedManyWithoutApprovedByInput;
     assignedProjects?: Prisma.ProjectCreateNestedManyWithoutFieldLeadInput;
     projectLogs?: Prisma.ProjectLogCreateNestedManyWithoutFieldStaffInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemCreateNestedManyWithoutCheckedByInput;
     submittedExpenses?: Prisma.ExpenseCreateNestedManyWithoutSubmittedByInput;
     approvedExpenses?: Prisma.ExpenseCreateNestedManyWithoutApprovedByInput;
     verifiedPayments?: Prisma.PaymentCreateNestedManyWithoutVerifiedByInput;
@@ -271,6 +275,7 @@ export type UserUncheckedCreateInput = {
     approvedContracts?: Prisma.ContractUncheckedCreateNestedManyWithoutApprovedByInput;
     assignedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutFieldLeadInput;
     projectLogs?: Prisma.ProjectLogUncheckedCreateNestedManyWithoutFieldStaffInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemUncheckedCreateNestedManyWithoutCheckedByInput;
     submittedExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutSubmittedByInput;
     approvedExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutApprovedByInput;
     verifiedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutVerifiedByInput;
@@ -292,6 +297,7 @@ export type UserUpdateInput = {
     approvedContracts?: Prisma.ContractUpdateManyWithoutApprovedByNestedInput;
     assignedProjects?: Prisma.ProjectUpdateManyWithoutFieldLeadNestedInput;
     projectLogs?: Prisma.ProjectLogUpdateManyWithoutFieldStaffNestedInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemUpdateManyWithoutCheckedByNestedInput;
     submittedExpenses?: Prisma.ExpenseUpdateManyWithoutSubmittedByNestedInput;
     approvedExpenses?: Prisma.ExpenseUpdateManyWithoutApprovedByNestedInput;
     verifiedPayments?: Prisma.PaymentUpdateManyWithoutVerifiedByNestedInput;
@@ -313,6 +319,7 @@ export type UserUncheckedUpdateInput = {
     approvedContracts?: Prisma.ContractUncheckedUpdateManyWithoutApprovedByNestedInput;
     assignedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutFieldLeadNestedInput;
     projectLogs?: Prisma.ProjectLogUncheckedUpdateManyWithoutFieldStaffNestedInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemUncheckedUpdateManyWithoutCheckedByNestedInput;
     submittedExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutSubmittedByNestedInput;
     approvedExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutApprovedByNestedInput;
     verifiedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutVerifiedByNestedInput;
@@ -470,6 +477,20 @@ export type UserUpdateOneWithoutAssignedProjectsNestedInput = {
     connect?: Prisma.UserWhereUniqueInput;
     update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAssignedProjectsInput, Prisma.UserUpdateWithoutAssignedProjectsInput>, Prisma.UserUncheckedUpdateWithoutAssignedProjectsInput>;
 };
+export type UserCreateNestedOneWithoutCheckedChecklistItemsInput = {
+    create?: Prisma.XOR<Prisma.UserCreateWithoutCheckedChecklistItemsInput, Prisma.UserUncheckedCreateWithoutCheckedChecklistItemsInput>;
+    connectOrCreate?: Prisma.UserCreateOrConnectWithoutCheckedChecklistItemsInput;
+    connect?: Prisma.UserWhereUniqueInput;
+};
+export type UserUpdateOneWithoutCheckedChecklistItemsNestedInput = {
+    create?: Prisma.XOR<Prisma.UserCreateWithoutCheckedChecklistItemsInput, Prisma.UserUncheckedCreateWithoutCheckedChecklistItemsInput>;
+    connectOrCreate?: Prisma.UserCreateOrConnectWithoutCheckedChecklistItemsInput;
+    upsert?: Prisma.UserUpsertWithoutCheckedChecklistItemsInput;
+    disconnect?: Prisma.UserWhereInput | boolean;
+    delete?: Prisma.UserWhereInput | boolean;
+    connect?: Prisma.UserWhereUniqueInput;
+    update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCheckedChecklistItemsInput, Prisma.UserUpdateWithoutCheckedChecklistItemsInput>, Prisma.UserUncheckedUpdateWithoutCheckedChecklistItemsInput>;
+};
 export type UserCreateNestedOneWithoutProjectLogsInput = {
     create?: Prisma.XOR<Prisma.UserCreateWithoutProjectLogsInput, Prisma.UserUncheckedCreateWithoutProjectLogsInput>;
     connectOrCreate?: Prisma.UserCreateOrConnectWithoutProjectLogsInput;
@@ -558,6 +579,7 @@ export type UserCreateWithoutAssignedClientsInput = {
     approvedContracts?: Prisma.ContractCreateNestedManyWithoutApprovedByInput;
     assignedProjects?: Prisma.ProjectCreateNestedManyWithoutFieldLeadInput;
     projectLogs?: Prisma.ProjectLogCreateNestedManyWithoutFieldStaffInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemCreateNestedManyWithoutCheckedByInput;
     submittedExpenses?: Prisma.ExpenseCreateNestedManyWithoutSubmittedByInput;
     approvedExpenses?: Prisma.ExpenseCreateNestedManyWithoutApprovedByInput;
     verifiedPayments?: Prisma.PaymentCreateNestedManyWithoutVerifiedByInput;
@@ -578,6 +600,7 @@ export type UserUncheckedCreateWithoutAssignedClientsInput = {
     approvedContracts?: Prisma.ContractUncheckedCreateNestedManyWithoutApprovedByInput;
     assignedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutFieldLeadInput;
     projectLogs?: Prisma.ProjectLogUncheckedCreateNestedManyWithoutFieldStaffInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemUncheckedCreateNestedManyWithoutCheckedByInput;
     submittedExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutSubmittedByInput;
     approvedExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutApprovedByInput;
     verifiedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutVerifiedByInput;
@@ -611,6 +634,7 @@ export type UserUpdateWithoutAssignedClientsInput = {
     approvedContracts?: Prisma.ContractUpdateManyWithoutApprovedByNestedInput;
     assignedProjects?: Prisma.ProjectUpdateManyWithoutFieldLeadNestedInput;
     projectLogs?: Prisma.ProjectLogUpdateManyWithoutFieldStaffNestedInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemUpdateManyWithoutCheckedByNestedInput;
     submittedExpenses?: Prisma.ExpenseUpdateManyWithoutSubmittedByNestedInput;
     approvedExpenses?: Prisma.ExpenseUpdateManyWithoutApprovedByNestedInput;
     verifiedPayments?: Prisma.PaymentUpdateManyWithoutVerifiedByNestedInput;
@@ -631,6 +655,7 @@ export type UserUncheckedUpdateWithoutAssignedClientsInput = {
     approvedContracts?: Prisma.ContractUncheckedUpdateManyWithoutApprovedByNestedInput;
     assignedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutFieldLeadNestedInput;
     projectLogs?: Prisma.ProjectLogUncheckedUpdateManyWithoutFieldStaffNestedInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemUncheckedUpdateManyWithoutCheckedByNestedInput;
     submittedExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutSubmittedByNestedInput;
     approvedExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutApprovedByNestedInput;
     verifiedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutVerifiedByNestedInput;
@@ -651,6 +676,7 @@ export type UserCreateWithoutQuotationsInput = {
     approvedContracts?: Prisma.ContractCreateNestedManyWithoutApprovedByInput;
     assignedProjects?: Prisma.ProjectCreateNestedManyWithoutFieldLeadInput;
     projectLogs?: Prisma.ProjectLogCreateNestedManyWithoutFieldStaffInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemCreateNestedManyWithoutCheckedByInput;
     submittedExpenses?: Prisma.ExpenseCreateNestedManyWithoutSubmittedByInput;
     approvedExpenses?: Prisma.ExpenseCreateNestedManyWithoutApprovedByInput;
     verifiedPayments?: Prisma.PaymentCreateNestedManyWithoutVerifiedByInput;
@@ -671,6 +697,7 @@ export type UserUncheckedCreateWithoutQuotationsInput = {
     approvedContracts?: Prisma.ContractUncheckedCreateNestedManyWithoutApprovedByInput;
     assignedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutFieldLeadInput;
     projectLogs?: Prisma.ProjectLogUncheckedCreateNestedManyWithoutFieldStaffInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemUncheckedCreateNestedManyWithoutCheckedByInput;
     submittedExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutSubmittedByInput;
     approvedExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutApprovedByInput;
     verifiedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutVerifiedByInput;
@@ -704,6 +731,7 @@ export type UserUpdateWithoutQuotationsInput = {
     approvedContracts?: Prisma.ContractUpdateManyWithoutApprovedByNestedInput;
     assignedProjects?: Prisma.ProjectUpdateManyWithoutFieldLeadNestedInput;
     projectLogs?: Prisma.ProjectLogUpdateManyWithoutFieldStaffNestedInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemUpdateManyWithoutCheckedByNestedInput;
     submittedExpenses?: Prisma.ExpenseUpdateManyWithoutSubmittedByNestedInput;
     approvedExpenses?: Prisma.ExpenseUpdateManyWithoutApprovedByNestedInput;
     verifiedPayments?: Prisma.PaymentUpdateManyWithoutVerifiedByNestedInput;
@@ -724,6 +752,7 @@ export type UserUncheckedUpdateWithoutQuotationsInput = {
     approvedContracts?: Prisma.ContractUncheckedUpdateManyWithoutApprovedByNestedInput;
     assignedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutFieldLeadNestedInput;
     projectLogs?: Prisma.ProjectLogUncheckedUpdateManyWithoutFieldStaffNestedInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemUncheckedUpdateManyWithoutCheckedByNestedInput;
     submittedExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutSubmittedByNestedInput;
     approvedExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutApprovedByNestedInput;
     verifiedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutVerifiedByNestedInput;
@@ -744,6 +773,7 @@ export type UserCreateWithoutApprovedContractsInput = {
     quotations?: Prisma.QuotationCreateNestedManyWithoutSalesInput;
     assignedProjects?: Prisma.ProjectCreateNestedManyWithoutFieldLeadInput;
     projectLogs?: Prisma.ProjectLogCreateNestedManyWithoutFieldStaffInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemCreateNestedManyWithoutCheckedByInput;
     submittedExpenses?: Prisma.ExpenseCreateNestedManyWithoutSubmittedByInput;
     approvedExpenses?: Prisma.ExpenseCreateNestedManyWithoutApprovedByInput;
     verifiedPayments?: Prisma.PaymentCreateNestedManyWithoutVerifiedByInput;
@@ -764,6 +794,7 @@ export type UserUncheckedCreateWithoutApprovedContractsInput = {
     quotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutSalesInput;
     assignedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutFieldLeadInput;
     projectLogs?: Prisma.ProjectLogUncheckedCreateNestedManyWithoutFieldStaffInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemUncheckedCreateNestedManyWithoutCheckedByInput;
     submittedExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutSubmittedByInput;
     approvedExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutApprovedByInput;
     verifiedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutVerifiedByInput;
@@ -797,6 +828,7 @@ export type UserUpdateWithoutApprovedContractsInput = {
     quotations?: Prisma.QuotationUpdateManyWithoutSalesNestedInput;
     assignedProjects?: Prisma.ProjectUpdateManyWithoutFieldLeadNestedInput;
     projectLogs?: Prisma.ProjectLogUpdateManyWithoutFieldStaffNestedInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemUpdateManyWithoutCheckedByNestedInput;
     submittedExpenses?: Prisma.ExpenseUpdateManyWithoutSubmittedByNestedInput;
     approvedExpenses?: Prisma.ExpenseUpdateManyWithoutApprovedByNestedInput;
     verifiedPayments?: Prisma.PaymentUpdateManyWithoutVerifiedByNestedInput;
@@ -817,6 +849,7 @@ export type UserUncheckedUpdateWithoutApprovedContractsInput = {
     quotations?: Prisma.QuotationUncheckedUpdateManyWithoutSalesNestedInput;
     assignedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutFieldLeadNestedInput;
     projectLogs?: Prisma.ProjectLogUncheckedUpdateManyWithoutFieldStaffNestedInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemUncheckedUpdateManyWithoutCheckedByNestedInput;
     submittedExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutSubmittedByNestedInput;
     approvedExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutApprovedByNestedInput;
     verifiedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutVerifiedByNestedInput;
@@ -837,6 +870,7 @@ export type UserCreateWithoutAssignedProjectsInput = {
     quotations?: Prisma.QuotationCreateNestedManyWithoutSalesInput;
     approvedContracts?: Prisma.ContractCreateNestedManyWithoutApprovedByInput;
     projectLogs?: Prisma.ProjectLogCreateNestedManyWithoutFieldStaffInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemCreateNestedManyWithoutCheckedByInput;
     submittedExpenses?: Prisma.ExpenseCreateNestedManyWithoutSubmittedByInput;
     approvedExpenses?: Prisma.ExpenseCreateNestedManyWithoutApprovedByInput;
     verifiedPayments?: Prisma.PaymentCreateNestedManyWithoutVerifiedByInput;
@@ -857,6 +891,7 @@ export type UserUncheckedCreateWithoutAssignedProjectsInput = {
     quotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutSalesInput;
     approvedContracts?: Prisma.ContractUncheckedCreateNestedManyWithoutApprovedByInput;
     projectLogs?: Prisma.ProjectLogUncheckedCreateNestedManyWithoutFieldStaffInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemUncheckedCreateNestedManyWithoutCheckedByInput;
     submittedExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutSubmittedByInput;
     approvedExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutApprovedByInput;
     verifiedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutVerifiedByInput;
@@ -890,6 +925,7 @@ export type UserUpdateWithoutAssignedProjectsInput = {
     quotations?: Prisma.QuotationUpdateManyWithoutSalesNestedInput;
     approvedContracts?: Prisma.ContractUpdateManyWithoutApprovedByNestedInput;
     projectLogs?: Prisma.ProjectLogUpdateManyWithoutFieldStaffNestedInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemUpdateManyWithoutCheckedByNestedInput;
     submittedExpenses?: Prisma.ExpenseUpdateManyWithoutSubmittedByNestedInput;
     approvedExpenses?: Prisma.ExpenseUpdateManyWithoutApprovedByNestedInput;
     verifiedPayments?: Prisma.PaymentUpdateManyWithoutVerifiedByNestedInput;
@@ -909,6 +945,104 @@ export type UserUncheckedUpdateWithoutAssignedProjectsInput = {
     assignedClients?: Prisma.ClientUncheckedUpdateManyWithoutAssignedSalesNestedInput;
     quotations?: Prisma.QuotationUncheckedUpdateManyWithoutSalesNestedInput;
     approvedContracts?: Prisma.ContractUncheckedUpdateManyWithoutApprovedByNestedInput;
+    projectLogs?: Prisma.ProjectLogUncheckedUpdateManyWithoutFieldStaffNestedInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemUncheckedUpdateManyWithoutCheckedByNestedInput;
+    submittedExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutSubmittedByNestedInput;
+    approvedExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutApprovedByNestedInput;
+    verifiedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutVerifiedByNestedInput;
+    auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput;
+    refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput;
+};
+export type UserCreateWithoutCheckedChecklistItemsInput = {
+    id?: string;
+    email: string;
+    password: string;
+    fullName: string;
+    role: $Enums.Role;
+    isActive?: boolean;
+    tokenVersion?: number;
+    createdAt?: Date | string;
+    updatedAt?: Date | string;
+    assignedClients?: Prisma.ClientCreateNestedManyWithoutAssignedSalesInput;
+    quotations?: Prisma.QuotationCreateNestedManyWithoutSalesInput;
+    approvedContracts?: Prisma.ContractCreateNestedManyWithoutApprovedByInput;
+    assignedProjects?: Prisma.ProjectCreateNestedManyWithoutFieldLeadInput;
+    projectLogs?: Prisma.ProjectLogCreateNestedManyWithoutFieldStaffInput;
+    submittedExpenses?: Prisma.ExpenseCreateNestedManyWithoutSubmittedByInput;
+    approvedExpenses?: Prisma.ExpenseCreateNestedManyWithoutApprovedByInput;
+    verifiedPayments?: Prisma.PaymentCreateNestedManyWithoutVerifiedByInput;
+    auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput;
+    refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput;
+};
+export type UserUncheckedCreateWithoutCheckedChecklistItemsInput = {
+    id?: string;
+    email: string;
+    password: string;
+    fullName: string;
+    role: $Enums.Role;
+    isActive?: boolean;
+    tokenVersion?: number;
+    createdAt?: Date | string;
+    updatedAt?: Date | string;
+    assignedClients?: Prisma.ClientUncheckedCreateNestedManyWithoutAssignedSalesInput;
+    quotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutSalesInput;
+    approvedContracts?: Prisma.ContractUncheckedCreateNestedManyWithoutApprovedByInput;
+    assignedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutFieldLeadInput;
+    projectLogs?: Prisma.ProjectLogUncheckedCreateNestedManyWithoutFieldStaffInput;
+    submittedExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutSubmittedByInput;
+    approvedExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutApprovedByInput;
+    verifiedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutVerifiedByInput;
+    auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput;
+    refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput;
+};
+export type UserCreateOrConnectWithoutCheckedChecklistItemsInput = {
+    where: Prisma.UserWhereUniqueInput;
+    create: Prisma.XOR<Prisma.UserCreateWithoutCheckedChecklistItemsInput, Prisma.UserUncheckedCreateWithoutCheckedChecklistItemsInput>;
+};
+export type UserUpsertWithoutCheckedChecklistItemsInput = {
+    update: Prisma.XOR<Prisma.UserUpdateWithoutCheckedChecklistItemsInput, Prisma.UserUncheckedUpdateWithoutCheckedChecklistItemsInput>;
+    create: Prisma.XOR<Prisma.UserCreateWithoutCheckedChecklistItemsInput, Prisma.UserUncheckedCreateWithoutCheckedChecklistItemsInput>;
+    where?: Prisma.UserWhereInput;
+};
+export type UserUpdateToOneWithWhereWithoutCheckedChecklistItemsInput = {
+    where?: Prisma.UserWhereInput;
+    data: Prisma.XOR<Prisma.UserUpdateWithoutCheckedChecklistItemsInput, Prisma.UserUncheckedUpdateWithoutCheckedChecklistItemsInput>;
+};
+export type UserUpdateWithoutCheckedChecklistItemsInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    email?: Prisma.StringFieldUpdateOperationsInput | string;
+    password?: Prisma.StringFieldUpdateOperationsInput | string;
+    fullName?: Prisma.StringFieldUpdateOperationsInput | string;
+    role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role;
+    isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    assignedClients?: Prisma.ClientUpdateManyWithoutAssignedSalesNestedInput;
+    quotations?: Prisma.QuotationUpdateManyWithoutSalesNestedInput;
+    approvedContracts?: Prisma.ContractUpdateManyWithoutApprovedByNestedInput;
+    assignedProjects?: Prisma.ProjectUpdateManyWithoutFieldLeadNestedInput;
+    projectLogs?: Prisma.ProjectLogUpdateManyWithoutFieldStaffNestedInput;
+    submittedExpenses?: Prisma.ExpenseUpdateManyWithoutSubmittedByNestedInput;
+    approvedExpenses?: Prisma.ExpenseUpdateManyWithoutApprovedByNestedInput;
+    verifiedPayments?: Prisma.PaymentUpdateManyWithoutVerifiedByNestedInput;
+    auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput;
+    refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput;
+};
+export type UserUncheckedUpdateWithoutCheckedChecklistItemsInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    email?: Prisma.StringFieldUpdateOperationsInput | string;
+    password?: Prisma.StringFieldUpdateOperationsInput | string;
+    fullName?: Prisma.StringFieldUpdateOperationsInput | string;
+    role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role;
+    isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    assignedClients?: Prisma.ClientUncheckedUpdateManyWithoutAssignedSalesNestedInput;
+    quotations?: Prisma.QuotationUncheckedUpdateManyWithoutSalesNestedInput;
+    approvedContracts?: Prisma.ContractUncheckedUpdateManyWithoutApprovedByNestedInput;
+    assignedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutFieldLeadNestedInput;
     projectLogs?: Prisma.ProjectLogUncheckedUpdateManyWithoutFieldStaffNestedInput;
     submittedExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutSubmittedByNestedInput;
     approvedExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutApprovedByNestedInput;
@@ -930,6 +1064,7 @@ export type UserCreateWithoutProjectLogsInput = {
     quotations?: Prisma.QuotationCreateNestedManyWithoutSalesInput;
     approvedContracts?: Prisma.ContractCreateNestedManyWithoutApprovedByInput;
     assignedProjects?: Prisma.ProjectCreateNestedManyWithoutFieldLeadInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemCreateNestedManyWithoutCheckedByInput;
     submittedExpenses?: Prisma.ExpenseCreateNestedManyWithoutSubmittedByInput;
     approvedExpenses?: Prisma.ExpenseCreateNestedManyWithoutApprovedByInput;
     verifiedPayments?: Prisma.PaymentCreateNestedManyWithoutVerifiedByInput;
@@ -950,6 +1085,7 @@ export type UserUncheckedCreateWithoutProjectLogsInput = {
     quotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutSalesInput;
     approvedContracts?: Prisma.ContractUncheckedCreateNestedManyWithoutApprovedByInput;
     assignedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutFieldLeadInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemUncheckedCreateNestedManyWithoutCheckedByInput;
     submittedExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutSubmittedByInput;
     approvedExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutApprovedByInput;
     verifiedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutVerifiedByInput;
@@ -983,6 +1119,7 @@ export type UserUpdateWithoutProjectLogsInput = {
     quotations?: Prisma.QuotationUpdateManyWithoutSalesNestedInput;
     approvedContracts?: Prisma.ContractUpdateManyWithoutApprovedByNestedInput;
     assignedProjects?: Prisma.ProjectUpdateManyWithoutFieldLeadNestedInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemUpdateManyWithoutCheckedByNestedInput;
     submittedExpenses?: Prisma.ExpenseUpdateManyWithoutSubmittedByNestedInput;
     approvedExpenses?: Prisma.ExpenseUpdateManyWithoutApprovedByNestedInput;
     verifiedPayments?: Prisma.PaymentUpdateManyWithoutVerifiedByNestedInput;
@@ -1003,6 +1140,7 @@ export type UserUncheckedUpdateWithoutProjectLogsInput = {
     quotations?: Prisma.QuotationUncheckedUpdateManyWithoutSalesNestedInput;
     approvedContracts?: Prisma.ContractUncheckedUpdateManyWithoutApprovedByNestedInput;
     assignedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutFieldLeadNestedInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemUncheckedUpdateManyWithoutCheckedByNestedInput;
     submittedExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutSubmittedByNestedInput;
     approvedExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutApprovedByNestedInput;
     verifiedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutVerifiedByNestedInput;
@@ -1024,6 +1162,7 @@ export type UserCreateWithoutSubmittedExpensesInput = {
     approvedContracts?: Prisma.ContractCreateNestedManyWithoutApprovedByInput;
     assignedProjects?: Prisma.ProjectCreateNestedManyWithoutFieldLeadInput;
     projectLogs?: Prisma.ProjectLogCreateNestedManyWithoutFieldStaffInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemCreateNestedManyWithoutCheckedByInput;
     approvedExpenses?: Prisma.ExpenseCreateNestedManyWithoutApprovedByInput;
     verifiedPayments?: Prisma.PaymentCreateNestedManyWithoutVerifiedByInput;
     auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput;
@@ -1044,6 +1183,7 @@ export type UserUncheckedCreateWithoutSubmittedExpensesInput = {
     approvedContracts?: Prisma.ContractUncheckedCreateNestedManyWithoutApprovedByInput;
     assignedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutFieldLeadInput;
     projectLogs?: Prisma.ProjectLogUncheckedCreateNestedManyWithoutFieldStaffInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemUncheckedCreateNestedManyWithoutCheckedByInput;
     approvedExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutApprovedByInput;
     verifiedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutVerifiedByInput;
     auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput;
@@ -1068,6 +1208,7 @@ export type UserCreateWithoutApprovedExpensesInput = {
     approvedContracts?: Prisma.ContractCreateNestedManyWithoutApprovedByInput;
     assignedProjects?: Prisma.ProjectCreateNestedManyWithoutFieldLeadInput;
     projectLogs?: Prisma.ProjectLogCreateNestedManyWithoutFieldStaffInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemCreateNestedManyWithoutCheckedByInput;
     submittedExpenses?: Prisma.ExpenseCreateNestedManyWithoutSubmittedByInput;
     verifiedPayments?: Prisma.PaymentCreateNestedManyWithoutVerifiedByInput;
     auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput;
@@ -1088,6 +1229,7 @@ export type UserUncheckedCreateWithoutApprovedExpensesInput = {
     approvedContracts?: Prisma.ContractUncheckedCreateNestedManyWithoutApprovedByInput;
     assignedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutFieldLeadInput;
     projectLogs?: Prisma.ProjectLogUncheckedCreateNestedManyWithoutFieldStaffInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemUncheckedCreateNestedManyWithoutCheckedByInput;
     submittedExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutSubmittedByInput;
     verifiedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutVerifiedByInput;
     auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput;
@@ -1121,6 +1263,7 @@ export type UserUpdateWithoutSubmittedExpensesInput = {
     approvedContracts?: Prisma.ContractUpdateManyWithoutApprovedByNestedInput;
     assignedProjects?: Prisma.ProjectUpdateManyWithoutFieldLeadNestedInput;
     projectLogs?: Prisma.ProjectLogUpdateManyWithoutFieldStaffNestedInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemUpdateManyWithoutCheckedByNestedInput;
     approvedExpenses?: Prisma.ExpenseUpdateManyWithoutApprovedByNestedInput;
     verifiedPayments?: Prisma.PaymentUpdateManyWithoutVerifiedByNestedInput;
     auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput;
@@ -1141,6 +1284,7 @@ export type UserUncheckedUpdateWithoutSubmittedExpensesInput = {
     approvedContracts?: Prisma.ContractUncheckedUpdateManyWithoutApprovedByNestedInput;
     assignedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutFieldLeadNestedInput;
     projectLogs?: Prisma.ProjectLogUncheckedUpdateManyWithoutFieldStaffNestedInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemUncheckedUpdateManyWithoutCheckedByNestedInput;
     approvedExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutApprovedByNestedInput;
     verifiedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutVerifiedByNestedInput;
     auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput;
@@ -1170,6 +1314,7 @@ export type UserUpdateWithoutApprovedExpensesInput = {
     approvedContracts?: Prisma.ContractUpdateManyWithoutApprovedByNestedInput;
     assignedProjects?: Prisma.ProjectUpdateManyWithoutFieldLeadNestedInput;
     projectLogs?: Prisma.ProjectLogUpdateManyWithoutFieldStaffNestedInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemUpdateManyWithoutCheckedByNestedInput;
     submittedExpenses?: Prisma.ExpenseUpdateManyWithoutSubmittedByNestedInput;
     verifiedPayments?: Prisma.PaymentUpdateManyWithoutVerifiedByNestedInput;
     auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput;
@@ -1190,6 +1335,7 @@ export type UserUncheckedUpdateWithoutApprovedExpensesInput = {
     approvedContracts?: Prisma.ContractUncheckedUpdateManyWithoutApprovedByNestedInput;
     assignedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutFieldLeadNestedInput;
     projectLogs?: Prisma.ProjectLogUncheckedUpdateManyWithoutFieldStaffNestedInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemUncheckedUpdateManyWithoutCheckedByNestedInput;
     submittedExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutSubmittedByNestedInput;
     verifiedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutVerifiedByNestedInput;
     auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput;
@@ -1210,6 +1356,7 @@ export type UserCreateWithoutVerifiedPaymentsInput = {
     approvedContracts?: Prisma.ContractCreateNestedManyWithoutApprovedByInput;
     assignedProjects?: Prisma.ProjectCreateNestedManyWithoutFieldLeadInput;
     projectLogs?: Prisma.ProjectLogCreateNestedManyWithoutFieldStaffInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemCreateNestedManyWithoutCheckedByInput;
     submittedExpenses?: Prisma.ExpenseCreateNestedManyWithoutSubmittedByInput;
     approvedExpenses?: Prisma.ExpenseCreateNestedManyWithoutApprovedByInput;
     auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput;
@@ -1230,6 +1377,7 @@ export type UserUncheckedCreateWithoutVerifiedPaymentsInput = {
     approvedContracts?: Prisma.ContractUncheckedCreateNestedManyWithoutApprovedByInput;
     assignedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutFieldLeadInput;
     projectLogs?: Prisma.ProjectLogUncheckedCreateNestedManyWithoutFieldStaffInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemUncheckedCreateNestedManyWithoutCheckedByInput;
     submittedExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutSubmittedByInput;
     approvedExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutApprovedByInput;
     auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput;
@@ -1263,6 +1411,7 @@ export type UserUpdateWithoutVerifiedPaymentsInput = {
     approvedContracts?: Prisma.ContractUpdateManyWithoutApprovedByNestedInput;
     assignedProjects?: Prisma.ProjectUpdateManyWithoutFieldLeadNestedInput;
     projectLogs?: Prisma.ProjectLogUpdateManyWithoutFieldStaffNestedInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemUpdateManyWithoutCheckedByNestedInput;
     submittedExpenses?: Prisma.ExpenseUpdateManyWithoutSubmittedByNestedInput;
     approvedExpenses?: Prisma.ExpenseUpdateManyWithoutApprovedByNestedInput;
     auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput;
@@ -1283,6 +1432,7 @@ export type UserUncheckedUpdateWithoutVerifiedPaymentsInput = {
     approvedContracts?: Prisma.ContractUncheckedUpdateManyWithoutApprovedByNestedInput;
     assignedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutFieldLeadNestedInput;
     projectLogs?: Prisma.ProjectLogUncheckedUpdateManyWithoutFieldStaffNestedInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemUncheckedUpdateManyWithoutCheckedByNestedInput;
     submittedExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutSubmittedByNestedInput;
     approvedExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutApprovedByNestedInput;
     auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput;
@@ -1303,6 +1453,7 @@ export type UserCreateWithoutAuditLogsInput = {
     approvedContracts?: Prisma.ContractCreateNestedManyWithoutApprovedByInput;
     assignedProjects?: Prisma.ProjectCreateNestedManyWithoutFieldLeadInput;
     projectLogs?: Prisma.ProjectLogCreateNestedManyWithoutFieldStaffInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemCreateNestedManyWithoutCheckedByInput;
     submittedExpenses?: Prisma.ExpenseCreateNestedManyWithoutSubmittedByInput;
     approvedExpenses?: Prisma.ExpenseCreateNestedManyWithoutApprovedByInput;
     verifiedPayments?: Prisma.PaymentCreateNestedManyWithoutVerifiedByInput;
@@ -1323,6 +1474,7 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
     approvedContracts?: Prisma.ContractUncheckedCreateNestedManyWithoutApprovedByInput;
     assignedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutFieldLeadInput;
     projectLogs?: Prisma.ProjectLogUncheckedCreateNestedManyWithoutFieldStaffInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemUncheckedCreateNestedManyWithoutCheckedByInput;
     submittedExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutSubmittedByInput;
     approvedExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutApprovedByInput;
     verifiedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutVerifiedByInput;
@@ -1356,6 +1508,7 @@ export type UserUpdateWithoutAuditLogsInput = {
     approvedContracts?: Prisma.ContractUpdateManyWithoutApprovedByNestedInput;
     assignedProjects?: Prisma.ProjectUpdateManyWithoutFieldLeadNestedInput;
     projectLogs?: Prisma.ProjectLogUpdateManyWithoutFieldStaffNestedInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemUpdateManyWithoutCheckedByNestedInput;
     submittedExpenses?: Prisma.ExpenseUpdateManyWithoutSubmittedByNestedInput;
     approvedExpenses?: Prisma.ExpenseUpdateManyWithoutApprovedByNestedInput;
     verifiedPayments?: Prisma.PaymentUpdateManyWithoutVerifiedByNestedInput;
@@ -1376,6 +1529,7 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
     approvedContracts?: Prisma.ContractUncheckedUpdateManyWithoutApprovedByNestedInput;
     assignedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutFieldLeadNestedInput;
     projectLogs?: Prisma.ProjectLogUncheckedUpdateManyWithoutFieldStaffNestedInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemUncheckedUpdateManyWithoutCheckedByNestedInput;
     submittedExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutSubmittedByNestedInput;
     approvedExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutApprovedByNestedInput;
     verifiedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutVerifiedByNestedInput;
@@ -1396,6 +1550,7 @@ export type UserCreateWithoutRefreshTokensInput = {
     approvedContracts?: Prisma.ContractCreateNestedManyWithoutApprovedByInput;
     assignedProjects?: Prisma.ProjectCreateNestedManyWithoutFieldLeadInput;
     projectLogs?: Prisma.ProjectLogCreateNestedManyWithoutFieldStaffInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemCreateNestedManyWithoutCheckedByInput;
     submittedExpenses?: Prisma.ExpenseCreateNestedManyWithoutSubmittedByInput;
     approvedExpenses?: Prisma.ExpenseCreateNestedManyWithoutApprovedByInput;
     verifiedPayments?: Prisma.PaymentCreateNestedManyWithoutVerifiedByInput;
@@ -1416,6 +1571,7 @@ export type UserUncheckedCreateWithoutRefreshTokensInput = {
     approvedContracts?: Prisma.ContractUncheckedCreateNestedManyWithoutApprovedByInput;
     assignedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutFieldLeadInput;
     projectLogs?: Prisma.ProjectLogUncheckedCreateNestedManyWithoutFieldStaffInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemUncheckedCreateNestedManyWithoutCheckedByInput;
     submittedExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutSubmittedByInput;
     approvedExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutApprovedByInput;
     verifiedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutVerifiedByInput;
@@ -1449,6 +1605,7 @@ export type UserUpdateWithoutRefreshTokensInput = {
     approvedContracts?: Prisma.ContractUpdateManyWithoutApprovedByNestedInput;
     assignedProjects?: Prisma.ProjectUpdateManyWithoutFieldLeadNestedInput;
     projectLogs?: Prisma.ProjectLogUpdateManyWithoutFieldStaffNestedInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemUpdateManyWithoutCheckedByNestedInput;
     submittedExpenses?: Prisma.ExpenseUpdateManyWithoutSubmittedByNestedInput;
     approvedExpenses?: Prisma.ExpenseUpdateManyWithoutApprovedByNestedInput;
     verifiedPayments?: Prisma.PaymentUpdateManyWithoutVerifiedByNestedInput;
@@ -1469,6 +1626,7 @@ export type UserUncheckedUpdateWithoutRefreshTokensInput = {
     approvedContracts?: Prisma.ContractUncheckedUpdateManyWithoutApprovedByNestedInput;
     assignedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutFieldLeadNestedInput;
     projectLogs?: Prisma.ProjectLogUncheckedUpdateManyWithoutFieldStaffNestedInput;
+    checkedChecklistItems?: Prisma.ProjectChecklistItemUncheckedUpdateManyWithoutCheckedByNestedInput;
     submittedExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutSubmittedByNestedInput;
     approvedExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutApprovedByNestedInput;
     verifiedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutVerifiedByNestedInput;
@@ -1480,6 +1638,7 @@ export type UserCountOutputType = {
     approvedContracts: number;
     assignedProjects: number;
     projectLogs: number;
+    checkedChecklistItems: number;
     submittedExpenses: number;
     approvedExpenses: number;
     verifiedPayments: number;
@@ -1492,6 +1651,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
     approvedContracts?: boolean | UserCountOutputTypeCountApprovedContractsArgs;
     assignedProjects?: boolean | UserCountOutputTypeCountAssignedProjectsArgs;
     projectLogs?: boolean | UserCountOutputTypeCountProjectLogsArgs;
+    checkedChecklistItems?: boolean | UserCountOutputTypeCountCheckedChecklistItemsArgs;
     submittedExpenses?: boolean | UserCountOutputTypeCountSubmittedExpensesArgs;
     approvedExpenses?: boolean | UserCountOutputTypeCountApprovedExpensesArgs;
     verifiedPayments?: boolean | UserCountOutputTypeCountVerifiedPaymentsArgs;
@@ -1515,6 +1675,9 @@ export type UserCountOutputTypeCountAssignedProjectsArgs<ExtArgs extends runtime
 };
 export type UserCountOutputTypeCountProjectLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     where?: Prisma.ProjectLogWhereInput;
+};
+export type UserCountOutputTypeCountCheckedChecklistItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    where?: Prisma.ProjectChecklistItemWhereInput;
 };
 export type UserCountOutputTypeCountSubmittedExpensesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     where?: Prisma.ExpenseWhereInput;
@@ -1546,6 +1709,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
     approvedContracts?: boolean | Prisma.User$approvedContractsArgs<ExtArgs>;
     assignedProjects?: boolean | Prisma.User$assignedProjectsArgs<ExtArgs>;
     projectLogs?: boolean | Prisma.User$projectLogsArgs<ExtArgs>;
+    checkedChecklistItems?: boolean | Prisma.User$checkedChecklistItemsArgs<ExtArgs>;
     submittedExpenses?: boolean | Prisma.User$submittedExpensesArgs<ExtArgs>;
     approvedExpenses?: boolean | Prisma.User$approvedExpensesArgs<ExtArgs>;
     verifiedPayments?: boolean | Prisma.User$verifiedPaymentsArgs<ExtArgs>;
@@ -1593,6 +1757,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
     approvedContracts?: boolean | Prisma.User$approvedContractsArgs<ExtArgs>;
     assignedProjects?: boolean | Prisma.User$assignedProjectsArgs<ExtArgs>;
     projectLogs?: boolean | Prisma.User$projectLogsArgs<ExtArgs>;
+    checkedChecklistItems?: boolean | Prisma.User$checkedChecklistItemsArgs<ExtArgs>;
     submittedExpenses?: boolean | Prisma.User$submittedExpensesArgs<ExtArgs>;
     approvedExpenses?: boolean | Prisma.User$approvedExpensesArgs<ExtArgs>;
     verifiedPayments?: boolean | Prisma.User$verifiedPaymentsArgs<ExtArgs>;
@@ -1610,6 +1775,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
         approvedContracts: Prisma.$ContractPayload<ExtArgs>[];
         assignedProjects: Prisma.$ProjectPayload<ExtArgs>[];
         projectLogs: Prisma.$ProjectLogPayload<ExtArgs>[];
+        checkedChecklistItems: Prisma.$ProjectChecklistItemPayload<ExtArgs>[];
         submittedExpenses: Prisma.$ExpensePayload<ExtArgs>[];
         approvedExpenses: Prisma.$ExpensePayload<ExtArgs>[];
         verifiedPayments: Prisma.$PaymentPayload<ExtArgs>[];
@@ -1683,6 +1849,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
     approvedContracts<T extends Prisma.User$approvedContractsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$approvedContractsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ContractPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
     assignedProjects<T extends Prisma.User$assignedProjectsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assignedProjectsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
     projectLogs<T extends Prisma.User$projectLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$projectLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
+    checkedChecklistItems<T extends Prisma.User$checkedChecklistItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$checkedChecklistItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectChecklistItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
     submittedExpenses<T extends Prisma.User$submittedExpensesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$submittedExpensesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpensePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
     approvedExpenses<T extends Prisma.User$approvedExpensesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$approvedExpensesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpensePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
     verifiedPayments<T extends Prisma.User$verifiedPaymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$verifiedPaymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
@@ -1855,6 +2022,17 @@ export type User$projectLogsArgs<ExtArgs extends runtime.Types.Extensions.Intern
     take?: number;
     skip?: number;
     distinct?: Prisma.ProjectLogScalarFieldEnum | Prisma.ProjectLogScalarFieldEnum[];
+};
+export type User$checkedChecklistItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.ProjectChecklistItemSelect<ExtArgs> | null;
+    omit?: Prisma.ProjectChecklistItemOmit<ExtArgs> | null;
+    include?: Prisma.ProjectChecklistItemInclude<ExtArgs> | null;
+    where?: Prisma.ProjectChecklistItemWhereInput;
+    orderBy?: Prisma.ProjectChecklistItemOrderByWithRelationInput | Prisma.ProjectChecklistItemOrderByWithRelationInput[];
+    cursor?: Prisma.ProjectChecklistItemWhereUniqueInput;
+    take?: number;
+    skip?: number;
+    distinct?: Prisma.ProjectChecklistItemScalarFieldEnum | Prisma.ProjectChecklistItemScalarFieldEnum[];
 };
 export type User$submittedExpensesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     select?: Prisma.ExpenseSelect<ExtArgs> | null;

@@ -6,6 +6,7 @@ import { CreateProjectDto } from './dto/create-project.dto.js';
 import { GetProjectsQueryDto } from './dto/get-projects-query.dto.js';
 import { RejectSpkDto } from './dto/reject-spk.dto.js';
 import { ResubmitSpkDto } from './dto/resubmit-spk.dto.js';
+import { ToggleChecklistItemDto } from './dto/toggle-checklist-item.dto.js';
 import { ProjectsService } from './projects.service.js';
 export declare class ProjectsController {
     private readonly projectsService;
@@ -29,10 +30,10 @@ export declare class ProjectsController {
         };
         contract: {
             id: string;
-            status: import("../../generated/prisma/enums.js").ContractStatus;
-            contractNumber: string;
             totalValue: import("@prisma/client-runtime-utils").Decimal;
+            status: import("../../generated/prisma/enums.js").ContractStatus;
             signedDocUrl: string | null;
+            contractNumber: string;
         } | null;
         fieldLead: {
             id: string;
@@ -40,22 +41,41 @@ export declare class ProjectsController {
             fullName: string;
             role: Role;
         } | null;
+        checklistItems: ({
+            checkedBy: {
+                id: string;
+                email: string;
+                fullName: string;
+                role: Role;
+            } | null;
+        } & {
+            id: string;
+            sortOrder: number;
+            projectId: string;
+            unitTag: string | null;
+            label: string;
+            isChecked: boolean;
+            checkedAt: Date | null;
+            checkedById: string | null;
+        })[];
     } & {
         id: string;
         createdAt: Date;
         updatedAt: Date;
-        clientId: string;
-        title: string;
         status: import("../../generated/prisma/enums.js").ProjectStatus;
+        clientId: string;
+        serviceType: import("../../generated/prisma/enums.js").ServiceType;
+        title: string;
+        province: string | null;
+        city: string | null;
         projectCode: string;
         contractId: string | null;
         fieldLeadId: string | null;
+        unitSummary: string | null;
         contractValue: import("@prisma/client-runtime-utils").Decimal;
         estimatedCost: import("@prisma/client-runtime-utils").Decimal;
         progressPercent: number;
         locationAddress: string | null;
-        province: string | null;
-        city: string | null;
         latitude: number | null;
         longitude: number | null;
         startDate: Date | null;
@@ -75,15 +95,28 @@ export declare class ProjectsController {
         } | undefined;
         contractValue: number;
         estimatedCost: number;
+        checklistSummary: {
+            total: number;
+            completed: number;
+        };
     }>;
     findAll(query: GetProjectsQueryDto, user: AuthenticatedUser): Promise<({
         rejectionReason: string | null;
+        checklistSummary: {
+            total: number;
+            completed: number;
+        };
+        checklistItems?: {
+            isChecked: boolean;
+        }[] | undefined;
         id: string;
         projectCode: string;
         clientId: string;
         contractId: string | null;
         fieldLeadId: string | null;
+        serviceType: import("../../generated/prisma/enums.js").ServiceType;
         title: string;
+        unitSummary: string | null;
         progressPercent: number;
         status: import("../../generated/prisma/enums.js").ProjectStatus;
         locationAddress: string | null;
@@ -117,10 +150,10 @@ export declare class ProjectsController {
         };
         contract: {
             id: string;
-            status: import("../../generated/prisma/enums.js").ContractStatus;
-            contractNumber: string;
             totalValue: import("@prisma/client-runtime-utils").Decimal;
+            status: import("../../generated/prisma/enums.js").ContractStatus;
             signedDocUrl: string | null;
+            contractNumber: string;
         } & {
             totalValue: number;
         };
@@ -130,21 +163,40 @@ export declare class ProjectsController {
             fullName: string;
             role: Role;
         } | null;
+        checklistItems: ({
+            checkedBy: {
+                id: string;
+                email: string;
+                fullName: string;
+                role: Role;
+            } | null;
+        } & {
+            id: string;
+            sortOrder: number;
+            projectId: string;
+            unitTag: string | null;
+            label: string;
+            isChecked: boolean;
+            checkedAt: Date | null;
+            checkedById: string | null;
+        })[];
         id: string;
         createdAt: Date;
         updatedAt: Date;
-        clientId: string;
-        title: string;
         status: import("../../generated/prisma/enums.js").ProjectStatus;
+        clientId: string;
+        serviceType: import("../../generated/prisma/enums.js").ServiceType;
+        title: string;
+        province: string | null;
+        city: string | null;
         projectCode: string;
         contractId: string | null;
         fieldLeadId: string | null;
+        unitSummary: string | null;
         contractValue: import("@prisma/client-runtime-utils").Decimal & number;
         estimatedCost: import("@prisma/client-runtime-utils").Decimal & number;
         progressPercent: number;
         locationAddress: string | null;
-        province: string | null;
-        city: string | null;
         latitude: number | null;
         longitude: number | null;
         startDate: Date | null;
@@ -158,6 +210,10 @@ export declare class ProjectsController {
         expenses?: {
             amount: number;
         }[] | undefined;
+        checklistSummary: {
+            total: number;
+            completed: number;
+        };
     })[]>;
     findOne(id: string, user: AuthenticatedUser): Promise<{
         rejectionReason: string | null;
@@ -180,6 +236,7 @@ export declare class ProjectsController {
             projectId: string;
             fieldStaffId: string;
             notes: string;
+            beforePhotoUrl: string | null;
             photoUrl: string | null;
         })[];
         expenses: {
@@ -200,21 +257,30 @@ export declare class ProjectsController {
             createdAt: Date;
             updatedAt: Date;
             status: import("../../generated/prisma/enums.js").ExpenseStatus;
-            approvedById: string | null;
             rejectionReason: string | null;
-            projectId: string;
-            submittedById: string;
+            approvedById: string | null;
             category: string;
             description: string;
+            projectId: string;
+            submittedById: string;
             receiptUrl: string | null;
             expenseDate: Date;
         }[];
+        checklistSummary: {
+            total: number;
+            completed: number;
+        };
+        checklistItems?: {
+            isChecked: boolean;
+        }[] | undefined;
         id: string;
         projectCode: string;
         clientId: string;
         contractId: string | null;
         fieldLeadId: string | null;
+        serviceType: import("../../generated/prisma/enums.js").ServiceType;
         title: string;
+        unitSummary: string | null;
         progressPercent: number;
         status: import("../../generated/prisma/enums.js").ProjectStatus;
         locationAddress: string | null;
@@ -251,10 +317,10 @@ export declare class ProjectsController {
         };
         contract: {
             id: string;
-            status: import("../../generated/prisma/enums.js").ContractStatus;
-            contractNumber: string;
             totalValue: import("@prisma/client-runtime-utils").Decimal;
+            status: import("../../generated/prisma/enums.js").ContractStatus;
             signedDocUrl: string | null;
+            contractNumber: string;
         } & {
             totalValue: number;
         };
@@ -264,6 +330,23 @@ export declare class ProjectsController {
             fullName: string;
             role: Role;
         } | null;
+        checklistItems: ({
+            checkedBy: {
+                id: string;
+                email: string;
+                fullName: string;
+                role: Role;
+            } | null;
+        } & {
+            id: string;
+            sortOrder: number;
+            projectId: string;
+            unitTag: string | null;
+            label: string;
+            isChecked: boolean;
+            checkedAt: Date | null;
+            checkedById: string | null;
+        })[];
         logs: ({
             fieldStaff: {
                 id: string;
@@ -278,26 +361,33 @@ export declare class ProjectsController {
             projectId: string;
             fieldStaffId: string;
             notes: string;
+            beforePhotoUrl: string | null;
             photoUrl: string | null;
         })[];
         id: string;
         createdAt: Date;
         updatedAt: Date;
-        clientId: string;
-        title: string;
         status: import("../../generated/prisma/enums.js").ProjectStatus;
+        clientId: string;
+        serviceType: import("../../generated/prisma/enums.js").ServiceType;
+        title: string;
+        province: string | null;
+        city: string | null;
         projectCode: string;
         contractId: string | null;
         fieldLeadId: string | null;
+        unitSummary: string | null;
         contractValue: import("@prisma/client-runtime-utils").Decimal & number;
         progressPercent: number;
         locationAddress: string | null;
-        province: string | null;
-        city: string | null;
         latitude: number | null;
         longitude: number | null;
         startDate: Date | null;
         deadline: Date | null;
+        checklistSummary: {
+            total: number;
+            completed: number;
+        };
     } | {
         rejectionReason: string | null;
         realProfit: number;
@@ -323,10 +413,10 @@ export declare class ProjectsController {
         };
         contract: {
             id: string;
-            status: import("../../generated/prisma/enums.js").ContractStatus;
-            contractNumber: string;
             totalValue: import("@prisma/client-runtime-utils").Decimal;
+            status: import("../../generated/prisma/enums.js").ContractStatus;
             signedDocUrl: string | null;
+            contractNumber: string;
         } & {
             totalValue: number;
         };
@@ -336,6 +426,23 @@ export declare class ProjectsController {
             fullName: string;
             role: Role;
         } | null;
+        checklistItems: ({
+            checkedBy: {
+                id: string;
+                email: string;
+                fullName: string;
+                role: Role;
+            } | null;
+        } & {
+            id: string;
+            sortOrder: number;
+            projectId: string;
+            unitTag: string | null;
+            label: string;
+            isChecked: boolean;
+            checkedAt: Date | null;
+            checkedById: string | null;
+        })[];
         logs: ({
             fieldStaff: {
                 id: string;
@@ -350,6 +457,7 @@ export declare class ProjectsController {
             projectId: string;
             fieldStaffId: string;
             notes: string;
+            beforePhotoUrl: string | null;
             photoUrl: string | null;
         })[];
         expenses: ({
@@ -370,12 +478,12 @@ export declare class ProjectsController {
             createdAt: Date;
             updatedAt: Date;
             status: import("../../generated/prisma/enums.js").ExpenseStatus;
-            approvedById: string | null;
             rejectionReason: string | null;
-            projectId: string;
-            submittedById: string;
+            approvedById: string | null;
             category: string;
             description: string;
+            projectId: string;
+            submittedById: string;
             amount: import("@prisma/client-runtime-utils").Decimal;
             receiptUrl: string | null;
             expenseDate: Date;
@@ -405,9 +513,13 @@ export declare class ProjectsController {
             createdAt: Date;
             updatedAt: Date;
             status: import("../../generated/prisma/enums.js").InvoiceStatus;
+            subtotal: import("@prisma/client-runtime-utils").Decimal;
+            taxRate: import("@prisma/client-runtime-utils").Decimal;
+            taxAmount: import("@prisma/client-runtime-utils").Decimal;
             projectId: string;
             amount: import("@prisma/client-runtime-utils").Decimal;
             invoiceNumber: string;
+            termLabel: string | null;
             dueDate: Date;
         })[] & {
             payments?: {
@@ -418,22 +530,28 @@ export declare class ProjectsController {
         id: string;
         createdAt: Date;
         updatedAt: Date;
-        clientId: string;
-        title: string;
         status: import("../../generated/prisma/enums.js").ProjectStatus;
+        clientId: string;
+        serviceType: import("../../generated/prisma/enums.js").ServiceType;
+        title: string;
+        province: string | null;
+        city: string | null;
         projectCode: string;
         contractId: string | null;
         fieldLeadId: string | null;
+        unitSummary: string | null;
         contractValue: import("@prisma/client-runtime-utils").Decimal & number;
         estimatedCost: import("@prisma/client-runtime-utils").Decimal & number;
         progressPercent: number;
         locationAddress: string | null;
-        province: string | null;
-        city: string | null;
         latitude: number | null;
         longitude: number | null;
         startDate: Date | null;
         deadline: Date | null;
+        checklistSummary: {
+            total: number;
+            completed: number;
+        };
     }>;
     approveSpk(id: string, dto: ApproveSpkDto, user: AuthenticatedUser): Promise<{
         client: {
@@ -454,10 +572,10 @@ export declare class ProjectsController {
         };
         contract: {
             id: string;
-            status: import("../../generated/prisma/enums.js").ContractStatus;
-            contractNumber: string;
             totalValue: import("@prisma/client-runtime-utils").Decimal;
+            status: import("../../generated/prisma/enums.js").ContractStatus;
             signedDocUrl: string | null;
+            contractNumber: string;
         } | null;
         fieldLead: {
             id: string;
@@ -465,6 +583,23 @@ export declare class ProjectsController {
             fullName: string;
             role: Role;
         } | null;
+        checklistItems: ({
+            checkedBy: {
+                id: string;
+                email: string;
+                fullName: string;
+                role: Role;
+            } | null;
+        } & {
+            id: string;
+            sortOrder: number;
+            projectId: string;
+            unitTag: string | null;
+            label: string;
+            isChecked: boolean;
+            checkedAt: Date | null;
+            checkedById: string | null;
+        })[];
         logs: ({
             fieldStaff: {
                 id: string;
@@ -479,6 +614,7 @@ export declare class ProjectsController {
             projectId: string;
             fieldStaffId: string;
             notes: string;
+            beforePhotoUrl: string | null;
             photoUrl: string | null;
         })[];
         expenses: ({
@@ -499,12 +635,12 @@ export declare class ProjectsController {
             createdAt: Date;
             updatedAt: Date;
             status: import("../../generated/prisma/enums.js").ExpenseStatus;
-            approvedById: string | null;
             rejectionReason: string | null;
-            projectId: string;
-            submittedById: string;
+            approvedById: string | null;
             category: string;
             description: string;
+            projectId: string;
+            submittedById: string;
             amount: import("@prisma/client-runtime-utils").Decimal;
             receiptUrl: string | null;
             expenseDate: Date;
@@ -532,27 +668,33 @@ export declare class ProjectsController {
             createdAt: Date;
             updatedAt: Date;
             status: import("../../generated/prisma/enums.js").InvoiceStatus;
+            subtotal: import("@prisma/client-runtime-utils").Decimal;
+            taxRate: import("@prisma/client-runtime-utils").Decimal;
+            taxAmount: import("@prisma/client-runtime-utils").Decimal;
             projectId: string;
             amount: import("@prisma/client-runtime-utils").Decimal;
             invoiceNumber: string;
+            termLabel: string | null;
             dueDate: Date;
         })[];
     } & {
         id: string;
         createdAt: Date;
         updatedAt: Date;
-        clientId: string;
-        title: string;
         status: import("../../generated/prisma/enums.js").ProjectStatus;
+        clientId: string;
+        serviceType: import("../../generated/prisma/enums.js").ServiceType;
+        title: string;
+        province: string | null;
+        city: string | null;
         projectCode: string;
         contractId: string | null;
         fieldLeadId: string | null;
+        unitSummary: string | null;
         contractValue: import("@prisma/client-runtime-utils").Decimal;
         estimatedCost: import("@prisma/client-runtime-utils").Decimal;
         progressPercent: number;
         locationAddress: string | null;
-        province: string | null;
-        city: string | null;
         latitude: number | null;
         longitude: number | null;
         startDate: Date | null;
@@ -572,6 +714,10 @@ export declare class ProjectsController {
         } | undefined;
         contractValue: number;
         estimatedCost: number;
+        checklistSummary: {
+            total: number;
+            completed: number;
+        };
     }>;
     rejectSpk(id: string, dto: RejectSpkDto, user: AuthenticatedUser): Promise<{
         rejectionReason: string;
@@ -593,10 +739,10 @@ export declare class ProjectsController {
         };
         contract: {
             id: string;
-            status: import("../../generated/prisma/enums.js").ContractStatus;
-            contractNumber: string;
             totalValue: import("@prisma/client-runtime-utils").Decimal;
+            status: import("../../generated/prisma/enums.js").ContractStatus;
             signedDocUrl: string | null;
+            contractNumber: string;
         } & {
             totalValue: number;
         };
@@ -606,6 +752,23 @@ export declare class ProjectsController {
             fullName: string;
             role: Role;
         } | null;
+        checklistItems: ({
+            checkedBy: {
+                id: string;
+                email: string;
+                fullName: string;
+                role: Role;
+            } | null;
+        } & {
+            id: string;
+            sortOrder: number;
+            projectId: string;
+            unitTag: string | null;
+            label: string;
+            isChecked: boolean;
+            checkedAt: Date | null;
+            checkedById: string | null;
+        })[];
         logs: ({
             fieldStaff: {
                 id: string;
@@ -620,6 +783,7 @@ export declare class ProjectsController {
             projectId: string;
             fieldStaffId: string;
             notes: string;
+            beforePhotoUrl: string | null;
             photoUrl: string | null;
         })[];
         expenses: ({
@@ -640,12 +804,12 @@ export declare class ProjectsController {
             createdAt: Date;
             updatedAt: Date;
             status: import("../../generated/prisma/enums.js").ExpenseStatus;
-            approvedById: string | null;
             rejectionReason: string | null;
-            projectId: string;
-            submittedById: string;
+            approvedById: string | null;
             category: string;
             description: string;
+            projectId: string;
+            submittedById: string;
             amount: import("@prisma/client-runtime-utils").Decimal;
             receiptUrl: string | null;
             expenseDate: Date;
@@ -675,9 +839,13 @@ export declare class ProjectsController {
             createdAt: Date;
             updatedAt: Date;
             status: import("../../generated/prisma/enums.js").InvoiceStatus;
+            subtotal: import("@prisma/client-runtime-utils").Decimal;
+            taxRate: import("@prisma/client-runtime-utils").Decimal;
+            taxAmount: import("@prisma/client-runtime-utils").Decimal;
             projectId: string;
             amount: import("@prisma/client-runtime-utils").Decimal;
             invoiceNumber: string;
+            termLabel: string | null;
             dueDate: Date;
         })[] & {
             payments?: {
@@ -688,22 +856,28 @@ export declare class ProjectsController {
         id: string;
         createdAt: Date;
         updatedAt: Date;
-        clientId: string;
-        title: string;
         status: import("../../generated/prisma/enums.js").ProjectStatus;
+        clientId: string;
+        serviceType: import("../../generated/prisma/enums.js").ServiceType;
+        title: string;
+        province: string | null;
+        city: string | null;
         projectCode: string;
         contractId: string | null;
         fieldLeadId: string | null;
+        unitSummary: string | null;
         contractValue: import("@prisma/client-runtime-utils").Decimal & number;
         estimatedCost: import("@prisma/client-runtime-utils").Decimal & number;
         progressPercent: number;
         locationAddress: string | null;
-        province: string | null;
-        city: string | null;
         latitude: number | null;
         longitude: number | null;
         startDate: Date | null;
         deadline: Date | null;
+        checklistSummary: {
+            total: number;
+            completed: number;
+        };
     }>;
     resubmitSpk(id: string, dto: ResubmitSpkDto, user: AuthenticatedUser): Promise<{
         rejectionReason: null;
@@ -725,10 +899,10 @@ export declare class ProjectsController {
         };
         contract: {
             id: string;
-            status: import("../../generated/prisma/enums.js").ContractStatus;
-            contractNumber: string;
             totalValue: import("@prisma/client-runtime-utils").Decimal;
+            status: import("../../generated/prisma/enums.js").ContractStatus;
             signedDocUrl: string | null;
+            contractNumber: string;
         } & {
             totalValue: number;
         };
@@ -738,21 +912,40 @@ export declare class ProjectsController {
             fullName: string;
             role: Role;
         } | null;
+        checklistItems: ({
+            checkedBy: {
+                id: string;
+                email: string;
+                fullName: string;
+                role: Role;
+            } | null;
+        } & {
+            id: string;
+            sortOrder: number;
+            projectId: string;
+            unitTag: string | null;
+            label: string;
+            isChecked: boolean;
+            checkedAt: Date | null;
+            checkedById: string | null;
+        })[];
         id: string;
         createdAt: Date;
         updatedAt: Date;
-        clientId: string;
-        title: string;
         status: import("../../generated/prisma/enums.js").ProjectStatus;
+        clientId: string;
+        serviceType: import("../../generated/prisma/enums.js").ServiceType;
+        title: string;
+        province: string | null;
+        city: string | null;
         projectCode: string;
         contractId: string | null;
         fieldLeadId: string | null;
+        unitSummary: string | null;
         contractValue: import("@prisma/client-runtime-utils").Decimal & number;
         estimatedCost: import("@prisma/client-runtime-utils").Decimal & number;
         progressPercent: number;
         locationAddress: string | null;
-        province: string | null;
-        city: string | null;
         latitude: number | null;
         longitude: number | null;
         startDate: Date | null;
@@ -766,6 +959,34 @@ export declare class ProjectsController {
         expenses?: {
             amount: number;
         }[] | undefined;
+        checklistSummary: {
+            total: number;
+            completed: number;
+        };
+    }>;
+    toggleChecklistItem(id: string, itemId: string, dto: ToggleChecklistItemDto, user: AuthenticatedUser): Promise<{
+        item: {
+            checkedBy: {
+                id: string;
+                email: string;
+                fullName: string;
+                role: Role;
+            } | null;
+        } & {
+            id: string;
+            sortOrder: number;
+            projectId: string;
+            unitTag: string | null;
+            label: string;
+            isChecked: boolean;
+            checkedAt: Date | null;
+            checkedById: string | null;
+        };
+        checklistSummary: {
+            total: number;
+            completed: number;
+        };
+        suggestedProgressPercent: number;
     }>;
     createLog(id: string, dto: CreateProjectLogDto, user: AuthenticatedUser): Promise<{
         fieldStaff: {
@@ -781,6 +1002,7 @@ export declare class ProjectsController {
         projectId: string;
         fieldStaffId: string;
         notes: string;
+        beforePhotoUrl: string | null;
         photoUrl: string | null;
     }>;
 }

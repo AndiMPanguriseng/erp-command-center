@@ -19,6 +19,7 @@ import { CreateProjectDto } from './dto/create-project.dto.js';
 import { GetProjectsQueryDto } from './dto/get-projects-query.dto.js';
 import { RejectSpkDto } from './dto/reject-spk.dto.js';
 import { ResubmitSpkDto } from './dto/resubmit-spk.dto.js';
+import { ToggleChecklistItemDto } from './dto/toggle-checklist-item.dto.js';
 import { ProjectsService } from './projects.service.js';
 let ProjectsController = class ProjectsController {
     projectsService;
@@ -42,6 +43,9 @@ let ProjectsController = class ProjectsController {
     }
     resubmitSpk(id, dto, user) {
         return this.projectsService.resubmitSpk(id, dto, user);
+    }
+    toggleChecklistItem(id, itemId, dto, user) {
+        return this.projectsService.toggleChecklistItem(id, itemId, dto, user);
     }
     createLog(id, dto, user) {
         return this.projectsService.createLog(id, dto, user);
@@ -104,6 +108,17 @@ __decorate([
     __metadata("design:paramtypes", [String, ResubmitSpkDto, Object]),
     __metadata("design:returntype", void 0)
 ], ProjectsController.prototype, "resubmitSpk", null);
+__decorate([
+    Patch(':id/checklist/:itemId'),
+    Roles(Role.FIELD_STAFF, Role.OWNER),
+    __param(0, Param('id', ParseUUIDPipe)),
+    __param(1, Param('itemId', ParseUUIDPipe)),
+    __param(2, Body()),
+    __param(3, CurrentUser()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String, ToggleChecklistItemDto, Object]),
+    __metadata("design:returntype", void 0)
+], ProjectsController.prototype, "toggleChecklistItem", null);
 __decorate([
     Post(':id/logs'),
     Roles(Role.FIELD_STAFF),

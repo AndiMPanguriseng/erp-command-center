@@ -9,6 +9,14 @@ export const ClientType = {
     ONE_TIME: 'ONE_TIME',
     RETAINER: 'RETAINER'
 };
+export const ServiceType = {
+    INSTALLATION: 'INSTALLATION',
+    PREVENTIVE_MAINTENANCE: 'PREVENTIVE_MAINTENANCE'
+};
+export const RabItemCategory = {
+    JASA: 'JASA',
+    MATERIAL: 'MATERIAL'
+};
 export const QuotationStatus = {
     DRAFT: 'DRAFT',
     SENT: 'SENT',

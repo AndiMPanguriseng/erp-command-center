@@ -163,8 +163,10 @@ export declare const ModelName: {
     readonly User: "User";
     readonly Client: "Client";
     readonly Quotation: "Quotation";
+    readonly QuotationItem: "QuotationItem";
     readonly Contract: "Contract";
     readonly Project: "Project";
+    readonly ProjectChecklistItem: "ProjectChecklistItem";
     readonly ProjectLog: "ProjectLog";
     readonly Expense: "Expense";
     readonly Invoice: "Invoice";
@@ -183,7 +185,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         omit: GlobalOmitOptions;
     };
     meta: {
-        modelProps: "user" | "client" | "quotation" | "contract" | "project" | "projectLog" | "expense" | "invoice" | "payment" | "auditLog" | "refreshToken";
+        modelProps: "user" | "client" | "quotation" | "quotationItem" | "contract" | "project" | "projectChecklistItem" | "projectLog" | "expense" | "invoice" | "payment" | "auditLog" | "refreshToken";
         txIsolationLevel: TransactionIsolationLevel;
     };
     model: {
@@ -409,6 +411,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
                 };
             };
         };
+        QuotationItem: {
+            payload: Prisma.$QuotationItemPayload<ExtArgs>;
+            fields: Prisma.QuotationItemFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.QuotationItemFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$QuotationItemPayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.QuotationItemFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$QuotationItemPayload>;
+                };
+                findFirst: {
+                    args: Prisma.QuotationItemFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$QuotationItemPayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.QuotationItemFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$QuotationItemPayload>;
+                };
+                findMany: {
+                    args: Prisma.QuotationItemFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$QuotationItemPayload>[];
+                };
+                create: {
+                    args: Prisma.QuotationItemCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$QuotationItemPayload>;
+                };
+                createMany: {
+                    args: Prisma.QuotationItemCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.QuotationItemCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$QuotationItemPayload>[];
+                };
+                delete: {
+                    args: Prisma.QuotationItemDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$QuotationItemPayload>;
+                };
+                update: {
+                    args: Prisma.QuotationItemUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$QuotationItemPayload>;
+                };
+                deleteMany: {
+                    args: Prisma.QuotationItemDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.QuotationItemUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.QuotationItemUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$QuotationItemPayload>[];
+                };
+                upsert: {
+                    args: Prisma.QuotationItemUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$QuotationItemPayload>;
+                };
+                aggregate: {
+                    args: Prisma.QuotationItemAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregateQuotationItem>;
+                };
+                groupBy: {
+                    args: Prisma.QuotationItemGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.QuotationItemGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.QuotationItemCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.QuotationItemCountAggregateOutputType> | number;
+                };
+            };
+        };
         Contract: {
             payload: Prisma.$ContractPayload<ExtArgs>;
             fields: Prisma.ContractFieldRefs;
@@ -554,6 +630,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
                 count: {
                     args: Prisma.ProjectCountArgs<ExtArgs>;
                     result: runtime.Types.Utils.Optional<Prisma.ProjectCountAggregateOutputType> | number;
+                };
+            };
+        };
+        ProjectChecklistItem: {
+            payload: Prisma.$ProjectChecklistItemPayload<ExtArgs>;
+            fields: Prisma.ProjectChecklistItemFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.ProjectChecklistItemFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectChecklistItemPayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.ProjectChecklistItemFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectChecklistItemPayload>;
+                };
+                findFirst: {
+                    args: Prisma.ProjectChecklistItemFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectChecklistItemPayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.ProjectChecklistItemFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectChecklistItemPayload>;
+                };
+                findMany: {
+                    args: Prisma.ProjectChecklistItemFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectChecklistItemPayload>[];
+                };
+                create: {
+                    args: Prisma.ProjectChecklistItemCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectChecklistItemPayload>;
+                };
+                createMany: {
+                    args: Prisma.ProjectChecklistItemCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.ProjectChecklistItemCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectChecklistItemPayload>[];
+                };
+                delete: {
+                    args: Prisma.ProjectChecklistItemDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectChecklistItemPayload>;
+                };
+                update: {
+                    args: Prisma.ProjectChecklistItemUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectChecklistItemPayload>;
+                };
+                deleteMany: {
+                    args: Prisma.ProjectChecklistItemDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.ProjectChecklistItemUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.ProjectChecklistItemUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectChecklistItemPayload>[];
+                };
+                upsert: {
+                    args: Prisma.ProjectChecklistItemUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectChecklistItemPayload>;
+                };
+                aggregate: {
+                    args: Prisma.ProjectChecklistItemAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregateProjectChecklistItem>;
+                };
+                groupBy: {
+                    args: Prisma.ProjectChecklistItemGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.ProjectChecklistItemGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.ProjectChecklistItemCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.ProjectChecklistItemCountAggregateOutputType> | number;
                 };
             };
         };
@@ -1062,8 +1212,12 @@ export declare const QuotationScalarFieldEnum: {
     readonly quotationCode: "quotationCode";
     readonly clientId: "clientId";
     readonly salesId: "salesId";
+    readonly serviceType: "serviceType";
     readonly title: "title";
     readonly scopeOfWork: "scopeOfWork";
+    readonly subtotal: "subtotal";
+    readonly taxRate: "taxRate";
+    readonly taxAmount: "taxAmount";
     readonly totalAmount: "totalAmount";
     readonly status: "status";
     readonly validUntil: "validUntil";
@@ -1071,6 +1225,18 @@ export declare const QuotationScalarFieldEnum: {
     readonly updatedAt: "updatedAt";
 };
 export type QuotationScalarFieldEnum = (typeof QuotationScalarFieldEnum)[keyof typeof QuotationScalarFieldEnum];
+export declare const QuotationItemScalarFieldEnum: {
+    readonly id: "id";
+    readonly quotationId: "quotationId";
+    readonly category: "category";
+    readonly description: "description";
+    readonly quantity: "quantity";
+    readonly unit: "unit";
+    readonly unitPrice: "unitPrice";
+    readonly lineTotal: "lineTotal";
+    readonly sortOrder: "sortOrder";
+};
+export type QuotationItemScalarFieldEnum = (typeof QuotationItemScalarFieldEnum)[keyof typeof QuotationItemScalarFieldEnum];
 export declare const ContractScalarFieldEnum: {
     readonly id: "id";
     readonly contractNumber: "contractNumber";
@@ -1093,7 +1259,9 @@ export declare const ProjectScalarFieldEnum: {
     readonly clientId: "clientId";
     readonly contractId: "contractId";
     readonly fieldLeadId: "fieldLeadId";
+    readonly serviceType: "serviceType";
     readonly title: "title";
+    readonly unitSummary: "unitSummary";
     readonly contractValue: "contractValue";
     readonly estimatedCost: "estimatedCost";
     readonly progressPercent: "progressPercent";
@@ -1109,12 +1277,24 @@ export declare const ProjectScalarFieldEnum: {
     readonly updatedAt: "updatedAt";
 };
 export type ProjectScalarFieldEnum = (typeof ProjectScalarFieldEnum)[keyof typeof ProjectScalarFieldEnum];
+export declare const ProjectChecklistItemScalarFieldEnum: {
+    readonly id: "id";
+    readonly projectId: "projectId";
+    readonly unitTag: "unitTag";
+    readonly label: "label";
+    readonly isChecked: "isChecked";
+    readonly checkedAt: "checkedAt";
+    readonly checkedById: "checkedById";
+    readonly sortOrder: "sortOrder";
+};
+export type ProjectChecklistItemScalarFieldEnum = (typeof ProjectChecklistItemScalarFieldEnum)[keyof typeof ProjectChecklistItemScalarFieldEnum];
 export declare const ProjectLogScalarFieldEnum: {
     readonly id: "id";
     readonly projectId: "projectId";
     readonly fieldStaffId: "fieldStaffId";
     readonly progressPercent: "progressPercent";
     readonly notes: "notes";
+    readonly beforePhotoUrl: "beforePhotoUrl";
     readonly photoUrl: "photoUrl";
     readonly createdAt: "createdAt";
 };
@@ -1139,6 +1319,10 @@ export declare const InvoiceScalarFieldEnum: {
     readonly id: "id";
     readonly invoiceNumber: "invoiceNumber";
     readonly projectId: "projectId";
+    readonly termLabel: "termLabel";
+    readonly subtotal: "subtotal";
+    readonly taxRate: "taxRate";
+    readonly taxAmount: "taxAmount";
     readonly amount: "amount";
     readonly dueDate: "dueDate";
     readonly status: "status";
@@ -1218,10 +1402,14 @@ export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel
 export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime[]'>;
 export type EnumClientTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ClientType'>;
 export type ListEnumClientTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ClientType[]'>;
+export type EnumServiceTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ServiceType'>;
+export type ListEnumServiceTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ServiceType[]'>;
 export type DecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal'>;
 export type ListDecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal[]'>;
 export type EnumQuotationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QuotationStatus'>;
 export type ListEnumQuotationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QuotationStatus[]'>;
+export type EnumRabItemCategoryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RabItemCategory'>;
+export type ListEnumRabItemCategoryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RabItemCategory[]'>;
 export type EnumContractStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ContractStatus'>;
 export type ListEnumContractStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ContractStatus[]'>;
 export type EnumProjectStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProjectStatus'>;
@@ -1265,8 +1453,10 @@ export type GlobalOmitConfig = {
     user?: Prisma.UserOmit;
     client?: Prisma.ClientOmit;
     quotation?: Prisma.QuotationOmit;
+    quotationItem?: Prisma.QuotationItemOmit;
     contract?: Prisma.ContractOmit;
     project?: Prisma.ProjectOmit;
+    projectChecklistItem?: Prisma.ProjectChecklistItemOmit;
     projectLog?: Prisma.ProjectLogOmit;
     expense?: Prisma.ExpenseOmit;
     invoice?: Prisma.InvoiceOmit;

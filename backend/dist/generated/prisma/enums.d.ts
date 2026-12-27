@@ -11,6 +11,16 @@ export declare const ClientType: {
     readonly RETAINER: "RETAINER";
 };
 export type ClientType = (typeof ClientType)[keyof typeof ClientType];
+export declare const ServiceType: {
+    readonly INSTALLATION: "INSTALLATION";
+    readonly PREVENTIVE_MAINTENANCE: "PREVENTIVE_MAINTENANCE";
+};
+export type ServiceType = (typeof ServiceType)[keyof typeof ServiceType];
+export declare const RabItemCategory: {
+    readonly JASA: "JASA";
+    readonly MATERIAL: "MATERIAL";
+};
+export type RabItemCategory = (typeof RabItemCategory)[keyof typeof RabItemCategory];
 export declare const QuotationStatus: {
     readonly DRAFT: "DRAFT";
     readonly SENT: "SENT";

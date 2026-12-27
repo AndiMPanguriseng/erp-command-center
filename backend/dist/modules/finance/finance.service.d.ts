@@ -10,9 +10,6 @@ export declare class FinanceService {
     createInvoice(dto: CreateInvoiceDto, currentUser: AuthenticatedUser): Promise<{
         project: {
             id: string;
-            title: string;
-            status: ProjectStatus;
-            projectCode: string;
             client: {
                 id: string;
                 email: string | null;
@@ -21,6 +18,9 @@ export declare class FinanceService {
                 phone: string;
                 address: string | null;
             };
+            status: ProjectStatus;
+            title: string;
+            projectCode: string;
         };
         payments: ({
             verifiedBy: {
@@ -44,14 +44,21 @@ export declare class FinanceService {
         createdAt: Date;
         updatedAt: Date;
         status: InvoiceStatus;
+        subtotal: import("@prisma/client-runtime-utils").Decimal;
+        taxRate: import("@prisma/client-runtime-utils").Decimal;
+        taxAmount: import("@prisma/client-runtime-utils").Decimal;
         projectId: string;
         amount: import("@prisma/client-runtime-utils").Decimal;
         invoiceNumber: string;
+        termLabel: string | null;
         dueDate: Date;
     } & {
         payments?: {
             amountPaid: number;
         }[] | undefined;
+        subtotal: number;
+        taxRate: number;
+        taxAmount: number;
         amount: number;
         totalPaid: number;
         remaining: number;
@@ -59,9 +66,6 @@ export declare class FinanceService {
     findAllInvoices(query: GetInvoicesQueryDto): Promise<({
         project: {
             id: string;
-            title: string;
-            status: ProjectStatus;
-            projectCode: string;
             client: {
                 id: string;
                 email: string | null;
@@ -70,6 +74,9 @@ export declare class FinanceService {
                 phone: string;
                 address: string | null;
             };
+            status: ProjectStatus;
+            title: string;
+            projectCode: string;
         };
         payments: ({
             verifiedBy: {
@@ -93,14 +100,21 @@ export declare class FinanceService {
         createdAt: Date;
         updatedAt: Date;
         status: InvoiceStatus;
+        subtotal: import("@prisma/client-runtime-utils").Decimal;
+        taxRate: import("@prisma/client-runtime-utils").Decimal;
+        taxAmount: import("@prisma/client-runtime-utils").Decimal;
         projectId: string;
         amount: import("@prisma/client-runtime-utils").Decimal;
         invoiceNumber: string;
+        termLabel: string | null;
         dueDate: Date;
     } & {
         payments?: {
             amountPaid: number;
         }[] | undefined;
+        subtotal: number;
+        taxRate: number;
+        taxAmount: number;
         amount: number;
         totalPaid: number;
         remaining: number;

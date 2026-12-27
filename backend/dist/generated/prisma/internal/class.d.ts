@@ -39,10 +39,16 @@ export interface PrismaClient<in LogOpts extends Prisma.LogLevel = never, in out
     get quotation(): Prisma.QuotationDelegate<ExtArgs, {
         omit: OmitOpts;
     }>;
+    get quotationItem(): Prisma.QuotationItemDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
     get contract(): Prisma.ContractDelegate<ExtArgs, {
         omit: OmitOpts;
     }>;
     get project(): Prisma.ProjectDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get projectChecklistItem(): Prisma.ProjectChecklistItemDelegate<ExtArgs, {
         omit: OmitOpts;
     }>;
     get projectLog(): Prisma.ProjectLogDelegate<ExtArgs, {

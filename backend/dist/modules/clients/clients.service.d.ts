@@ -8,8 +8,8 @@ export declare class ClientsService {
     constructor(prisma: PrismaService);
     findAll(query: GetClientsQueryDto, currentUser: AuthenticatedUser): Promise<({
         _count: {
-            quotations: number;
             contracts: number;
+            quotations: number;
             projects: number;
         };
         assignedSales: {
