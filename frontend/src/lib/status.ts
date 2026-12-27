@@ -2,6 +2,8 @@ import type {
   ClientType,
   ContractStatus,
   QuotationStatus,
+  RabItemCategory,
+  ServiceType,
 } from '@/types/contracts'
 import type { MapPinColor } from '@/types/map'
 import type {
@@ -10,8 +12,49 @@ import type {
   ProjectStatus,
 } from '@/types/projects'
 
-const BADGE_BASE =
-  'border px-2.5 py-0.5 text-[11px] font-semibold'
+const BADGE_BASE = 'border px-2.5 py-0.5 text-[11px] font-semibold'
+
+export const SERVICE_TYPE_LABELS: Record<ServiceType, string> = {
+  INSTALLATION: 'Instalasi Baru',
+  PREVENTIVE_MAINTENANCE: 'Preventive Maintenance',
+}
+
+export const SERVICE_TYPE_BADGES: Record<ServiceType, string> = {
+  INSTALLATION: 'border-sky-200 bg-sky-50 text-sky-800',
+  PREVENTIVE_MAINTENANCE: 'border-teal-200 bg-teal-50 text-teal-800',
+}
+
+export const RAB_CATEGORY_LABELS: Record<RabItemCategory, string> = {
+  JASA: 'Jasa Teknisi',
+  MATERIAL: 'Material / Unit',
+}
+
+export const RAB_CATEGORY_BADGES: Record<RabItemCategory, string> = {
+  JASA: 'border-sky-200 bg-sky-50 text-sky-800',
+  MATERIAL: 'border-slate-200 bg-slate-100 text-slate-700',
+}
+
+export const MEP_EXPENSE_CATEGORY_LABELS: Record<string, string> = {
+  SPAREPART: 'Sparepart & Komponen',
+  CONSUMABLES: 'Freon & Consumables',
+  EQUIPMENT_RENTAL: 'Sewa Alat Kerja',
+  TRANSPORT: 'Transport & Mobilisasi',
+  SUBCONTRACTOR: 'Subkon / Tenaga Bantu',
+  OTHER: 'Operasional Lainnya',
+}
+
+export const MEP_EXPENSE_CATEGORY_BADGES: Record<string, string> = {
+  SPAREPART: 'border-sky-200 bg-sky-50 text-sky-800',
+  CONSUMABLES: 'border-teal-200 bg-teal-50 text-teal-800',
+  EQUIPMENT_RENTAL: 'border-amber-200 bg-amber-50 text-amber-800',
+  TRANSPORT: 'border-slate-200 bg-slate-100 text-slate-700',
+  SUBCONTRACTOR: 'border-cyan-200 bg-cyan-50 text-cyan-800',
+  OTHER: 'border-slate-200 bg-slate-50 text-slate-600',
+}
+
+export function getExpenseCategoryLabel(category: string): string {
+  return MEP_EXPENSE_CATEGORY_LABELS[category] ?? category
+}
 
 export const CONTRACT_STATUS_LABELS: Record<ContractStatus, string> = {
   DRAFT: 'Draft',
@@ -25,7 +68,7 @@ export const CONTRACT_STATUS_BADGES: Record<ContractStatus, string> = {
   DRAFT: 'border-slate-200 bg-slate-50 text-slate-600',
   PENDING_APPROVAL: 'border-amber-200 bg-amber-50 text-amber-700',
   APPROVED: 'border-emerald-200 bg-emerald-50 text-emerald-700',
-  SIGNED: 'border-indigo-200 bg-indigo-50 text-indigo-700',
+  SIGNED: 'border-sky-200 bg-sky-50 text-sky-800',
   REJECTED: 'border-rose-200 bg-rose-50 text-rose-700',
 }
 
@@ -40,7 +83,7 @@ export const QUOTATION_STATUS_LABELS: Record<QuotationStatus, string> = {
 export const QUOTATION_STATUS_BADGES: Record<QuotationStatus, string> = {
   DRAFT: 'border-slate-200 bg-slate-50 text-slate-600',
   SENT: 'border-amber-200 bg-amber-50 text-amber-700',
-  NEGOTIATION: 'border-indigo-200 bg-indigo-50 text-indigo-700',
+  NEGOTIATION: 'border-sky-200 bg-sky-50 text-sky-800',
   WON: 'border-emerald-200 bg-emerald-50 text-emerald-700',
   LOST: 'border-rose-200 bg-rose-50 text-rose-700',
 }
@@ -53,8 +96,8 @@ export const CLIENT_TYPE_LABELS: Record<ClientType, string> = {
 
 export const CLIENT_TYPE_BADGES: Record<ClientType, string> = {
   NEW_LEAD: 'border-sky-200 bg-sky-50 text-sky-700',
-  ONE_TIME: 'border-slate-200 bg-slate-50 text-slate-600',
-  RETAINER: 'border-indigo-200 bg-indigo-50 text-indigo-700',
+  ONE_TIME: 'border-slate-200 bg-slate-100 text-slate-700',
+  RETAINER: 'border-teal-200 bg-teal-50 text-teal-800',
 }
 
 export const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {
@@ -67,12 +110,12 @@ export const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {
 }
 
 export const PROJECT_STATUS_BADGES: Record<ProjectStatus, string> = {
-  PENDING_APPROVAL: 'border-indigo-200 bg-indigo-50 text-indigo-700',
+  PENDING_APPROVAL: 'border-amber-200 bg-amber-50 text-amber-700',
   APPROVED: 'border-emerald-200 bg-emerald-50 text-emerald-700',
-  SURVEY: 'border-sky-200 bg-sky-50 text-sky-700',
-  IN_PROGRESS: 'border-indigo-200 bg-indigo-50 text-indigo-700',
+  SURVEY: 'border-cyan-200 bg-cyan-50 text-cyan-800',
+  IN_PROGRESS: 'border-sky-200 bg-sky-50 text-sky-800',
   COMPLETED: 'border-emerald-200 bg-emerald-50 text-emerald-700',
-  CANCELLED: 'border-slate-200 bg-slate-50 text-slate-600',
+  CANCELLED: 'border-rose-200 bg-rose-50 text-rose-700',
 }
 
 export const EXPENSE_STATUS_LABELS: Record<ExpenseStatus, string> = {
@@ -103,7 +146,7 @@ export const INVOICE_STATUS_BADGES: Record<InvoiceStatus, string> = {
 
 export const PIN_COLOR_LABELS: Record<MapPinColor, string> = {
   GREEN: 'On Track & Aman',
-  AMBER: 'Menunggu Biaya / Tagihan',
+  AMBER: 'Butuh Tindakan / Budget >=80%',
   RED: 'Overdue / Over Budget',
 }
 
@@ -122,8 +165,11 @@ export const PIN_COLOR_DOTS: Record<MapPinColor, string> = {
 export const AUDIT_ACTION_LABELS: Record<string, string> = {
   APPROVE_CONTRACT: 'Menyetujui kontrak',
   REJECT_CONTRACT: 'Menolak kontrak',
+  RESUBMIT_CONTRACT: 'Mengajukan ulang kontrak',
   UPLOAD_SIGNED_CONTRACT: 'Mengunggah kontrak bertanda tangan',
   APPROVE_SPK: 'Menyetujui SPK',
+  REJECT_SPK: 'Menolak SPK',
+  RESUBMIT_SPK: 'Mengajukan ulang SPK',
   APPROVE_EXPENSE: 'Menyetujui biaya',
   REJECT_EXPENSE: 'Menolak biaya',
   RECORD_PAYMENT: 'Mencatat pembayaran',

@@ -20,6 +20,10 @@ export interface InvoiceRecord {
   id: string
   invoiceNumber: string
   projectId: string
+  termLabel?: string | null
+  subtotal?: number
+  taxRate?: number
+  taxAmount?: number
   amount: number
   dueDate: string
   status: InvoiceStatus
@@ -46,6 +50,8 @@ export interface InvoiceRecord {
 
 export interface CreateInvoicePayload {
   projectId: string
+  termLabel?: string
+  taxRate?: number
   amount: number
   dueDate: string
 }

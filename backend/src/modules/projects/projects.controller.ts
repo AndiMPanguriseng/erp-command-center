@@ -23,6 +23,7 @@ import { CreateProjectDto } from './dto/create-project.dto.js';
 import { GetProjectsQueryDto } from './dto/get-projects-query.dto.js';
 import { RejectSpkDto } from './dto/reject-spk.dto.js';
 import { ResubmitSpkDto } from './dto/resubmit-spk.dto.js';
+import { ToggleChecklistItemDto } from './dto/toggle-checklist-item.dto.js';
 import { ProjectsService } from './projects.service.js';
 
 @Controller('projects')
@@ -85,6 +86,17 @@ export class ProjectsController {
     @CurrentUser() user: AuthenticatedUser,
   ) {
     return this.projectsService.resubmitSpk(id, dto, user);
+  }
+
+  @Patch(':id/checklist/:itemId')
+  @Roles(Role.FIELD_STAFF, Role.OWNER)
+  toggleChecklistItem(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('itemId', ParseUUIDPipe) itemId: string,
+    @Body() dto: ToggleChecklistItemDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.projectsService.toggleChecklistItem(id, itemId, dto, user);
   }
 
   @Post(':id/logs')

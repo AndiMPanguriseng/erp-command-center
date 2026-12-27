@@ -10,7 +10,7 @@ import {
   type AuthenticatedUser,
   type DecimalLike,
 } from '../../common/index.js';
-import type { Prisma } from '../../generated/prisma/client.js';
+import { Prisma } from '../../generated/prisma/client.js';
 import {
   ExpenseStatus,
   ProjectStatus,
@@ -35,6 +35,7 @@ const EXPENSE_INCLUDE = {
       projectCode: true,
       title: true,
       status: true,
+      estimatedCost: true,
       client: {
         select: {
           id: true,
@@ -95,7 +96,7 @@ export class ExpensesService {
       include: EXPENSE_INCLUDE,
     });
 
-    return this.serializeExpense(created);
+    return this.serializeExpense(created, currentUser.role);
   }
 
   async findAll(query: GetExpensesQueryDto, currentUser: AuthenticatedUser) {
@@ -115,7 +116,70 @@ export class ExpensesService {
       take: 200,
     });
 
-    return expenses.map((expense) => this.serializeExpense(expense));
+    if (currentUser.role === Role.FIELD_STAFF || expenses.length === 0) {
+      return expenses.map((expense) =>
+        this.serializeExpense(expense, currentUser.role),
+      );
+    }
+
+    const projectIds = [...new Set(expenses.map((expense) => expense.projectId))];
+    const grouped = await this.prisma.expense.groupBy({
+      by: ['projectId', 'status'],
+      where: {
+        projectId: { in: projectIds },
+        status: { in: [ExpenseStatus.APPROVED, ExpenseStatus.PENDING] },
+      },
+      _sum: { amount: true },
+    });
+
+    const totalsByProject = new Map<
+      string,
+      { approved: Prisma.Decimal; pending: Prisma.Decimal }
+    >();
+    const zero = new Prisma.Decimal(0);
+
+    for (const row of grouped) {
+      const entry = totalsByProject.get(row.projectId) ?? {
+        approved: zero,
+        pending: zero,
+      };
+      const sumAmount = toPrismaDecimal(row._sum.amount ?? 0);
+      if (row.status === ExpenseStatus.APPROVED) {
+        entry.approved = entry.approved.add(sumAmount);
+      } else if (row.status === ExpenseStatus.PENDING) {
+        entry.pending = entry.pending.add(sumAmount);
+      }
+      totalsByProject.set(row.projectId, entry);
+    }
+
+    return expenses.map((expense) => {
+      const estimatedCostDecimal = toPrismaDecimal(
+        expense.project.estimatedCost,
+      );
+      const totals = totalsByProject.get(expense.projectId) ?? {
+        approved: zero,
+        pending: zero,
+      };
+      const estimatedCostNum = decimalToNumber(estimatedCostDecimal);
+      const approvedNum = decimalToNumber(totals.approved);
+      const pendingNum = decimalToNumber(totals.pending);
+      const absorptionPercent =
+        estimatedCostNum > 0
+          ? Math.round((approvedNum / estimatedCostNum) * 100)
+          : approvedNum > 0
+            ? 100
+            : 0;
+
+      return {
+        ...this.serializeExpense(expense, currentUser.role),
+        projectBudgetSummary: {
+          estimatedCost: estimatedCostNum,
+          approvedExpensesTotal: approvedNum,
+          pendingExpensesTotal: pendingNum,
+          absorptionPercent,
+        },
+      };
+    });
   }
 
   async approve(id: string, currentUser: AuthenticatedUser) {
@@ -236,10 +300,28 @@ export class ExpensesService {
     });
   }
 
-  private serializeExpense<T extends { amount: DecimalLike }>(expense: T) {
+  private serializeExpense<
+    T extends {
+      amount: DecimalLike;
+      project?: { estimatedCost?: DecimalLike };
+    },
+  >(expense: T, role?: Role) {
+    const { project, ...rest } = expense;
+    const serializedProject = project
+      ? {
+          ...project,
+          ...(role === Role.FIELD_STAFF
+            ? { estimatedCost: undefined }
+            : project.estimatedCost !== undefined
+              ? { estimatedCost: decimalToNumber(project.estimatedCost) }
+              : {}),
+        }
+      : undefined;
+
     return {
-      ...expense,
+      ...rest,
       amount: decimalToNumber(expense.amount),
+      ...(serializedProject ? { project: serializedProject } : {}),
     };
   }
 }

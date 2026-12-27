@@ -13,6 +13,7 @@ import {
   ClientType,
   ProjectStatus,
   Role,
+  ServiceType,
 } from '../../generated/prisma/enums.js';
 import type { PrismaService } from '../../prisma/prisma.service.js';
 import { RejectSpkDto } from './dto/reject-spk.dto.js';
@@ -57,7 +58,9 @@ function buildProjectRecord(overrides: Record<string, unknown> = {}) {
     clientId: CLIENT_ID,
     contractId: null,
     fieldLeadId: null,
-    title: 'Renovasi Kantor',
+    serviceType: ServiceType.INSTALLATION,
+    title: 'Instalasi Chiller 250 TR',
+    unitSummary: '2x Chiller 250 TR',
     contractValue: new Prisma.Decimal('200000000.00'),
     estimatedCost: new Prisma.Decimal('120000000.00'),
     progressPercent: 0,
@@ -89,6 +92,7 @@ function buildProjectRecord(overrides: Record<string, unknown> = {}) {
     },
     contract: null,
     fieldLead: null,
+    checklistItems: [],
     logs: [],
     expenses: [],
     invoices: [],
@@ -108,6 +112,14 @@ function createMockPrisma() {
       create: vi.fn(),
       update: vi.fn(),
       updateMany: vi.fn(),
+    },
+    projectChecklistItem: {
+      findFirst: vi.fn(),
+      findMany: vi.fn(),
+      update: vi.fn(),
+      updateMany: vi.fn(),
+      createMany: vi.fn(),
+      deleteMany: vi.fn(),
     },
     projectLog: {
       create: vi.fn(),
@@ -715,6 +727,68 @@ describe('ProjectsService & ProjectsController', () => {
         service.createLog(
           PROJECT_ID,
           { progressPercent: 60, notes: 'Update' },
+          FIELD_USER,
+        ),
+      ).rejects.toThrow(ForbiddenException);
+    });
+  });
+
+  describe('toggleChecklistItem', () => {
+    it('updates item checked state and computes suggestedProgressPercent', async () => {
+      const { prisma, tx } = createMockPrisma();
+      const service = new ProjectsService(prisma);
+      const itemId = '70000000-0000-4000-8000-000000000007';
+
+      tx.project.findUnique.mockResolvedValue({
+        id: PROJECT_ID,
+        fieldLeadId: FIELD_USER.id,
+        status: ProjectStatus.IN_PROGRESS,
+      });
+      tx.projectChecklistItem.findFirst.mockResolvedValue({ id: itemId });
+      tx.projectChecklistItem.update.mockResolvedValue({
+        id: itemId,
+        projectId: PROJECT_ID,
+        unitTag: 'Chiller #1',
+        label: 'Cek tekanan freon',
+        isChecked: true,
+        checkedAt: new Date(),
+        checkedById: FIELD_USER.id,
+        sortOrder: 0,
+        checkedBy: FIELD_USER,
+      });
+      tx.projectChecklistItem.findMany.mockResolvedValue([
+        { isChecked: true },
+        { isChecked: true },
+        { isChecked: false },
+        { isChecked: false },
+      ]);
+
+      const result = await service.toggleChecklistItem(
+        PROJECT_ID,
+        itemId,
+        { isChecked: true },
+        FIELD_USER,
+      );
+
+      expect(result.checklistSummary).toEqual({ total: 4, completed: 2 });
+      expect(result.suggestedProgressPercent).toBe(50);
+    });
+
+    it('throws ForbiddenException when another FIELD_STAFF toggles checklist', async () => {
+      const { prisma, tx } = createMockPrisma();
+      const service = new ProjectsService(prisma);
+
+      tx.project.findUnique.mockResolvedValue({
+        id: PROJECT_ID,
+        fieldLeadId: '99999999-9999-4999-8999-999999999999',
+        status: ProjectStatus.IN_PROGRESS,
+      });
+
+      await expect(
+        service.toggleChecklistItem(
+          PROJECT_ID,
+          '70000000-0000-4000-8000-000000000007',
+          { isChecked: true },
           FIELD_USER,
         ),
       ).rejects.toThrow(ForbiddenException);

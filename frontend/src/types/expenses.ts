@@ -4,6 +4,13 @@ import type {
   ProjectUser,
 } from '@/types/projects'
 
+export interface ProjectBudgetSummary {
+  estimatedCost: number
+  approvedExpensesTotal: number
+  pendingExpensesTotal: number
+  absorptionPercent: number
+}
+
 export interface ExpenseSummary {
   id: string
   projectId: string
@@ -15,6 +22,7 @@ export interface ExpenseSummary {
   status: ExpenseStatus
   approvedById: string | null
   rejectionReason: string | null
+  expenseDate?: string
   createdAt: string
   updatedAt: string
   project: {
@@ -22,11 +30,13 @@ export interface ExpenseSummary {
     projectCode: string
     title: string
     status: ProjectStatus
+    estimatedCost?: number
     client: {
       id: string
       companyName: string
     }
   }
+  projectBudgetSummary?: ProjectBudgetSummary
   submittedBy: ProjectUser
   approvedBy: ProjectUser | null
 }

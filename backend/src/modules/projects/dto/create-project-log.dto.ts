@@ -1,9 +1,12 @@
 import { Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
+  IsArray,
   IsInt,
   IsNotEmpty,
   IsOptional,
   IsString,
+  IsUUID,
   Max,
   MaxLength,
   Min,
@@ -23,6 +26,16 @@ export class CreateProjectLogDto {
   notes: string;
 
   @IsOptional()
-  @IsStoragePath()
+  @IsStoragePath({ folder: 'progress' })
+  beforePhotoUrl?: string;
+
+  @IsOptional()
+  @IsStoragePath({ folder: 'progress' })
   photoUrl?: string;
+
+  @IsOptional()
+  @IsArray({ message: 'Daftar item checklist harus berupa array' })
+  @ArrayMaxSize(50, { message: 'Maksimal 50 item checklist' })
+  @IsUUID('all', { each: true, message: 'ID item checklist tidak valid' })
+  checkedItemIds?: string[];
 }

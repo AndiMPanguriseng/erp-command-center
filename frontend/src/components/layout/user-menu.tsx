@@ -31,9 +31,9 @@ export function UserMenu() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex items-center gap-2 rounded-full border border-slate-200 bg-white p-1 pr-2 text-left transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40">
-        <Avatar size="sm" className="bg-indigo-100 text-indigo-700">
-          <AvatarFallback className="bg-indigo-100 text-xs font-semibold text-indigo-700">
+      <DropdownMenuTrigger className="flex items-center gap-2 rounded-full border border-slate-200 bg-white p-1 pr-2 text-left transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40">
+        <Avatar size="sm" className="bg-sky-100 text-sky-700">
+          <AvatarFallback className="bg-sky-100 text-xs font-semibold text-sky-800">
             {getInitials(user.fullName)}
           </AvatarFallback>
         </Avatar>
@@ -52,7 +52,7 @@ export function UserMenu() {
             <span className="truncate text-xs font-normal text-slate-500">
               {user.email}
             </span>
-            <span className="mt-1 text-[11px] font-semibold text-indigo-600">
+            <span className="mt-1 text-[11px] font-semibold text-sky-700">
               {ROLE_LABELS[user.role]}
             </span>
           </DropdownMenuLabel>
