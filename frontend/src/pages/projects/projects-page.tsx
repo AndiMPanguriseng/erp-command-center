@@ -3,10 +3,12 @@ import {
   FolderKanban,
   RefreshCw,
   Search,
+  Wrench,
   Zap,
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { BudgetAbsorptionBar } from '@/components/forms/budget-absorption-bar'
 import { RetainerSpkForm } from '@/components/sales/retainer-spk-form'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -37,6 +39,8 @@ import {
   PIN_COLOR_LABELS,
   PROJECT_STATUS_BADGES,
   PROJECT_STATUS_LABELS,
+  SERVICE_TYPE_BADGES,
+  SERVICE_TYPE_LABELS,
 } from '@/lib/status'
 import { cn } from '@/lib/utils'
 import type { MapProject } from '@/types/map'
@@ -88,7 +92,7 @@ function ProgressCell({ project }: { project: ProjectSummary }) {
     <div className="flex items-center gap-2">
       <div className="h-2 w-20 overflow-hidden rounded-full bg-slate-100">
         <div
-          className="h-full rounded-full bg-indigo-600"
+          className="h-full rounded-full bg-sky-700"
           style={{ width: `${Math.min(project.progressPercent, 100)}%` }}
         />
       </div>
@@ -161,7 +165,8 @@ export function ProjectsPage() {
         !keyword ||
         project.projectCode.toLowerCase().includes(keyword) ||
         project.title.toLowerCase().includes(keyword) ||
-        project.client.companyName.toLowerCase().includes(keyword)
+        project.client.companyName.toLowerCase().includes(keyword) ||
+        (project.unitSummary?.toLowerCase().includes(keyword) ?? false)
       const matchStatus = status === 'ALL' || project.status === status
       const matchPayment =
         payment === 'ALL' || mapProject?.paymentStatus === payment
@@ -177,7 +182,7 @@ export function ProjectsPage() {
   const isLoading = projectsQuery.isLoading || mapQuery.isLoading
   const isError = projectsQuery.isError
   const selectClass =
-    'h-9 cursor-pointer rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 outline-none focus:border-indigo-500'
+    'h-9 cursor-pointer rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 outline-none focus:border-sky-600'
 
   const resetFilters = () => {
     setSearch('')
@@ -195,8 +200,8 @@ export function ProjectsPage() {
             Daftar Proyek &amp; SPK
           </h1>
           <p className="text-sm text-slate-500">
-            Pantau seluruh SPK, progres lapangan, dan kesehatan finansial
-            proyek.
+            Pantau seluruh SPK, progres lapangan, unit MEP/HVAC, dan serapan
+            biaya proyek.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -211,7 +216,7 @@ export function ProjectsPage() {
           {isOwner ? (
             <Button
               type="button"
-              className="w-fit gap-2 bg-indigo-600 text-white hover:bg-indigo-700"
+              className="w-fit gap-2 bg-sky-700 text-white hover:bg-sky-800"
               onClick={() => setRetainerOpen(true)}
             >
               <Zap className="size-4" />
@@ -228,7 +233,7 @@ export function ProjectsPage() {
             <Input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Cari kode SPK, judul, atau nama klien..."
+              placeholder="Cari kode SPK, judul, unit, atau nama klien..."
               className="h-9 bg-white pl-8 text-xs"
             />
           </div>
@@ -360,16 +365,16 @@ export function ProjectsPage() {
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead className="pl-4 text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
-                      Kode SPK
+                      Kode SPK &amp; Layanan
                     </TableHead>
                     <TableHead className="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
-                      Klien
+                      Klien &amp; Unit
                     </TableHead>
                     <TableHead className="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
                       Sales / PIC
                     </TableHead>
-                    <TableHead className="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
-                      Progres
+                    <TableHead className="min-w-[180px] text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
+                      Serapan &amp; Progres
                     </TableHead>
                     <TableHead className="text-right text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
                       Nilai Kontrak
@@ -390,41 +395,69 @@ export function ProjectsPage() {
                     const mapProject = mapById.get(project.id)
                     return (
                       <TableRow key={project.id}>
-                        <TableCell className="pl-4">
+                        <TableCell className="pl-4 align-top">
                           <Link
                             to={`/projects/${project.id}`}
-                            className="font-mono text-xs font-semibold text-indigo-600 hover:underline"
+                            className="font-mono text-xs font-semibold text-sky-700 hover:underline"
                           >
                             {project.projectCode}
                           </Link>
-                          <p className="mt-0.5 text-[11px] text-slate-500">
-                            {PROJECT_STATUS_LABELS[project.status]}
-                          </p>
+                          <div className="mt-1 flex flex-wrap items-center gap-1">
+                            <span
+                              className={cn(
+                                'rounded-full border px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap',
+                                SERVICE_TYPE_BADGES[project.serviceType],
+                              )}
+                            >
+                              {SERVICE_TYPE_LABELS[project.serviceType]}
+                            </span>
+                            <span className="text-[11px] text-slate-500">
+                              {PROJECT_STATUS_LABELS[project.status]}
+                            </span>
+                          </div>
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="align-top">
                           <p className="text-sm font-medium text-slate-900">
                             {project.client.companyName}
                           </p>
+                          {project.unitSummary ? (
+                            <p className="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-sky-800">
+                              <Wrench className="size-3 shrink-0 text-sky-600" />
+                              <span className="line-clamp-1">
+                                {project.unitSummary}
+                              </span>
+                            </p>
+                          ) : null}
                           <p className="text-[11px] text-slate-500">
                             {[project.city, project.province]
                               .filter(Boolean)
                               .join(', ') || '-'}
                           </p>
                         </TableCell>
-                        <TableCell className="text-xs text-slate-600">
+                        <TableCell className="align-top text-xs text-slate-600">
                           {project.client.assignedSales.fullName}
                           <span className="text-slate-400"> / </span>
                           {project.fieldLead?.fullName ?? 'Belum ada PIC'}
                         </TableCell>
-                        <TableCell>
-                          <ProgressCell project={project} />
+                        <TableCell className="align-top">
+                          {mapProject ? (
+                            <BudgetAbsorptionBar
+                              compact
+                              estimatedCost={project.estimatedCost}
+                              approvedExpenses={mapProject.approvedExpenses}
+                              progressPercent={project.progressPercent}
+                              className="max-w-[200px]"
+                            />
+                          ) : (
+                            <ProgressCell project={project} />
+                          )}
                         </TableCell>
-                        <TableCell className="text-right text-sm font-semibold tabular-nums text-slate-900">
+                        <TableCell className="align-top text-right text-sm font-semibold tabular-nums text-slate-900">
                           {formatCurrency(project.contractValue)}
                         </TableCell>
                         <TableCell
                           className={cn(
-                            'text-right text-sm font-semibold tabular-nums',
+                            'align-top text-right text-sm font-semibold tabular-nums',
                             (mapProject?.realNetProfit ?? 0) < 0
                               ? 'text-rose-600'
                               : 'text-emerald-600',
@@ -434,10 +467,10 @@ export function ProjectsPage() {
                             ? formatCurrency(mapProject.realNetProfit)
                             : '—'}
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="align-top">
                           <HealthBadge project={mapProject} />
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="align-top">
                           {mapProject ? (
                             <span
                               className={cn(
@@ -468,19 +501,35 @@ export function ProjectsPage() {
                 <Link
                   key={project.id}
                   to={`/projects/${project.id}`}
-                  className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-colors hover:border-indigo-200"
+                  className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-colors hover:border-sky-300"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="font-mono text-[11px] font-semibold text-indigo-600">
-                        {project.projectCode}
-                      </p>
-                      <p className="truncate text-sm font-semibold text-slate-900">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <p className="font-mono text-[11px] font-semibold text-sky-700">
+                          {project.projectCode}
+                        </p>
+                        <span
+                          className={cn(
+                            'rounded-full border px-2 py-0.5 text-[10px] font-semibold',
+                            SERVICE_TYPE_BADGES[project.serviceType],
+                          )}
+                        >
+                          {SERVICE_TYPE_LABELS[project.serviceType]}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 truncate text-sm font-semibold text-slate-900">
                         {project.client.companyName}
                       </p>
                       <p className="truncate text-[11px] text-slate-500">
                         {project.title}
                       </p>
+                      {project.unitSummary ? (
+                        <p className="mt-1 flex items-center gap-1 text-[11px] font-medium text-sky-800">
+                          <Wrench className="size-3 shrink-0 text-sky-600" />
+                          <span className="truncate">{project.unitSummary}</span>
+                        </p>
+                      ) : null}
                     </div>
                     <span
                       className={cn(
@@ -492,12 +541,21 @@ export function ProjectsPage() {
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-semibold text-slate-500">
-                      Progres
-                    </span>
-                    <ProgressCell project={project} />
-                  </div>
+                  {mapProject ? (
+                    <BudgetAbsorptionBar
+                      compact
+                      estimatedCost={project.estimatedCost}
+                      approvedExpenses={mapProject.approvedExpenses}
+                      progressPercent={project.progressPercent}
+                    />
+                  ) : (
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-semibold text-slate-500">
+                        Progres
+                      </span>
+                      <ProgressCell project={project} />
+                    </div>
+                  )}
 
                   <div className="grid grid-cols-2 gap-2 rounded-lg bg-slate-50 p-2.5">
                     <div>
@@ -529,7 +587,7 @@ export function ProjectsPage() {
 
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <HealthBadge project={mapProject} />
-                    <span className="flex items-center gap-1 text-[11px] font-semibold text-indigo-600">
+                    <span className="flex items-center gap-1 text-[11px] font-semibold text-sky-700">
                       Detail <ArrowUpRight className="size-3.5" />
                     </span>
                   </div>
@@ -549,7 +607,7 @@ export function ProjectsPage() {
           <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2 text-base font-semibold text-slate-900">
-                <Zap className="size-4 text-indigo-600" />
+                <Zap className="size-4 text-sky-700" />
                 Buat SPK Retainer Langsung
               </DialogTitle>
               <DialogDescription className="text-xs">

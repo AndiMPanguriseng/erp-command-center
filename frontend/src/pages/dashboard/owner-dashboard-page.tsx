@@ -6,10 +6,12 @@ import {
   Wallet,
 } from 'lucide-react'
 import { AuditFeed } from '@/components/dashboard/audit-feed'
+import { BurnRateAlertsCard } from '@/components/dashboard/burn-rate-alerts-card'
+import { DecisionQueueBanner } from '@/components/dashboard/decision-queue-banner'
 import { KpiCard } from '@/components/dashboard/kpi-card'
-import { NeedsAttentionCard } from '@/components/dashboard/needs-attention-card'
+import { MiniCommandMapCard } from '@/components/dashboard/mini-command-map-card'
 import { ProfitComparisonChart } from '@/components/dashboard/profit-comparison-chart'
-import { ProjectStatusCard } from '@/components/dashboard/project-status-card'
+import { ServiceTypeBreakdownCard } from '@/components/dashboard/service-type-breakdown-card'
 import { TopProjectsCard } from '@/components/dashboard/top-projects-card'
 import { Button } from '@/components/ui/button'
 import {
@@ -19,22 +21,24 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { useContracts, useProjects } from '@/hooks/use-approval-center'
 import { useAuth } from '@/hooks/use-auth'
 import {
-  useAllProjects,
   useAuditLogs,
   useDashboardSummary,
   usePendingExpenses,
 } from '@/hooks/use-owner-dashboard'
-import { useContracts, useProjects } from '@/hooks/use-approval-center'
-import { getGreeting, formatCurrency } from '@/lib/format'
+import {
+  formatCompactCurrency,
+  formatCurrency,
+  getGreeting,
+} from '@/lib/format'
 
 export function OwnerDashboardPage() {
   const { user } = useAuth()
 
   const summaryQuery = useDashboardSummary()
   const auditQuery = useAuditLogs()
-  const allProjectsQuery = useAllProjects()
   const pendingExpensesQuery = usePendingExpenses()
   const pendingContractsQuery = useContracts('PENDING_APPROVAL')
   const pendingProjectsQuery = useProjects('PENDING_APPROVAL')
@@ -44,11 +48,11 @@ export function OwnerDashboardPage() {
   const summaryError = summaryQuery.isError
 
   const pendingCountsLoading =
-    pendingContractsQuery.isLoading ||
-    pendingProjectsQuery.isLoading ||
-    pendingExpensesQuery.isLoading
+    pendingContractsQuery.isLoading || pendingProjectsQuery.isLoading
 
   const firstName = user?.fullName?.split(' ')[0] ?? 'Owner'
+  const unbilledRevenueTotal = summary?.unbilledRevenueTotal ?? 0
+  const unbilledProjectsCount = summary?.unbilledProjects?.length ?? 0
 
   return (
     <div className="flex flex-col gap-6">
@@ -57,7 +61,8 @@ export function OwnerDashboardPage() {
           {getGreeting()}, {firstName}
         </h1>
         <p className="text-sm text-slate-500">
-          Ringkasan performa perusahaan dan antrean keputusan Anda hari ini.
+          Command Center eksekutif — pantau antrean keputusan, margin proyek
+          MEP/HVAC, dan risiko lapangan.
         </p>
       </header>
 
@@ -86,70 +91,113 @@ export function OwnerDashboardPage() {
         </Card>
       ) : null}
 
-      <section className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <KpiCard
-          title="Total Pendapatan"
-          value={formatCurrency(summary?.totalRevenue ?? 0)}
-          hint="Akumulasi nilai kontrak proyek berjalan & selesai"
-          icon={Wallet}
-          tone="indigo"
-          isLoading={isSummaryLoading}
-        />
-        <KpiCard
-          title="Profit Riil Bersih"
-          value={formatCurrency(summary?.realNetProfit ?? 0)}
-          hint="Nilai kontrak dikurangi biaya disetujui"
-          icon={Briefcase}
-          tone="emerald"
-          isLoading={isSummaryLoading}
-          negative={(summary?.realNetProfit ?? 0) < 0}
-        />
-        <KpiCard
-          title="Piutang Belum Lunas"
-          value={formatCurrency(summary?.pendingReceivables ?? 0)}
-          hint="Sisa tagihan pada invoice terbuka"
-          icon={Banknote}
-          tone="amber"
-          isLoading={isSummaryLoading}
-        />
-        <KpiCard
-          title="Proyek Aktif"
-          value={String(summary?.activeProjectsCount ?? 0)}
-          hint="SPK berstatus disetujui, survey, atau berjalan"
-          icon={Construction}
-          tone="slate"
-          isLoading={isSummaryLoading}
+      {/* Zona 1: Action Zone */}
+      <section className="flex flex-col gap-2.5" aria-label="Action Zone">
+        <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
+          Action Zone
+        </p>
+        <DecisionQueueBanner
+          summary={summary?.pendingApprovalSummary}
+          fallbackContractsCount={pendingContractsQuery.data?.length ?? 0}
+          fallbackSpkCount={pendingProjectsQuery.data?.length ?? 0}
+          pendingExpensesCount={pendingExpensesQuery.data?.length ?? 0}
+          isLoading={isSummaryLoading && pendingCountsLoading}
         />
       </section>
 
-      <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <ProfitComparisonChart
-            data={summary?.profitComparisonChart ?? []}
+      {/* Zona 2: KPI & Insight Zone */}
+      <section className="flex flex-col gap-4" aria-label="KPI dan Insight">
+        <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
+          KPI &amp; Insight Zone
+        </p>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <KpiCard
+            title="Total Pendapatan"
+            value={formatCurrency(summary?.totalRevenue ?? 0)}
+            hint="Akumulasi nilai kontrak proyek berjalan & selesai"
+            icon={Wallet}
+            tone="sky"
+            isLoading={isSummaryLoading}
+          />
+          <KpiCard
+            title="Profit Riil Bersih"
+            value={formatCurrency(summary?.realNetProfit ?? 0)}
+            hint="Nilai kontrak dikurangi biaya disetujui"
+            icon={Briefcase}
+            tone="emerald"
+            isLoading={isSummaryLoading}
+            negative={(summary?.realNetProfit ?? 0) < 0}
+          />
+          <KpiCard
+            title="Piutang Belum Lunas"
+            value={formatCurrency(summary?.pendingReceivables ?? 0)}
+            hint={
+              unbilledRevenueTotal > 0
+                ? `Belum ditagih: ${formatCompactCurrency(unbilledRevenueTotal)} (${unbilledProjectsCount} proyek)`
+                : 'Sisa tagihan pada invoice terbuka'
+            }
+            icon={Banknote}
+            tone="amber"
+            isLoading={isSummaryLoading}
+          />
+          <KpiCard
+            title="Proyek Aktif"
+            value={String(summary?.activeProjectsCount ?? 0)}
+            hint="SPK berstatus disetujui, survey, atau berjalan"
+            icon={Construction}
+            tone="slate"
             isLoading={isSummaryLoading}
           />
         </div>
-        <ProjectStatusCard
-          projects={allProjectsQuery.data ?? []}
-          isLoading={allProjectsQuery.isLoading}
-        />
+
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <ProfitComparisonChart
+              data={summary?.profitComparisonChart ?? []}
+              isLoading={isSummaryLoading}
+            />
+          </div>
+          <div className="lg:col-span-5">
+            <ServiceTypeBreakdownCard
+              breakdown={summary?.serviceTypeBreakdown}
+              isLoading={isSummaryLoading}
+            />
+          </div>
+        </div>
       </section>
 
-      <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <NeedsAttentionCard
-          pendingContracts={pendingContractsQuery.data?.length ?? 0}
-          pendingProjects={pendingProjectsQuery.data?.length ?? 0}
-          pendingExpenses={pendingExpensesQuery.data?.length ?? 0}
-          isLoading={pendingCountsLoading}
-        />
-        <TopProjectsCard
-          data={summary?.profitComparisonChart ?? []}
-          isLoading={isSummaryLoading}
-        />
-        <AuditFeed
-          logs={auditQuery.data ?? []}
-          isLoading={auditQuery.isLoading}
-        />
+      {/* Zona 3: Risk & Operational Zone */}
+      <section
+        className="flex flex-col gap-4"
+        aria-label="Risiko dan Operasional"
+      >
+        <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
+          Risk &amp; Operational Zone
+        </p>
+
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <BurnRateAlertsCard
+              alerts={summary?.burnRateAlerts ?? []}
+              isLoading={isSummaryLoading}
+            />
+          </div>
+          <div className="lg:col-span-5">
+            <MiniCommandMapCard />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <TopProjectsCard
+            data={summary?.profitComparisonChart ?? []}
+            isLoading={isSummaryLoading}
+          />
+          <AuditFeed
+            logs={auditQuery.data ?? []}
+            isLoading={auditQuery.isLoading}
+          />
+        </div>
       </section>
     </div>
   )
