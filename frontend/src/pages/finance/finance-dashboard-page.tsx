@@ -2,14 +2,20 @@ import {
   Banknote,
   CalendarClock,
   CheckCircle2,
+  Layers,
   ReceiptText,
   RefreshCw,
   Wallet,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CashFlowChart } from '@/components/finance/cash-flow-chart'
 import { KpiCard } from '@/components/dashboard/kpi-card'
+import { BudgetWatchCard } from '@/components/finance/budget-watch-card'
+import { CashFlowChart } from '@/components/finance/cash-flow-chart'
+import { InvoiceBillingDialog } from '@/components/finance/invoice-billing-dialog'
+import { TopOverdueCard } from '@/components/finance/top-overdue-card'
+import { UnbilledRevenueCard } from '@/components/finance/unbilled-revenue-card'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -30,6 +36,7 @@ import {
 } from '@/lib/finance'
 import { formatCurrency } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import type { InvoiceRecord } from '@/types/finance'
 
 function ActionRow({
   icon: Icon,
@@ -44,20 +51,20 @@ function ActionRow({
   description: string
   actionLabel: string
   to: string
-  tone: 'amber' | 'rose' | 'indigo'
+  tone: 'amber' | 'rose' | 'sky'
 }) {
   const iconClass =
     tone === 'rose'
       ? 'border-rose-200 bg-rose-50 text-rose-600'
       : tone === 'amber'
         ? 'border-amber-200 bg-amber-50 text-amber-600'
-        : 'border-indigo-200 bg-indigo-50 text-indigo-600'
+        : 'border-sky-200 bg-sky-50 text-sky-700'
   const linkClass =
     tone === 'rose'
       ? 'bg-rose-600 text-white hover:bg-rose-700'
       : tone === 'amber'
         ? 'bg-amber-500 text-white hover:bg-amber-600'
-        : 'bg-indigo-600 text-white hover:bg-indigo-700'
+        : 'bg-sky-700 text-white hover:bg-sky-800'
 
   return (
     <li className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50/60 p-3">
@@ -92,6 +99,9 @@ export function FinanceDashboardPage() {
   const summaryQuery = useDashboardSummary()
   const invoicesQuery = useInvoices()
   const expensesQuery = useFinanceExpenses()
+  const [billingInvoice, setBillingInvoice] = useState<InvoiceRecord | null>(
+    null,
+  )
 
   const invoices = invoicesQuery.data ?? []
   const expenses = expensesQuery.data ?? []
@@ -113,6 +123,11 @@ export function FinanceDashboardPage() {
     summary?.pendingReceivables ?? sumOpenReceivables(invoices)
   const paymentsTotal = sumPayments(invoices)
   const paymentCount = countPayments(invoices)
+
+  const unbilledProjects = summary?.unbilledProjects ?? []
+  const unbilledRevenueTotal =
+    summary?.unbilledRevenueTotal ??
+    unbilledProjects.reduce((total, item) => total + item.unbilledAmount, 0)
 
   const pendingExpenses = expenses.filter(
     (expense) => expense.status === 'PENDING',
@@ -142,6 +157,7 @@ export function FinanceDashboardPage() {
   const hasActions =
     pendingExpenses.length > 0 ||
     overdueInvoices.length > 0 ||
+    unbilledProjects.length > 0 ||
     dueThisWeek.length > 0
 
   const handleRefresh = () => {
@@ -158,7 +174,8 @@ export function FinanceDashboardPage() {
             Dashboard Keuangan &amp; Rekonsiliasi
           </h1>
           <p className="text-sm text-slate-500">
-            Pantau piutang, arus kas, dan antrean verifikasi biaya hari ini.
+            Pantau piutang, unbilled revenue proyek MEP/HVAC, arus kas, dan
+            pengawasan anggaran hari ini.
           </p>
         </div>
         <Button
@@ -200,13 +217,20 @@ export function FinanceDashboardPage() {
         </Card>
       ) : null}
 
-      <section className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <KpiCard
           title="Total Piutang (AR)"
           value={formatCurrency(totalReceivables)}
           hint={`${openInvoices.length} invoice terbuka`}
           icon={Banknote}
           tone="amber"
+          isLoading={isLoading}
+        />
+        <KpiCard
+          title="Unbilled Revenue"
+          value={formatCurrency(unbilledRevenueTotal)}
+          hint={`${unbilledProjects.length} proyek siap ditagih`}
+          icon={Layers}
           isLoading={isLoading}
         />
         <KpiCard
@@ -222,7 +246,7 @@ export function FinanceDashboardPage() {
           value={formatCurrency(pendingExpenseTotal)}
           hint={`${pendingExpenses.length} klaim menunggu verifikasi`}
           icon={ReceiptText}
-          tone="indigo"
+          tone="amber"
           isLoading={isLoading}
         />
         <KpiCard
@@ -268,8 +292,8 @@ export function FinanceDashboardPage() {
                   Semua beres
                 </p>
                 <p className="max-w-xs text-xs text-slate-500">
-                  Tidak ada approval biaya, invoice jatuh tempo, atau piutang
-                  yang perlu ditindaklanjuti saat ini.
+                  Tidak ada approval biaya, invoice jatuh tempo, atau proyek
+                  siap tagih yang menunggu tindakan saat ini.
                 </p>
               </div>
             ) : (
@@ -294,6 +318,16 @@ export function FinanceDashboardPage() {
                     tone="rose"
                   />
                 ) : null}
+                {unbilledProjects.length > 0 ? (
+                  <ActionRow
+                    icon={Layers}
+                    title="Proyek Siap Tagih"
+                    description={`${unbilledProjects.length} proyek ≥80%/selesai • ${formatCurrency(unbilledRevenueTotal)}`}
+                    actionLabel="Terbitkan"
+                    to={`/finance/invoices?projectId=${encodeURIComponent(unbilledProjects[0].projectId)}`}
+                    tone="sky"
+                  />
+                ) : null}
                 {dueThisWeek.length > 0 ? (
                   <ActionRow
                     icon={CalendarClock}
@@ -301,7 +335,7 @@ export function FinanceDashboardPage() {
                     description={`${dueThisWeek.length} invoice jatuh tempo ≤ 7 hari • ${formatCurrency(dueThisWeekTotal)}`}
                     actionLabel="Periksa"
                     to="/finance/invoices?due=week"
-                    tone="indigo"
+                    tone="sky"
                   />
                 ) : null}
               </ul>
@@ -309,6 +343,29 @@ export function FinanceDashboardPage() {
           </CardContent>
         </Card>
       </section>
+
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <UnbilledRevenueCard
+          projects={unbilledProjects}
+          totalUnbilled={unbilledRevenueTotal}
+          isLoading={isLoading}
+        />
+        <TopOverdueCard
+          invoices={invoices}
+          isLoading={isLoading}
+          onBillInvoice={(invoice) => setBillingInvoice(invoice)}
+        />
+        <BudgetWatchCard expenses={expenses} isLoading={isLoading} />
+      </section>
+
+      <InvoiceBillingDialog
+        invoice={billingInvoice}
+        onOpenChange={(open) => {
+          if (!open) {
+            setBillingInvoice(null)
+          }
+        }}
+      />
     </div>
   )
 }

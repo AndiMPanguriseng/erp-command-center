@@ -1,4 +1,10 @@
-import { ClipboardCheck, Loader2, RefreshCw, Search } from 'lucide-react'
+import {
+  AlertTriangle,
+  ClipboardCheck,
+  Loader2,
+  RefreshCw,
+  Search,
+} from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { ExpenseApprovalCard } from '@/components/finance/expense-approval-card'
 import { ExpenseDetailPanel } from '@/components/finance/expense-detail-panel'
@@ -14,8 +20,12 @@ import {
 } from '@/components/ui/sheet'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useFinanceExpenses } from '@/hooks/use-finance'
-import { EXPENSE_STATUS_LABELS } from '@/lib/status'
+import {
+  EXPENSE_STATUS_LABELS,
+  getExpenseCategoryLabel,
+} from '@/lib/status'
 import { cn } from '@/lib/utils'
+import type { ExpenseSummary } from '@/types/expenses'
 import type { ExpenseStatus } from '@/types/projects'
 
 type TabKey = 'PENDING' | 'APPROVED' | 'REJECTED' | 'ALL'
@@ -27,18 +37,37 @@ const TAB_ORDER: { key: TabKey; label: string }[] = [
   { key: 'ALL', label: 'Semua' },
 ]
 
+function isExpenseInBudgetWarning(expense: ExpenseSummary): boolean {
+  const budget = expense.projectBudgetSummary
+  const estimatedCost =
+    budget?.estimatedCost ?? expense.project.estimatedCost ?? 0
+  if (estimatedCost <= 0) {
+    return false
+  }
+  const approvedTotal = budget?.approvedExpensesTotal ?? 0
+  const currentAbsorption =
+    budget?.absorptionPercent ??
+    Math.round((approvedTotal / estimatedCost) * 100)
+  const projectedTotal =
+    expense.status === 'PENDING'
+      ? approvedTotal + expense.amount
+      : approvedTotal
+  const projectedAbsorption = Math.round((projectedTotal / estimatedCost) * 100)
+  return Math.max(currentAbsorption, projectedAbsorption) >= 80
+}
+
 function DetailPlaceholder() {
   return (
     <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center">
-      <span className="flex size-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-500">
+      <span className="flex size-14 items-center justify-center rounded-2xl bg-sky-50 text-sky-700">
         <ClipboardCheck className="size-6" />
       </span>
       <p className="text-sm font-semibold text-slate-900">
         Pilih klaim untuk ditinjau
       </p>
       <p className="max-w-xs text-xs text-slate-500">
-        Detail klaim, foto struk, serta aksi setujui atau tolak akan tampil di
-        sini.
+        Detail klaim, serapan anggaran SPK, foto struk, serta aksi setujui atau
+        tolak akan tampil di sini.
       </p>
     </div>
   )
@@ -49,6 +78,7 @@ export function FinanceExpensesPage() {
     useFinanceExpenses()
   const [tab, setTab] = useState<TabKey>('PENDING')
   const [search, setSearch] = useState('')
+  const [onlyBudgetWarning, setOnlyBudgetWarning] = useState(false)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [mobileOpen, setMobileOpen] = useState(false)
 
@@ -67,17 +97,31 @@ export function FinanceExpensesPage() {
     return result
   }, [expenses])
 
+  const pendingBudgetWarningCount = useMemo(
+    () =>
+      expenses.filter(
+        (expense) =>
+          expense.status === 'PENDING' && isExpenseInBudgetWarning(expense),
+      ).length,
+    [expenses],
+  )
+
   const filtered = useMemo(
     () =>
       expenses.filter((expense) => {
         if (tab !== 'ALL' && expense.status !== tab) {
           return false
         }
+        if (onlyBudgetWarning && !isExpenseInBudgetWarning(expense)) {
+          return false
+        }
         if (!keyword) {
           return true
         }
+        const categoryLabel = getExpenseCategoryLabel(expense.category)
         return (
           expense.category.toLowerCase().includes(keyword) ||
+          categoryLabel.toLowerCase().includes(keyword) ||
           expense.description.toLowerCase().includes(keyword) ||
           expense.project.projectCode.toLowerCase().includes(keyword) ||
           expense.project.title.toLowerCase().includes(keyword) ||
@@ -85,7 +129,7 @@ export function FinanceExpensesPage() {
           expense.submittedBy.fullName.toLowerCase().includes(keyword)
         )
       }),
-    [expenses, tab, keyword],
+    [expenses, tab, onlyBudgetWarning, keyword],
   )
 
   const selectedExpense =
@@ -140,7 +184,8 @@ export function FinanceExpensesPage() {
             Verifikasi &amp; Approval Klaim Biaya
           </h1>
           <p className="text-sm text-slate-500">
-            Periksa klaim biaya lapangan beserta foto struk sebelum disetujui.
+            Periksa klaim biaya MEP/HVAC, serapan anggaran SPK, serta foto struk
+            sebelum disetujui.
           </p>
         </div>
         <Button
@@ -154,6 +199,36 @@ export function FinanceExpensesPage() {
           Segarkan
         </Button>
       </header>
+
+      {pendingBudgetWarningCount > 0 ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50/80 px-3.5 py-2.5 text-xs text-amber-900">
+          <span className="inline-flex items-center gap-2">
+            <AlertTriangle className="size-4 shrink-0 text-amber-600" />
+            <span>
+              Terdapat{' '}
+              <strong className="font-semibold">
+                {pendingBudgetWarningCount} klaim pending
+              </strong>{' '}
+              pada proyek dengan serapan biaya ≥ 80% estimasi SPK (soft warning,
+              tetap dapat disetujui/ditolak).
+            </span>
+          </span>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setOnlyBudgetWarning((prev) => !prev)}
+            className={cn(
+              'h-7 text-xs',
+              onlyBudgetWarning
+                ? 'border-amber-400 bg-amber-100 font-semibold text-amber-900'
+                : 'border-amber-300 bg-white text-amber-800 hover:bg-amber-100',
+            )}
+          >
+            {onlyBudgetWarning ? 'Tampilkan semua klaim' : 'Filter zona warning'}
+          </Button>
+        </div>
+      ) : null}
 
       <Tabs
         value={tab}
@@ -190,7 +265,7 @@ export function FinanceExpensesPage() {
             <Input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Cari proyek, kategori, atau pengaju..."
+              placeholder="Cari proyek, kategori MEP, atau pengaju..."
               className="h-9 bg-white pl-8 text-xs"
             />
           </div>
@@ -208,8 +283,8 @@ export function FinanceExpensesPage() {
                     {emptyTitle}
                   </p>
                   <p className="max-w-xs text-xs text-slate-500">
-                    {keyword
-                      ? 'Coba kata kunci lain atau reset pencarian.'
+                    {keyword || onlyBudgetWarning
+                      ? 'Coba kata kunci lain atau reset filter warning.'
                       : 'Tidak ada data pada filter ini.'}
                   </p>
                 </div>
@@ -226,7 +301,7 @@ export function FinanceExpensesPage() {
             </CardContent>
           </Card>
 
-          <Card className="hidden border border-slate-200 shadow-sm lg:flex lg:sticky lg:top-20 lg:h-[calc(100vh-10rem)]">
+          <Card className="hidden border border-slate-200 shadow-sm lg:sticky lg:top-20 lg:flex lg:h-[calc(100vh-10rem)]">
             <CardContent className="h-full min-h-0 p-0">
               {detailContent ?? <DetailPlaceholder />}
             </CardContent>

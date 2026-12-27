@@ -18,25 +18,42 @@ export function InvoiceA4({ invoice }: { invoice: InvoiceRecord }) {
   const verifiedByName = invoice.payments[0]?.verifiedBy.fullName
   const { client } = invoice.project
 
+  const taxRate = invoice.taxRate ?? 0
+  const hasTax = taxRate > 0
+  const subtotal =
+    invoice.subtotal ??
+    (hasTax
+      ? Math.round((invoice.amount / (1 + taxRate / 100)) * 100) / 100
+      : invoice.amount)
+  const taxAmount = invoice.taxAmount ?? Math.max(invoice.amount - subtotal, 0)
+
   const contactParts = [client.phone, client.email].filter(Boolean).join(' • ')
 
   return (
     <article className="mx-auto flex min-h-[1040px] w-[794px] shrink-0 flex-col justify-between gap-6 bg-white p-10 text-sm text-slate-900">
       <div className="flex flex-col gap-5">
-        <div className="flex items-start justify-between gap-4 border-b-2 border-indigo-600 pb-5">
+        <div className="flex items-start justify-between gap-4 border-b-2 border-sky-800 pb-5">
           <div>
-            <p className="text-xl font-bold text-indigo-600">
-              PT KARYAOPS INDONESIA
+            <p className="text-xl font-bold tracking-tight text-slate-900">
+              PT KARYAOPS TEKNIK NUSANTARA
             </p>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-xs font-semibold text-sky-800">
+              MEP &amp; HVAC Engineering Services
+            </p>
+            <p className="mt-1 text-[11px] text-slate-500">
               Jl. A.P. Pettarani No. 88, Makassar • NPWP: 09.412.883.1-805.000
             </p>
           </div>
           <div className="text-right">
-            <p className="text-lg font-bold tracking-wide text-indigo-600">
+            <p className="text-lg font-bold tracking-wide text-sky-800">
               INVOICE TAGIHAN
             </p>
-            <div className="mt-1 flex items-center justify-end gap-1.5">
+            <div className="mt-1 flex flex-wrap items-center justify-end gap-1.5">
+              {invoice.termLabel ? (
+                <span className="inline-flex rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[10px] font-semibold text-sky-800">
+                  {invoice.termLabel}
+                </span>
+              ) : null}
               <span
                 className={`inline-flex rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${
                   INVOICE_STATUS_BADGES[status]
@@ -50,7 +67,7 @@ export function InvoiceA4({ invoice }: { invoice: InvoiceRecord }) {
                 </span>
               ) : null}
             </div>
-            <p className="mt-1 font-mono text-xs font-bold">
+            <p className="mt-1 font-mono text-xs font-bold text-slate-900">
               {invoice.invoiceNumber}
             </p>
           </div>
@@ -83,7 +100,7 @@ export function InvoiceA4({ invoice }: { invoice: InvoiceRecord }) {
             </p>
             <p
               className={`text-sm font-bold ${
-                !isPaid && daysOverdue > 0 ? 'text-rose-600' : 'text-indigo-600'
+                !isPaid && daysOverdue > 0 ? 'text-rose-600' : 'text-sky-800'
               }`}
             >
               {formatDate(invoice.dueDate)}
@@ -91,6 +108,11 @@ export function InvoiceA4({ invoice }: { invoice: InvoiceRecord }) {
             <p className="text-slate-500">
               Diterbitkan {formatDate(invoice.createdAt)}
             </p>
+            {invoice.termLabel ? (
+              <p className="mt-1 text-[11px] font-semibold text-sky-800">
+                Termin: {invoice.termLabel}
+              </p>
+            ) : null}
             {!isPaid ? (
               <p
                 className={`mt-1 text-[11px] font-semibold ${
@@ -117,7 +139,7 @@ export function InvoiceA4({ invoice }: { invoice: InvoiceRecord }) {
               ? 'border-emerald-200 bg-emerald-50/70'
               : daysOverdue > 0
                 ? 'border-rose-200 bg-rose-50/70'
-                : 'border-indigo-200 bg-indigo-50/70'
+                : 'border-sky-200 bg-sky-50/70'
           }`}
         >
           <div>
@@ -138,7 +160,7 @@ export function InvoiceA4({ invoice }: { invoice: InvoiceRecord }) {
                   ? 'text-emerald-600'
                   : daysOverdue > 0
                     ? 'text-rose-600'
-                    : 'text-indigo-700'
+                    : 'text-sky-800'
               }`}
             >
               {isPaid ? 'LUNAS' : formatCurrency(invoice.remaining)}
@@ -154,50 +176,77 @@ export function InvoiceA4({ invoice }: { invoice: InvoiceRecord }) {
         </div>
 
         <table className="w-full border border-slate-300 text-left text-[12px]">
-          <thead className="bg-slate-100 text-[10px] font-semibold uppercase">
+          <thead className="bg-slate-100 text-[10px] font-semibold text-slate-700 uppercase">
             <tr>
               <th className="w-12 border-b border-slate-300 p-3">No</th>
               <th className="border-b border-slate-300 p-3">
                 Deskripsi Tagihan
               </th>
               <th className="border-b border-slate-300 p-3 text-right">
-                Nominal (Rp)
+                {hasTax ? 'DPP (Rp)' : 'Nominal (Rp)'}
               </th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td className="border-b border-slate-200 p-3">1</td>
+              <td className="border-b border-slate-200 p-3 align-top">1</td>
               <td className="border-b border-slate-200 p-3">
-                Tagihan proyek {invoice.project.projectCode} —{' '}
-                {invoice.project.title}
+                <p className="font-semibold text-slate-900">
+                  Tagihan proyek {invoice.project.projectCode} —{' '}
+                  {invoice.project.title}
+                </p>
+                {invoice.termLabel ? (
+                  <p className="mt-0.5 text-[11px] font-medium text-sky-800">
+                    Termin: {invoice.termLabel}
+                  </p>
+                ) : null}
               </td>
-              <td className="border-b border-slate-200 p-3 text-right tabular-nums">
-                {formatCurrency(invoice.amount)}
+              <td className="border-b border-slate-200 p-3 text-right align-top tabular-nums">
+                {formatCurrency(hasTax ? subtotal : invoice.amount)}
               </td>
             </tr>
           </tbody>
           <tfoot className="text-[12px]">
+            {hasTax ? (
+              <>
+                <tr>
+                  <td colSpan={2} className="px-3 pt-3 pb-1 text-right text-slate-600">
+                    DPP / Subtotal
+                  </td>
+                  <td className="px-3 pt-3 pb-1 text-right font-medium tabular-nums text-slate-800">
+                    {formatCurrency(subtotal)}
+                  </td>
+                </tr>
+                <tr>
+                  <td colSpan={2} className="px-3 py-1 text-right text-slate-600">
+                    PPN ({taxRate}%)
+                  </td>
+                  <td className="px-3 py-1 text-right font-medium tabular-nums text-slate-800">
+                    {formatCurrency(taxAmount)}
+                  </td>
+                </tr>
+              </>
+            ) : null}
             <tr>
-              <td colSpan={2} className="p-3 text-right font-semibold">
+              <td colSpan={2} className="p-3 text-right font-semibold text-slate-900">
                 Total Tagihan
               </td>
-              <td className="p-3 text-right font-bold tabular-nums">
+              <td className="p-3 text-right font-bold tabular-nums text-slate-900">
                 {formatCurrency(invoice.amount)}
               </td>
             </tr>
             <tr>
-              <td colSpan={2} className="p-3 text-right text-slate-500">
+              <td colSpan={2} className="px-3 py-2 text-right text-slate-500">
                 Sudah Dibayar
               </td>
-              <td className="p-3 text-right font-semibold tabular-nums text-emerald-600">
+              <td className="px-3 py-2 text-right font-semibold tabular-nums text-emerald-600">
                 {formatCurrency(invoice.totalPaid)}
               </td>
             </tr>
             <tr className="bg-slate-50">
               <td
                 colSpan={2}
-                className="border-t border-slate-300 p-3 text-right font-bold"
+                className="border-t border-slate-300 p-3 text-right font-bold text-slate-900"
               >
                 {isPaid ? 'Sisa Tagihan' : 'Sisa Tagihan yang Harus Dibayar'}
               </td>
@@ -262,7 +311,7 @@ export function InvoiceA4({ invoice }: { invoice: InvoiceRecord }) {
           </p>
           <p>
             Bank Mandiri • No. Rekening 123-00-0987654-3 • a.n. PT KaryaOps
-            Indonesia
+            Teknik Nusantara
           </p>
           <p>
             Mohon cantumkan nomor{' '}

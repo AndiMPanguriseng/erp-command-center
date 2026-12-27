@@ -175,7 +175,7 @@ export function OwnerFinanceSummaryPage() {
           value={formatCurrency(approvedExpensesTotal)}
           hint="Total klaim biaya yang disetujui Finance"
           icon={ArrowUpFromLine}
-          tone="indigo"
+          tone="amber"
           isLoading={isLoading}
         />
         <KpiCard
@@ -270,7 +270,7 @@ export function OwnerFinanceSummaryPage() {
                         {invoice.project.client.companyName}
                       </TableCell>
                       <TableCell>
-                        <span className="font-mono text-xs font-semibold text-indigo-600">
+                        <span className="font-mono text-xs font-semibold text-sky-700">
                           {invoice.project.projectCode}
                         </span>
                         <p className="text-xs text-slate-500">
@@ -289,9 +289,16 @@ export function OwnerFinanceSummaryPage() {
                         {salesName}
                       </TableCell>
                       <TableCell>
-                        <span className="font-mono text-xs font-semibold text-indigo-600">
-                          {invoice.invoiceNumber}
-                        </span>
+                        <div className="flex flex-col items-start gap-1">
+                          <span className="font-mono text-xs font-semibold text-sky-700">
+                            {invoice.invoiceNumber}
+                          </span>
+                          {invoice.termLabel ? (
+                            <span className="inline-flex rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10px] font-semibold text-sky-800">
+                              {invoice.termLabel}
+                            </span>
+                          ) : null}
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}
