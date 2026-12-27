@@ -1,16 +1,29 @@
 import {
+  ArrowLeft,
+  ArrowRight,
   Briefcase,
   CalendarDays,
+  Check,
   CircleAlert,
+  ClipboardCheck,
   Loader2,
   MapPin,
   RefreshCw,
   RotateCcw,
   Send,
+  Wrench,
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
+import { ChecklistEditor } from '@/components/forms/checklist-editor'
+import { CurrencyInput } from '@/components/forms/currency-input'
+import { DatePresetInput } from '@/components/forms/date-preset-input'
+import { FieldError } from '@/components/forms/field-error'
+import {
+  WizardStepHeader,
+  type WizardStep,
+} from '@/components/forms/wizard-step-header'
 import { LocationPickerMap } from '@/components/sales/location-picker-map'
 import { RetainerSpkForm } from '@/components/sales/retainer-spk-form'
 import { Button } from '@/components/ui/button'
@@ -21,13 +34,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
@@ -37,6 +43,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet'
 import {
   Table,
   TableBody,
@@ -51,28 +64,62 @@ import { useContracts, useProjects } from '@/hooks/use-approval-center'
 import { useCreateProject, useResubmitSpk } from '@/hooks/use-sales'
 import { getApiErrorMessage } from '@/lib/api'
 import { formatCurrency, formatDate } from '@/lib/format'
+import { getChecklistPreset } from '@/lib/mep-presets'
 import {
   CONTRACT_STATUS_BADGES,
   CONTRACT_STATUS_LABELS,
   PROJECT_STATUS_BADGES,
   PROJECT_STATUS_LABELS,
+  SERVICE_TYPE_BADGES,
+  SERVICE_TYPE_LABELS,
 } from '@/lib/status'
 import { cn } from '@/lib/utils'
+import type { ServiceType } from '@/types/contracts'
 import type { ProjectSummary } from '@/types/projects'
-import type { CreateProjectPayload, ResubmitSpkPayload } from '@/types/sales'
+import type {
+  CreateProjectPayload,
+  ProjectChecklistItemInput,
+  ResubmitSpkPayload,
+} from '@/types/sales'
 
 const DEFAULT_LATITUDE = '-5.147700'
 const DEFAULT_LONGITUDE = '119.432700'
 const DEFAULT_PROVINCE = 'Sulawesi Selatan'
 const DEFAULT_CITY = 'Kota Makassar'
 
+const SPK_WIZARD_STEPS: WizardStep[] = [
+  { title: 'Kontrak & Biaya', subtitle: 'Nilai, margin & jadwal' },
+  { title: 'Lokasi Gedung', subtitle: 'Alamat & pin peta' },
+  { title: 'Unit & Checklist', subtitle: 'Objek kerja & inspeksi' },
+]
+
+const DEADLINE_PRESETS = [
+  { label: '+7 hr', daysFromToday: 7 },
+  { label: '+14 hr', daysFromToday: 14 },
+  { label: '+30 hr', daysFromToday: 30 },
+  { label: '+60 hr', daysFromToday: 60 },
+]
+
 type SpkSource = 'contract' | 'retainer'
 
+interface ContractFormErrors {
+  contractId?: string
+  title?: string
+  estimatedCost?: string
+  deadline?: string
+  submit?: string
+}
+
+interface ReviseFormErrors {
+  title?: string
+  contractValue?: string
+  estimatedCost?: string
+  deadline?: string
+  submit?: string
+}
+
 function getProjectRejectionReason(project: ProjectSummary): string | null {
-  return (
-    (project as ProjectSummary & { rejectionReason?: string | null })
-      .rejectionReason ?? null
-  )
+  return project.rejectionReason ?? null
 }
 
 function isRevisableRejectedSpk(project: ProjectSummary): boolean {
@@ -84,6 +131,38 @@ function toDateInputValue(isoDate: string | null): string {
     return ''
   }
   return isoDate.slice(0, 10)
+}
+
+function MarginBanner({
+  contractValue,
+  estimatedCost,
+}: {
+  contractValue: number | null
+  estimatedCost: number | null
+}) {
+  if (contractValue === null || contractValue <= 0) {
+    return null
+  }
+  const cost = estimatedCost ?? 0
+  const marginAmount = contractValue - cost
+  const marginPercent = Math.round((marginAmount / contractValue) * 100)
+  return (
+    <div
+      className={cn(
+        'flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-xs',
+        marginAmount < 0
+          ? 'border-rose-200 bg-rose-50 text-rose-800'
+          : marginPercent < 20
+            ? 'border-amber-200 bg-amber-50 text-amber-900'
+            : 'border-emerald-200 bg-emerald-50 text-emerald-900',
+      )}
+    >
+      <span className="font-semibold">Live Preview Estimasi Margin</span>
+      <span className="font-bold tabular-nums">
+        {formatCurrency(marginAmount)} ({marginPercent}%)
+      </span>
+    </div>
+  )
 }
 
 export function SpkPage() {
@@ -109,8 +188,11 @@ export function SpkPage() {
     searchParams.get('clientId') ?? '',
   )
 
+  // Contract SPK 3-step wizard state
+  const [contractStep, setContractStep] = useState(0)
+  const [serviceType, setServiceType] = useState<ServiceType>('INSTALLATION')
   const [title, setTitle] = useState('')
-  const [estimatedCost, setEstimatedCost] = useState('')
+  const [estimatedCost, setEstimatedCost] = useState<number | null>(null)
   const [locationAddress, setLocationAddress] = useState('')
   const [province, setProvince] = useState(DEFAULT_PROVINCE)
   const [city, setCity] = useState(DEFAULT_CITY)
@@ -118,14 +200,23 @@ export function SpkPage() {
   const [longitude, setLongitude] = useState(DEFAULT_LONGITUDE)
   const [startDate, setStartDate] = useState('')
   const [deadline, setDeadline] = useState('')
-  const [formError, setFormError] = useState<string | null>(null)
+  const [unitSummary, setUnitSummary] = useState('')
+  const [checklistItems, setChecklistItems] = useState<
+    ProjectChecklistItemInput[]
+  >(() => getChecklistPreset('INSTALLATION'))
+  const [checklistTouched, setChecklistTouched] = useState(false)
+  const [contractErrors, setContractErrors] = useState<ContractFormErrors>({})
 
+  // Revise rejected SPK 3-step wizard state
   const [revisingProject, setRevisingProject] = useState<ProjectSummary | null>(
     null,
   )
+  const [revStep, setRevStep] = useState(0)
+  const [revServiceType, setRevServiceType] =
+    useState<ServiceType>('INSTALLATION')
   const [revTitle, setRevTitle] = useState('')
-  const [revContractValue, setRevContractValue] = useState('')
-  const [revEstimatedCost, setRevEstimatedCost] = useState('')
+  const [revContractValue, setRevContractValue] = useState<number | null>(null)
+  const [revEstimatedCost, setRevEstimatedCost] = useState<number | null>(null)
   const [revLocationAddress, setRevLocationAddress] = useState('')
   const [revProvince, setRevProvince] = useState(DEFAULT_PROVINCE)
   const [revCity, setRevCity] = useState(DEFAULT_CITY)
@@ -133,7 +224,12 @@ export function SpkPage() {
   const [revLongitude, setRevLongitude] = useState(DEFAULT_LONGITUDE)
   const [revStartDate, setRevStartDate] = useState('')
   const [revDeadline, setRevDeadline] = useState('')
-  const [revError, setRevError] = useState<string | null>(null)
+  const [revUnitSummary, setRevUnitSummary] = useState('')
+  const [revChecklistItems, setRevChecklistItems] = useState<
+    ProjectChecklistItemInput[]
+  >([])
+  const [revChecklistTouched, setRevChecklistTouched] = useState(false)
+  const [revErrors, setRevErrors] = useState<ReviseFormErrors>({})
 
   const signedContracts = useMemo(
     () =>
@@ -147,9 +243,16 @@ export function SpkPage() {
 
   useEffect(() => {
     if (!contractId && signedContracts.length > 0 && source === 'contract') {
-      setContractId(signedContracts[0].id)
+      const first = signedContracts[0]
+      setContractId(first.id)
+      setTitle(first.quotation.title)
+      const nextServiceType = first.quotation.serviceType ?? 'INSTALLATION'
+      setServiceType(nextServiceType)
+      if (!checklistTouched) {
+        setChecklistItems(getChecklistPreset(nextServiceType))
+      }
     }
-  }, [contractId, signedContracts, source])
+  }, [checklistTouched, contractId, signedContracts, source])
 
   const contractItems = useMemo(() => {
     const items: Record<string, string> = {}
@@ -166,16 +269,33 @@ export function SpkPage() {
 
   const handleSelectContract = (value: string) => {
     setContractId(value)
-    setFormError(null)
+    setContractErrors((prev) => ({ ...prev, contractId: undefined }))
     const contract = signedContracts.find((item) => item.id === value)
     if (contract) {
       setTitle(contract.quotation.title)
+      const nextServiceType = contract.quotation.serviceType ?? 'INSTALLATION'
+      setServiceType(nextServiceType)
+      if (!checklistTouched) {
+        setChecklistItems(getChecklistPreset(nextServiceType))
+      }
+      if (contract.client.address && !locationAddress.trim()) {
+        setLocationAddress(contract.client.address)
+      }
+    }
+  }
+
+  const handleContractServiceTypeChange = (nextType: ServiceType) => {
+    setServiceType(nextType)
+    if (!checklistTouched) {
+      setChecklistItems(getChecklistPreset(nextType))
     }
   }
 
   const resetContractForm = () => {
+    setContractStep(0)
+    setServiceType('INSTALLATION')
     setTitle('')
-    setEstimatedCost('')
+    setEstimatedCost(null)
     setLocationAddress('')
     setProvince(DEFAULT_PROVINCE)
     setCity(DEFAULT_CITY)
@@ -183,38 +303,72 @@ export function SpkPage() {
     setLongitude(DEFAULT_LONGITUDE)
     setStartDate('')
     setDeadline('')
-    setFormError(null)
+    setUnitSummary('')
+    setChecklistItems(getChecklistPreset('INSTALLATION'))
+    setChecklistTouched(false)
+    setContractErrors({})
+  }
+
+  const validateContractStepOne = (): ContractFormErrors => {
+    const next: ContractFormErrors = {}
+    if (!contractId) {
+      next.contractId = 'Pilih kontrak berstatus SIGNED terlebih dahulu.'
+    }
+    if (!title.trim()) {
+      next.title = 'Judul proyek / SPK wajib diisi.'
+    }
+    if (
+      estimatedCost !== null &&
+      (!Number.isFinite(estimatedCost) || estimatedCost < 0)
+    ) {
+      next.estimatedCost = 'Estimasi biaya operasional tidak boleh negatif.'
+    }
+    if (startDate && deadline && deadline < startDate) {
+      next.deadline =
+        'Target deadline tidak boleh lebih awal dari tanggal mulai.'
+    }
+    return next
+  }
+
+  const handleContractNextStep = () => {
+    if (contractStep === 0) {
+      const nextErrors = validateContractStepOne()
+      if (Object.keys(nextErrors).length > 0) {
+        setContractErrors(nextErrors)
+        return
+      }
+      setContractErrors({})
+      setContractStep(1)
+      return
+    }
+    if (contractStep === 1) {
+      setContractStep(2)
+    }
   }
 
   const handleSubmitFromContract = () => {
-    if (!contractId) {
-      setFormError('Pilih kontrak berstatus SIGNED terlebih dahulu.')
-      return
-    }
-    if (!title.trim()) {
-      setFormError('Judul proyek wajib diisi.')
-      return
-    }
-
-    const parsedEstimate =
-      estimatedCost.trim() === '' ? undefined : Number(estimatedCost)
-    if (
-      parsedEstimate !== undefined &&
-      (!Number.isFinite(parsedEstimate) || parsedEstimate < 0)
-    ) {
-      setFormError('Estimasi biaya operasional tidak boleh negatif.')
+    const stepOneErrors = validateContractStepOne()
+    if (Object.keys(stepOneErrors).length > 0) {
+      setContractErrors(stepOneErrors)
+      setContractStep(0)
       return
     }
 
-    if (startDate && deadline && deadline < startDate) {
-      setFormError('Target deadline tidak boleh lebih awal dari tanggal mulai.')
-      return
-    }
+    const sanitizedChecklist = checklistItems
+      .map((item) => ({
+        unitTag: item.unitTag?.trim() || undefined,
+        label: item.label.trim(),
+      }))
+      .filter((item) => item.label.length > 0)
 
     const payload: CreateProjectPayload = {
       contractId,
+      serviceType,
       title: title.trim(),
-      estimatedCost: parsedEstimate,
+      unitSummary: unitSummary.trim() || undefined,
+      checklistItems:
+        sanitizedChecklist.length > 0 ? sanitizedChecklist : undefined,
+      estimatedCost: estimatedCost ?? undefined,
       locationAddress: locationAddress.trim() || undefined,
       province: province.trim() || undefined,
       city: city.trim() || undefined,
@@ -231,7 +385,7 @@ export function SpkPage() {
       payload.longitude = lngNumber
     }
 
-    setFormError(null)
+    setContractErrors({})
     createProjectMutation.mutate(payload, {
       onSuccess: (project) => {
         toast.success(`SPK ${project.projectCode} diajukan ke Owner`)
@@ -239,16 +393,19 @@ export function SpkPage() {
         setFormOpen(false)
         setContractId('')
       },
-      onError: (error) => setFormError(getApiErrorMessage(error)),
+      onError: (error) =>
+        setContractErrors({ submit: getApiErrorMessage(error) }),
     })
   }
 
-  const openReviseDialog = (project: ProjectSummary) => {
+  const openReviseDrawer = (project: ProjectSummary) => {
     setRevisingProject(project)
+    setRevStep(0)
+    setRevServiceType(project.serviceType ?? 'INSTALLATION')
     setRevTitle(project.title)
-    setRevContractValue(String(project.contractValue))
+    setRevContractValue(project.contractValue)
     setRevEstimatedCost(
-      project.estimatedCost > 0 ? String(project.estimatedCost) : '',
+      project.estimatedCost > 0 ? project.estimatedCost : null,
     )
     setRevLocationAddress(project.locationAddress ?? '')
     setRevProvince(project.province ?? DEFAULT_PROVINCE)
@@ -265,47 +422,89 @@ export function SpkPage() {
     )
     setRevStartDate(toDateInputValue(project.startDate))
     setRevDeadline(toDateInputValue(project.deadline))
-    setRevError(null)
+    setRevUnitSummary(project.unitSummary ?? '')
+    const existingChecklist = project.checklistItems?.map((item) => ({
+      unitTag: item.unitTag ?? '',
+      label: item.label,
+    }))
+    setRevChecklistItems(
+      existingChecklist && existingChecklist.length > 0
+        ? existingChecklist
+        : getChecklistPreset(project.serviceType ?? 'INSTALLATION'),
+    )
+    setRevChecklistTouched(Boolean(existingChecklist && existingChecklist.length > 0))
+    setRevErrors({})
+  }
+
+  const validateReviseStepOne = (): ReviseFormErrors => {
+    const next: ReviseFormErrors = {}
+    if (!revTitle.trim()) {
+      next.title = 'Judul proyek / SPK wajib diisi.'
+    }
+    if (revisingProject?.contractId === null) {
+      if (
+        revContractValue === null ||
+        !Number.isFinite(revContractValue) ||
+        revContractValue <= 0
+      ) {
+        next.contractValue = 'Nilai kontrak wajib diisi dan lebih dari Rp 0.'
+      }
+    }
+    if (
+      revEstimatedCost !== null &&
+      (!Number.isFinite(revEstimatedCost) || revEstimatedCost < 0)
+    ) {
+      next.estimatedCost = 'Estimasi biaya operasional tidak boleh negatif.'
+    }
+    if (revStartDate && revDeadline && revDeadline < revStartDate) {
+      next.deadline =
+        'Target deadline tidak boleh lebih awal dari tanggal mulai.'
+    }
+    return next
+  }
+
+  const handleReviseNextStep = () => {
+    if (revStep === 0) {
+      const nextErrors = validateReviseStepOne()
+      if (Object.keys(nextErrors).length > 0) {
+        setRevErrors(nextErrors)
+        return
+      }
+      setRevErrors({})
+      setRevStep(1)
+      return
+    }
+    if (revStep === 1) {
+      setRevStep(2)
+    }
   }
 
   const handleSubmitResubmitSpk = () => {
     if (!revisingProject) {
       return
     }
-    if (!revTitle.trim()) {
-      setRevError('Judul proyek / SPK wajib diisi.')
+    const stepOneErrors = validateReviseStepOne()
+    if (Object.keys(stepOneErrors).length > 0) {
+      setRevErrors(stepOneErrors)
+      setRevStep(0)
       return
     }
 
     const isRetainerProject = revisingProject.contractId === null
-    let parsedContractValue: number | undefined
-    if (isRetainerProject) {
-      const value = Number(revContractValue)
-      if (!Number.isFinite(value) || value <= 0) {
-        setRevError('Nilai kontrak wajib diisi dan lebih dari 0.')
-        return
-      }
-      parsedContractValue = value
-    }
-
-    const parsedEstimate =
-      revEstimatedCost.trim() === '' ? undefined : Number(revEstimatedCost)
-    if (
-      parsedEstimate !== undefined &&
-      (!Number.isFinite(parsedEstimate) || parsedEstimate < 0)
-    ) {
-      setRevError('Estimasi biaya operasional tidak boleh negatif.')
-      return
-    }
-
-    if (revStartDate && revDeadline && revDeadline < revStartDate) {
-      setRevError('Target deadline tidak boleh lebih awal dari tanggal mulai.')
-      return
-    }
+    const sanitizedChecklist = revChecklistItems
+      .map((item) => ({
+        unitTag: item.unitTag?.trim() || undefined,
+        label: item.label.trim(),
+      }))
+      .filter((item) => item.label.length > 0)
 
     const payload: ResubmitSpkPayload = {
+      serviceType: revServiceType,
       title: revTitle.trim(),
-      estimatedCost: parsedEstimate,
+      unitSummary: revUnitSummary.trim() || undefined,
+      checklistItems:
+        sanitizedChecklist.length > 0 ? sanitizedChecklist : undefined,
+      estimatedCost: revEstimatedCost ?? undefined,
       locationAddress: revLocationAddress.trim() || undefined,
       province: revProvince.trim() || undefined,
       city: revCity.trim() || undefined,
@@ -313,8 +512,8 @@ export function SpkPage() {
       deadline: revDeadline || undefined,
     }
 
-    if (isRetainerProject && parsedContractValue !== undefined) {
-      payload.contractValue = parsedContractValue
+    if (isRetainerProject && revContractValue !== null) {
+      payload.contractValue = revContractValue
     }
 
     const latNumber = Number(revLatitude)
@@ -326,7 +525,7 @@ export function SpkPage() {
       payload.longitude = lngNumber
     }
 
-    setRevError(null)
+    setRevErrors({})
     resubmitSpkMutation.mutate(
       { id: revisingProject.id, payload },
       {
@@ -341,7 +540,7 @@ export function SpkPage() {
             error,
             'Gagal mengajukan ulang SPK.',
           )
-          setRevError(message)
+          setRevErrors({ submit: message })
           toast.error(message)
         },
       },
@@ -438,9 +637,10 @@ export function SpkPage() {
         </div>
         <Button
           type="button"
-          className="w-fit gap-2 bg-indigo-600 hover:bg-indigo-700"
+          className="w-fit gap-2 bg-sky-700 text-white hover:bg-sky-800"
           onClick={() => {
-            setFormError(null)
+            setContractErrors({})
+            setContractStep(0)
             setFormOpen(true)
           }}
         >
@@ -493,7 +693,7 @@ export function SpkPage() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Kode SPK</TableHead>
-                    <TableHead>Klien</TableHead>
+                    <TableHead>Klien &amp; Layanan</TableHead>
                     <TableHead>Progres</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead className="text-right">Nilai</TableHead>
@@ -511,7 +711,7 @@ export function SpkPage() {
                       >
                         <TableCell>
                           <div className="flex flex-col">
-                            <span className="font-mono text-xs font-semibold text-indigo-600">
+                            <span className="font-mono text-xs font-semibold text-sky-700">
                               {project.projectCode}
                             </span>
                             <span className="text-[11px] text-slate-500">
@@ -520,12 +720,20 @@ export function SpkPage() {
                           </div>
                         </TableCell>
                         <TableCell>
-                          <div className="flex max-w-[240px] flex-col gap-0.5">
+                          <div className="flex max-w-[260px] flex-col gap-0.5">
                             <span className="truncate text-xs font-semibold text-slate-900">
                               {project.client.companyName}
                             </span>
                             <span className="truncate text-[11px] text-slate-500">
                               {project.title}
+                            </span>
+                            <span
+                              className={cn(
+                                'mt-0.5 w-fit rounded-full border px-2 py-0.5 text-[10px] font-semibold',
+                                SERVICE_TYPE_BADGES[project.serviceType],
+                              )}
+                            >
+                              {SERVICE_TYPE_LABELS[project.serviceType]}
                             </span>
                             {revisable ? (
                               <div className="mt-1 flex items-start gap-1 rounded-md border border-rose-200 bg-rose-50 px-2 py-1 text-[11px] text-rose-700">
@@ -543,7 +751,7 @@ export function SpkPage() {
                           <div className="flex items-center gap-2">
                             <div className="h-2 w-14 overflow-hidden rounded-full bg-slate-100">
                               <div
-                                className="h-full rounded-full bg-indigo-600"
+                                className="h-full rounded-full bg-sky-700"
                                 style={{
                                   width: `${Math.min(project.progressPercent, 100)}%`,
                                 }}
@@ -579,7 +787,7 @@ export function SpkPage() {
                               type="button"
                               size="xs"
                               className="gap-1.5 bg-rose-600 text-white hover:bg-rose-700"
-                              onClick={() => openReviseDialog(project)}
+                              onClick={() => openReviseDrawer(project)}
                             >
                               <RotateCcw className="size-3" />
                               Revisi &amp; Ajukan Ulang
@@ -600,36 +808,42 @@ export function SpkPage() {
         </CardContent>
       </Card>
 
-      <Dialog
+      {/* Slide-over Drawer 1: Pengajuan SPK Baru (3-Step Wizard) */}
+      <Sheet
         open={formOpen}
         onOpenChange={(open) => {
           setFormOpen(open)
           if (!open) {
-            setFormError(null)
+            setContractErrors({})
+            setContractStep(0)
           }
         }}
       >
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-base font-semibold text-slate-900">
-              <Briefcase className="size-4 text-indigo-600" />
+        <SheetContent
+          side="right"
+          className="flex w-full flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl data-[side=right]:w-full data-[side=right]:sm:max-w-2xl"
+        >
+          <SheetHeader className="border-b border-slate-200 bg-slate-50/70 px-5 py-4">
+            <SheetTitle className="flex items-center gap-2 text-base font-semibold text-slate-900">
+              <Briefcase className="size-4 text-sky-700" />
               Formulir Pengajuan SPK ke Owner
-            </DialogTitle>
-            <DialogDescription className="text-xs">
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Status awal SPK adalah PENDING_APPROVAL hingga Owner memilih PIC
               lapangan.
-            </DialogDescription>
-          </DialogHeader>
+            </SheetDescription>
+          </SheetHeader>
 
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-5 py-4">
             <Tabs
               value={source}
               onValueChange={(value) => {
                 setSource(value as SpkSource)
-                setFormError(null)
+                setContractErrors({})
+                setContractStep(0)
               }}
             >
-              <TabsList>
+              <TabsList className="w-full sm:w-fit">
                 <TabsTrigger value="contract">Dari Kontrak SIGNED</TabsTrigger>
                 <TabsTrigger value="retainer">Klien RETAINER</TabsTrigger>
               </TabsList>
@@ -646,272 +860,475 @@ export function SpkPage() {
                 onCancel={() => setFormOpen(false)}
               />
             ) : (
-              <>
-                <div className="flex flex-col gap-2">
-                  <Label className="text-xs font-semibold">
-                    Pilih Kontrak (Status SIGNED){' '}
-                    <span className="text-rose-600">*</span>
-                  </Label>
-                  <Select
-                    items={contractItems}
-                    value={contractId || null}
-                    onValueChange={(value) =>
-                      handleSelectContract(
-                        typeof value === 'string' ? value : '',
-                      )
+              <div className="flex flex-col gap-4">
+                <WizardStepHeader
+                  steps={SPK_WIZARD_STEPS}
+                  currentStep={contractStep}
+                  onStepSelect={(index) => {
+                    if (index <= contractStep) {
+                      setContractStep(index)
                     }
-                  >
-                    <SelectTrigger className="w-full bg-white">
-                      <SelectValue placeholder="Pilih kontrak berstatus SIGNED" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {signedContracts.map((contract) => (
-                        <SelectItem key={contract.id} value={contract.id}>
-                          {contract.contractNumber} —{' '}
-                          {contract.client.companyName} (
-                          {formatCurrency(contract.totalValue)})
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  }}
+                />
 
-                  {signedContracts.length === 0 ? (
-                    <p className="text-[11px] font-semibold text-amber-600">
-                      Belum ada kontrak SIGNED yang siap diajukan. Unggah
-                      dokumen bertanda tangan di halaman Kontrak terlebih
-                      dahulu.
-                    </p>
-                  ) : null}
-
-                  {selectedContract ? (
-                    <div className="grid grid-cols-2 gap-2 rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-xs">
-                      <div>
-                        <span className="block text-[10px] font-semibold text-indigo-500 uppercase">
-                          Klien
-                        </span>
-                        <span className="font-semibold text-slate-900">
-                          {selectedContract.client.companyName}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="block text-[10px] font-semibold text-indigo-500 uppercase">
-                          Nilai Kontrak
-                        </span>
-                        <span className="font-semibold tabular-nums text-slate-900">
-                          {formatCurrency(selectedContract.totalValue)}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="block text-[10px] font-semibold text-indigo-500 uppercase">
-                          Status Kontrak
-                        </span>
-                        <span
-                          className={cn(
-                            'inline-flex rounded-full border px-2 py-0.5 text-[10px] font-semibold',
-                            CONTRACT_STATUS_BADGES[selectedContract.status],
-                          )}
+                {contractStep === 0 ? (
+                  <div className="flex flex-col gap-4">
+                    <div className="flex flex-col gap-2">
+                      <Label className="text-xs font-semibold">
+                        Pilih Kontrak (Status SIGNED){' '}
+                        <span className="text-rose-600">*</span>
+                      </Label>
+                      <Select
+                        items={contractItems}
+                        value={contractId || null}
+                        onValueChange={(value) =>
+                          handleSelectContract(
+                            typeof value === 'string' ? value : '',
+                          )
+                        }
+                      >
+                        <SelectTrigger
+                          aria-invalid={Boolean(contractErrors.contractId)}
+                          className="h-10 w-full bg-white"
                         >
-                          {CONTRACT_STATUS_LABELS[selectedContract.status]}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="block text-[10px] font-semibold text-indigo-500 uppercase">
-                          Ref Quotation
-                        </span>
-                        <span className="font-mono font-semibold text-indigo-700">
-                          {selectedContract.quotation.quotationCode}
-                        </span>
+                          <SelectValue placeholder="Pilih kontrak berstatus SIGNED" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {signedContracts.map((contract) => (
+                            <SelectItem key={contract.id} value={contract.id}>
+                              {contract.contractNumber} —{' '}
+                              {contract.client.companyName} (
+                              {formatCurrency(contract.totalValue)})
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FieldError message={contractErrors.contractId} />
+
+                      {signedContracts.length === 0 ? (
+                        <p className="text-[11px] font-semibold text-amber-600">
+                          Belum ada kontrak SIGNED yang siap diajukan. Unggah
+                          dokumen bertanda tangan di halaman Kontrak terlebih
+                          dahulu.
+                        </p>
+                      ) : null}
+
+                      {selectedContract ? (
+                        <div className="grid grid-cols-2 gap-2 rounded-xl border border-sky-200 bg-sky-50/70 p-3 text-xs">
+                          <div>
+                            <span className="block text-[10px] font-semibold text-sky-700 uppercase">
+                              Klien
+                            </span>
+                            <span className="font-semibold text-slate-900">
+                              {selectedContract.client.companyName}
+                            </span>
+                          </div>
+                          <div>
+                            <span className="block text-[10px] font-semibold text-sky-700 uppercase">
+                              Nilai Kontrak
+                            </span>
+                            <span className="font-bold tabular-nums text-slate-900">
+                              {formatCurrency(selectedContract.totalValue)}
+                            </span>
+                          </div>
+                          <div>
+                            <span className="block text-[10px] font-semibold text-sky-700 uppercase">
+                              Status Kontrak
+                            </span>
+                            <span
+                              className={cn(
+                                'inline-flex rounded-full border px-2 py-0.5 text-[10px] font-semibold',
+                                CONTRACT_STATUS_BADGES[selectedContract.status],
+                              )}
+                            >
+                              {CONTRACT_STATUS_LABELS[selectedContract.status]}
+                            </span>
+                          </div>
+                          <div>
+                            <span className="block text-[10px] font-semibold text-sky-700 uppercase">
+                              Ref Quotation
+                            </span>
+                            <span className="font-mono font-semibold text-sky-800">
+                              {selectedContract.quotation.quotationCode}
+                            </span>
+                          </div>
+                        </div>
+                      ) : null}
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                      <Label className="text-xs font-semibold">
+                        Tipe Layanan MEP / HVAC
+                      </Label>
+                      <div className="grid grid-cols-2 gap-2">
+                        {(
+                          [
+                            'INSTALLATION',
+                            'PREVENTIVE_MAINTENANCE',
+                          ] as ServiceType[]
+                        ).map((typeOption) => {
+                          const active = serviceType === typeOption
+                          return (
+                            <button
+                              key={typeOption}
+                              type="button"
+                              onClick={() =>
+                                handleContractServiceTypeChange(typeOption)
+                              }
+                              className={cn(
+                                'flex items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs font-semibold transition-colors',
+                                active
+                                  ? 'border-sky-600 bg-sky-50 text-sky-900'
+                                  : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300',
+                              )}
+                            >
+                              <span
+                                className={cn(
+                                  'flex size-5 shrink-0 items-center justify-center rounded',
+                                  active
+                                    ? 'bg-sky-700 text-white'
+                                    : 'bg-slate-100 text-slate-400',
+                                )}
+                              >
+                                {active ? (
+                                  <Check className="size-3" />
+                                ) : (
+                                  <Wrench className="size-3" />
+                                )}
+                              </span>
+                              <span className="truncate">
+                                {SERVICE_TYPE_LABELS[typeOption]}
+                              </span>
+                            </button>
+                          )
+                        })}
                       </div>
                     </div>
-                  ) : null}
-                </div>
 
-                <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="spk-title" className="text-xs font-semibold">
-                    Judul Proyek / SPK <span className="text-rose-600">*</span>
-                  </Label>
-                  <Input
-                    id="spk-title"
-                    value={title}
-                    onChange={(event) => setTitle(event.target.value)}
-                    placeholder="Contoh: Instalasi Panel Sinkronisasi Genset"
-                  />
-                </div>
+                    <div className="flex flex-col gap-1.5">
+                      <Label
+                        htmlFor="spk-title"
+                        className="text-xs font-semibold"
+                      >
+                        Judul Proyek / SPK{' '}
+                        <span className="text-rose-600">*</span>
+                      </Label>
+                      <Input
+                        id="spk-title"
+                        value={title}
+                        aria-invalid={Boolean(contractErrors.title)}
+                        onChange={(event) => {
+                          setTitle(event.target.value)
+                          if (contractErrors.title) {
+                            setContractErrors((prev) => ({
+                              ...prev,
+                              title: undefined,
+                            }))
+                          }
+                        }}
+                        placeholder="Contoh: Instalasi Panel Sinkronisasi Genset"
+                        className="h-10"
+                      />
+                      <FieldError message={contractErrors.title} />
+                    </div>
 
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div className="flex flex-col gap-1.5">
-                    <Label
-                      htmlFor="spk-estimate"
-                      className="text-xs font-semibold"
-                    >
-                      Estimasi Biaya Operasional (Rp)
-                    </Label>
-                    <Input
-                      id="spk-estimate"
-                      type="number"
-                      min={0}
-                      step={1000}
-                      value={estimatedCost}
-                      onChange={(event) => setEstimatedCost(event.target.value)}
-                      placeholder="85000000"
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <Label
-                      htmlFor="spk-deadline"
-                      className="text-xs font-semibold"
-                    >
-                      Target Deadline
-                    </Label>
-                    <Input
-                      id="spk-deadline"
-                      type="date"
-                      value={deadline}
-                      onChange={(event) => setDeadline(event.target.value)}
-                    />
-                  </div>
-                </div>
+                    <div className="flex flex-col gap-1.5">
+                      <Label
+                        htmlFor="spk-estimate"
+                        className="text-xs font-semibold"
+                      >
+                        Estimasi Biaya Operasional (Rp)
+                      </Label>
+                      <CurrencyInput
+                        id="spk-estimate"
+                        value={estimatedCost}
+                        invalid={Boolean(contractErrors.estimatedCost)}
+                        onValueChange={(nextValue) => {
+                          setEstimatedCost(nextValue)
+                          if (contractErrors.estimatedCost) {
+                            setContractErrors((prev) => ({
+                              ...prev,
+                              estimatedCost: undefined,
+                            }))
+                          }
+                        }}
+                        placeholder="85.000.000"
+                      />
+                      <FieldError message={contractErrors.estimatedCost} />
+                    </div>
 
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div className="flex flex-col gap-1.5">
-                    <Label
-                      htmlFor="spk-start"
-                      className="text-xs font-semibold"
-                    >
-                      Tanggal Mulai
-                    </Label>
-                    <Input
-                      id="spk-start"
-                      type="date"
-                      value={startDate}
-                      onChange={(event) => setStartDate(event.target.value)}
+                    <MarginBanner
+                      contractValue={selectedContract?.totalValue ?? null}
+                      estimatedCost={estimatedCost}
                     />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <Label
-                      htmlFor="spk-address"
-                      className="text-xs font-semibold"
-                    >
-                      Alamat Lokasi Pekerjaan
-                    </Label>
-                    <Textarea
-                      id="spk-address"
-                      rows={2}
-                      value={locationAddress}
-                      onChange={(event) =>
-                        setLocationAddress(event.target.value)
-                      }
-                      placeholder="Nama gedung, jalan, kelurahan..."
-                    />
-                  </div>
-                </div>
 
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div className="flex flex-col gap-1.5">
-                    <Label
-                      htmlFor="spk-province"
-                      className="text-xs font-semibold"
-                    >
-                      Provinsi
-                    </Label>
-                    <Input
-                      id="spk-province"
-                      value={province}
-                      onChange={(event) => setProvince(event.target.value)}
-                    />
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div className="flex flex-col gap-1.5">
+                        <Label
+                          htmlFor="spk-start"
+                          className="text-xs font-semibold"
+                        >
+                          Tanggal Mulai
+                        </Label>
+                        <DatePresetInput
+                          id="spk-start"
+                          value={startDate}
+                          onChange={(val) => {
+                            setStartDate(val)
+                            if (contractErrors.deadline) {
+                              setContractErrors((prev) => ({
+                                ...prev,
+                                deadline: undefined,
+                              }))
+                            }
+                          }}
+                        />
+                      </div>
+                      <div className="flex flex-col gap-1.5">
+                        <Label
+                          htmlFor="spk-deadline"
+                          className="text-xs font-semibold"
+                        >
+                          Target Deadline
+                        </Label>
+                        <DatePresetInput
+                          id="spk-deadline"
+                          value={deadline}
+                          baseDate={startDate || undefined}
+                          min={startDate || undefined}
+                          presets={DEADLINE_PRESETS}
+                          invalid={Boolean(contractErrors.deadline)}
+                          onChange={(val) => {
+                            setDeadline(val)
+                            if (contractErrors.deadline) {
+                              setContractErrors((prev) => ({
+                                ...prev,
+                                deadline: undefined,
+                              }))
+                            }
+                          }}
+                        />
+                        <FieldError message={contractErrors.deadline} />
+                      </div>
+                    </div>
                   </div>
-                  <div className="flex flex-col gap-1.5">
-                    <Label htmlFor="spk-city" className="text-xs font-semibold">
-                      Kota / Kabupaten
-                    </Label>
-                    <Input
-                      id="spk-city"
-                      value={city}
-                      onChange={(event) => setCity(event.target.value)}
-                    />
-                  </div>
-                </div>
-
-                <div className="flex flex-col gap-2">
-                  <Label className="flex items-center gap-1.5 text-xs font-semibold">
-                    <MapPin className="size-3.5 text-indigo-600" />
-                    Pin Koordinat Lokasi
-                  </Label>
-                  <LocationPickerMap
-                    latitude={mapLatitude}
-                    longitude={mapLongitude}
-                    onPick={(lat, lng) => {
-                      setLatitude(lat.toFixed(6))
-                      setLongitude(lng.toFixed(6))
-                    }}
-                  />
-                  <div className="grid grid-cols-2 gap-3">
-                    <Input
-                      aria-label="Latitude"
-                      value={latitude}
-                      onChange={(event) => setLatitude(event.target.value)}
-                      placeholder={DEFAULT_LATITUDE}
-                    />
-                    <Input
-                      aria-label="Longitude"
-                      value={longitude}
-                      onChange={(event) => setLongitude(event.target.value)}
-                      placeholder={DEFAULT_LONGITUDE}
-                    />
-                  </div>
-                  <p className="flex items-center gap-1 text-[11px] text-slate-500">
-                    <CalendarDays className="size-3" />
-                    Klik pada peta untuk memindahkan pin titik proyek.
-                  </p>
-                </div>
-
-                {formError ? (
-                  <p className="text-[11px] font-semibold text-rose-600">
-                    {formError}
-                  </p>
                 ) : null}
 
-                <Button
-                  type="button"
-                  className="w-full gap-2 bg-indigo-600 hover:bg-indigo-700"
-                  disabled={createProjectMutation.isPending}
-                  onClick={handleSubmitFromContract}
-                >
-                  <Send className="size-4" />
-                  {createProjectMutation.isPending
-                    ? 'Mengajukan...'
-                    : 'Ajukan SPK ke Owner'}
-                </Button>
-              </>
+                {contractStep === 1 ? (
+                  <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+                    <Label className="flex items-center gap-1.5 text-xs font-semibold text-slate-900">
+                      <MapPin className="size-3.5 text-sky-700" />
+                      Lokasi Gedung &amp; Pin Koordinat
+                    </Label>
+
+                    <div className="flex flex-col gap-1.5">
+                      <Label
+                        htmlFor="spk-address"
+                        className="text-xs font-semibold"
+                      >
+                        Alamat Lokasi Pekerjaan
+                      </Label>
+                      <Textarea
+                        id="spk-address"
+                        rows={2}
+                        value={locationAddress}
+                        onChange={(event) =>
+                          setLocationAddress(event.target.value)
+                        }
+                        placeholder="Nama gedung, jalan, kelurahan..."
+                        className="bg-white"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div className="flex flex-col gap-1.5">
+                        <Label
+                          htmlFor="spk-province"
+                          className="text-xs font-semibold"
+                        >
+                          Provinsi
+                        </Label>
+                        <Input
+                          id="spk-province"
+                          value={province}
+                          onChange={(event) => setProvince(event.target.value)}
+                          className="h-10 bg-white"
+                        />
+                      </div>
+                      <div className="flex flex-col gap-1.5">
+                        <Label
+                          htmlFor="spk-city"
+                          className="text-xs font-semibold"
+                        >
+                          Kota / Kabupaten
+                        </Label>
+                        <Input
+                          id="spk-city"
+                          value={city}
+                          onChange={(event) => setCity(event.target.value)}
+                          className="h-10 bg-white"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col gap-2">
+                      <LocationPickerMap
+                        latitude={mapLatitude}
+                        longitude={mapLongitude}
+                        onPick={(lat, lng) => {
+                          setLatitude(lat.toFixed(6))
+                          setLongitude(lng.toFixed(6))
+                        }}
+                      />
+                      <div className="grid grid-cols-2 gap-3">
+                        <Input
+                          aria-label="Latitude"
+                          value={latitude}
+                          onChange={(event) => setLatitude(event.target.value)}
+                          placeholder={DEFAULT_LATITUDE}
+                          className="bg-white font-mono text-xs"
+                        />
+                        <Input
+                          aria-label="Longitude"
+                          value={longitude}
+                          onChange={(event) => setLongitude(event.target.value)}
+                          placeholder={DEFAULT_LONGITUDE}
+                          className="bg-white font-mono text-xs"
+                        />
+                      </div>
+                      <p className="flex items-center gap-1 text-[11px] text-slate-500">
+                        <CalendarDays className="size-3" />
+                        Klik pada peta untuk memindahkan pin titik proyek.
+                      </p>
+                    </div>
+                  </div>
+                ) : null}
+
+                {contractStep === 2 ? (
+                  <div className="flex flex-col gap-4">
+                    <div className="flex flex-col gap-1.5">
+                      <Label
+                        htmlFor="spk-unit-summary"
+                        className="flex items-center gap-1.5 text-xs font-semibold"
+                      >
+                        <ClipboardCheck className="size-3.5 text-sky-700" />
+                        Ringkasan Unit / Objek MEP
+                      </Label>
+                      <Input
+                        id="spk-unit-summary"
+                        value={unitSummary}
+                        onChange={(event) => setUnitSummary(event.target.value)}
+                        placeholder="Contoh: 1 set VRV Outdoor 20 PK, 10 unit Cassette Indoor, Panel MCC"
+                        className="h-10"
+                      />
+                    </div>
+
+                    <ChecklistEditor
+                      items={checklistItems}
+                      serviceType={serviceType}
+                      onChange={(next) => {
+                        setChecklistTouched(true)
+                        setChecklistItems(next)
+                      }}
+                      disabled={createProjectMutation.isPending}
+                    />
+                  </div>
+                ) : null}
+
+                <FieldError message={contractErrors.submit} />
+
+                <div className="flex flex-col-reverse gap-2 border-t border-slate-100 pt-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    {contractStep > 0 ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        disabled={createProjectMutation.isPending}
+                        onClick={() =>
+                          setContractStep((current) => Math.max(0, current - 1))
+                        }
+                        className="w-full gap-1.5 sm:w-auto"
+                      >
+                        <ArrowLeft className="size-3.5" />
+                        Kembali
+                      </Button>
+                    ) : (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        disabled={createProjectMutation.isPending}
+                        onClick={() => setFormOpen(false)}
+                        className="w-full sm:w-auto"
+                      >
+                        Batal
+                      </Button>
+                    )}
+                  </div>
+
+                  {contractStep < SPK_WIZARD_STEPS.length - 1 ? (
+                    <Button
+                      type="button"
+                      className="gap-1.5 bg-sky-700 text-white hover:bg-sky-800 sm:min-w-44"
+                      onClick={handleContractNextStep}
+                    >
+                      {contractStep === 0
+                        ? 'Lanjut: Lokasi Gedung'
+                        : 'Lanjut: Unit & Checklist'}
+                      <ArrowRight className="size-3.5" />
+                    </Button>
+                  ) : (
+                    <Button
+                      type="button"
+                      className="gap-2 bg-sky-700 text-white hover:bg-sky-800 sm:min-w-48"
+                      disabled={createProjectMutation.isPending}
+                      onClick={handleSubmitFromContract}
+                    >
+                      {createProjectMutation.isPending ? (
+                        <Loader2 className="size-4 animate-spin" />
+                      ) : (
+                        <Send className="size-4" />
+                      )}
+                      {createProjectMutation.isPending
+                        ? 'Mengajukan...'
+                        : 'Ajukan SPK ke Owner'}
+                    </Button>
+                  )}
+                </div>
+              </div>
             )}
           </div>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
-      <Dialog
+      {/* Slide-over Drawer 2: Revisi & Ajukan Ulang SPK (3-Step Wizard) */}
+      <Sheet
         open={Boolean(revisingProject)}
         onOpenChange={(open) => {
           if (!open) {
             setRevisingProject(null)
-            setRevError(null)
+            setRevErrors({})
+            setRevStep(0)
           }
         }}
       >
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-base font-semibold text-slate-900">
-              <RotateCcw className="size-4 text-indigo-600" />
+        <SheetContent
+          side="right"
+          className="flex w-full flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl data-[side=right]:w-full data-[side=right]:sm:max-w-2xl"
+        >
+          <SheetHeader className="border-b border-slate-200 bg-slate-50/70 px-5 py-4">
+            <SheetTitle className="flex items-center gap-2 text-base font-semibold text-slate-900">
+              <RotateCcw className="size-4 text-sky-700" />
               Revisi &amp; Ajukan Ulang SPK
-            </DialogTitle>
-            <DialogDescription className="text-xs">
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               {revisingProject
                 ? `${revisingProject.projectCode} • ${revisingProject.client.companyName}. Setelah disimpan, status SPK kembali ke PENDING_APPROVAL.`
                 : ''}
-            </DialogDescription>
-          </DialogHeader>
+            </SheetDescription>
+          </SheetHeader>
 
           {revisingProject ? (
-            <div className="flex flex-col gap-4">
+            <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-5 py-4">
               {revisingRejectionReason ? (
                 <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs text-rose-700">
                   <CircleAlert className="mt-0.5 size-4 shrink-0 text-rose-600" />
@@ -924,215 +1341,406 @@ export function SpkPage() {
                 </div>
               ) : null}
 
-              <div className="flex flex-col gap-1.5">
-                <Label
-                  htmlFor="rev-spk-title"
-                  className="text-xs font-semibold"
-                >
-                  Judul Proyek / SPK <span className="text-rose-600">*</span>
-                </Label>
-                <Input
-                  id="rev-spk-title"
-                  value={revTitle}
-                  onChange={(event) => setRevTitle(event.target.value)}
-                />
-              </div>
+              <WizardStepHeader
+                steps={SPK_WIZARD_STEPS}
+                currentStep={revStep}
+                onStepSelect={(index) => {
+                  if (index <= revStep) {
+                    setRevStep(index)
+                  }
+                }}
+              />
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {revisingProject.contractId === null ? (
+              {revStep === 0 ? (
+                <div className="flex flex-col gap-4">
+                  <div className="flex flex-col gap-1.5">
+                    <Label className="text-xs font-semibold">
+                      Tipe Layanan MEP / HVAC
+                    </Label>
+                    <div className="grid grid-cols-2 gap-2">
+                      {(
+                        [
+                          'INSTALLATION',
+                          'PREVENTIVE_MAINTENANCE',
+                        ] as ServiceType[]
+                      ).map((typeOption) => {
+                        const active = revServiceType === typeOption
+                        return (
+                          <button
+                            key={typeOption}
+                            type="button"
+                            onClick={() => {
+                              setRevServiceType(typeOption)
+                              if (!revChecklistTouched) {
+                                setRevChecklistItems(
+                                  getChecklistPreset(typeOption),
+                                )
+                              }
+                            }}
+                            className={cn(
+                              'flex items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs font-semibold transition-colors',
+                              active
+                                ? 'border-sky-600 bg-sky-50 text-sky-900'
+                                : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300',
+                            )}
+                          >
+                            <span
+                              className={cn(
+                                'flex size-5 shrink-0 items-center justify-center rounded',
+                                active
+                                  ? 'bg-sky-700 text-white'
+                                  : 'bg-slate-100 text-slate-400',
+                              )}
+                            >
+                              {active ? (
+                                <Check className="size-3" />
+                              ) : (
+                                <Wrench className="size-3" />
+                              )}
+                            </span>
+                            <span className="truncate">
+                              {SERVICE_TYPE_LABELS[typeOption]}
+                            </span>
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+
                   <div className="flex flex-col gap-1.5">
                     <Label
-                      htmlFor="rev-spk-value"
+                      htmlFor="rev-spk-title"
                       className="text-xs font-semibold"
                     >
-                      Nilai Kontrak Retainer (Rp){' '}
+                      Judul Proyek / SPK{' '}
                       <span className="text-rose-600">*</span>
                     </Label>
                     <Input
-                      id="rev-spk-value"
-                      type="number"
-                      min={1}
-                      step={1000}
-                      value={revContractValue}
-                      onChange={(event) =>
-                        setRevContractValue(event.target.value)
-                      }
+                      id="rev-spk-title"
+                      value={revTitle}
+                      aria-invalid={Boolean(revErrors.title)}
+                      onChange={(event) => {
+                        setRevTitle(event.target.value)
+                        if (revErrors.title) {
+                          setRevErrors((prev) => ({
+                            ...prev,
+                            title: undefined,
+                          }))
+                        }
+                      }}
+                      className="h-10"
                     />
+                    <FieldError message={revErrors.title} />
                   </div>
-                ) : (
-                  <div className="flex flex-col gap-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
-                    <span className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
-                      Nilai Kontrak (Terkunci dari Kontrak)
-                    </span>
-                    <span className="text-sm font-bold tabular-nums text-slate-900">
-                      {formatCurrency(revisingProject.contractValue)}
-                    </span>
-                  </div>
-                )}
 
-                <div className="flex flex-col gap-1.5">
-                  <Label
-                    htmlFor="rev-spk-estimate"
-                    className="text-xs font-semibold"
-                  >
-                    Estimasi Biaya Operasional (Rp)
-                  </Label>
-                  <Input
-                    id="rev-spk-estimate"
-                    type="number"
-                    min={0}
-                    step={1000}
-                    value={revEstimatedCost}
-                    onChange={(event) =>
-                      setRevEstimatedCost(event.target.value)
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {revisingProject.contractId === null ? (
+                      <div className="flex flex-col gap-1.5">
+                        <Label
+                          htmlFor="rev-spk-value"
+                          className="text-xs font-semibold"
+                        >
+                          Nilai Kontrak Retainer (Rp){' '}
+                          <span className="text-rose-600">*</span>
+                        </Label>
+                        <CurrencyInput
+                          id="rev-spk-value"
+                          value={revContractValue}
+                          invalid={Boolean(revErrors.contractValue)}
+                          onValueChange={(nextValue) => {
+                            setRevContractValue(nextValue)
+                            if (revErrors.contractValue) {
+                              setRevErrors((prev) => ({
+                                ...prev,
+                                contractValue: undefined,
+                              }))
+                            }
+                          }}
+                        />
+                        <FieldError message={revErrors.contractValue} />
+                      </div>
+                    ) : (
+                      <div className="flex flex-col justify-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+                        <span className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
+                          Nilai Kontrak (Terkunci dari Kontrak)
+                        </span>
+                        <span className="text-sm font-bold tabular-nums text-slate-900">
+                          {formatCurrency(revisingProject.contractValue)}
+                        </span>
+                      </div>
+                    )}
+
+                    <div className="flex flex-col gap-1.5">
+                      <Label
+                        htmlFor="rev-spk-estimate"
+                        className="text-xs font-semibold"
+                      >
+                        Estimasi Biaya Operasional (Rp)
+                      </Label>
+                      <CurrencyInput
+                        id="rev-spk-estimate"
+                        value={revEstimatedCost}
+                        invalid={Boolean(revErrors.estimatedCost)}
+                        onValueChange={(nextValue) => {
+                          setRevEstimatedCost(nextValue)
+                          if (revErrors.estimatedCost) {
+                            setRevErrors((prev) => ({
+                              ...prev,
+                              estimatedCost: undefined,
+                            }))
+                          }
+                        }}
+                        placeholder="85.000.000"
+                      />
+                      <FieldError message={revErrors.estimatedCost} />
+                    </div>
+                  </div>
+
+                  <MarginBanner
+                    contractValue={
+                      revisingProject.contractId === null
+                        ? revContractValue
+                        : revisingProject.contractValue
                     }
-                    placeholder="85000000"
+                    estimatedCost={revEstimatedCost}
                   />
-                </div>
-              </div>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="flex flex-col gap-1.5">
-                  <Label
-                    htmlFor="rev-spk-start"
-                    className="text-xs font-semibold"
-                  >
-                    Tanggal Mulai
-                  </Label>
-                  <Input
-                    id="rev-spk-start"
-                    type="date"
-                    value={revStartDate}
-                    onChange={(event) => setRevStartDate(event.target.value)}
-                  />
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="flex flex-col gap-1.5">
+                      <Label
+                        htmlFor="rev-spk-start"
+                        className="text-xs font-semibold"
+                      >
+                        Tanggal Mulai
+                      </Label>
+                      <DatePresetInput
+                        id="rev-spk-start"
+                        value={revStartDate}
+                        onChange={(val) => {
+                          setRevStartDate(val)
+                          if (revErrors.deadline) {
+                            setRevErrors((prev) => ({
+                              ...prev,
+                              deadline: undefined,
+                            }))
+                          }
+                        }}
+                      />
+                    </div>
+                    <div className="flex flex-col gap-1.5">
+                      <Label
+                        htmlFor="rev-spk-deadline"
+                        className="text-xs font-semibold"
+                      >
+                        Target Deadline
+                      </Label>
+                      <DatePresetInput
+                        id="rev-spk-deadline"
+                        value={revDeadline}
+                        baseDate={revStartDate || undefined}
+                        min={revStartDate || undefined}
+                        presets={DEADLINE_PRESETS}
+                        invalid={Boolean(revErrors.deadline)}
+                        onChange={(val) => {
+                          setRevDeadline(val)
+                          if (revErrors.deadline) {
+                            setRevErrors((prev) => ({
+                              ...prev,
+                              deadline: undefined,
+                            }))
+                          }
+                        }}
+                      />
+                      <FieldError message={revErrors.deadline} />
+                    </div>
+                  </div>
                 </div>
-                <div className="flex flex-col gap-1.5">
-                  <Label
-                    htmlFor="rev-spk-deadline"
-                    className="text-xs font-semibold"
-                  >
-                    Target Deadline
-                  </Label>
-                  <Input
-                    id="rev-spk-deadline"
-                    type="date"
-                    value={revDeadline}
-                    onChange={(event) => setRevDeadline(event.target.value)}
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <Label
-                  htmlFor="rev-spk-address"
-                  className="text-xs font-semibold"
-                >
-                  Alamat Lokasi Pekerjaan
-                </Label>
-                <Textarea
-                  id="rev-spk-address"
-                  rows={2}
-                  value={revLocationAddress}
-                  onChange={(event) =>
-                    setRevLocationAddress(event.target.value)
-                  }
-                  placeholder="Nama gedung, jalan, kelurahan..."
-                />
-              </div>
-
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="flex flex-col gap-1.5">
-                  <Label
-                    htmlFor="rev-spk-province"
-                    className="text-xs font-semibold"
-                  >
-                    Provinsi
-                  </Label>
-                  <Input
-                    id="rev-spk-province"
-                    value={revProvince}
-                    onChange={(event) => setRevProvince(event.target.value)}
-                  />
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <Label
-                    htmlFor="rev-spk-city"
-                    className="text-xs font-semibold"
-                  >
-                    Kota / Kabupaten
-                  </Label>
-                  <Input
-                    id="rev-spk-city"
-                    value={revCity}
-                    onChange={(event) => setRevCity(event.target.value)}
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <Label className="flex items-center gap-1.5 text-xs font-semibold">
-                  <MapPin className="size-3.5 text-indigo-600" />
-                  Pin Koordinat Lokasi
-                </Label>
-                <LocationPickerMap
-                  latitude={revMapLatitude}
-                  longitude={revMapLongitude}
-                  onPick={(lat, lng) => {
-                    setRevLatitude(lat.toFixed(6))
-                    setRevLongitude(lng.toFixed(6))
-                  }}
-                />
-                <div className="grid grid-cols-2 gap-3">
-                  <Input
-                    aria-label="Latitude Revisi"
-                    value={revLatitude}
-                    onChange={(event) => setRevLatitude(event.target.value)}
-                    placeholder={DEFAULT_LATITUDE}
-                  />
-                  <Input
-                    aria-label="Longitude Revisi"
-                    value={revLongitude}
-                    onChange={(event) => setRevLongitude(event.target.value)}
-                    placeholder={DEFAULT_LONGITUDE}
-                  />
-                </div>
-              </div>
-
-              {revError ? (
-                <p className="text-[11px] font-semibold text-rose-600">
-                  {revError}
-                </p>
               ) : null}
 
-              <div className="flex justify-end gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={resubmitSpkMutation.isPending}
-                  onClick={() => setRevisingProject(null)}
-                >
-                  Batal
-                </Button>
-                <Button
-                  type="button"
-                  className="gap-1.5 bg-indigo-600 hover:bg-indigo-700"
-                  disabled={resubmitSpkMutation.isPending}
-                  onClick={handleSubmitResubmitSpk}
-                >
-                  {resubmitSpkMutation.isPending ? (
-                    <Loader2 className="size-4 animate-spin" />
+              {revStep === 1 ? (
+                <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+                  <Label className="flex items-center gap-1.5 text-xs font-semibold text-slate-900">
+                    <MapPin className="size-3.5 text-sky-700" />
+                    Lokasi Gedung &amp; Pin Koordinat
+                  </Label>
+
+                  <div className="flex flex-col gap-1.5">
+                    <Label
+                      htmlFor="rev-spk-address"
+                      className="text-xs font-semibold"
+                    >
+                      Alamat Lokasi Pekerjaan
+                    </Label>
+                    <Textarea
+                      id="rev-spk-address"
+                      rows={2}
+                      value={revLocationAddress}
+                      onChange={(event) =>
+                        setRevLocationAddress(event.target.value)
+                      }
+                      placeholder="Nama gedung, jalan, kelurahan..."
+                      className="bg-white"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="flex flex-col gap-1.5">
+                      <Label
+                        htmlFor="rev-spk-province"
+                        className="text-xs font-semibold"
+                      >
+                        Provinsi
+                      </Label>
+                      <Input
+                        id="rev-spk-province"
+                        value={revProvince}
+                        onChange={(event) => setRevProvince(event.target.value)}
+                        className="h-10 bg-white"
+                      />
+                    </div>
+                    <div className="flex flex-col gap-1.5">
+                      <Label
+                        htmlFor="rev-spk-city"
+                        className="text-xs font-semibold"
+                      >
+                        Kota / Kabupaten
+                      </Label>
+                      <Input
+                        id="rev-spk-city"
+                        value={revCity}
+                        onChange={(event) => setRevCity(event.target.value)}
+                        className="h-10 bg-white"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-2">
+                    <LocationPickerMap
+                      latitude={revMapLatitude}
+                      longitude={revMapLongitude}
+                      onPick={(lat, lng) => {
+                        setRevLatitude(lat.toFixed(6))
+                        setRevLongitude(lng.toFixed(6))
+                      }}
+                    />
+                    <div className="grid grid-cols-2 gap-3">
+                      <Input
+                        aria-label="Latitude Revisi"
+                        value={revLatitude}
+                        onChange={(event) => setRevLatitude(event.target.value)}
+                        placeholder={DEFAULT_LATITUDE}
+                        className="bg-white font-mono text-xs"
+                      />
+                      <Input
+                        aria-label="Longitude Revisi"
+                        value={revLongitude}
+                        onChange={(event) =>
+                          setRevLongitude(event.target.value)
+                        }
+                        placeholder={DEFAULT_LONGITUDE}
+                        className="bg-white font-mono text-xs"
+                      />
+                    </div>
+                  </div>
+                </div>
+              ) : null}
+
+              {revStep === 2 ? (
+                <div className="flex flex-col gap-4">
+                  <div className="flex flex-col gap-1.5">
+                    <Label
+                      htmlFor="rev-spk-unit-summary"
+                      className="flex items-center gap-1.5 text-xs font-semibold"
+                    >
+                      <ClipboardCheck className="size-3.5 text-sky-700" />
+                      Ringkasan Unit / Objek MEP
+                    </Label>
+                    <Input
+                      id="rev-spk-unit-summary"
+                      value={revUnitSummary}
+                      onChange={(event) =>
+                        setRevUnitSummary(event.target.value)
+                      }
+                      placeholder="Contoh: 2 unit Chiller 150 TR, 8 unit AHU Lt. 1–4"
+                      className="h-10"
+                    />
+                  </div>
+
+                  <ChecklistEditor
+                    items={revChecklistItems}
+                    serviceType={revServiceType}
+                    onChange={(next) => {
+                      setRevChecklistTouched(true)
+                      setRevChecklistItems(next)
+                    }}
+                    disabled={resubmitSpkMutation.isPending}
+                  />
+                </div>
+              ) : null}
+
+              <FieldError message={revErrors.submit} />
+
+              <div className="flex flex-col-reverse gap-2 border-t border-slate-100 pt-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  {revStep > 0 ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={resubmitSpkMutation.isPending}
+                      onClick={() =>
+                        setRevStep((current) => Math.max(0, current - 1))
+                      }
+                      className="w-full gap-1.5 sm:w-auto"
+                    >
+                      <ArrowLeft className="size-3.5" />
+                      Kembali
+                    </Button>
                   ) : (
-                    <Send className="size-4" />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={resubmitSpkMutation.isPending}
+                      onClick={() => setRevisingProject(null)}
+                      className="w-full sm:w-auto"
+                    >
+                      Batal
+                    </Button>
                   )}
-                  {resubmitSpkMutation.isPending
-                    ? 'Mengajukan Ulang...'
-                    : 'Simpan & Ajukan Ulang SPK'}
-                </Button>
+                </div>
+
+                {revStep < SPK_WIZARD_STEPS.length - 1 ? (
+                  <Button
+                    type="button"
+                    className="gap-1.5 bg-sky-700 text-white hover:bg-sky-800 sm:min-w-44"
+                    onClick={handleReviseNextStep}
+                  >
+                    {revStep === 0
+                      ? 'Lanjut: Lokasi Gedung'
+                      : 'Lanjut: Unit & Checklist'}
+                    <ArrowRight className="size-3.5" />
+                  </Button>
+                ) : (
+                  <Button
+                    type="button"
+                    className="gap-1.5 bg-sky-700 text-white hover:bg-sky-800 sm:min-w-52"
+                    disabled={resubmitSpkMutation.isPending}
+                    onClick={handleSubmitResubmitSpk}
+                  >
+                    {resubmitSpkMutation.isPending ? (
+                      <Loader2 className="size-4 animate-spin" />
+                    ) : (
+                      <Send className="size-4" />
+                    )}
+                    {resubmitSpkMutation.isPending
+                      ? 'Mengajukan Ulang...'
+                      : 'Simpan & Ajukan Ulang SPK'}
+                  </Button>
+                )}
               </div>
             </div>
           ) : null}
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
     </div>
   )
 }

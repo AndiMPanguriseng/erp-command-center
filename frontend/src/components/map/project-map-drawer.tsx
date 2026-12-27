@@ -1,12 +1,15 @@
 import {
   ArrowRight,
+  ClipboardCheck,
   ImageIcon,
   MapPin,
   UserRound,
   Users,
+  Wrench,
   X,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { BudgetAbsorptionBar } from '@/components/forms/budget-absorption-bar'
 import { Button } from '@/components/ui/button'
 import { useSignedAttachmentUrls } from '@/hooks/use-attachments'
 import { formatCurrency } from '@/lib/format'
@@ -16,6 +19,8 @@ import {
   INVOICE_STATUS_LABELS,
   PIN_COLOR_BADGES,
   PIN_COLOR_LABELS,
+  SERVICE_TYPE_BADGES,
+  SERVICE_TYPE_LABELS,
 } from '@/lib/status'
 import { cn } from '@/lib/utils'
 import type { MapProject } from '@/types/map'
@@ -50,15 +55,27 @@ export function ProjectMapDrawerContent({
       .filter(Boolean)
       .join(', ') || 'Lokasi belum diisi'
 
+  const checklist = project.checklistSummary
+
   return (
     <div className="flex h-full min-h-0 flex-col justify-between">
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
         <div className="flex items-start justify-between gap-3 border-b border-slate-200 pb-4">
-          <div className="flex min-w-0 flex-col gap-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-xs font-semibold text-indigo-600">
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="font-mono text-xs font-semibold text-sky-700">
                 {project.projectCode}
               </span>
+              {project.serviceType ? (
+                <span
+                  className={cn(
+                    'rounded-full border px-2 py-0.5 text-[10px] font-semibold',
+                    SERVICE_TYPE_BADGES[project.serviceType],
+                  )}
+                >
+                  {SERVICE_TYPE_LABELS[project.serviceType]}
+                </span>
+              ) : null}
               <span
                 className={cn(
                   'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold',
@@ -82,6 +99,12 @@ export function ProjectMapDrawerContent({
               {project.title}
             </h2>
             <p className="text-xs text-slate-500">{project.clientName}</p>
+            {project.unitSummary ? (
+              <p className="flex items-start gap-1.5 rounded-lg border border-sky-200/80 bg-sky-50/60 px-2.5 py-1.5 text-[11px] font-medium text-sky-900">
+                <Wrench className="mt-0.5 size-3.5 shrink-0 text-sky-700" />
+                <span>{project.unitSummary}</span>
+              </p>
+            ) : null}
             <p className="flex items-start gap-1 text-[11px] text-slate-500">
               <MapPin className="mt-0.5 size-3 shrink-0" />
               {location}
@@ -101,7 +124,7 @@ export function ProjectMapDrawerContent({
 
         <div className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
           <div className="flex items-center gap-2.5">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white text-[11px] font-bold text-indigo-600 ring-1 ring-slate-200">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white text-[11px] font-bold text-sky-700 ring-1 ring-slate-200">
               {initial(project.salesName)}
             </span>
             <div className="min-w-0">
@@ -134,19 +157,25 @@ export function ProjectMapDrawerContent({
               <span className="text-xs font-semibold text-slate-600">
                 Progres Lapangan
               </span>
-              <span className="text-sm font-bold tabular-nums text-indigo-600">
+              <span className="text-sm font-bold tabular-nums text-sky-700">
                 {project.progressPercent}%
               </span>
             </div>
             <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
               <div
-                className="h-full rounded-full bg-indigo-600"
-                style={{ width: `${project.progressPercent}%` }}
+                className="h-full rounded-full bg-sky-700"
+                style={{ width: `${Math.min(100, Math.max(0, project.progressPercent))}%` }}
               />
             </div>
-            <span className="text-[11px] text-slate-500">
-              Update progres terbaru dari PIC lapangan
-            </span>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+              <span>Update terbaru PIC lapangan</span>
+              {checklist && checklist.total > 0 ? (
+                <span className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-slate-700">
+                  <ClipboardCheck className="size-3 text-sky-700" />
+                  {checklist.completed}/{checklist.total} item
+                </span>
+              ) : null}
+            </div>
           </div>
 
           {latestPhotoUrl ? (
@@ -171,6 +200,17 @@ export function ProjectMapDrawerContent({
               <span className="text-[10px]">Belum ada</span>
             </div>
           )}
+        </div>
+
+        <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+          <p className="mb-2 text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
+            Kontrol Anggaran &amp; Burn-Rate
+          </p>
+          <BudgetAbsorptionBar
+            estimatedCost={project.estimatedCost}
+            approvedExpenses={project.approvedExpenses}
+            progressPercent={project.progressPercent}
+          />
         </div>
 
         <div className="flex flex-col gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3">
@@ -226,7 +266,7 @@ export function ProjectMapDrawerContent({
 
       <div className="border-t border-slate-200 bg-white p-4">
         <Button
-          className="w-full gap-2 bg-indigo-600 text-white hover:bg-indigo-700"
+          className="w-full gap-2 bg-sky-700 text-white hover:bg-sky-800"
           render={<Link to={`/projects/${project.id}`} />}
         >
           Lihat Detail Proyek

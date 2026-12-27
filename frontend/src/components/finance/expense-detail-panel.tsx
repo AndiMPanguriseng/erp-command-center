@@ -1,7 +1,9 @@
-import { CheckCircle2, ReceiptText, XCircle } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, ReceiptText, XCircle } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { FullscreenPhotoViewer } from '@/components/common/fullscreen-photo-viewer'
+import { BudgetAbsorptionBar } from '@/components/forms/budget-absorption-bar'
+import { FieldError } from '@/components/forms/field-error'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -13,15 +15,17 @@ import {
 } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { useApproveExpense, useRejectExpense } from '@/hooks/use-finance'
 import { useSignedAttachmentUrls } from '@/hooks/use-attachments'
+import { useApproveExpense, useRejectExpense } from '@/hooks/use-finance'
 import { getApiErrorMessage } from '@/lib/api'
-import { formatCurrency, formatDateTime } from '@/lib/format'
-import { isStoragePath } from '@/lib/storage-path'
+import { formatCurrency, formatDate, formatDateTime } from '@/lib/format'
 import {
   EXPENSE_STATUS_BADGES,
   EXPENSE_STATUS_LABELS,
+  getExpenseCategoryLabel,
+  MEP_EXPENSE_CATEGORY_BADGES,
 } from '@/lib/status'
+import { isStoragePath } from '@/lib/storage-path'
 import { cn } from '@/lib/utils'
 import type { ExpenseSummary } from '@/types/expenses'
 
@@ -59,6 +63,33 @@ export function ExpenseDetailPanel({
   const rejectMutation = useRejectExpense()
   const canDecide = expense.status === 'PENDING'
 
+  const categoryLabel = getExpenseCategoryLabel(expense.category)
+  const categoryBadge =
+    MEP_EXPENSE_CATEGORY_BADGES[expense.category] ??
+    MEP_EXPENSE_CATEGORY_BADGES.OTHER
+
+  const budget = expense.projectBudgetSummary
+  const estimatedCost =
+    budget?.estimatedCost ?? expense.project.estimatedCost ?? 0
+  const approvedTotal = budget?.approvedExpensesTotal ?? 0
+  const pendingTotal = budget?.pendingExpensesTotal ?? 0
+  const currentAbsorption =
+    budget?.absorptionPercent ??
+    (estimatedCost > 0 ? Math.round((approvedTotal / estimatedCost) * 100) : 0)
+  const projectedIfApproved = canDecide
+    ? approvedTotal + expense.amount
+    : approvedTotal
+  const projectedAbsorption =
+    estimatedCost > 0
+      ? Math.round((projectedIfApproved / estimatedCost) * 100)
+      : projectedIfApproved > 0
+        ? 100
+        : 0
+  const effectiveAbsorption = Math.max(currentAbsorption, projectedAbsorption)
+  const isOverBudget = estimatedCost > 0 && effectiveAbsorption > 100
+  const isWarningBudget =
+    estimatedCost > 0 && !isOverBudget && effectiveAbsorption >= 80
+
   const signedUrls = useSignedAttachmentUrls([expense.receiptUrl])
   const receiptUrl = isStoragePath(expense.receiptUrl)
     ? (signedUrls[expense.receiptUrl] ?? null)
@@ -67,7 +98,7 @@ export function ExpenseDetailPanel({
   const handleApprove = () => {
     approveMutation.mutate(expense.id, {
       onSuccess: () => {
-        toast.success(`Klaim ${expense.category} disetujui`)
+        toast.success(`Klaim ${categoryLabel} disetujui`)
         setApproveOpen(false)
         onResolved()
       },
@@ -86,7 +117,7 @@ export function ExpenseDetailPanel({
       { id: expense.id, rejectionReason: reason.trim() },
       {
         onSuccess: () => {
-          toast.success(`Klaim ${expense.category} ditolak`)
+          toast.success(`Klaim ${categoryLabel} ditolak`)
           setRejectOpen(false)
           setReason('')
           onResolved()
@@ -102,11 +133,11 @@ export function ExpenseDetailPanel({
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
         <div className="flex items-start justify-between gap-2">
           <div className="flex flex-col gap-1">
-            <span className="font-mono text-xs font-semibold text-indigo-600">
+            <span className="font-mono text-xs font-semibold text-sky-700">
               {expense.project.projectCode}
             </span>
             <h2 className="text-base font-semibold text-slate-900">
-              {expense.category}
+              {categoryLabel}
             </h2>
             <span className="text-xs text-slate-500">
               Diajukan {formatDateTime(expense.createdAt)}
@@ -122,6 +153,37 @@ export function ExpenseDetailPanel({
           </span>
         </div>
 
+        {(isOverBudget || isWarningBudget) && (
+          <div
+            role="status"
+            className={cn(
+              'flex items-start gap-2.5 rounded-lg border px-3 py-2.5 text-xs',
+              isOverBudget
+                ? 'border-rose-200 bg-rose-50 text-rose-800'
+                : 'border-amber-200 bg-amber-50 text-amber-900',
+            )}
+          >
+            <AlertTriangle
+              className={cn(
+                'mt-0.5 size-4 shrink-0',
+                isOverBudget ? 'text-rose-600' : 'text-amber-600',
+              )}
+            />
+            <div className="flex flex-col gap-0.5">
+              <p className="font-semibold">
+                {isOverBudget
+                  ? `Peringatan Over Budget (${effectiveAbsorption}%)`
+                  : `Peringatan Anggaran Zona Warning (${effectiveAbsorption}%)`}
+              </p>
+              <p className="text-[11px] leading-relaxed">
+                {canDecide
+                  ? `Serapan proyek saat ini ${currentAbsorption}% dan akan menjadi ${projectedAbsorption}% jika klaim ini disetujui. Persetujuan tetap dapat dilanjutkan sesuai kebijakan Finance.`
+                  : `Serapan anggaran proyek mencapai ${currentAbsorption}% dari estimasi biaya SPK.`}
+              </p>
+            </div>
+          </div>
+        )}
+
         <div className="grid grid-cols-2 gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3">
           <InfoItem label="Proyek">
             {expense.project.title}
@@ -135,22 +197,66 @@ export function ExpenseDetailPanel({
               {expense.submittedBy.email}
             </span>
           </InfoItem>
-          <InfoItem label="Kategori">
-            {expense.category}
+          <InfoItem label="Kategori MEP">
+            <span
+              className={cn(
+                'mt-0.5 inline-flex rounded-full border px-2 py-0.5 text-[11px] font-semibold',
+                categoryBadge,
+              )}
+            >
+              {categoryLabel}
+            </span>
           </InfoItem>
-          <InfoItem label="Tanggal Klaim">
-            {formatDateTime(expense.createdAt)}
+          <InfoItem label="Tanggal Biaya">
+            {formatDate(expense.expenseDate ?? expense.createdAt)}
           </InfoItem>
         </div>
 
-        <div className="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2.5">
-          <p className="text-[10px] font-semibold tracking-wide text-indigo-500 uppercase">
+        <div className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2.5">
+          <p className="text-[10px] font-semibold tracking-wide text-sky-700 uppercase">
             Nominal Klaim
           </p>
-          <p className="text-lg font-bold tabular-nums text-indigo-700">
+          <p className="text-lg font-bold tabular-nums text-sky-900">
             {formatCurrency(expense.amount)}
           </p>
         </div>
+
+        {budget && estimatedCost > 0 ? (
+          <div className="flex flex-col gap-2.5 rounded-lg border border-slate-200 bg-slate-50/80 p-3">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
+                Serapan Anggaran SPK
+              </p>
+              {canDecide ? (
+                <span className="text-[11px] font-semibold tabular-nums text-slate-600">
+                  Proyeksi: {projectedAbsorption}%
+                </span>
+              ) : null}
+            </div>
+            <BudgetAbsorptionBar
+              estimatedCost={estimatedCost}
+              approvedExpenses={projectedIfApproved}
+            />
+            <div className="grid grid-cols-2 gap-2 border-t border-slate-200 pt-2 text-[11px] text-slate-600">
+              <div>
+                <span className="block text-[10px] text-slate-400">
+                  Disetujui Saat Ini
+                </span>
+                <span className="font-semibold tabular-nums text-slate-800">
+                  {formatCurrency(approvedTotal)}
+                </span>
+              </div>
+              <div className="text-right">
+                <span className="block text-[10px] text-slate-400">
+                  Total Pending Proyek
+                </span>
+                <span className="font-semibold tabular-nums text-amber-700">
+                  {formatCurrency(pendingTotal)}
+                </span>
+              </div>
+            </div>
+          </div>
+        ) : null}
 
         <div className="flex flex-col gap-1">
           <p className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
@@ -173,7 +279,7 @@ export function ExpenseDetailPanel({
             >
               <img
                 src={receiptUrl}
-                alt={`Struk ${expense.category}`}
+                alt={`Struk ${categoryLabel}`}
                 className="h-44 w-full object-cover transition-transform group-hover:scale-[1.02]"
               />
               <span className="absolute right-2 bottom-2 rounded bg-slate-900/75 px-2 py-1 text-[10px] font-semibold text-white">
@@ -242,7 +348,7 @@ export function ExpenseDetailPanel({
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="text-base font-semibold text-slate-900">
-              Setujui klaim {expense.category}?
+              Setujui klaim {categoryLabel}?
             </DialogTitle>
             <DialogDescription className="text-xs">
               Klaim senilai {formatCurrency(expense.amount)} untuk proyek{' '}
@@ -250,6 +356,23 @@ export function ExpenseDetailPanel({
               perhitungan profit riil. Aksi ini tercatat di Audit Trail.
             </DialogDescription>
           </DialogHeader>
+          {(isOverBudget || isWarningBudget) && (
+            <div
+              className={cn(
+                'flex items-start gap-2 rounded-lg border px-3 py-2 text-xs',
+                isOverBudget
+                  ? 'border-rose-200 bg-rose-50 text-rose-700'
+                  : 'border-amber-200 bg-amber-50 text-amber-800',
+              )}
+            >
+              <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+              <span>
+                Catatan anggaran: menyetujui klaim ini menjadikan serapan biaya
+                proyek sebesar <strong>{projectedAbsorption}%</strong> dari
+                estimasi SPK.
+              </span>
+            </div>
+          )}
           <DialogFooter className="flex-row justify-end gap-2">
             <Button
               type="button"
@@ -276,7 +399,7 @@ export function ExpenseDetailPanel({
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="text-base font-semibold text-slate-900">
-              Tolak klaim {expense.category}
+              Tolak klaim {categoryLabel}
             </DialogTitle>
             <DialogDescription className="text-xs">
               Alasan penolakan wajib diisi agar staf lapangan memahami koreksi
@@ -284,12 +407,19 @@ export function ExpenseDetailPanel({
             </DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="expense-reject-reason" className="text-xs font-semibold">
+            <Label
+              htmlFor="expense-reject-reason"
+              className="text-xs font-semibold"
+            >
               Alasan Penolakan <span className="text-rose-600">*</span>
             </Label>
             <Textarea
               id="expense-reject-reason"
               value={reason}
+              aria-invalid={Boolean(reasonError)}
+              aria-describedby={
+                reasonError ? 'expense-reject-reason-error' : undefined
+              }
               onChange={(event) => {
                 setReason(event.target.value)
                 if (event.target.value.trim()) {
@@ -299,11 +429,7 @@ export function ExpenseDetailPanel({
               placeholder="Contoh: Foto struk tidak terbaca atau nominal tidak sesuai bukti."
               rows={3}
             />
-            {reasonError ? (
-              <p className="text-[11px] font-semibold text-rose-600">
-                {reasonError}
-              </p>
-            ) : null}
+            <FieldError id="expense-reject-reason-error" message={reasonError} />
           </div>
           <DialogFooter className="flex-row justify-end gap-2">
             <Button
@@ -334,7 +460,7 @@ export function ExpenseDetailPanel({
             ? [
                 {
                   url: receiptUrl,
-                  title: expense.category,
+                  title: categoryLabel,
                   caption: `${expense.project.projectCode} — ${expense.project.title}`,
                 },
               ]

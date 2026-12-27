@@ -3,11 +3,13 @@ import { Card, CardContent } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 
 const TONES = {
-  indigo: 'bg-indigo-50 text-indigo-600',
-  emerald: 'bg-emerald-50 text-emerald-600',
-  amber: 'bg-amber-50 text-amber-600',
-  slate: 'bg-slate-100 text-slate-600',
-  rose: 'bg-rose-50 text-rose-600',
+  sky: 'bg-sky-50 text-sky-700 ring-1 ring-sky-200/70',
+  indigo: 'bg-sky-50 text-sky-700 ring-1 ring-sky-200/70',
+  teal: 'bg-teal-50 text-teal-700 ring-1 ring-teal-200/70',
+  emerald: 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70',
+  amber: 'bg-amber-50 text-amber-700 ring-1 ring-amber-200/70',
+  slate: 'bg-slate-100 text-slate-700 ring-1 ring-slate-200/80',
+  rose: 'bg-rose-50 text-rose-700 ring-1 ring-rose-200/70',
 } as const
 
 export type KpiTone = keyof typeof TONES
@@ -17,7 +19,7 @@ export function KpiCard({
   value,
   hint,
   icon: Icon,
-  tone = 'indigo',
+  tone = 'sky',
   isLoading = false,
   negative = false,
 }: {
@@ -30,10 +32,12 @@ export function KpiCard({
   negative?: boolean
 }) {
   return (
-    <Card className="border border-slate-200 shadow-sm">
+    <Card className="border border-slate-200/90 bg-white shadow-sm">
       <CardContent className="flex flex-col gap-3 py-1">
         <div className="flex items-start justify-between gap-3">
-          <h2 className="text-xs font-semibold text-slate-500">{title}</h2>
+          <h2 className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
+            {title}
+          </h2>
           <span
             className={cn(
               'flex size-8 shrink-0 items-center justify-center rounded-lg',
@@ -58,7 +62,7 @@ export function KpiCard({
         )}
 
         {hint ? (
-          <p className="text-[11px] font-medium text-slate-400">{hint}</p>
+          <p className="text-[11px] font-medium text-slate-500">{hint}</p>
         ) : null}
       </CardContent>
     </Card>

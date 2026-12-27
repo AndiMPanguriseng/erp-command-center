@@ -1,5 +1,6 @@
 import {
   Calculator,
+  Check,
   ExternalLink,
   FileText,
   Loader2,
@@ -17,9 +18,10 @@ import {
 import { useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { PhotoUploadField } from '@/components/field/photo-upload-field'
+import { CurrencyInput } from '@/components/forms/currency-input'
+import { FieldError } from '@/components/forms/field-error'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
   Select,
@@ -43,14 +45,27 @@ import {
 } from '@/hooks/use-field'
 import { getApiErrorMessage } from '@/lib/api'
 import { openAttachment } from '@/lib/attachments'
-import { formatCurrency, formatDate } from '@/lib/format'
+import {
+  formatCompactCurrency,
+  formatCurrency,
+  formatDate,
+} from '@/lib/format'
+import {
+  MEP_EXPENSE_CATEGORY_OPTIONS,
+  type MepExpenseCategoryOption,
+} from '@/lib/mep-presets'
 import {
   EXPENSE_STATUS_BADGES,
   EXPENSE_STATUS_LABELS,
+  MEP_EXPENSE_CATEGORY_BADGES,
+  getExpenseCategoryLabel,
 } from '@/lib/status'
 import { isStoragePath } from '@/lib/storage-path'
 import { uploadToBucket } from '@/lib/upload'
 import { cn } from '@/lib/utils'
+
+const MAX_DESCRIPTION_LENGTH = 1000
+const DEFAULT_CATEGORY_BADGE = 'border-slate-200 bg-slate-100 text-slate-700'
 
 export function ExpensesPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -58,11 +73,14 @@ export function ExpensesPage() {
   const { data: tasks } = useFieldTasks()
   const [openClaim, setOpenClaim] = useState(false)
   const [projectId, setProjectId] = useState('')
-  const [category, setCategory] = useState('')
+  const [category, setCategory] = useState<
+    MepExpenseCategoryOption['value'] | ''
+  >('')
   const [description, setDescription] = useState('')
-  const [amount, setAmount] = useState('')
+  const [amount, setAmount] = useState<number | null>(null)
   const [receipt, setReceipt] = useState<File | null>(null)
   const [isUploading, setIsUploading] = useState(false)
+  const [submitAttempted, setSubmitAttempted] = useState(false)
   const createExpense = useCreateExpense()
 
   const requestedProjectId = searchParams.get('projectId')
@@ -104,14 +122,68 @@ export function ExpensesPage() {
   const activeProjectId = projectId || matchedParamProjectId || ''
   const isBusy = isUploading || createExpense.isPending
 
-  const parsedAmount = Number(amount)
-  const isAmountValid = Number.isFinite(parsedAmount) && parsedAmount > 0
+  const isAmountValid =
+    amount !== null && Number.isFinite(amount) && amount > 0
+  const trimmedDescription = description.trim()
+
+  const projectError =
+    submitAttempted && !activeProjectId
+      ? 'Pilih proyek / SPK terlebih dahulu.'
+      : null
+  const categoryError =
+    submitAttempted && !category ? 'Pilih salah satu kategori biaya MEP.' : null
+  const descriptionError =
+    submitAttempted && !trimmedDescription
+      ? 'Deskripsi pengeluaran wajib diisi.'
+      : trimmedDescription.length > MAX_DESCRIPTION_LENGTH
+        ? `Deskripsi maksimal ${MAX_DESCRIPTION_LENGTH} karakter.`
+        : null
+  const amountError =
+    submitAttempted && !isAmountValid
+      ? 'Nominal biaya harus lebih besar dari Rp 0.'
+      : null
+  const receiptError =
+    submitAttempted && !receipt
+      ? 'Foto struk wajib diunggah sebagai bukti klaim.'
+      : null
+
+  const summary = useMemo(() => {
+    const list = expenses ?? []
+    let pendingCount = 0
+    let pendingTotal = 0
+    let approvedCount = 0
+    let approvedTotal = 0
+    let rejectedCount = 0
+
+    for (const item of list) {
+      const val = Number(item.amount)
+      const safeVal = Number.isFinite(val) ? val : 0
+      if (item.status === 'PENDING') {
+        pendingCount += 1
+        pendingTotal += safeVal
+      } else if (item.status === 'APPROVED') {
+        approvedCount += 1
+        approvedTotal += safeVal
+      } else if (item.status === 'REJECTED') {
+        rejectedCount += 1
+      }
+    }
+
+    return {
+      pendingCount,
+      pendingTotal,
+      approvedCount,
+      approvedTotal,
+      rejectedCount,
+    }
+  }, [expenses])
 
   const handleClaimOpenChange = (nextOpen: boolean) => {
     setOpenClaim(nextOpen)
     if (!nextOpen) {
       setProjectId('')
       setReceipt(null)
+      setSubmitAttempted(false)
       clearProjectIdParam()
     }
   }
@@ -127,22 +199,20 @@ export function ExpensesPage() {
 
   const handleSubmitClaim = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    setSubmitAttempted(true)
 
-    const trimmedCategory = category.trim()
-    const trimmedDescription = description.trim()
+    const validAmount =
+      amount !== null && Number.isFinite(amount) && amount > 0 ? amount : null
 
-    if (!activeProjectId || !trimmedCategory || !trimmedDescription) {
-      toast.error('Lengkapi proyek, kategori, dan deskripsi klaim')
-      return
-    }
-
-    if (!isAmountValid) {
-      toast.error('Nominal biaya harus lebih besar dari Rp 0')
-      return
-    }
-
-    if (!receipt) {
-      toast.error('Foto struk wajib diunggah sebagai bukti klaim')
+    if (
+      !activeProjectId ||
+      !category ||
+      !trimmedDescription ||
+      trimmedDescription.length > MAX_DESCRIPTION_LENGTH ||
+      validAmount === null ||
+      !receipt
+    ) {
+      toast.error('Periksa kembali isian klaim biaya yang masih kurang')
       return
     }
 
@@ -154,17 +224,17 @@ export function ExpensesPage() {
       toast.error(
         err instanceof Error ? err.message : 'Gagal mengunggah foto struk',
       )
-      setIsUploading(false)
       return
+    } finally {
+      setIsUploading(false)
     }
-    setIsUploading(false)
 
     try {
       await createExpense.mutateAsync({
         projectId: activeProjectId,
-        category: trimmedCategory,
+        category,
         description: trimmedDescription,
-        amount: parsedAmount,
+        amount: validAmount,
         receiptUrl,
       })
       toast.success('Klaim biaya berhasil diajukan')
@@ -172,8 +242,9 @@ export function ExpensesPage() {
       setProjectId('')
       setCategory('')
       setDescription('')
-      setAmount('')
+      setAmount(null)
       setReceipt(null)
+      setSubmitAttempted(false)
       clearProjectIdParam()
     } catch (error) {
       toast.error(getApiErrorMessage(error, 'Gagal mengajukan klaim biaya'))
@@ -183,26 +254,21 @@ export function ExpensesPage() {
   if (isPending) {
     return (
       <div className="flex flex-col items-center justify-center py-20">
-        <Loader2 className="h-8 w-8 animate-spin text-slate-400" />
+        <Loader2 className="h-8 w-8 animate-spin text-sky-600" />
         <p className="mt-2 text-sm text-slate-500">Memuat klaim biaya...</p>
       </div>
     )
   }
 
-  const pendingCount =
-    expenses?.filter((item) => item.status === 'PENDING').length ?? 0
-  const approvedCount =
-    expenses?.filter((item) => item.status === 'APPROVED').length ?? 0
-  const rejectedCount =
-    expenses?.filter((item) => item.status === 'REJECTED').length ?? 0
-
   return (
     <div className="space-y-4">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h1 className="text-lg font-semibold text-slate-900">Klaim Biaya</h1>
+          <h1 className="text-lg font-bold tracking-tight text-slate-900">
+            Klaim Biaya
+          </h1>
           <p className="text-xs text-slate-500">
-            Ajukan klaim biaya lapangan dengan foto struk pendukung.
+            Ajukan klaim sparepart, freon, alat, atau transport dengan struk.
           </p>
         </div>
         <Button
@@ -218,44 +284,56 @@ export function ExpensesPage() {
 
       <Button
         type="button"
-        onClick={() => setOpenClaim(true)}
-        className="h-11 min-h-11 w-full bg-indigo-600 text-sm font-semibold text-white hover:bg-indigo-700"
+        onClick={() => {
+          setSubmitAttempted(false)
+          setOpenClaim(true)
+        }}
+        className="h-11 min-h-11 w-full bg-sky-700 text-sm font-semibold text-white hover:bg-sky-800"
       >
         <Plus className="mr-1.5 h-4 w-4" />
         Ajukan Klaim Biaya Baru
       </Button>
 
       <div className="grid grid-cols-3 gap-2.5">
-        <Card className="border-slate-200 bg-white">
+        <Card className="border-slate-200/90 bg-white shadow-xs">
           <CardContent className="flex flex-col items-center justify-center p-3 text-center">
             <Calculator className="h-4 w-4 text-amber-600" />
             <span className="mt-1.5 text-xl font-bold tabular-nums text-slate-900">
-              {pendingCount}
+              {summary.pendingCount}
             </span>
             <span className="text-[11px] font-medium text-slate-500">
               Menunggu
             </span>
+            <span className="mt-0.5 truncate text-[10px] font-semibold tabular-nums text-amber-700">
+              {formatCompactCurrency(summary.pendingTotal)}
+            </span>
           </CardContent>
         </Card>
-        <Card className="border-slate-200 bg-white">
+        <Card className="border-slate-200/90 bg-white shadow-xs">
           <CardContent className="flex flex-col items-center justify-center p-3 text-center">
             <ReceiptText className="h-4 w-4 text-emerald-600" />
             <span className="mt-1.5 text-xl font-bold tabular-nums text-slate-900">
-              {approvedCount}
+              {summary.approvedCount}
             </span>
             <span className="text-[11px] font-medium text-slate-500">
               Disetujui
             </span>
+            <span className="mt-0.5 truncate text-[10px] font-semibold tabular-nums text-emerald-700">
+              {formatCompactCurrency(summary.approvedTotal)}
+            </span>
           </CardContent>
         </Card>
-        <Card className="border-slate-200 bg-white">
+        <Card className="border-slate-200/90 bg-white shadow-xs">
           <CardContent className="flex flex-col items-center justify-center p-3 text-center">
             <FileText className="h-4 w-4 text-rose-600" />
             <span className="mt-1.5 text-xl font-bold tabular-nums text-slate-900">
-              {rejectedCount}
+              {summary.rejectedCount}
             </span>
             <span className="text-[11px] font-medium text-slate-500">
               Ditolak
+            </span>
+            <span className="mt-0.5 text-[10px] text-slate-400">
+              Perlu revisi
             </span>
           </CardContent>
         </Card>
@@ -275,82 +353,98 @@ export function ExpensesPage() {
         </Card>
       ) : (
         <div className="space-y-3">
-          {expenses.map((expense) => (
-            <Card key={expense.id} className="border-slate-200 bg-white">
-              <CardContent className="space-y-2.5 p-4">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0 flex-1">
-                    <span className="font-mono text-xs font-semibold text-indigo-600">
-                      {expense.project.projectCode}
-                    </span>
-                    <p className="truncate text-xs text-slate-500">
-                      {expense.project.title}
-                    </p>
-                  </div>
-                  <span
-                    className={cn(
-                      'shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold',
-                      EXPENSE_STATUS_BADGES[expense.status],
-                    )}
-                  >
-                    {EXPENSE_STATUS_LABELS[expense.status]}
-                  </span>
-                </div>
+          {expenses.map((expense) => {
+            const categoryBadgeClass =
+              MEP_EXPENSE_CATEGORY_BADGES[expense.category] ??
+              DEFAULT_CATEGORY_BADGE
 
-                <div>
-                  <p className="text-sm font-semibold text-slate-900">
-                    {expense.category}
-                  </p>
-                  <p className="mt-0.5 line-clamp-2 text-xs text-slate-500">
-                    {expense.description}
-                  </p>
-                </div>
-
-                {expense.status === 'REJECTED' && expense.rejectionReason ? (
-                  <p className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs text-rose-700">
-                    Alasan ditolak: {expense.rejectionReason}
-                  </p>
-                ) : null}
-
-                <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
-                  <div>
-                    <p className="text-sm font-bold tabular-nums text-slate-900">
-                      {formatCurrency(Number(expense.amount))}
-                    </p>
-                    <p className="text-[11px] text-slate-400">
-                      {formatDate(expense.createdAt)}
-                    </p>
-                  </div>
-
-                  {isStoragePath(expense.receiptUrl) ? (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      className="min-h-9 bg-white px-3"
-                      onClick={() => {
-                        if (!isStoragePath(expense.receiptUrl)) {
-                          return
-                        }
-                        openAttachment(expense.receiptUrl).catch((error) =>
-                          toast.error(
-                            error instanceof Error
-                              ? error.message
-                              : 'Gagal membuka struk',
-                          ),
-                        )
-                      }}
+            return (
+              <Card
+                key={expense.id}
+                className="border-slate-200/90 bg-white shadow-xs"
+              >
+                <CardContent className="space-y-2.5 p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <span className="font-mono text-xs font-semibold text-sky-700">
+                        {expense.project.projectCode}
+                      </span>
+                      <p className="truncate text-xs text-slate-500">
+                        {expense.project.title}
+                      </p>
+                    </div>
+                    <span
+                      className={cn(
+                        'shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold',
+                        EXPENSE_STATUS_BADGES[expense.status],
+                      )}
                     >
-                      <ExternalLink className="mr-1.5 h-3.5 w-3.5" />
-                      Lihat Struk
-                    </Button>
-                  ) : (
-                    <span className="text-xs text-slate-400">Tanpa struk</span>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+                      {EXPENSE_STATUS_LABELS[expense.status]}
+                    </span>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <span
+                      className={cn(
+                        'inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-semibold',
+                        categoryBadgeClass,
+                      )}
+                    >
+                      {getExpenseCategoryLabel(expense.category)}
+                    </span>
+                    <p className="line-clamp-2 text-xs text-slate-600">
+                      {expense.description}
+                    </p>
+                  </div>
+
+                  {expense.status === 'REJECTED' && expense.rejectionReason ? (
+                    <p className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs text-rose-700">
+                      Alasan ditolak: {expense.rejectionReason}
+                    </p>
+                  ) : null}
+
+                  <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
+                    <div>
+                      <p className="text-sm font-bold tabular-nums text-slate-900">
+                        {formatCurrency(Number(expense.amount))}
+                      </p>
+                      <p className="text-[11px] text-slate-400">
+                        {formatDate(expense.createdAt)}
+                      </p>
+                    </div>
+
+                    {isStoragePath(expense.receiptUrl) ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="min-h-9 bg-white px-3 hover:border-sky-300 hover:text-sky-800"
+                        onClick={() => {
+                          if (!isStoragePath(expense.receiptUrl)) {
+                            return
+                          }
+                          openAttachment(expense.receiptUrl).catch((error) =>
+                            toast.error(
+                              error instanceof Error
+                                ? error.message
+                                : 'Gagal membuka struk',
+                            ),
+                          )
+                        }}
+                      >
+                        <ExternalLink className="mr-1.5 h-3.5 w-3.5 text-sky-700" />
+                        Lihat Struk
+                      </Button>
+                    ) : (
+                      <span className="text-xs text-slate-400">
+                        Tanpa struk
+                      </span>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            )
+          })}
         </div>
       )}
 
@@ -359,19 +453,19 @@ export function ExpensesPage() {
           side="bottom"
           className="mx-auto flex max-h-[92dvh] w-full max-w-md flex-col gap-0 overflow-hidden rounded-t-2xl bg-white p-0"
         >
-          <SheetHeader className="shrink-0 border-b border-slate-100 px-4 pt-4 pb-3 pr-12">
+          <SheetHeader className="shrink-0 border-b border-slate-100 bg-white px-4 pt-4 pb-3 pr-12">
             <SheetTitle className="text-base font-semibold text-slate-900">
               Ajukan Klaim Biaya
             </SheetTitle>
             <SheetDescription className="text-xs text-slate-500">
-              Isi detail pengeluaran lapangan dan unggah foto struk sebagai
-              bukti.
+              Pilih kategori MEP, masukkan nominal, dan unggah foto struk bukti.
             </SheetDescription>
           </SheetHeader>
 
           <form
             onSubmit={handleSubmitClaim}
             className="flex min-h-0 flex-1 flex-col"
+            noValidate
           >
             <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
               <div className="space-y-1.5">
@@ -384,7 +478,16 @@ export function ExpensesPage() {
                   onValueChange={handleProjectChange}
                   disabled={isBusy}
                 >
-                  <SelectTrigger className="h-11 min-h-11 w-full bg-white data-[size=default]:h-11">
+                  <SelectTrigger
+                    aria-invalid={Boolean(projectError)}
+                    aria-describedby={
+                      projectError ? 'expense-project-error' : undefined
+                    }
+                    className={cn(
+                      'h-11 min-h-11 w-full bg-white data-[size=default]:h-11',
+                      projectError && 'border-rose-300',
+                    )}
+                  >
                     <SelectValue placeholder="Pilih proyek..." />
                   </SelectTrigger>
                   <SelectContent>
@@ -395,22 +498,65 @@ export function ExpensesPage() {
                     ))}
                   </SelectContent>
                 </Select>
+                <FieldError id="expense-project-error" message={projectError} />
               </div>
 
-              <div className="space-y-1.5">
-                <Label
-                  htmlFor="expense-category"
-                  className="text-sm font-medium text-slate-900"
-                >
-                  Kategori Biaya <span className="text-rose-600">*</span>
+              <div className="space-y-2">
+                <Label className="text-sm font-medium text-slate-900">
+                  Kategori Biaya MEP <span className="text-rose-600">*</span>
                 </Label>
-                <Input
-                  id="expense-category"
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                  disabled={isBusy}
-                  placeholder="Contoh: Transport, Akomodasi, Alat"
-                  className="h-11 bg-white"
+                <div
+                  role="radiogroup"
+                  aria-label="Kategori Biaya MEP"
+                  aria-describedby={
+                    categoryError ? 'expense-category-error' : undefined
+                  }
+                  className="grid grid-cols-2 gap-2"
+                >
+                  {MEP_EXPENSE_CATEGORY_OPTIONS.map((option) => {
+                    const isSelected = category === option.value
+                    return (
+                      <button
+                        key={option.value}
+                        type="button"
+                        role="radio"
+                        aria-checked={isSelected}
+                        disabled={isBusy}
+                        onClick={() => setCategory(option.value)}
+                        className={cn(
+                          'relative flex min-h-16 flex-col items-start justify-start rounded-xl border p-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-500/30 disabled:opacity-50',
+                          isSelected
+                            ? 'border-sky-600 bg-sky-50/80 ring-2 ring-sky-500/20'
+                            : categoryError
+                              ? 'border-rose-200 bg-white hover:border-sky-300 hover:bg-slate-50'
+                              : 'border-slate-200 bg-white hover:border-sky-300 hover:bg-slate-50',
+                        )}
+                      >
+                        <div className="flex w-full items-center justify-between gap-1">
+                          <span
+                            className={cn(
+                              'text-xs font-semibold',
+                              isSelected ? 'text-sky-900' : 'text-slate-900',
+                            )}
+                          >
+                            {option.label}
+                          </span>
+                          {isSelected ? (
+                            <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-sky-700 text-white">
+                              <Check className="size-2.5 stroke-[3]" />
+                            </span>
+                          ) : null}
+                        </div>
+                        <span className="mt-0.5 line-clamp-2 text-[10px] leading-snug text-slate-500">
+                          {option.hint}
+                        </span>
+                      </button>
+                    )
+                  })}
+                </div>
+                <FieldError
+                  id="expense-category-error"
+                  message={categoryError}
                 />
               </div>
 
@@ -427,7 +573,20 @@ export function ExpensesPage() {
                   onChange={(e) => setDescription(e.target.value)}
                   disabled={isBusy}
                   rows={3}
-                  placeholder="Jelaskan kebutuhan biaya ini..."
+                  aria-invalid={Boolean(descriptionError)}
+                  aria-describedby={
+                    descriptionError ? 'expense-description-error' : undefined
+                  }
+                  placeholder="Contoh: Pembelian 2 tabung Freon R410A & isolasi pipa chiller..."
+                  className={cn(
+                    'bg-white',
+                    descriptionError &&
+                      'border-rose-300 focus-visible:ring-rose-500/30',
+                  )}
+                />
+                <FieldError
+                  id="expense-description-error"
+                  message={descriptionError}
                 />
               </div>
 
@@ -436,31 +595,38 @@ export function ExpensesPage() {
                   htmlFor="expense-amount"
                   className="text-sm font-medium text-slate-900"
                 >
-                  Jumlah (Rp) <span className="text-rose-600">*</span>
+                  Nominal Biaya <span className="text-rose-600">*</span>
                 </Label>
-                <Input
+                <CurrencyInput
                   id="expense-amount"
-                  type="number"
-                  inputMode="numeric"
                   value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
+                  onValueChange={setAmount}
                   disabled={isBusy}
-                  min="1"
+                  invalid={Boolean(amountError)}
+                  describedBy={amountError ? 'expense-amount-error' : undefined}
                   placeholder="0"
-                  className="h-11 bg-white tabular-nums"
+                  className={cn(
+                    'h-11 bg-white',
+                    amountError &&
+                      'border-rose-300 focus-visible:ring-rose-500/30',
+                  )}
                 />
+                <FieldError id="expense-amount-error" message={amountError} />
               </div>
 
-              <PhotoUploadField
-                id="expense-receipt"
-                label="Foto Struk"
-                file={receipt}
-                onChange={setReceipt}
-                disabled={isBusy}
-                required
-                requiredBadge="Wajib"
-                emptyTitle="Ambil atau Pilih Foto Struk"
-              />
+              <div className="space-y-2">
+                <PhotoUploadField
+                  id="expense-receipt"
+                  label="Foto Struk"
+                  file={receipt}
+                  onChange={setReceipt}
+                  disabled={isBusy}
+                  required
+                  requiredBadge="Wajib"
+                  emptyTitle="Ambil atau Pilih Foto Struk"
+                />
+                <FieldError id="expense-receipt-error" message={receiptError} />
+              </div>
             </div>
 
             <div className="shrink-0 border-t border-slate-200 bg-white px-4 py-3">
@@ -476,15 +642,8 @@ export function ExpensesPage() {
                 </Button>
                 <Button
                   type="submit"
-                  disabled={
-                    isBusy ||
-                    !activeProjectId ||
-                    !category.trim() ||
-                    !description.trim() ||
-                    !isAmountValid ||
-                    !receipt
-                  }
-                  className="h-12 min-h-12 flex-1 bg-indigo-600 text-sm font-semibold text-white hover:bg-indigo-700"
+                  disabled={isBusy}
+                  className="h-12 min-h-12 flex-1 bg-sky-700 text-sm font-semibold text-white hover:bg-sky-800"
                 >
                   {isUploading
                     ? 'Mengunggah Struk...'

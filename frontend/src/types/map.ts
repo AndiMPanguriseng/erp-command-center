@@ -1,4 +1,5 @@
-import type { InvoiceStatus, ProjectStatus } from '@/types/projects'
+import type { ServiceType } from '@/types/contracts'
+import type { ChecklistSummary, InvoiceStatus, ProjectStatus } from '@/types/projects'
 
 export type MapPinColor = 'GREEN' | 'AMBER' | 'RED'
 
@@ -6,6 +7,8 @@ export interface MapProject {
   id: string
   projectCode: string
   title: string
+  serviceType?: ServiceType
+  unitSummary?: string | null
   status: ProjectStatus
   province: string | null
   city: string | null
@@ -14,6 +17,7 @@ export interface MapProject {
   longitude: number | null
   deadline: string | null
   progressPercent: number
+  checklistSummary?: ChecklistSummary
   clientId: string
   clientName: string
   salesId: string
@@ -24,6 +28,7 @@ export interface MapProject {
   contractValue: number
   estimatedCost: number
   approvedExpenses: number
+  budgetAbsorptionPercent?: number
   realNetProfit: number
   paymentStatus: InvoiceStatus
   pinColor: MapPinColor

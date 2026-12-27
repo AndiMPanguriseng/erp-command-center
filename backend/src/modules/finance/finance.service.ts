@@ -84,6 +84,11 @@ export class FinanceService {
           projectCode: true,
           status: true,
           contractValue: true,
+          contract: {
+            select: {
+              quotation: { select: { taxRate: true } },
+            },
+          },
           invoices: { select: { amount: true } },
         },
       });
@@ -114,12 +119,31 @@ export class FinanceService {
         );
       }
 
+      const resolvedTaxRateNum =
+        dto.taxRate ??
+        (project.contract?.quotation?.taxRate !== undefined
+          ? decimalToNumber(project.contract.quotation.taxRate)
+          : 0);
+      const taxRateDecimal = new Prisma.Decimal(resolvedTaxRateNum);
+      const subtotalDecimal =
+        resolvedTaxRateNum > 0
+          ? amountDecimal
+              .div(new Prisma.Decimal(1).add(taxRateDecimal.div(100)))
+              .toDecimalPlaces(2)
+          : amountDecimal;
+      const taxAmountDecimal = amountDecimal.sub(subtotalDecimal);
+      const termLabel = dto.termLabel?.trim() || null;
+
       const invoiceNumber = await this.generateInvoiceNumber(tx);
 
       const created = await tx.invoice.create({
         data: {
           invoiceNumber,
           projectId: dto.projectId,
+          termLabel,
+          subtotal: subtotalDecimal,
+          taxRate: taxRateDecimal,
+          taxAmount: taxAmountDecimal,
           amount: amountDecimal,
           dueDate: new Date(dto.dueDate),
           status: InvoiceStatus.UNPAID,
@@ -137,6 +161,7 @@ export class FinanceService {
             invoiceNumber: created.invoiceNumber,
             projectId: created.projectId,
             projectCode: project.projectCode,
+            termLabel,
             amount: decimalToNumber(created.amount),
             dueDate: created.dueDate.toISOString(),
           },
@@ -281,6 +306,9 @@ export class FinanceService {
 
   private serializeInvoice<
     T extends {
+      subtotal?: DecimalLike;
+      taxRate?: DecimalLike;
+      taxAmount?: DecimalLike;
       amount: DecimalLike;
       payments?: { amountPaid: DecimalLike }[];
     },
@@ -294,6 +322,14 @@ export class FinanceService {
 
     return {
       ...invoice,
+      subtotal:
+        invoice.subtotal !== undefined
+          ? decimalToNumber(invoice.subtotal)
+          : decimalToNumber(amountDecimal),
+      taxRate:
+        invoice.taxRate !== undefined ? decimalToNumber(invoice.taxRate) : 0,
+      taxAmount:
+        invoice.taxAmount !== undefined ? decimalToNumber(invoice.taxAmount) : 0,
       amount: decimalToNumber(amountDecimal),
       totalPaid: decimalToNumber(totalPaid),
       remaining: decimalToNumber(

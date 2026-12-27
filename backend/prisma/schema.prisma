@@ -25,6 +25,16 @@ enum ClientType {
   RETAINER
 }
 
+enum ServiceType {
+  INSTALLATION
+  PREVENTIVE_MAINTENANCE
+}
+
+enum RabItemCategory {
+  JASA
+  MATERIAL
+}
+
 enum QuotationStatus {
   DRAFT
   SENT
@@ -74,16 +84,17 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  assignedClients   Client[]       @relation("SalesClients")
-  quotations        Quotation[]
-  approvedContracts Contract[]     @relation("ContractApprover")
-  assignedProjects  Project[]      @relation("FieldLeadProjects")
-  projectLogs       ProjectLog[]
-  submittedExpenses Expense[]      @relation("ExpenseSubmitter")
-  approvedExpenses  Expense[]      @relation("ExpenseApprover")
-  verifiedPayments  Payment[]
-  auditLogs         AuditLog[]
-  refreshTokens     RefreshToken[]
+  assignedClients       Client[]               @relation("SalesClients")
+  quotations            Quotation[]
+  approvedContracts     Contract[]             @relation("ContractApprover")
+  assignedProjects      Project[]              @relation("FieldLeadProjects")
+  projectLogs           ProjectLog[]
+  checkedChecklistItems ProjectChecklistItem[] @relation("ChecklistChecker")
+  submittedExpenses     Expense[]              @relation("ExpenseSubmitter")
+  approvedExpenses      Expense[]              @relation("ExpenseApprover")
+  verifiedPayments      Payment[]
+  auditLogs             AuditLog[]
+  refreshTokens         RefreshToken[]
 
   @@index([role, isActive])
   @@map("users")
@@ -115,21 +126,43 @@ model Quotation {
   quotationCode String          @unique // QT-2026-001
   clientId      String
   salesId       String
+  serviceType   ServiceType     @default(INSTALLATION)
   title         String
   scopeOfWork   String          @db.Text
+  subtotal      Decimal         @default(0) @db.Decimal(15, 2)
+  taxRate       Decimal         @default(11) @db.Decimal(5, 2)
+  taxAmount     Decimal         @default(0) @db.Decimal(15, 2)
   totalAmount   Decimal         @db.Decimal(15, 2)
   status        QuotationStatus @default(DRAFT)
   validUntil    DateTime?
   createdAt     DateTime        @default(now())
   updatedAt     DateTime        @updatedAt
 
-  client   Client    @relation(fields: [clientId], references: [id])
-  sales    User      @relation(fields: [salesId], references: [id])
+  client   Client          @relation(fields: [clientId], references: [id])
+  sales    User            @relation(fields: [salesId], references: [id])
+  items    QuotationItem[]
   contract Contract?
 
   @@index([salesId, status])
   @@index([clientId])
   @@map("quotations")
+}
+
+model QuotationItem {
+  id          String          @id @default(uuid())
+  quotationId String
+  category    RabItemCategory @default(JASA)
+  description String
+  quantity    Decimal         @db.Decimal(12, 2)
+  unit        String
+  unitPrice   Decimal         @db.Decimal(15, 2)
+  lineTotal   Decimal         @db.Decimal(15, 2)
+  sortOrder   Int             @default(0)
+
+  quotation Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+
+  @@index([quotationId, sortOrder])
+  @@map("quotation_items")
 }
 
 model Contract {
@@ -162,7 +195,9 @@ model Project {
   clientId        String
   contractId      String?       @unique // Nullable untuk Repeat Order klien RETAINER
   fieldLeadId     String?
+  serviceType     ServiceType   @default(INSTALLATION)
   title           String
+  unitSummary     String?
   contractValue   Decimal       @db.Decimal(15, 2)
   estimatedCost   Decimal       @default(0) @db.Decimal(15, 2)
   progressPercent Int           @default(0)
@@ -177,17 +212,35 @@ model Project {
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 
-  client    Client       @relation(fields: [clientId], references: [id])
-  contract  Contract?    @relation(fields: [contractId], references: [id])
-  fieldLead User?        @relation("FieldLeadProjects", fields: [fieldLeadId], references: [id])
-  logs      ProjectLog[]
-  expenses  Expense[]
-  invoices  Invoice[]
+  client         Client                 @relation(fields: [clientId], references: [id])
+  contract       Contract?              @relation(fields: [contractId], references: [id])
+  fieldLead      User?                  @relation("FieldLeadProjects", fields: [fieldLeadId], references: [id])
+  checklistItems ProjectChecklistItem[]
+  logs           ProjectLog[]
+  expenses       Expense[]
+  invoices       Invoice[]
 
   @@index([status, deadline])
   @@index([province, city, status])
   @@index([fieldLeadId, status])
   @@map("projects")
+}
+
+model ProjectChecklistItem {
+  id          String    @id @default(uuid())
+  projectId   String
+  unitTag     String?
+  label       String
+  isChecked   Boolean   @default(false)
+  checkedAt   DateTime?
+  checkedById String?
+  sortOrder   Int       @default(0)
+
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  checkedBy User?   @relation("ChecklistChecker", fields: [checkedById], references: [id])
+
+  @@index([projectId, sortOrder])
+  @@map("project_checklist_items")
 }
 
 model ProjectLog {
@@ -196,6 +249,7 @@ model ProjectLog {
   fieldStaffId    String
   progressPercent Int
   notes           String   @db.Text
+  beforePhotoUrl  String?
   photoUrl        String?
   createdAt       DateTime @default(now())
 
@@ -234,6 +288,10 @@ model Invoice {
   id            String        @id @default(uuid())
   invoiceNumber String        @unique // INV-2026-001
   projectId     String
+  termLabel     String?
+  subtotal      Decimal       @default(0) @db.Decimal(15, 2)
+  taxRate       Decimal       @default(0) @db.Decimal(5, 2)
+  taxAmount     Decimal       @default(0) @db.Decimal(15, 2)
   amount        Decimal       @db.Decimal(15, 2)
   dueDate       DateTime
   status        InvoiceStatus @default(UNPAID)

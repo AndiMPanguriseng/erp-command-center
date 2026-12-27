@@ -3,6 +3,7 @@ import {
   CircleAlert,
   ExternalLink,
   FileSignature,
+  Layers,
   Loader2,
   Printer,
   RotateCcw,
@@ -13,6 +14,8 @@ import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import { DealWorkflowStepper } from '@/components/common/deal-workflow-stepper'
+import { CurrencyInput } from '@/components/forms/currency-input'
+import { FieldError } from '@/components/forms/field-error'
 import { ContractA4 } from '@/components/print/contract-a4'
 import { PrintDocumentDialog } from '@/components/print/print-document-dialog'
 import { Button } from '@/components/ui/button'
@@ -23,7 +26,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import {
@@ -43,11 +45,21 @@ import {
   CONTRACT_STATUS_LABELS,
   PROJECT_STATUS_BADGES,
   PROJECT_STATUS_LABELS,
+  RAB_CATEGORY_BADGES,
+  RAB_CATEGORY_LABELS,
+  SERVICE_TYPE_BADGES,
+  SERVICE_TYPE_LABELS,
 } from '@/lib/status'
 import { uploadToBucket } from '@/lib/upload'
 import { cn } from '@/lib/utils'
 import type { Contract } from '@/types/contracts'
 import type { ProjectSummary } from '@/types/projects'
+
+interface ResubmitErrors {
+  totalValue?: string
+  termsAndCond?: string
+  submit?: string
+}
 
 export function ContractSalesDetail({
   contract,
@@ -64,11 +76,11 @@ export function ContractSalesDetail({
   const [previewOpen, setPreviewOpen] = useState(false)
   const [previewLoading, setPreviewLoading] = useState(false)
   const [resubmitOpen, setResubmitOpen] = useState(false)
-  const [reviseTotalValue, setReviseTotalValue] = useState(
-    String(contract.totalValue),
+  const [reviseTotalValue, setReviseTotalValue] = useState<number | null>(
+    contract.totalValue,
   )
   const [reviseTerms, setReviseTerms] = useState(contract.termsAndCond)
-  const [resubmitError, setResubmitError] = useState<string | null>(null)
+  const [resubmitErrors, setResubmitErrors] = useState<ResubmitErrors>({})
   const fileInputRef = useRef<HTMLInputElement | null>(null)
 
   const uploadMutation = useUploadSignedContract()
@@ -78,35 +90,48 @@ export function ContractSalesDetail({
   const ownerName = contract.approvedBy?.fullName ?? 'Owner'
   const isRejected = contract.status === 'REJECTED'
 
+  const rabItems = contract.quotation.items ?? []
+  const quotationSubtotal =
+    contract.quotation.subtotal !== undefined && contract.quotation.subtotal > 0
+      ? contract.quotation.subtotal
+      : contract.quotation.totalAmount
+  const quotationTaxRate = contract.quotation.taxRate ?? 0
+  const quotationTaxAmount = contract.quotation.taxAmount ?? 0
+
   const openResubmitDialog = () => {
-    setReviseTotalValue(String(contract.totalValue))
+    setReviseTotalValue(contract.totalValue)
     setReviseTerms(contract.termsAndCond)
-    setResubmitError(null)
+    setResubmitErrors({})
     setResubmitOpen(true)
   }
 
   const handleResubmitContract = () => {
-    const parsedValue = Number(reviseTotalValue)
-    if (!Number.isFinite(parsedValue) || parsedValue < 1) {
-      setResubmitError('Nilai kontrak harus lebih dari 0.')
-      return
+    const nextErrors: ResubmitErrors = {}
+    if (
+      reviseTotalValue === null ||
+      !Number.isFinite(reviseTotalValue) ||
+      reviseTotalValue < 1
+    ) {
+      nextErrors.totalValue = 'Nilai kontrak wajib diisi dan lebih dari Rp 0.'
     }
     const trimmedTerms = reviseTerms.trim()
     if (trimmedTerms.length < 5) {
-      setResubmitError('Syarat & ketentuan minimal 5 karakter.')
-      return
+      nextErrors.termsAndCond = 'Syarat & ketentuan minimal 5 karakter.'
+    } else if (trimmedTerms.length > 5000) {
+      nextErrors.termsAndCond = 'Syarat & ketentuan maksimal 5.000 karakter.'
     }
-    if (trimmedTerms.length > 5000) {
-      setResubmitError('Syarat & ketentuan maksimal 5.000 karakter.')
+
+    if (Object.keys(nextErrors).length > 0) {
+      setResubmitErrors(nextErrors)
       return
     }
 
-    setResubmitError(null)
+    setResubmitErrors({})
     resubmitMutation.mutate(
       {
         id: contract.id,
         payload: {
-          totalValue: parsedValue,
+          totalValue: reviseTotalValue ?? undefined,
           termsAndCond: trimmedTerms,
         },
       },
@@ -122,7 +147,7 @@ export function ContractSalesDetail({
             error,
             'Gagal mengajukan ulang kontrak.',
           )
-          setResubmitError(message)
+          setResubmitErrors({ submit: message })
           toast.error(message)
         },
       },
@@ -153,7 +178,10 @@ export function ContractSalesDetail({
       const message =
         error instanceof Error
           ? error.message
-          : getApiErrorMessage(error, 'Gagal mengunggah dokumen bertanda tangan.')
+          : getApiErrorMessage(
+              error,
+              'Gagal mengunggah dokumen bertanda tangan.',
+            )
       setUploadError(message)
       toast.error(message)
     } finally {
@@ -198,9 +226,21 @@ export function ContractSalesDetail({
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
         <div className="flex items-start justify-between gap-2">
           <div className="flex flex-col gap-1">
-            <span className="font-mono text-xs font-semibold text-indigo-600">
-              {contract.contractNumber}
-            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="font-mono text-xs font-semibold text-sky-700">
+                {contract.contractNumber}
+              </span>
+              {contract.quotation.serviceType ? (
+                <span
+                  className={cn(
+                    'rounded-full border px-2 py-0.5 text-[10px] font-semibold',
+                    SERVICE_TYPE_BADGES[contract.quotation.serviceType],
+                  )}
+                >
+                  {SERVICE_TYPE_LABELS[contract.quotation.serviceType]}
+                </span>
+              ) : null}
+            </div>
             <h2 className="text-base font-semibold text-slate-900">
               {contract.client.companyName}
             </h2>
@@ -256,7 +296,10 @@ export function ContractSalesDetail({
                     Alasan: &ldquo;{contract.rejectionReason}&rdquo;
                   </span>
                 ) : (
-                  <span>Silakan perbaiki nilai atau syarat kontrak lalu ajukan ulang.</span>
+                  <span>
+                    Silakan perbaiki nilai atau syarat kontrak lalu ajukan
+                    ulang.
+                  </span>
                 )}
               </div>
             </div>
@@ -311,16 +354,97 @@ export function ContractSalesDetail({
           </div>
         </div>
 
-        <div className="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2.5">
-          <p className="text-[10px] font-semibold tracking-wide text-indigo-500 uppercase">
+        <div className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2.5">
+          <p className="text-[10px] font-semibold tracking-wide text-sky-700 uppercase">
             Nilai Kontrak
           </p>
-          <p className="text-lg font-bold tabular-nums text-indigo-700">
+          <p className="text-lg font-bold tabular-nums text-sky-900">
             {formatCurrency(contract.totalValue)}
           </p>
-          <p className="text-[11px] text-indigo-600">
-            {contract.quotation.title}
-          </p>
+          <p className="text-[11px] text-sky-800">{contract.quotation.title}</p>
+        </div>
+
+        {/* Rincian RAB / PPN dari Quotation */}
+        <div className="flex flex-col gap-2 rounded-lg border border-slate-200 bg-white p-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="flex items-center gap-1.5 text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
+              <Layers className="size-3.5 text-sky-700" />
+              Rincian RAB &amp; PPN ({rabItems.length} item)
+            </span>
+            {quotationTaxRate > 0 ? (
+              <span className="rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10px] font-semibold text-sky-800">
+                PPN {quotationTaxRate}%
+              </span>
+            ) : null}
+          </div>
+
+          {rabItems.length > 0 ? (
+            <div className="overflow-x-auto rounded-md border border-slate-100">
+              <table className="w-full text-left text-[11px]">
+                <thead className="bg-slate-50 text-[10px] text-slate-500 uppercase">
+                  <tr>
+                    <th className="px-2 py-1.5 font-semibold">Item</th>
+                    <th className="px-2 py-1.5 text-right font-semibold">
+                      Qty
+                    </th>
+                    <th className="px-2 py-1.5 text-right font-semibold">
+                      Subtotal
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {rabItems.map((item) => (
+                    <tr key={item.id}>
+                      <td className="px-2 py-1.5 align-top">
+                        <span
+                          className={cn(
+                            'mr-1 inline-block rounded border px-1 py-0.5 text-[9px] font-semibold',
+                            RAB_CATEGORY_BADGES[item.category],
+                          )}
+                        >
+                          {RAB_CATEGORY_LABELS[item.category]}
+                        </span>
+                        <span className="text-slate-700">
+                          {item.description}
+                        </span>
+                      </td>
+                      <td className="px-2 py-1.5 text-right whitespace-nowrap align-top tabular-nums text-slate-600">
+                        {item.quantity} {item.unit}
+                      </td>
+                      <td className="px-2 py-1.5 text-right font-semibold whitespace-nowrap align-top tabular-nums text-slate-900">
+                        {formatCurrency(item.lineTotal)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="text-[11px] text-slate-500">
+              Menggunakan nilai penawaran lump-sum tanpa rincian baris RAB.
+            </p>
+          )}
+
+          <div className="flex flex-col gap-0.5 border-t border-slate-100 pt-2 text-[11px]">
+            <div className="flex items-center justify-between text-slate-600">
+              <span>Subtotal Penawaran (DPP)</span>
+              <span className="font-semibold tabular-nums">
+                {formatCurrency(quotationSubtotal)}
+              </span>
+            </div>
+            <div className="flex items-center justify-between text-slate-600">
+              <span>PPN ({quotationTaxRate}%)</span>
+              <span className="font-semibold tabular-nums">
+                {formatCurrency(quotationTaxAmount)}
+              </span>
+            </div>
+            <div className="flex items-center justify-between border-t border-slate-100 pt-1 text-xs font-bold text-sky-900">
+              <span>Nilai Kontrak Disepakati</span>
+              <span className="tabular-nums">
+                {formatCurrency(contract.totalValue)}
+              </span>
+            </div>
+          </div>
         </div>
 
         <div className="flex flex-col gap-1">
@@ -359,10 +483,10 @@ export function ContractSalesDetail({
         </div>
 
         {contract.status === 'APPROVED' ? (
-          <div className="flex flex-col gap-3 rounded-lg border border-indigo-200 bg-indigo-50/60 p-3">
+          <div className="flex flex-col gap-3 rounded-lg border border-sky-200 bg-sky-50/60 p-3">
             <div className="flex flex-col gap-0.5">
               <p className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
-                <UploadCloud className="size-4 text-indigo-600" />
+                <UploadCloud className="size-4 text-sky-700" />
                 Unggah Bukti Tanda Tangan
               </p>
               <p className="text-[11px] text-slate-600">
@@ -388,9 +512,9 @@ export function ContractSalesDetail({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-indigo-300 bg-white px-4 py-4 text-center transition-colors hover:border-indigo-500"
+              className="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-sky-300 bg-white px-4 py-4 text-center transition-colors hover:border-sky-600"
             >
-              <UploadCloud className="size-5 text-indigo-500" />
+              <UploadCloud className="size-5 text-sky-600" />
               <span className="text-xs font-semibold text-slate-700">
                 {selectedFile
                   ? selectedFile.name
@@ -399,15 +523,11 @@ export function ContractSalesDetail({
               <span className="text-[10px] text-slate-500">Maks. 10 MB</span>
             </button>
 
-            {uploadError ? (
-              <p className="text-[11px] font-semibold text-rose-600">
-                {uploadError}
-              </p>
-            ) : null}
+            <FieldError message={uploadError} />
 
             <Button
               type="button"
-              className="gap-2 bg-indigo-600 hover:bg-indigo-700"
+              className="gap-2 bg-sky-700 text-white hover:bg-sky-800"
               disabled={busy}
               onClick={() => void handleUploadSigned()}
             >
@@ -458,7 +578,7 @@ export function ContractSalesDetail({
                         ),
                       )
                     }}
-                    className="text-[11px] font-semibold text-indigo-600 hover:underline"
+                    className="text-[11px] font-semibold text-sky-700 hover:underline"
                   >
                     Unduh dokumen
                   </button>
@@ -477,7 +597,7 @@ export function ContractSalesDetail({
                   <span className="text-[10px] font-semibold text-slate-400 uppercase">
                     SPK sudah diajukan
                   </span>
-                  <span className="font-mono text-xs font-semibold text-indigo-600">
+                  <span className="font-mono text-xs font-semibold text-sky-700">
                     {relatedProject.projectCode}
                   </span>
                   <span className="text-[11px] text-slate-500">
@@ -494,19 +614,19 @@ export function ContractSalesDetail({
                 </span>
               </div>
             ) : (
-              <div className="flex flex-col gap-2 rounded-xl border border-indigo-200 bg-indigo-50/80 p-3">
+              <div className="flex flex-col gap-2 rounded-xl border border-sky-200 bg-sky-50/80 p-3">
                 <div className="flex flex-col gap-0.5 text-xs">
-                  <span className="font-semibold text-indigo-900">
+                  <span className="font-semibold text-sky-900">
                     Langkah Berikutnya: Pengajuan SPK
                   </span>
-                  <span className="text-[11px] text-indigo-700">
+                  <span className="text-[11px] text-sky-800">
                     Kontrak sudah ditandatangani klien. Segera ajukan SPK ke
                     Owner agar proyek dapat dijadwalkan ke lapangan.
                   </span>
                 </div>
                 <Button
                   type="button"
-                  className="h-10 w-full gap-2 bg-indigo-600 font-semibold hover:bg-indigo-700"
+                  className="h-10 w-full gap-2 bg-sky-700 font-semibold text-white hover:bg-sky-800"
                   render={
                     <Link to={`/sales/projects?contractId=${contract.id}`} />
                   }
@@ -534,14 +654,14 @@ export function ContractSalesDetail({
         onOpenChange={(open) => {
           setResubmitOpen(open)
           if (!open) {
-            setResubmitError(null)
+            setResubmitErrors({})
           }
         }}
       >
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-base font-semibold text-slate-900">
-              <RotateCcw className="size-4 text-indigo-600" />
+              <RotateCcw className="size-4 text-sky-700" />
               Revisi &amp; Ajukan Ulang Kontrak
             </DialogTitle>
             <DialogDescription className="text-xs">
@@ -555,7 +675,9 @@ export function ContractSalesDetail({
               <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
                 <CircleAlert className="mt-0.5 size-4 shrink-0" />
                 <div className="flex flex-col gap-0.5">
-                  <span className="font-semibold">Alasan Penolakan Owner:</span>
+                  <span className="font-semibold">
+                    Alasan Penolakan Owner:
+                  </span>
                   <span>&ldquo;{contract.rejectionReason}&rdquo;</span>
                 </div>
               </div>
@@ -568,13 +690,28 @@ export function ContractSalesDetail({
               >
                 Nilai Kontrak (Rp) <span className="text-rose-600">*</span>
               </Label>
-              <Input
+              <CurrencyInput
                 id="resubmit-contract-value"
-                type="number"
-                min={1}
-                step={1000}
                 value={reviseTotalValue}
-                onChange={(event) => setReviseTotalValue(event.target.value)}
+                invalid={Boolean(resubmitErrors.totalValue)}
+                describedBy={
+                  resubmitErrors.totalValue
+                    ? 'resubmit-contract-value-error'
+                    : undefined
+                }
+                onValueChange={(nextValue) => {
+                  setReviseTotalValue(nextValue)
+                  if (resubmitErrors.totalValue) {
+                    setResubmitErrors((prev) => ({
+                      ...prev,
+                      totalValue: undefined,
+                    }))
+                  }
+                }}
+              />
+              <FieldError
+                id="resubmit-contract-value-error"
+                message={resubmitErrors.totalValue}
               />
             </div>
 
@@ -589,16 +726,22 @@ export function ContractSalesDetail({
                 id="resubmit-contract-terms"
                 rows={5}
                 value={reviseTerms}
-                onChange={(event) => setReviseTerms(event.target.value)}
+                aria-invalid={Boolean(resubmitErrors.termsAndCond)}
+                onChange={(event) => {
+                  setReviseTerms(event.target.value)
+                  if (resubmitErrors.termsAndCond) {
+                    setResubmitErrors((prev) => ({
+                      ...prev,
+                      termsAndCond: undefined,
+                    }))
+                  }
+                }}
                 placeholder="Perbarui termin pembayaran, jadwal, atau ketentuan kontrak..."
               />
+              <FieldError message={resubmitErrors.termsAndCond} />
             </div>
 
-            {resubmitError ? (
-              <p className="text-[11px] font-semibold text-rose-600">
-                {resubmitError}
-              </p>
-            ) : null}
+            <FieldError message={resubmitErrors.submit} />
 
             <div className="flex justify-end gap-2 pt-1">
               <Button
@@ -611,7 +754,7 @@ export function ContractSalesDetail({
               </Button>
               <Button
                 type="button"
-                className="gap-1.5 bg-indigo-600 hover:bg-indigo-700"
+                className="gap-1.5 bg-sky-700 text-white hover:bg-sky-800"
                 disabled={resubmitMutation.isPending}
                 onClick={handleResubmitContract}
               >

@@ -1,6 +1,7 @@
 import { Type } from 'class-transformer';
 import {
   IsDateString,
+  IsIn,
   IsNotEmpty,
   IsNumber,
   IsOptional,
@@ -10,15 +11,28 @@ import {
   Max,
   MaxLength,
 } from 'class-validator';
-import { IsStoragePath, MONEY_MAX } from '../../../common/index.js';
+import { MONEY_MAX } from '../../../common/index.js';
+
+export const MEP_EXPENSE_CATEGORIES = [
+  'SPAREPART',
+  'CONSUMABLES',
+  'EQUIPMENT_RENTAL',
+  'TRANSPORT',
+  'SUBCONTRACTOR',
+  'OTHER',
+] as const;
+
+export type MepExpenseCategory = (typeof MEP_EXPENSE_CATEGORIES)[number];
 
 export class CreateExpenseDto {
   @IsUUID('all', { message: 'ID proyek tidak valid' })
   projectId: string;
 
   @IsString()
-  @IsNotEmpty({ message: 'Kategori biaya wajib diisi' })
-  @MaxLength(100, { message: 'Kategori biaya maksimal 100 karakter' })
+  @IsIn(MEP_EXPENSE_CATEGORIES, {
+    message:
+      'Kategori biaya harus salah satu dari SPAREPART, CONSUMABLES, EQUIPMENT_RENTAL, TRANSPORT, SUBCONTRACTOR, atau OTHER',
+  })
   category: string;
 
   @IsString()

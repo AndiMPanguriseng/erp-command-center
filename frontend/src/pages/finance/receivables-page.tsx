@@ -108,6 +108,7 @@ export function ReceivablesPage() {
     return (
       row.invoice.project.client.companyName.toLowerCase().includes(keyword) ||
       row.invoice.invoiceNumber.toLowerCase().includes(keyword) ||
+      (row.invoice.termLabel ?? '').toLowerCase().includes(keyword) ||
       row.invoice.project.projectCode.toLowerCase().includes(keyword) ||
       row.invoice.project.title.toLowerCase().includes(keyword)
     )
@@ -156,7 +157,7 @@ export function ReceivablesPage() {
             type="button"
             onClick={() => openPayment()}
             disabled={rows.length === 0}
-            className="gap-2 bg-indigo-600 hover:bg-indigo-700"
+            className="gap-2 bg-sky-700 hover:bg-sky-800"
           >
             <Wallet className="size-4" />
             Catat Pembayaran
@@ -219,7 +220,7 @@ export function ReceivablesPage() {
                 <button
                   type="button"
                   onClick={() => setBucketFilter(null)}
-                  className="ml-2 font-semibold text-indigo-600 hover:underline"
+                  className="ml-2 font-semibold text-sky-700 hover:underline"
                 >
                   Reset filter aging
                 </button>
@@ -231,7 +232,7 @@ export function ReceivablesPage() {
             <Input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Cari klien, invoice, atau proyek..."
+              placeholder="Cari klien, invoice, termin, atau proyek..."
               className="h-9 bg-white pl-8 text-xs"
             />
           </div>
@@ -286,11 +287,19 @@ export function ReceivablesPage() {
                           {invoice.project.client.companyName}
                         </TableCell>
                         <TableCell>
-                          <span className="font-mono text-xs font-semibold text-indigo-600">
-                            {invoice.invoiceNumber}
-                          </span>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="font-mono text-xs font-semibold text-sky-700">
+                              {invoice.invoiceNumber}
+                            </span>
+                            {invoice.termLabel ? (
+                              <span className="inline-flex rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10px] font-semibold text-sky-800">
+                                {invoice.termLabel}
+                              </span>
+                            ) : null}
+                          </div>
                           <p className="text-xs text-slate-500">
-                            {invoice.project.projectCode} — {invoice.project.title}
+                            {invoice.project.projectCode} —{' '}
+                            {invoice.project.title}
                           </p>
                         </TableCell>
                         <TableCell className="text-sm text-slate-700">
@@ -329,7 +338,7 @@ export function ReceivablesPage() {
                               variant="outline"
                               size="sm"
                               onClick={() => setPrintId(invoice.id)}
-                              className="h-7 gap-1 border-indigo-200 bg-indigo-50/60 px-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+                              className="h-7 gap-1 border-sky-200 bg-sky-50/70 px-2 text-xs font-semibold text-sky-800 hover:bg-sky-100"
                             >
                               <FileText className="size-3.5" />
                               Tagih
@@ -338,7 +347,7 @@ export function ReceivablesPage() {
                               type="button"
                               size="sm"
                               onClick={() => openPayment(invoice.id)}
-                              className="h-7 bg-indigo-600 px-2 text-xs hover:bg-indigo-700"
+                              className="h-7 bg-sky-700 px-2 text-xs hover:bg-sky-800"
                             >
                               Bayar
                             </Button>

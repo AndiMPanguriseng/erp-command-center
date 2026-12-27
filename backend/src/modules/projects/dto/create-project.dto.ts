@@ -1,6 +1,9 @@
 import { Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
+  IsArray,
   IsDateString,
+  IsEnum,
   IsNotEmpty,
   IsNumber,
   IsOptional,
@@ -10,8 +13,22 @@ import {
   Max,
   MaxLength,
   Min,
+  ValidateNested,
 } from 'class-validator';
 import { MONEY_MAX } from '../../../common/index.js';
+import { ServiceType } from '../../../generated/prisma/enums.js';
+
+export class ProjectChecklistItemInputDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(80, { message: 'Tag unit maksimal 80 karakter' })
+  unitTag?: string;
+
+  @IsString()
+  @IsNotEmpty({ message: 'Item checklist teknis wajib diisi' })
+  @MaxLength(200, { message: 'Item checklist maksimal 200 karakter' })
+  label: string;
+}
 
 export class CreateProjectDto {
   @IsOptional()
@@ -26,10 +43,28 @@ export class CreateProjectDto {
   @IsUUID('all', { message: 'ID PIC lapangan tidak valid' })
   fieldLeadId?: string;
 
+  @IsOptional()
+  @IsEnum(ServiceType, {
+    message: 'Tipe layanan harus INSTALLATION atau PREVENTIVE_MAINTENANCE',
+  })
+  serviceType?: ServiceType;
+
   @IsString()
   @IsNotEmpty({ message: 'Judul proyek wajib diisi' })
   @MaxLength(200, { message: 'Judul proyek maksimal 200 karakter' })
   title: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(300, { message: 'Ringkasan unit maksimal 300 karakter' })
+  unitSummary?: string;
+
+  @IsOptional()
+  @IsArray({ message: 'Checklist teknis harus berupa array' })
+  @ArrayMaxSize(50, { message: 'Maksimal 50 item checklist per SPK' })
+  @ValidateNested({ each: true })
+  @Type(() => ProjectChecklistItemInputDto)
+  checklistItems?: ProjectChecklistItemInputDto[];
 
   @IsOptional()
   @Type(() => Number)

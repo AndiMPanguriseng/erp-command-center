@@ -28,6 +28,7 @@ import { ProjectsPage } from '@/pages/projects/projects-page'
 import { ClientsPage } from '@/pages/sales/clients-page'
 import { ContractsPage } from '@/pages/sales/contracts-page'
 import { QuotationDetailPage } from '@/pages/sales/quotation-detail-page'
+import { QuotationFormPage } from '@/pages/sales/quotation-form-page'
 import { QuotationsPage } from '@/pages/sales/quotations-page'
 import { RepeatOrderPage } from '@/pages/sales/repeat-order-page'
 import { SalesPipelinePage } from '@/pages/sales/sales-pipeline-page'
@@ -121,6 +122,15 @@ function App() {
                     }
                   />
                 ))}
+
+                <Route
+                  path="/sales/quotations/new"
+                  element={
+                    <RoleGuard roles={['SALES']}>
+                      <QuotationFormPage />
+                    </RoleGuard>
+                  }
+                />
 
                 <Route
                   path="/sales/quotations/:id"

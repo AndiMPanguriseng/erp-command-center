@@ -1,4 +1,13 @@
-import { ClipboardCheck, Loader2, MapPin, Printer, UserRound } from 'lucide-react'
+import {
+  CheckCircle2,
+  Circle,
+  ClipboardCheck,
+  Loader2,
+  MapPin,
+  Printer,
+  UserRound,
+  Wrench,
+} from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { PrintDocumentDialog } from '@/components/print/print-document-dialog'
@@ -29,7 +38,12 @@ import {
 } from '@/hooks/use-approval-center'
 import { getApiErrorMessage } from '@/lib/api'
 import { formatCurrency, formatDate } from '@/lib/format'
-import { PROJECT_STATUS_BADGES, PROJECT_STATUS_LABELS } from '@/lib/status'
+import {
+  PROJECT_STATUS_BADGES,
+  PROJECT_STATUS_LABELS,
+  SERVICE_TYPE_BADGES,
+  SERVICE_TYPE_LABELS,
+} from '@/lib/status'
 import { cn } from '@/lib/utils'
 import type { ProjectSummary } from '@/types/projects'
 
@@ -80,6 +94,13 @@ export function SpkDetailPanel({
   }, [fieldStaffQuery.data])
 
   const detail = detailQuery.data ?? project
+  const checklistItems = useMemo(
+    () =>
+      [...(detail.checklistItems ?? [])].sort(
+        (a, b) => a.sortOrder - b.sortOrder,
+      ),
+    [detail.checklistItems],
+  )
   const canDecide = project.status === 'PENDING_APPROVAL'
   const location =
     [project.locationAddress, project.city, project.province]
@@ -135,9 +156,19 @@ export function SpkDetailPanel({
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
         <div className="flex items-start justify-between gap-2">
           <div className="flex flex-col gap-1">
-            <span className="font-mono text-xs font-semibold text-indigo-600">
-              {project.projectCode}
-            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="font-mono text-xs font-semibold text-sky-700">
+                {project.projectCode}
+              </span>
+              <span
+                className={cn(
+                  'rounded-full border px-2 py-0.5 text-[10px] font-semibold',
+                  SERVICE_TYPE_BADGES[project.serviceType],
+                )}
+              >
+                {SERVICE_TYPE_LABELS[project.serviceType]}
+              </span>
+            </div>
             <h2 className="text-base font-semibold text-slate-900">
               {project.title}
             </h2>
@@ -172,6 +203,18 @@ export function SpkDetailPanel({
           </InfoItem>
         </div>
 
+        {detail.unitSummary ? (
+          <div className="flex flex-col gap-1 rounded-lg border border-sky-200/80 bg-sky-50/50 p-3">
+            <span className="flex items-center gap-1 text-[10px] font-semibold tracking-wide text-sky-700 uppercase">
+              <Wrench className="size-3" />
+              Ringkasan Unit MEP/HVAC
+            </span>
+            <span className="text-xs font-medium text-slate-800">
+              {detail.unitSummary}
+            </span>
+          </div>
+        ) : null}
+
         <div className="flex flex-col gap-1 rounded-lg border border-slate-200 p-3">
           <span className="flex items-center gap-1 text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
             <MapPin className="size-3" />
@@ -181,11 +224,11 @@ export function SpkDetailPanel({
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2.5">
-            <p className="text-[10px] font-semibold tracking-wide text-indigo-500 uppercase">
+          <div className="rounded-lg border border-sky-200 bg-sky-50/70 px-3 py-2.5">
+            <p className="text-[10px] font-semibold tracking-wide text-sky-700 uppercase">
               Nilai Kontrak
             </p>
-            <p className="text-base font-bold tabular-nums text-indigo-700">
+            <p className="text-base font-bold tabular-nums text-sky-800">
               {formatCurrency(project.contractValue)}
             </p>
           </div>
@@ -206,6 +249,51 @@ export function SpkDetailPanel({
         </InfoItem>
 
         <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between">
+            <p className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
+              Checklist Teknis MEP/HVAC
+            </p>
+            {checklistItems.length > 0 ? (
+              <span className="text-[10px] font-semibold tabular-nums text-sky-700">
+                {checklistItems.filter((item) => item.isChecked).length}/
+                {checklistItems.length} item
+              </span>
+            ) : null}
+          </div>
+
+          {detailQuery.isLoading && checklistItems.length === 0 ? (
+            <div className="h-14 animate-pulse rounded-lg bg-slate-100" />
+          ) : checklistItems.length > 0 ? (
+            <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white">
+              {checklistItems.map((item) => (
+                <li
+                  key={item.id}
+                  className="flex items-start gap-2 px-3 py-2 text-xs"
+                >
+                  {item.isChecked ? (
+                    <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-emerald-600" />
+                  ) : (
+                    <Circle className="mt-0.5 size-3.5 shrink-0 text-slate-300" />
+                  )}
+                  <div className="min-w-0 flex-1">
+                    {item.unitTag ? (
+                      <span className="mr-1.5 inline-flex rounded border border-sky-200 bg-sky-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-sky-800">
+                        {item.unitTag}
+                      </span>
+                    ) : null}
+                    <span className="text-slate-700">{item.label}</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="rounded-lg border border-dashed border-slate-200 px-3 py-2 text-xs text-slate-400">
+              Belum ada daftar checklist teknis pada SPK ini.
+            </p>
+          )}
+        </div>
+
+        <div className="flex flex-col gap-2">
           <p className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
             Progres Lapangan
           </p>
@@ -219,7 +307,7 @@ export function SpkDetailPanel({
                   className="rounded-lg border border-slate-200 px-3 py-2 text-xs"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-indigo-600">
+                    <span className="font-semibold text-sky-700">
                       {log.progressPercent}%
                     </span>
                     <span className="text-slate-400">
@@ -272,7 +360,7 @@ export function SpkDetailPanel({
             </Button>
             <Button
               type="button"
-              className="gap-1.5 bg-indigo-600 hover:bg-indigo-700 sm:flex-1"
+              className="gap-1.5 bg-sky-700 text-white hover:bg-sky-800 sm:flex-1"
               onClick={() => {
                 setFieldLeadId('')
                 setApproveOpen(true)
@@ -343,7 +431,7 @@ export function SpkDetailPanel({
             </Button>
             <Button
               type="button"
-              className="bg-indigo-600 hover:bg-indigo-700"
+              className="bg-sky-700 text-white hover:bg-sky-800"
               disabled={approveMutation.isPending || !fieldLeadId}
               onClick={handleApprove}
             >
@@ -397,7 +485,7 @@ export function SpkDetailPanel({
             </Button>
             <Button
               type="button"
-              className="bg-rose-600 hover:bg-rose-700"
+              className="bg-rose-600 text-white hover:bg-rose-700"
               disabled={rejectMutation.isPending}
               onClick={handleReject}
             >

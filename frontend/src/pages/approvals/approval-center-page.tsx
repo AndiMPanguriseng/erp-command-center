@@ -27,15 +27,15 @@ type TabKey = 'contracts' | 'spk' | 'history'
 function DetailPlaceholder() {
   return (
     <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center">
-      <span className="flex size-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-500">
+      <span className="flex size-14 items-center justify-center rounded-2xl bg-sky-50 text-sky-700">
         <FileSignature className="size-6" />
       </span>
       <p className="text-sm font-semibold text-slate-900">
         Pilih dokumen untuk ditinjau
       </p>
       <p className="max-w-xs text-xs text-slate-500">
-        Detail kontrak atau SPK akan tampil di sini beserta aksi setujui, tolak,
-        dan cetak PDF.
+        Detail kontrak atau SPK akan tampil di sini beserta rincian RAB,
+        checklist teknis, dan aksi persetujuan.
       </p>
     </div>
   )
@@ -171,7 +171,7 @@ export function ApprovalCenterPage() {
             </TabsTrigger>
             <TabsTrigger value="spk">
               SPK
-              <span className="ml-1 rounded-full bg-indigo-100 px-1.5 text-[10px] font-bold text-indigo-700">
+              <span className="ml-1 rounded-full bg-sky-100 px-1.5 text-[10px] font-bold text-sky-700">
                 {pendingProjects.length}
               </span>
             </TabsTrigger>
@@ -203,7 +203,7 @@ export function ApprovalCenterPage() {
             />
           </div>
         ) : (
-          <div className="mt-3 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
+          <div className="mt-3 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_460px]">
             <Card className="border border-slate-200 shadow-sm">
               <CardContent className="flex max-h-[calc(100vh-16rem)] flex-col gap-2 overflow-y-auto">
                 {tab === 'contracts' ? (

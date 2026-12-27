@@ -1,5 +1,5 @@
 import type { Role } from '@/types/auth'
-import type { ClientType, ContractStatus } from '@/types/contracts'
+import type { ClientType, ContractStatus, ServiceType } from '@/types/contracts'
 
 export type ProjectStatus =
   | 'PENDING_APPROVAL'
@@ -40,13 +40,32 @@ export interface ProjectContractRef {
   signedDocUrl: string | null
 }
 
+export interface ProjectChecklistItem {
+  id: string
+  projectId: string
+  unitTag: string | null
+  label: string
+  isChecked: boolean
+  checkedAt: string | null
+  checkedById: string | null
+  sortOrder: number
+  checkedBy?: ProjectUser | null
+}
+
+export interface ChecklistSummary {
+  total: number
+  completed: number
+}
+
 export interface ProjectSummary {
   id: string
   projectCode: string
   clientId: string
   contractId: string | null
   fieldLeadId: string | null
+  serviceType: ServiceType
   title: string
+  unitSummary: string | null
   contractValue: number
   estimatedCost: number
   progressPercent: number
@@ -64,6 +83,8 @@ export interface ProjectSummary {
   client: ProjectClient
   contract: ProjectContractRef | null
   fieldLead: ProjectUser | null
+  checklistItems?: ProjectChecklistItem[]
+  checklistSummary?: ChecklistSummary
 }
 
 export interface ProjectLog {
@@ -72,6 +93,7 @@ export interface ProjectLog {
   fieldStaffId: string
   progressPercent: number
   notes: string
+  beforePhotoUrl: string | null
   photoUrl: string | null
   createdAt: string
   fieldStaff: ProjectUser
@@ -110,6 +132,10 @@ export interface ProjectInvoice {
   id: string
   invoiceNumber: string
   projectId: string
+  termLabel?: string | null
+  subtotal?: number
+  taxRate?: number
+  taxAmount?: number
   amount: number
   dueDate: string
   status: InvoiceStatus
@@ -119,6 +145,8 @@ export interface ProjectInvoice {
 }
 
 export interface ProjectDetail extends ProjectSummary {
+  checklistItems: ProjectChecklistItem[]
+  checklistSummary: ChecklistSummary
   logs: ProjectLog[]
   expenses: ProjectExpense[]
   invoices: ProjectInvoice[]
@@ -135,4 +163,10 @@ export interface ApproveSpkPayload {
 
 export interface RejectSpkPayload {
   rejectionReason: string
+}
+
+export interface ToggleChecklistItemResult {
+  item: ProjectChecklistItem
+  checklistSummary: ChecklistSummary
+  suggestedProgressPercent: number
 }

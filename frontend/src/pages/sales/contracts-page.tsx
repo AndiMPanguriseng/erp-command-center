@@ -18,6 +18,8 @@ import { formatCurrency } from '@/lib/format'
 import {
   CONTRACT_STATUS_BADGES,
   CONTRACT_STATUS_LABELS,
+  SERVICE_TYPE_BADGES,
+  SERVICE_TYPE_LABELS,
 } from '@/lib/status'
 import { cn } from '@/lib/utils'
 import type { ContractStatus } from '@/types/contracts'
@@ -180,7 +182,7 @@ export function ContractsPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_440px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_460px]">
         <Card className="min-w-0 border border-slate-200 shadow-sm">
           <CardContent className="flex max-h-[calc(100vh-14rem)] flex-col gap-2 overflow-y-auto">
             {filteredContracts.length === 0 ? (
@@ -208,17 +210,35 @@ export function ContractsPage() {
                     className={cn(
                       'flex w-full flex-col gap-1.5 rounded-xl border p-3 text-left transition-colors',
                       contract.id === selectedId
-                        ? 'border-indigo-300 bg-indigo-50/60'
+                        ? 'border-sky-400 bg-sky-50/70'
                         : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50',
                     )}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-xs font-semibold text-indigo-600">
-                        {contract.contractNumber}
-                      </span>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-mono text-xs font-semibold text-sky-700">
+                          {contract.contractNumber}
+                        </span>
+                        {contract.quotation.serviceType ? (
+                          <span
+                            className={cn(
+                              'rounded-full border px-1.5 py-0.5 text-[9px] font-semibold',
+                              SERVICE_TYPE_BADGES[
+                                contract.quotation.serviceType
+                              ],
+                            )}
+                          >
+                            {
+                              SERVICE_TYPE_LABELS[
+                                contract.quotation.serviceType
+                              ]
+                            }
+                          </span>
+                        ) : null}
+                      </div>
                       <div className="flex items-center gap-1.5">
                         {contract.status === 'SIGNED' && !hasSpk ? (
-                          <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700">
+                          <span className="rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10px] font-semibold text-sky-800">
                             Siap Ajukan SPK
                           </span>
                         ) : null}
@@ -264,15 +284,15 @@ export function ContractsPage() {
         <Card className="hidden border border-slate-200 shadow-sm lg:flex lg:sticky lg:top-20 lg:h-[calc(100vh-10rem)] lg:self-start">
           {detailContent ?? (
             <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center">
-              <span className="flex size-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-500">
+              <span className="flex size-14 items-center justify-center rounded-2xl bg-sky-50 text-sky-700">
                 <FileSignature className="size-6" />
               </span>
               <p className="text-sm font-semibold text-slate-900">
                 Pilih kontrak untuk ditinjau
               </p>
               <p className="max-w-xs text-xs text-slate-500">
-                Detail kontrak, pratinjau cetak A4, dan unggah dokumen bertanda
-                tangan tampil di sini.
+                Detail kontrak, rincian RAB/PPN, pratinjau cetak A4, dan unggah
+                dokumen bertanda tangan tampil di sini.
               </p>
             </div>
           )}
@@ -283,7 +303,7 @@ export function ContractsPage() {
         <SheetContent
           side="right"
           showCloseButton={false}
-          className="w-full p-0 sm:max-w-md"
+          className="w-full p-0 sm:max-w-md data-[side=right]:w-full data-[side=right]:sm:max-w-md"
         >
           <SheetHeader className="sr-only">
             <SheetTitle>Detail Kontrak</SheetTitle>

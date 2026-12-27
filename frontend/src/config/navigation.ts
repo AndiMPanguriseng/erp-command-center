@@ -200,6 +200,10 @@ export function getRoleHomePath(role: Role): string {
 }
 
 export function getPageTitle(pathname: string): string {
+  if (pathname === '/sales/quotations/new') {
+    return 'Buat Quotation & RAB'
+  }
+
   if (pathname.startsWith('/projects/')) {
     return 'Detail Proyek'
   }

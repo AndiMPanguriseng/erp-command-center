@@ -1,6 +1,9 @@
 import {
   Building2,
   CalendarDays,
+  CheckCircle2,
+  Circle,
+  ClipboardCheck,
   ExternalLink,
   FileSignature,
   FileText,
@@ -8,11 +11,20 @@ import {
   MapPin,
   Phone,
   Printer,
+  Wrench,
 } from 'lucide-react'
-import { useMemo, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
+import { BudgetAbsorptionBar } from '@/components/forms/budget-absorption-bar'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useSignedAttachmentUrls } from '@/hooks/use-attachments'
 import { openAttachment } from '@/lib/attachments'
@@ -22,9 +34,13 @@ import { isStoragePath } from '@/lib/storage-path'
 import {
   EXPENSE_STATUS_BADGES,
   EXPENSE_STATUS_LABELS,
+  getExpenseCategoryLabel,
   INVOICE_STATUS_BADGES,
   INVOICE_STATUS_LABELS,
+  MEP_EXPENSE_CATEGORY_BADGES,
   PROJECT_STATUS_LABELS,
+  SERVICE_TYPE_BADGES,
+  SERVICE_TYPE_LABELS,
 } from '@/lib/status'
 import { cn } from '@/lib/utils'
 import { ROLE_LABELS, type Role } from '@/types/auth'
@@ -62,7 +78,7 @@ function PersonCard({
   return (
     <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 p-2.5">
       <div className="flex min-w-0 items-center gap-2.5">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white text-[11px] font-bold text-indigo-600 ring-1 ring-slate-200">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white text-[11px] font-bold text-sky-700 ring-1 ring-slate-200">
           {person ? getInitials(person.fullName) : '?'}
         </span>
         <div className="min-w-0">
@@ -143,6 +159,131 @@ function ExpenseChips({ expenses }: { expenses: ProjectDetail['expenses'] }) {
   )
 }
 
+function ChecklistPanel({ project }: { project: ProjectDetail }) {
+  const items = useMemo(
+    () =>
+      [...(project.checklistItems ?? [])].sort(
+        (a, b) => a.sortOrder - b.sortOrder,
+      ),
+    [project.checklistItems],
+  )
+  const completedCount =
+    project.checklistSummary?.completed ??
+    items.filter((item) => item.isChecked).length
+  const totalCount = project.checklistSummary?.total ?? items.length
+  const completionPct =
+    totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
+              <ClipboardCheck className="size-4 text-sky-700" />
+              Checklist Teknis MEP/HVAC
+            </h2>
+            <span
+              className={cn(
+                'rounded-full border px-2 py-0.5 text-[10px] font-semibold',
+                SERVICE_TYPE_BADGES[project.serviceType],
+              )}
+            >
+              {SERVICE_TYPE_LABELS[project.serviceType]}
+            </span>
+          </div>
+          {project.unitSummary ? (
+            <p className="flex items-center gap-1.5 text-xs text-slate-600">
+              <Wrench className="size-3.5 shrink-0 text-sky-700" />
+              <span>{project.unitSummary}</span>
+            </p>
+          ) : null}
+        </div>
+
+        <div className="flex min-w-[180px] flex-col gap-1.5">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-medium text-slate-500">Penyelesaian</span>
+            <span className="font-bold tabular-nums text-sky-700">
+              {completedCount}/{totalCount} item ({completionPct}%)
+            </span>
+          </div>
+          <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200/80">
+            <div
+              className="h-full rounded-full bg-sky-700 transition-all"
+              style={{ width: `${completionPct}%` }}
+            />
+          </div>
+        </div>
+      </div>
+
+      {items.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-slate-200 p-8 text-center">
+          <p className="text-sm font-semibold text-slate-900">
+            Belum ada item checklist teknis
+          </p>
+          <p className="mt-1 text-xs text-slate-500">
+            Item inspeksi unit MEP/HVAC belum ditambahkan pada SPK ini.
+          </p>
+        </div>
+      ) : (
+        <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+          {items.map((item) => (
+            <li
+              key={item.id}
+              className="flex flex-col gap-2 px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div className="flex items-start gap-2.5">
+                {item.isChecked ? (
+                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+                ) : (
+                  <Circle className="mt-0.5 size-4 shrink-0 text-slate-300" />
+                )}
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {item.unitTag ? (
+                      <span className="rounded border border-sky-200 bg-sky-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-sky-800">
+                        {item.unitTag}
+                      </span>
+                    ) : null}
+                    <span
+                      className={cn(
+                        'text-xs font-medium',
+                        item.isChecked
+                          ? 'text-slate-900'
+                          : 'text-slate-700',
+                      )}
+                    >
+                      {item.label}
+                    </span>
+                  </div>
+                  {item.isChecked && (item.checkedBy || item.checkedAt) ? (
+                    <p className="mt-0.5 text-[11px] text-slate-500">
+                      Dicek
+                      {item.checkedBy ? ` oleh ${item.checkedBy.fullName}` : ''}
+                      {item.checkedAt ? ` • ${formatDateTime(item.checkedAt)}` : ''}
+                    </p>
+                  ) : null}
+                </div>
+              </div>
+
+              <span
+                className={cn(
+                  'w-fit shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold',
+                  item.isChecked
+                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                    : 'border-slate-200 bg-slate-50 text-slate-500',
+                )}
+              >
+                {item.isChecked ? 'Selesai' : 'Belum Dicek'}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
 function ProgressTimeline({
   logs,
   onOpenPhoto,
@@ -150,7 +291,15 @@ function ProgressTimeline({
   logs: ProjectLog[]
   onOpenPhoto: (log: ProjectLog) => void
 }) {
-  const signedUrls = useSignedAttachmentUrls(logs.map((log) => log.photoUrl))
+  const [beforePreview, setBeforePreview] = useState<{
+    url: string
+    title: string
+    caption: string
+  } | null>(null)
+
+  const signedUrls = useSignedAttachmentUrls(
+    logs.flatMap((log) => [log.beforePhotoUrl, log.photoUrl]),
+  )
   const photoSrc = (path: string | null) =>
     isStoragePath(path) ? signedUrls[path] : undefined
 
@@ -168,64 +317,135 @@ function ProgressTimeline({
   }
 
   return (
-    <div className="ml-3 flex flex-col gap-4 border-l-2 border-slate-200 pl-6">
-      {logs.map((log) => (
-        <article
-          key={log.id}
-          className="relative rounded-xl border border-slate-200 bg-slate-50 p-3.5"
-        >
-          <span
-            className={cn(
-              'absolute top-5 -left-[31px] size-3 rounded-full ring-4 ring-white',
-              log.progressPercent >= 100
-                ? 'bg-emerald-500'
-                : 'bg-indigo-500',
-            )}
-          />
-          <div className="flex items-start justify-between gap-4">
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-bold tabular-nums text-indigo-600">
-                  {log.progressPercent}% Progres
-                </span>
-                <span className="text-[11px] text-slate-500">
-                  • {formatDateTime(log.createdAt)}
-                </span>
-              </div>
-              <h3 className="mt-1 text-sm font-semibold text-slate-900">
-                {log.notes.split('\n')[0]}
-              </h3>
-              {log.notes.includes('\n') ? (
-                <p className="mt-1 text-xs text-slate-500">
-                  {log.notes.split('\n').slice(1).join(' ')}
-                </p>
-              ) : null}
-              <p className="mt-1 text-[11px] text-slate-500">
-                Dilaporkan oleh {log.fieldStaff.fullName}
-              </p>
-            </div>
+    <>
+      <div className="ml-3 flex flex-col gap-4 border-l-2 border-slate-200 pl-6">
+        {logs.map((log) => {
+          const beforeUrl = photoSrc(log.beforePhotoUrl)
+          const afterUrl = photoSrc(log.photoUrl)
+          const hasAnyPhoto = Boolean(beforeUrl || afterUrl)
 
-            {photoSrc(log.photoUrl) ? (
-              <button
-                type="button"
-                onClick={() => onOpenPhoto(log)}
-                className="group relative shrink-0 overflow-hidden rounded-lg border border-slate-200"
-                aria-label={`Lihat foto progres ${log.progressPercent}%`}
-              >
-                <img
-                  src={photoSrc(log.photoUrl)}
-                  alt={`Dokumentasi progres ${log.progressPercent}%`}
-                  className="h-24 w-36 object-cover transition-transform group-hover:scale-105"
-                />
-                <span className="absolute inset-0 flex items-center justify-center bg-slate-900/0 transition-colors group-hover:bg-slate-900/30">
-                  <ImageIcon className="size-4 text-white opacity-0 transition-opacity group-hover:opacity-100" />
-                </span>
-              </button>
-            ) : null}
-          </div>
-        </article>
-      ))}
-    </div>
+          return (
+            <article
+              key={log.id}
+              className="relative rounded-xl border border-slate-200 bg-slate-50 p-3.5"
+            >
+              <span
+                className={cn(
+                  'absolute top-5 -left-[31px] size-3 rounded-full ring-4 ring-white',
+                  log.progressPercent >= 100
+                    ? 'bg-emerald-500'
+                    : 'bg-sky-600',
+                )}
+              />
+              <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-bold tabular-nums text-sky-700">
+                      {log.progressPercent}% Progres
+                    </span>
+                    <span className="text-[11px] text-slate-500">
+                      • {formatDateTime(log.createdAt)}
+                    </span>
+                  </div>
+                  <h3 className="mt-1 text-sm font-semibold text-slate-900">
+                    {log.notes.split('\n')[0]}
+                  </h3>
+                  {log.notes.includes('\n') ? (
+                    <p className="mt-1 text-xs text-slate-500">
+                      {log.notes.split('\n').slice(1).join(' ')}
+                    </p>
+                  ) : null}
+                  <p className="mt-1 text-[11px] text-slate-500">
+                    Dilaporkan oleh {log.fieldStaff.fullName}
+                  </p>
+                </div>
+
+                {hasAnyPhoto ? (
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
+                    {beforeUrl ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setBeforePreview({
+                            url: beforeUrl,
+                            title: `Foto Before — Progres ${log.progressPercent}%`,
+                            caption: `${log.fieldStaff.fullName} • ${formatDateTime(log.createdAt)} • ${log.notes}`,
+                          })
+                        }
+                        className="group relative overflow-hidden rounded-lg border border-slate-200 bg-white"
+                        aria-label={`Lihat foto before progres ${log.progressPercent}%`}
+                      >
+                        <img
+                          src={beforeUrl}
+                          alt={`Foto before progres ${log.progressPercent}%`}
+                          className="h-24 w-32 object-cover transition-transform group-hover:scale-105"
+                        />
+                        <span className="absolute top-1.5 left-1.5 rounded bg-slate-950/80 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-white uppercase">
+                          Before
+                        </span>
+                        <span className="absolute inset-0 flex items-center justify-center bg-slate-900/0 transition-colors group-hover:bg-slate-900/30">
+                          <ImageIcon className="size-4 text-white opacity-0 transition-opacity group-hover:opacity-100" />
+                        </span>
+                      </button>
+                    ) : null}
+
+                    {afterUrl ? (
+                      <button
+                        type="button"
+                        onClick={() => onOpenPhoto(log)}
+                        className="group relative overflow-hidden rounded-lg border border-slate-200 bg-white"
+                        aria-label={`Lihat foto after progres ${log.progressPercent}%`}
+                      >
+                        <img
+                          src={afterUrl}
+                          alt={`Foto after progres ${log.progressPercent}%`}
+                          className="h-24 w-32 object-cover transition-transform group-hover:scale-105"
+                        />
+                        <span className="absolute top-1.5 left-1.5 rounded bg-sky-700/90 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-white uppercase">
+                          After
+                        </span>
+                        <span className="absolute inset-0 flex items-center justify-center bg-slate-900/0 transition-colors group-hover:bg-slate-900/30">
+                          <ImageIcon className="size-4 text-white opacity-0 transition-opacity group-hover:opacity-100" />
+                        </span>
+                      </button>
+                    ) : null}
+                  </div>
+                ) : null}
+              </div>
+            </article>
+          )
+        })}
+      </div>
+
+      <Dialog
+        open={Boolean(beforePreview)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setBeforePreview(null)
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="text-base font-semibold text-slate-900">
+              {beforePreview?.title}
+            </DialogTitle>
+            <DialogDescription className="text-xs">
+              {beforePreview?.caption}
+            </DialogDescription>
+          </DialogHeader>
+          {beforePreview ? (
+            <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-950">
+              <img
+                src={beforePreview.url}
+                alt={beforePreview.title}
+                className="max-h-[70vh] w-full object-contain"
+              />
+            </div>
+          ) : null}
+        </DialogContent>
+      </Dialog>
+    </>
   )
 }
 
@@ -305,8 +525,16 @@ function ExpensesPanel({
                         : ''}
                     </p>
                   </td>
-                  <td className="px-3 py-2.5 text-slate-500">
-                    {expense.category}
+                  <td className="px-3 py-2.5">
+                    <span
+                      className={cn(
+                        'inline-flex rounded-full border px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap',
+                        MEP_EXPENSE_CATEGORY_BADGES[expense.category] ??
+                          'border-slate-200 bg-slate-50 text-slate-600',
+                      )}
+                    >
+                      {getExpenseCategoryLabel(expense.category)}
+                    </span>
                   </td>
                   <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-slate-900">
                     {formatCurrency(expense.amount)}
@@ -431,8 +659,13 @@ function InvoicesPanel({ project }: { project: ProjectDetail }) {
                     key={invoice.id}
                     className="border-t border-slate-100 text-xs"
                   >
-                    <td className="px-3 py-2.5 font-mono font-semibold text-indigo-600">
+                    <td className="px-3 py-2.5 font-mono font-semibold text-sky-700">
                       {invoice.invoiceNumber}
+                      {invoice.termLabel ? (
+                        <span className="block font-sans text-[10px] font-normal text-slate-500">
+                          {invoice.termLabel}
+                        </span>
+                      ) : null}
                     </td>
                     <td className="px-3 py-2.5 tabular-nums text-slate-500">
                       {formatDate(invoice.dueDate)}
@@ -485,11 +718,11 @@ function DocumentsPanel({
     <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
       <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-sky-700">
             <FileSignature className="size-5" />
           </span>
           <div className="min-w-0">
-            <p className="font-mono text-[11px] font-semibold text-indigo-600">
+            <p className="font-mono text-[11px] font-semibold text-sky-700">
               {contract?.contractNumber ?? project.contract?.contractNumber ?? '—'}
             </p>
             <p className="text-sm font-semibold text-slate-900">
@@ -508,7 +741,7 @@ function DocumentsPanel({
             size="sm"
             onClick={onPrintContract}
             disabled={!contract}
-            className="gap-1.5 bg-indigo-600 text-white hover:bg-indigo-700"
+            className="gap-1.5 bg-sky-700 text-white hover:bg-sky-800"
           >
             <Printer className="size-3.5" />
             Cetak PDF
@@ -525,7 +758,7 @@ function DocumentsPanel({
                   ),
                 )
               }}
-              className="inline-flex items-center justify-center gap-1 text-[10px] font-semibold text-indigo-600 hover:underline"
+              className="inline-flex items-center justify-center gap-1 text-[10px] font-semibold text-sky-700 hover:underline"
             >
               Dokumen TTD <ExternalLink className="size-3" />
             </button>
@@ -539,7 +772,7 @@ function DocumentsPanel({
             <FileText className="size-5" />
           </span>
           <div className="min-w-0">
-            <p className="font-mono text-[11px] font-semibold text-indigo-600">
+            <p className="font-mono text-[11px] font-semibold text-sky-700">
               {project.projectCode}
             </p>
             <p className="text-sm font-semibold text-slate-900">
@@ -555,7 +788,7 @@ function DocumentsPanel({
           type="button"
           size="sm"
           onClick={onPrintSpk}
-          className="shrink-0 gap-1.5 bg-indigo-600 text-white hover:bg-indigo-700"
+          className="shrink-0 gap-1.5 bg-sky-700 text-white hover:bg-sky-800"
         >
           <Printer className="size-3.5" />
           Cetak PDF
@@ -593,7 +826,7 @@ function ActivityPanel({ project }: { project: ProjectDetail }) {
         at: expense.createdAt,
         actor: expense.submittedBy,
         role: expense.submittedBy.role,
-        text: `Mengajukan klaim biaya ${expense.category} sebesar ${formatCurrency(expense.amount)}`,
+        text: `Mengajukan klaim biaya ${getExpenseCategoryLabel(expense.category)} sebesar ${formatCurrency(expense.amount)}`,
       })
       if (expense.status !== 'PENDING' && expense.approvedBy) {
         list.push({
@@ -693,6 +926,12 @@ export function ProjectDetailTabs({
     .filter(Boolean)
 
   const estimatedProfit = project.contractValue - project.estimatedCost
+  const checklistItems = project.checklistItems ?? []
+  const checklistCompleted =
+    project.checklistSummary?.completed ??
+    checklistItems.filter((item) => item.isChecked).length
+  const checklistTotal =
+    project.checklistSummary?.total ?? checklistItems.length
 
   return (
     <Card className="border border-slate-200 shadow-sm">
@@ -704,6 +943,9 @@ export function ProjectDetailTabs({
               className="h-11 gap-4 group-data-horizontal/tabs:h-11"
             >
               <TabsTrigger value="summary">Ringkasan</TabsTrigger>
+              <TabsTrigger value="checklist">
+                Checklist Teknis ({checklistCompleted}/{checklistTotal})
+              </TabsTrigger>
               <TabsTrigger value="progress">
                 Progres &amp; Foto ({project.logs.length})
               </TabsTrigger>
@@ -720,9 +962,19 @@ export function ProjectDetailTabs({
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
               <div className="flex flex-col gap-3 lg:col-span-7">
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-                  <h2 className="mb-3 text-sm font-semibold text-slate-900">
-                    Informasi Klien &amp; Lokasi Proyek
-                  </h2>
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="text-sm font-semibold text-slate-900">
+                      Informasi Klien &amp; Lokasi Proyek
+                    </h2>
+                    <span
+                      className={cn(
+                        'rounded-full border px-2.5 py-0.5 text-[11px] font-semibold',
+                        SERVICE_TYPE_BADGES[project.serviceType],
+                      )}
+                    >
+                      {SERVICE_TYPE_LABELS[project.serviceType]}
+                    </span>
+                  </div>
                   <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <InfoItem label="Nama Klien">
                       <span className="flex items-center gap-1.5 font-medium">
@@ -736,6 +988,14 @@ export function ProjectDetailTabs({
                         {project.client.contactPerson} ({project.client.phone})
                       </span>
                     </InfoItem>
+                    <div className="sm:col-span-2">
+                      <InfoItem label="Ringkasan Unit MEP/HVAC">
+                        <span className="flex items-start gap-1.5 font-medium text-sky-900">
+                          <Wrench className="mt-0.5 size-3.5 shrink-0 text-sky-700" />
+                          {project.unitSummary ?? 'Belum diisi pada SPK'}
+                        </span>
+                      </InfoItem>
+                    </div>
                     <div className="sm:col-span-2">
                       <InfoItem label="Lokasi Pekerjaan">
                         <span className="flex items-start gap-1.5">
@@ -777,6 +1037,17 @@ export function ProjectDetailTabs({
 
               <div className="flex flex-col gap-3 lg:col-span-5">
                 <div className="rounded-xl border border-slate-200 bg-white p-3.5">
+                  <h2 className="mb-2.5 text-sm font-semibold text-slate-900">
+                    Serapan Anggaran vs Progres Fisik
+                  </h2>
+                  <BudgetAbsorptionBar
+                    estimatedCost={project.estimatedCost}
+                    approvedExpenses={project.totalApprovedExpenses}
+                    progressPercent={project.progressPercent}
+                  />
+                </div>
+
+                <div className="rounded-xl border border-slate-200 bg-white p-3.5">
                   <h2 className="mb-3 text-sm font-semibold text-slate-900">
                     Tim Penanggung Jawab
                   </h2>
@@ -785,18 +1056,18 @@ export function ProjectDetailTabs({
                       person={project.client.assignedSales}
                       roleLabel="Sales Executive"
                       tag="Deal Owner"
-                      tagClass="border-indigo-200 bg-indigo-50 text-indigo-700"
+                      tagClass="border-sky-200 bg-sky-50 text-sky-800"
                     />
                     <PersonCard
                       person={project.fieldLead}
                       roleLabel="PIC Lapangan"
                       tag={project.fieldLead ? 'Lead Teknisi' : undefined}
-                      tagClass="border-teal-200 bg-teal-50 text-teal-700"
+                      tagClass="border-teal-200 bg-teal-50 text-teal-800"
                     />
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-indigo-100 bg-indigo-50/40 p-3.5">
+                <div className="rounded-xl border border-sky-200/80 bg-sky-50/40 p-3.5">
                   <h2 className="mb-2 text-sm font-semibold text-slate-900">
                     Formula Profit Riil
                   </h2>
@@ -824,7 +1095,7 @@ export function ProjectDetailTabs({
                         {formatCurrency(project.estimatedCost)}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between border-t border-indigo-100 pt-2">
+                    <div className="flex items-center justify-between border-t border-sky-200/70 pt-2">
                       <span className="text-xs font-semibold text-slate-700">
                         Profit Riil
                       </span>
@@ -851,12 +1122,16 @@ export function ProjectDetailTabs({
             </div>
           </TabsContent>
 
+          <TabsContent value="checklist" className="p-4">
+            <ChecklistPanel project={project} />
+          </TabsContent>
+
           <TabsContent value="progress" className="p-4">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-sm font-semibold text-slate-900">
-                Linimasa Progres &amp; Dokumentasi Lapangan
+                Linimasa Progres &amp; Dokumentasi Before/After
               </h2>
-              <span className="text-xs font-semibold tabular-nums text-indigo-600">
+              <span className="text-xs font-semibold tabular-nums text-sky-700">
                 Total Progres: {project.progressPercent}%
               </span>
             </div>

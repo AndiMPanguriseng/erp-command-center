@@ -1,5 +1,11 @@
 import type { Role } from '@/types/auth'
-import type { ClientType, QuotationStatus } from '@/types/contracts'
+import type {
+  ClientType,
+  QuotationItem,
+  QuotationStatus,
+  RabItemCategory,
+  ServiceType,
+} from '@/types/contracts'
 
 export interface ClientSalesRef {
   id: string
@@ -47,8 +53,12 @@ export interface Quotation {
   quotationCode: string
   clientId: string
   salesId: string
+  serviceType: ServiceType
   title: string
   scopeOfWork: string
+  subtotal: number
+  taxRate: number
+  taxAmount: number
   totalAmount: number
   status: QuotationStatus
   validUntil: string | null
@@ -56,6 +66,7 @@ export interface Quotation {
   updatedAt: string
   client: QuotationClientRef
   sales: ClientSalesRef
+  items?: QuotationItem[]
   contract: QuotationContractRef | null
 }
 
@@ -85,11 +96,22 @@ export interface CreateClientPayload {
   assignedSalesId?: string
 }
 
+export interface CreateQuotationItemPayload {
+  category: RabItemCategory
+  description: string
+  quantity: number
+  unit: string
+  unitPrice: number
+}
+
 export interface CreateQuotationPayload {
   clientId: string
+  serviceType?: ServiceType
   title: string
   scopeOfWork: string
-  totalAmount: number
+  taxRate?: number
+  items?: CreateQuotationItemPayload[]
+  totalAmount?: number
   validUntil?: string
 }
 
@@ -106,11 +128,19 @@ export interface UploadSignedPayload {
   signedDocUrl: string
 }
 
+export interface ProjectChecklistItemInput {
+  unitTag?: string
+  label: string
+}
+
 export interface CreateProjectPayload {
   contractId?: string
   clientId?: string
   fieldLeadId?: string
+  serviceType?: ServiceType
   title: string
+  unitSummary?: string
+  checklistItems?: ProjectChecklistItemInput[]
   contractValue?: number
   estimatedCost?: number
   locationAddress?: string
@@ -123,7 +153,10 @@ export interface CreateProjectPayload {
 }
 
 export interface ResubmitSpkPayload {
+  serviceType?: ServiceType
   title?: string
+  unitSummary?: string
+  checklistItems?: ProjectChecklistItemInput[]
   contractValue?: number
   estimatedCost?: number
   locationAddress?: string

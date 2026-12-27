@@ -9,21 +9,41 @@ import type {
   FieldTask,
   ProjectLogItem,
 } from '@/types/field'
-import type { ProjectSummary } from '@/types/projects'
+import type {
+  ProjectSummary,
+  ToggleChecklistItemResult,
+} from '@/types/projects'
 
 async function fetchFieldTasks(): Promise<FieldTask[]> {
   const response = await api.get<ApiResponse<ProjectSummary[]>>('/projects')
-  return response.data.data.map((project) => ({
-    id: project.id,
-    projectCode: project.projectCode,
-    projectId: project.id,
-    title: project.title,
-    clientName: project.client.companyName,
-    status: project.status,
-    progressPercent: project.progressPercent,
-    locationAddress: project.locationAddress,
-    fieldLead: project.fieldLead,
-  }))
+  return response.data.data.map((project) => {
+    const checklistItems = project.checklistItems ?? []
+    const checklistSummary = project.checklistSummary ?? {
+      total: checklistItems.length,
+      completed: checklistItems.filter((item) => item.isChecked).length,
+    }
+
+    return {
+      id: project.id,
+      projectCode: project.projectCode,
+      projectId: project.id,
+      serviceType: project.serviceType ?? 'INSTALLATION',
+      title: project.title,
+      unitSummary: project.unitSummary ?? null,
+      clientName: project.client.companyName,
+      clientContactPerson: project.client.contactPerson,
+      clientPhone: project.client.phone,
+      status: project.status,
+      progressPercent: project.progressPercent,
+      locationAddress: project.locationAddress,
+      latitude: project.latitude,
+      longitude: project.longitude,
+      deadline: project.deadline,
+      fieldLead: project.fieldLead,
+      checklistItems,
+      checklistSummary,
+    }
+  })
 }
 
 async function createProjectLog(
@@ -34,8 +54,24 @@ async function createProjectLog(
     {
       progressPercent: payload.progressPercent,
       notes: payload.notes,
+      ...(payload.beforePhotoUrl ? { beforePhotoUrl: payload.beforePhotoUrl } : {}),
       photoUrl: payload.photoUrl,
+      ...(payload.checkedItemIds !== undefined
+        ? { checkedItemIds: payload.checkedItemIds }
+        : {}),
     },
+  )
+  return response.data.data
+}
+
+async function toggleChecklistItem(payload: {
+  projectId: string
+  itemId: string
+  isChecked: boolean
+}): Promise<ToggleChecklistItemResult> {
+  const response = await api.patch<ApiResponse<ToggleChecklistItemResult>>(
+    `/projects/${payload.projectId}/checklist/${payload.itemId}`,
+    { isChecked: payload.isChecked },
   )
   return response.data.data
 }
@@ -75,6 +111,21 @@ export function useCreateProjectLog() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.fieldTasks })
       queryClient.invalidateQueries({ queryKey: ['projects'] })
+    },
+  })
+}
+
+export function useToggleChecklistItem() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: toggleChecklistItem,
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.fieldTasks })
+      queryClient.invalidateQueries({ queryKey: ['projects'] })
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.project(variables.projectId),
+      })
     },
   })
 }

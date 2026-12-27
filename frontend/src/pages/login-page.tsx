@@ -4,8 +4,8 @@ import {
   ArrowRight,
   Eye,
   EyeOff,
+  Gauge,
   HardHat,
-  Layers,
   Loader2,
   Network,
   ReceiptText,
@@ -40,21 +40,21 @@ type LoginFormValues = z.infer<typeof loginSchema>
 const BENEFITS = [
   {
     icon: Network,
-    title: 'Alur SPK Terintegrasi',
+    title: 'RAB/BOQ hingga Checklist Teknis MEP',
     description:
-      'Satu kode SPK mengalir otomatis dari deal Sales hingga laporan lapangan dan penagihan.',
+      'Satu ID SPK menghubungkan RAB Sales, Kontrak, daftar unit & checklist Chiller/AHU/VRV, hingga penagihan termin.',
   },
   {
     icon: TrendingUp,
-    title: 'Kontrol Margin Real-Time',
+    title: 'Kontrol Burn-Rate & Margin Real-Time',
     description:
-      'Pantau estimasi vs realisasi profit serta klaim biaya sebelum anggaran jebol.',
+      'Deteksi dini serapan sparepart, freon, dan subkon terhadap estimasi biaya sebelum profit proyek tergerus.',
   },
   {
     icon: ShieldCheck,
-    title: 'Gerbang Approval & Audit Ketat',
+    title: 'Gerbang Approval & Command Map',
     description:
-      'Setiap kontrak, SPK, dan struk pengeluaran tercatat lengkap beserta jejak audit.',
+      'Pantau proyek instalasi dan kontrak Preventive Maintenance di seluruh kota lengkap dengan foto Before/After & audit.',
   },
 ]
 
@@ -78,7 +78,7 @@ const DEMO_ACCOUNTS: {
   },
   {
     role: 'FIELD_STAFF',
-    label: 'Staf Lapangan',
+    label: 'Teknisi Lapangan',
     email: 'field@karyaops.id',
     icon: HardHat,
   },
@@ -160,52 +160,57 @@ export function LoginPage() {
   }
 
   return (
-    <div className="grid min-h-screen bg-slate-50 lg:grid-cols-2">
+    <div className="grid min-h-screen bg-slate-100/80 lg:grid-cols-2">
       <section
         aria-label="Tentang KaryaOps"
-        className="relative hidden overflow-hidden bg-gradient-to-br from-indigo-600 via-indigo-700 to-indigo-950 px-10 py-12 text-white lg:flex lg:flex-col lg:justify-between"
+        className="relative hidden overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-sky-950 px-10 py-12 text-white lg:flex lg:flex-col lg:justify-between"
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -right-24 size-80 rounded-full bg-white/10 blur-2xl"
+          className="pointer-events-none absolute -top-24 -right-24 size-80 rounded-full bg-sky-500/10 blur-3xl"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-32 -left-20 size-96 rounded-full bg-indigo-400/20 blur-3xl"
+          className="pointer-events-none absolute -bottom-32 -left-20 size-96 rounded-full bg-cyan-500/10 blur-3xl"
         />
 
         <header className="relative flex items-center gap-3">
-          <div className="flex size-10 items-center justify-center rounded-lg border border-white/25 bg-white/15">
-            <Layers className="size-5" />
+          <div className="flex size-10 items-center justify-center rounded-lg border border-sky-400/30 bg-sky-500/15 text-sky-400">
+            <Gauge className="size-5" />
           </div>
           <div className="flex flex-col">
-            <span className="text-base font-bold">KaryaOps</span>
-            <span className="text-[11px] font-semibold tracking-wide text-indigo-100/80">
-              Mini-ERP &amp; Command Center
+            <span className="text-base font-bold tracking-tight">KaryaOps</span>
+            <span className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+              PT KaryaOps Teknik Nusantara
             </span>
           </div>
         </header>
 
         <div className="relative flex max-w-lg flex-col gap-8">
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-2.5">
+            <p className="text-xs font-semibold tracking-widest text-sky-400 uppercase">
+              MEP &amp; HVAC Engineering Command Center
+            </p>
             <h1 className="text-3xl font-extrabold tracking-tight text-balance xl:text-4xl">
-              Satu data, satu kebenaran, untuk seluruh tim lapangan Anda
+              Kendali penuh proyek instalasi &amp; preventive maintenance gedung
             </h1>
-            <p className="text-[15px] leading-relaxed text-indigo-100/85">
-              Hubungkan Sales, Owner, Staf Lapangan, dan Finance dalam satu alur
-              SPK yang transparan dan terukur.
+            <p className="text-[15px] leading-relaxed text-slate-300">
+              Hubungkan tim Sales, Owner, Teknisi Lapangan, dan Finance dalam
+              satu sistem operasional yang presisi dan teraudit.
             </p>
           </div>
 
           <ul className="flex flex-col gap-4">
             {BENEFITS.map((benefit) => (
-              <li key={benefit.title} className="flex items-start gap-3">
-                <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg border border-white/20 bg-white/15">
-                  <benefit.icon className="size-5" />
+              <li key={benefit.title} className="flex items-start gap-3.5">
+                <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg border border-slate-700 bg-slate-800/80 text-sky-400">
+                  <benefit.icon className="size-4.5" />
                 </div>
                 <div className="flex flex-col gap-0.5">
-                  <h2 className="text-sm font-bold">{benefit.title}</h2>
-                  <p className="text-xs leading-relaxed text-indigo-100/80">
+                  <h2 className="text-sm font-bold text-white">
+                    {benefit.title}
+                  </h2>
+                  <p className="text-xs leading-relaxed text-slate-400">
                     {benefit.description}
                   </p>
                 </div>
@@ -214,10 +219,10 @@ export function LoginPage() {
           </ul>
         </div>
 
-        <footer className="relative flex items-center justify-between gap-4 border-t border-white/20 pt-4 text-xs text-indigo-100/75">
-          <span>&copy; 2026 KaryaOps Indonesia</span>
-          <span className="font-semibold text-indigo-100/85">
-            B2B Field-Service ERP
+        <footer className="relative flex items-center justify-between gap-4 border-t border-slate-800 pt-4 text-xs text-slate-400">
+          <span>&copy; 2026 PT KaryaOps Teknik Nusantara</span>
+          <span className="font-semibold text-sky-400">
+            MEP &amp; HVAC B2B Suite
           </span>
         </footer>
       </section>
@@ -225,32 +230,32 @@ export function LoginPage() {
       <main className="flex min-h-screen items-center justify-center px-4 py-10 sm:px-8">
         <div className="flex w-full max-w-md flex-col gap-5">
           <div className="flex items-center gap-3 lg:hidden">
-            <div className="flex size-10 items-center justify-center rounded-lg bg-indigo-600 text-white">
-              <Layers className="size-5" />
+            <div className="flex size-10 items-center justify-center rounded-lg bg-slate-950 text-sky-400">
+              <Gauge className="size-5" />
             </div>
             <div className="flex flex-col">
               <span className="text-base font-bold text-slate-900">
                 KaryaOps
               </span>
               <span className="text-[11px] font-semibold text-slate-500">
-                Mini-ERP &amp; Command Center
+                MEP &amp; HVAC Command Center
               </span>
             </div>
           </div>
 
           <section
             aria-labelledby="login-heading"
-            className="flex flex-col gap-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
+            className="flex flex-col gap-6 rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm sm:p-8"
           >
             <header className="flex flex-col gap-1">
               <h2
                 id="login-heading"
                 className="text-2xl font-bold tracking-tight text-slate-900"
               >
-                Masuk ke Akun Anda
+                Masuk ke Command Center
               </h2>
               <p className="text-sm text-slate-500">
-                Masukkan email dan kata sandi kerja untuk membuka dashboard
+                Masukkan email dan kata sandi kerja untuk membuka ruang kerja
                 peran Anda.
               </p>
             </header>
@@ -282,10 +287,10 @@ export function LoginPage() {
                 <Input
                   id="email"
                   type="email"
-                  placeholder="nama@perusahaan.co.id"
+                  placeholder="nama@karyaops.id"
                   autoComplete="email"
                   aria-invalid={Boolean(errors.email)}
-                  className="h-11 rounded-lg border-slate-300 px-3 text-sm focus-visible:border-indigo-500 focus-visible:ring-indigo-500/20"
+                  className="h-11 rounded-lg border-slate-300 px-3 text-sm focus-visible:border-sky-600 focus-visible:ring-sky-600/20"
                   {...register('email')}
                 />
                 {errors.email ? (
@@ -311,7 +316,7 @@ export function LoginPage() {
                     placeholder="Masukkan kata sandi"
                     autoComplete="current-password"
                     aria-invalid={Boolean(errors.password)}
-                    className="h-11 rounded-lg border-slate-300 pr-11 pl-3 text-sm focus-visible:border-indigo-500 focus-visible:ring-indigo-500/20"
+                    className="h-11 rounded-lg border-slate-300 pr-11 pl-3 text-sm focus-visible:border-sky-600 focus-visible:ring-sky-600/20"
                     {...register('password')}
                   />
                   <button
@@ -341,7 +346,7 @@ export function LoginPage() {
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="mt-1 h-11 w-full gap-2 bg-indigo-600 text-sm font-semibold text-white hover:bg-indigo-700"
+                className="mt-1 h-11 w-full gap-2 bg-sky-700 text-sm font-semibold text-white hover:bg-sky-800"
               >
                 {isSubmitting ? (
                   <Loader2 className="size-4 animate-spin" />
@@ -354,46 +359,46 @@ export function LoginPage() {
           </section>
 
           {DEMO_LOGIN_ENABLED ? (
-          <section
-            aria-label="Akun Demo"
-            className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-slate-700">
-                Akun Demo
-              </span>
-              <span className="text-[11px] text-slate-500">
-                Klik peran untuk isi otomatis
-              </span>
-            </div>
+            <section
+              aria-label="Akun Demo"
+              className="flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-slate-700">
+                  Akun Demo
+                </span>
+                <span className="text-[11px] text-slate-500">
+                  Klik peran untuk isi otomatis
+                </span>
+              </div>
 
-            <div className="grid grid-cols-2 gap-2">
-              {DEMO_ACCOUNTS.map((account) => (
-                <button
-                  key={account.role}
-                  type="button"
-                  onClick={() => fillDemoAccount(account.email)}
-                  className={cn(
-                    'flex h-9 items-center gap-2 rounded-full border px-3 text-xs font-semibold transition-colors',
-                    selectedDemo === account.email
-                      ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
-                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/60',
-                  )}
-                >
-                  <account.icon className="size-3.5 text-indigo-600" />
-                  {account.label}
-                </button>
-              ))}
-            </div>
+              <div className="grid grid-cols-2 gap-2">
+                {DEMO_ACCOUNTS.map((account) => (
+                  <button
+                    key={account.role}
+                    type="button"
+                    onClick={() => fillDemoAccount(account.email)}
+                    className={cn(
+                      'flex h-9 items-center gap-2 rounded-lg border px-3 text-xs font-semibold transition-colors',
+                      selectedDemo === account.email
+                        ? 'border-sky-600 bg-sky-50 text-sky-800'
+                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-sky-300 hover:bg-sky-50/60',
+                    )}
+                  >
+                    <account.icon className="size-3.5 text-sky-700" />
+                    <span className="truncate">{account.label}</span>
+                  </button>
+                ))}
+              </div>
 
-            <p className="text-[11px] leading-relaxed text-slate-500">
-              Semua akun demo memakai kata sandi{' '}
-              <span className="font-mono font-semibold text-slate-700">
-                {DEMO_PASSWORD}
-              </span>{' '}
-              dari data seeder.
-            </p>
-          </section>
+              <p className="text-[11px] leading-relaxed text-slate-500">
+                Semua akun demo memakai kata sandi{' '}
+                <span className="font-mono font-semibold text-slate-700">
+                  {DEMO_PASSWORD}
+                </span>{' '}
+                dari data seeder.
+              </p>
+            </section>
           ) : null}
         </div>
       </main>

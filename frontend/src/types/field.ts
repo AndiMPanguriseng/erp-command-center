@@ -1,5 +1,8 @@
+import type { ServiceType } from '@/types/contracts'
 import type {
+  ChecklistSummary,
   ExpenseStatus,
+  ProjectChecklistItem,
   ProjectStatus,
   ProjectUser,
 } from '@/types/projects'
@@ -8,19 +11,30 @@ export interface FieldTask {
   id: string
   projectCode: string
   projectId: string
+  serviceType: ServiceType
   title: string
+  unitSummary: string | null
   clientName: string
+  clientContactPerson: string
+  clientPhone: string
   status: ProjectStatus
   progressPercent: number
   locationAddress: string | null
+  latitude: number | null
+  longitude: number | null
+  deadline: string | null
   fieldLead: ProjectUser | null
+  checklistItems: ProjectChecklistItem[]
+  checklistSummary: ChecklistSummary
 }
 
 export interface CreateProjectLogPayload {
   projectId: string
   progressPercent: number
   notes: string
+  beforePhotoUrl?: string | null
   photoUrl: string | null
+  checkedItemIds?: string[]
 }
 
 export interface ProjectLogItem {
@@ -29,6 +43,7 @@ export interface ProjectLogItem {
   fieldStaffId: string
   progressPercent: number
   notes: string
+  beforePhotoUrl: string | null
   photoUrl: string | null
   createdAt: string
   fieldStaff: ProjectUser

@@ -4,6 +4,7 @@ import {
   FileText,
   Loader2,
   PhoneCall,
+  Plus,
   RefreshCw,
   TrendingUp,
   Upload,
@@ -13,6 +14,7 @@ import {
 import { useMemo, useState, type DragEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
+import { SalesActionHub } from '@/components/sales/sales-action-hub'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -40,6 +42,8 @@ import {
   CONTRACT_STATUS_LABELS,
   QUOTATION_STATUS_BADGES,
   QUOTATION_STATUS_LABELS,
+  SERVICE_TYPE_BADGES,
+  SERVICE_TYPE_LABELS,
 } from '@/lib/status'
 import { cn } from '@/lib/utils'
 import type { Quotation, UpdatableQuotationStatus } from '@/types/sales'
@@ -93,7 +97,10 @@ function KanbanColumn({
   count: number
   accentClass: string
   children: ReactNode
-  onDropQuotation?: (quotationId: string, status: UpdatableQuotationStatus) => void
+  onDropQuotation?: (
+    quotationId: string,
+    status: UpdatableQuotationStatus,
+  ) => void
 }) {
   const [over, setOver] = useState(false)
 
@@ -133,7 +140,7 @@ function KanbanColumn({
       className={cn(
         'flex min-h-[260px] flex-col gap-2.5 rounded-xl border bg-slate-50/70 p-3 transition-colors',
         over
-          ? 'border-indigo-400 bg-indigo-50/60'
+          ? 'border-sky-500 bg-sky-50/70'
           : 'border-slate-200 bg-slate-50/70',
       )}
     >
@@ -166,14 +173,17 @@ function QuotationKanbanCard({
         event.dataTransfer.effectAllowed = 'move'
       }}
       className={cn(
-        'flex flex-col gap-1.5 rounded-xl border border-slate-200 bg-white p-3 shadow-sm',
+        'flex flex-col gap-1.5 rounded-xl border border-slate-200 bg-white p-3 shadow-sm transition-colors hover:border-sky-300',
         draggable && 'cursor-grab active:cursor-grabbing',
       )}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="font-mono text-[11px] font-semibold text-indigo-600">
+        <Link
+          to={`/sales/quotations/${quotation.id}`}
+          className="font-mono text-[11px] font-semibold text-sky-700 hover:underline"
+        >
           {quotation.quotationCode}
-        </span>
+        </Link>
         <span
           className={cn(
             'rounded-full border px-2 py-0.5 text-[10px] font-semibold',
@@ -187,13 +197,30 @@ function QuotationKanbanCard({
         {quotation.client.companyName}
       </p>
       <p className="line-clamp-2 text-xs text-slate-500">{quotation.title}</p>
-      <div className="flex items-center justify-between gap-2 pt-1">
-        <span className="text-xs font-semibold tabular-nums text-slate-900">
-          {formatCurrency(quotation.totalAmount)}
+      <div className="flex items-center justify-between gap-2 pt-0.5">
+        <span
+          className={cn(
+            'rounded-full border px-1.5 py-0.5 text-[9px] font-semibold',
+            SERVICE_TYPE_BADGES[quotation.serviceType],
+          )}
+        >
+          {SERVICE_TYPE_LABELS[quotation.serviceType]}
         </span>
         <span className="text-[10px] text-slate-400">
           {formatDate(quotation.createdAt)}
         </span>
+      </div>
+      <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-1.5">
+        <span className="text-xs font-semibold tabular-nums text-slate-900">
+          {formatCurrency(quotation.totalAmount)}
+        </span>
+        <Link
+          to={`/sales/quotations/${quotation.id}`}
+          className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-sky-700 hover:underline"
+        >
+          Detail
+          <ArrowUpRight className="size-3" />
+        </Link>
       </div>
     </div>
   )
@@ -404,18 +431,27 @@ export function SalesPipelinePage() {
             Dashboard &amp; Pipeline Penjualan
           </h1>
           <p className="text-sm text-slate-500">
-            Pantau peluang penjualan dari lead baru hingga deal dimenangkan.
+            Pantau peluang penjualan MEP/HVAC dari lead baru hingga deal
+            dimenangkan.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button
             type="button"
             variant="outline"
-            className="gap-2"
+            className="gap-2 border-slate-200"
             render={<Link to="/sales/repeat-order" />}
           >
-            <Zap className="size-4" />
+            <Zap className="size-4 text-teal-700" />
             Repeat Order Cepat
+          </Button>
+          <Button
+            type="button"
+            className="gap-2 bg-sky-700 text-white hover:bg-sky-800"
+            render={<Link to="/sales/quotations/new" />}
+          >
+            <Plus className="size-4" />
+            Buat Quotation &amp; RAB
           </Button>
         </div>
       </header>
@@ -426,7 +462,7 @@ export function SalesPipelinePage() {
           value={String(stats.leads.length)}
           hint="Klien bertipe NEW_LEAD"
           icon={Users}
-          tone="bg-sky-50 text-sky-600"
+          tone="bg-sky-50 text-sky-700"
         />
         <KpiCard
           label="Quotation Terkirim"
@@ -447,9 +483,15 @@ export function SalesPipelinePage() {
           value={formatCompactCurrency(stats.pipelineValue)}
           hint={`${stats.activePipeline.length} quotation berjalan`}
           icon={Briefcase}
-          tone="bg-indigo-50 text-indigo-600"
+          tone="bg-sky-50 text-sky-700"
         />
       </section>
+
+      <SalesActionHub
+        quotations={quotations}
+        contracts={contracts}
+        clients={clients}
+      />
 
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Card className="border border-slate-200 shadow-sm">
@@ -464,7 +506,7 @@ export function SalesPipelinePage() {
           <CardContent className="flex flex-col gap-4">
             <div className="flex items-end justify-between gap-3">
               <div className="flex flex-col">
-                <span className="text-3xl font-bold tabular-nums text-indigo-600">
+                <span className="text-3xl font-bold tabular-nums text-sky-700">
                   {stats.stageShare}%
                 </span>
                 <span className="text-[11px] font-semibold text-slate-500">
@@ -482,7 +524,7 @@ export function SalesPipelinePage() {
             </div>
             <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
               <div
-                className="h-full rounded-full bg-indigo-600"
+                className="h-full rounded-full bg-sky-700"
                 style={{ width: `${stats.stageShare}%` }}
               />
             </div>
@@ -534,7 +576,7 @@ export function SalesPipelinePage() {
                     className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white p-2.5"
                   >
                     <div className="flex min-w-0 items-center gap-2.5">
-                      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+                      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-sky-700">
                         <Icon className="size-4" />
                       </span>
                       <div className="flex min-w-0 flex-col">
@@ -590,7 +632,7 @@ export function SalesPipelinePage() {
                 <Link
                   key={client.id}
                   to="/sales/clients"
-                  className="flex flex-col gap-1.5 rounded-xl border border-slate-200 bg-white p-3 shadow-sm transition-colors hover:border-indigo-300"
+                  className="flex flex-col gap-1.5 rounded-xl border border-slate-200 bg-white p-3 shadow-sm transition-colors hover:border-sky-300"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span
@@ -640,7 +682,7 @@ export function SalesPipelinePage() {
           <KanbanColumn
             title="Negosiasi"
             count={stats.negotiation.length}
-            accentClass="bg-indigo-500"
+            accentClass="bg-sky-600"
             onDropQuotation={handleDropQuotation}
           >
             {stats.negotiation.length === 0 ? (
@@ -675,7 +717,7 @@ export function SalesPipelinePage() {
                   className="flex flex-col gap-1.5 rounded-xl border border-emerald-200 bg-white p-3 shadow-sm transition-colors hover:border-emerald-400"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] font-semibold text-indigo-600">
+                    <span className="font-mono text-[11px] font-semibold text-sky-700">
                       {contract.contractNumber}
                     </span>
                     <span

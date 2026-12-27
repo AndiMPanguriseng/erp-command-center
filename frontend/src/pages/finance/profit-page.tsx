@@ -147,7 +147,6 @@ export function ProfitPage() {
           value={formatCurrency(totals.contractValue)}
           hint={`${rows.length} proyek berjalan & selesai`}
           icon={Wallet}
-          tone="indigo"
         />
         <KpiCard
           title="Total Biaya Disetujui"
@@ -199,7 +198,7 @@ export function ProfitPage() {
         <CardContent className="p-0">
           {filteredRows.length === 0 ? (
             <div className="flex flex-col items-center gap-2 py-12 text-center">
-              <span className="flex size-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-500">
+              <span className="flex size-12 items-center justify-center rounded-2xl bg-sky-50 text-sky-700">
                 <TrendingUp className="size-5" />
               </span>
               <p className="text-sm font-semibold text-slate-900">
@@ -237,7 +236,7 @@ export function ProfitPage() {
                           <span
                             className={cn(
                               'font-mono text-xs font-semibold',
-                              isNegative ? 'text-rose-600' : 'text-indigo-600',
+                              isNegative ? 'text-rose-600' : 'text-sky-700',
                             )}
                           >
                             {row.projectCode}
