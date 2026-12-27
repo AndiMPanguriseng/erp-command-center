@@ -4,11 +4,13 @@ import {
   Plus,
   RefreshCw,
   Search,
+  UserRound,
   Zap,
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
+import { FieldError } from '@/components/forms/field-error'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -16,14 +18,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
@@ -37,6 +31,7 @@ import {
   Sheet,
   SheetContent,
   SheetDescription,
+  SheetFooter,
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
@@ -50,8 +45,8 @@ import {
 } from '@/components/ui/table'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
-import { useClients, useCreateClient, useQuotations } from '@/hooks/use-sales'
 import { useProjects } from '@/hooks/use-approval-center'
+import { useClients, useCreateClient, useQuotations } from '@/hooks/use-sales'
 import { getApiErrorMessage } from '@/lib/api'
 import { formatCurrency, formatDate } from '@/lib/format'
 import {
@@ -61,18 +56,27 @@ import {
   PROJECT_STATUS_LABELS,
 } from '@/lib/status'
 import { cn } from '@/lib/utils'
-import type { Client } from '@/types/sales'
 import type { ClientType } from '@/types/contracts'
-import type { Quotation } from '@/types/sales'
 import type { ProjectSummary } from '@/types/projects'
+import type { Client, Quotation } from '@/types/sales'
 
 type TypeFilter = 'ALL' | ClientType
+
+interface ClientFormErrors {
+  companyName?: string
+  contactPerson?: string
+  phone?: string
+  email?: string
+  submit?: string
+}
 
 // RETAINER bypasses contract approval (Gerbang 1), so only OWNER may set it.
 const CREATE_CLIENT_TYPE_ITEMS: Record<string, string> = {
   NEW_LEAD: 'Lead Baru (NEW_LEAD)',
   ONE_TIME: 'One-Time (ONE_TIME)',
 }
+
+const SIMPLE_EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 function ClientDetail({
   client,
@@ -120,7 +124,7 @@ function ClientDetail({
       {client.type === 'RETAINER' ? (
         <Button
           type="button"
-          className="w-full gap-2 bg-indigo-600 hover:bg-indigo-700"
+          className="w-full gap-2 bg-sky-700 text-white hover:bg-sky-800"
           render={<Link to={`/sales/repeat-order?clientId=${client.id}`} />}
         >
           <Zap className="size-4" />
@@ -145,7 +149,7 @@ function ClientDetail({
           <span className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
             Total Nilai Penawaran
           </span>
-          <span className="text-sm font-bold tabular-nums text-indigo-600">
+          <span className="text-sm font-bold tabular-nums text-sky-700">
             {formatCurrency(totalValue)}
           </span>
           <span className="text-[11px] text-slate-500">
@@ -173,7 +177,7 @@ function ClientDetail({
               className="flex items-start justify-between gap-2 rounded-lg border border-slate-200 bg-white p-2.5"
             >
               <div className="flex min-w-0 flex-col">
-                <span className="font-mono text-[11px] font-semibold text-indigo-600">
+                <span className="font-mono text-[11px] font-semibold text-sky-700">
                   {project.projectCode}
                 </span>
                 <span className="truncate text-xs font-medium text-slate-700">
@@ -212,7 +216,7 @@ function ClientDetail({
               className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white p-2.5"
             >
               <div className="flex min-w-0 flex-col">
-                <span className="font-mono text-[11px] font-semibold text-indigo-600">
+                <span className="font-mono text-[11px] font-semibold text-sky-700">
                   {quotation.quotationCode}
                 </span>
                 <span className="truncate text-xs text-slate-600">
@@ -248,7 +252,7 @@ export function ClientsPage() {
   const [email, setEmail] = useState('')
   const [address, setAddress] = useState('')
   const [clientType, setClientType] = useState<ClientType>('NEW_LEAD')
-  const [formError, setFormError] = useState<string | null>(null)
+  const [errors, setErrors] = useState<ClientFormErrors>({})
 
   const clients = clientsQuery.data ?? []
   const quotations = quotationsQuery.data ?? []
@@ -313,15 +317,30 @@ export function ClientsPage() {
     setEmail('')
     setAddress('')
     setClientType('NEW_LEAD')
-    setFormError(null)
+    setErrors({})
   }
 
   const handleCreateClient = () => {
-    if (!companyName.trim() || !contactPerson.trim() || !phone.trim()) {
-      setFormError('Nama perusahaan, PIC, dan nomor telepon wajib diisi.')
+    const nextErrors: ClientFormErrors = {}
+    if (!companyName.trim()) {
+      nextErrors.companyName = 'Nama perusahaan wajib diisi.'
+    }
+    if (!contactPerson.trim()) {
+      nextErrors.contactPerson = 'Nama PIC gedung / kontak wajib diisi.'
+    }
+    if (!phone.trim()) {
+      nextErrors.phone = 'Nomor telepon / WhatsApp wajib diisi.'
+    }
+    if (email.trim() && !SIMPLE_EMAIL_REGEX.test(email.trim())) {
+      nextErrors.email = 'Format alamat email tidak valid.'
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors)
       return
     }
-    setFormError(null)
+
+    setErrors({})
     createClientMutation.mutate(
       {
         companyName: companyName.trim(),
@@ -338,7 +357,7 @@ export function ClientsPage() {
           resetForm()
           setSelectedId(client.id)
         },
-        onError: (error) => setFormError(getApiErrorMessage(error)),
+        onError: (error) => setErrors({ submit: getApiErrorMessage(error) }),
       },
     )
   }
@@ -399,7 +418,7 @@ export function ClientsPage() {
               Owner → tanda tangan → SPK.
             </p>
             <p>
-              <span className="font-semibold text-indigo-700">Retainer</span> —
+              <span className="font-semibold text-teal-800">Retainer</span> —
               klien berulang; boleh SPK langsung / repeat order tanpa kontrak
               baru. Hanya Owner yang dapat membuat tipe ini.
             </p>
@@ -407,7 +426,7 @@ export function ClientsPage() {
         </div>
         <Button
           type="button"
-          className="gap-2 bg-indigo-600 hover:bg-indigo-700"
+          className="gap-2 bg-sky-700 text-white hover:bg-sky-800"
           onClick={() => {
             resetForm()
             setAddOpen(true)
@@ -483,7 +502,7 @@ export function ClientsPage() {
                           onClick={() => selectClient(client.id)}
                           className={cn(
                             'cursor-pointer',
-                            client.id === selectedId && 'bg-indigo-50/60',
+                            client.id === selectedId && 'bg-sky-50/70',
                           )}
                         >
                           <TableCell>
@@ -569,7 +588,7 @@ export function ClientsPage() {
             />
           ) : (
             <CardHeader className="items-center py-12 text-center">
-              <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-500">
+              <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-sky-50 text-sky-700">
                 <Building2 className="size-5" />
               </span>
               <CardTitle className="text-sm font-semibold text-slate-900">
@@ -585,7 +604,10 @@ export function ClientsPage() {
       </div>
 
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetContent side="right" className="w-full overflow-y-auto p-0 sm:max-w-md">
+        <SheetContent
+          side="right"
+          className="w-full overflow-y-auto p-0 sm:max-w-md data-[side=right]:w-full data-[side=right]:sm:max-w-md"
+        >
           <SheetHeader className="sr-only">
             <SheetTitle>Detail Klien</SheetTitle>
             <SheetDescription>
@@ -603,136 +625,233 @@ export function ClientsPage() {
         </SheetContent>
       </Sheet>
 
-      <Dialog open={addOpen} onOpenChange={setAddOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle className="text-base font-semibold text-slate-900">
+      {/* Slide-over Drawer: Tambah Klien Baru */}
+      <Sheet
+        open={addOpen}
+        onOpenChange={(open) => {
+          setAddOpen(open)
+          if (!open) {
+            resetForm()
+          }
+        }}
+      >
+        <SheetContent
+          side="right"
+          className="flex w-full flex-col gap-0 overflow-hidden p-0 sm:max-w-lg data-[side=right]:w-full data-[side=right]:sm:max-w-lg"
+        >
+          <SheetHeader className="border-b border-slate-200 bg-slate-50/70 px-5 py-4">
+            <SheetTitle className="flex items-center gap-2 text-base font-semibold text-slate-900">
+              <Building2 className="size-4 text-sky-700" />
               Tambah Klien Baru
-            </DialogTitle>
-            <DialogDescription className="text-xs">
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Klien baru otomatis ditugaskan ke akun Sales yang sedang login.
-            </DialogDescription>
-          </DialogHeader>
+            </SheetDescription>
+          </SheetHeader>
 
-          <div className="flex max-h-[60vh] flex-col gap-3 overflow-y-auto pr-1">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="client-company" className="text-xs font-semibold">
-                Nama Perusahaan <span className="text-rose-600">*</span>
-              </Label>
-              <Input
-                id="client-company"
-                value={companyName}
-                onChange={(event) => setCompanyName(event.target.value)}
-                placeholder="Contoh: PT Maju Jaya Teknik"
-              />
-            </div>
+          <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-5 py-4">
+            {/* Group 1: Identitas Perusahaan */}
+            <section className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+              <div className="flex items-center gap-2 border-b border-slate-200/80 pb-2">
+                <Building2 className="size-4 text-sky-700" />
+                <div>
+                  <h3 className="text-xs font-bold tracking-wide text-slate-900 uppercase">
+                    Identitas Perusahaan
+                  </h3>
+                  <p className="text-[11px] text-slate-500">
+                    Nama entitas perusahaan, klasifikasi klien, dan alamat
+                    gedung.
+                  </p>
+                </div>
+              </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <Label
+                  htmlFor="client-company"
+                  className="text-xs font-semibold"
+                >
+                  Nama Perusahaan <span className="text-rose-600">*</span>
+                </Label>
+                <Input
+                  id="client-company"
+                  value={companyName}
+                  aria-invalid={Boolean(errors.companyName)}
+                  onChange={(event) => {
+                    setCompanyName(event.target.value)
+                    if (errors.companyName) {
+                      setErrors((prev) => ({ ...prev, companyName: undefined }))
+                    }
+                  }}
+                  placeholder="Contoh: PT Maju Jaya Teknik"
+                  className="h-10 bg-white"
+                />
+                <FieldError message={errors.companyName} />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <Label className="text-xs font-semibold">Tipe Klien</Label>
+                <Select
+                  items={CREATE_CLIENT_TYPE_ITEMS}
+                  value={clientType}
+                  onValueChange={(value) => {
+                    if (typeof value === 'string') {
+                      setClientType(value as ClientType)
+                    }
+                  }}
+                >
+                  <SelectTrigger className="h-10 w-full bg-white">
+                    <SelectValue placeholder="Pilih tipe klien" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.entries(CREATE_CLIENT_TYPE_ITEMS).map(
+                      ([value, label]) => (
+                        <SelectItem key={value} value={value}>
+                          {label}
+                        </SelectItem>
+                      ),
+                    )}
+                  </SelectContent>
+                </Select>
+                <p className="text-[11px] text-slate-500">
+                  Tipe Retainer tidak tersedia untuk Sales karena melewati
+                  approval kontrak (Gerbang 1). Hubungi Owner bila klien perlu
+                  ditetapkan sebagai Retainer.
+                </p>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <Label
+                  htmlFor="client-address"
+                  className="text-xs font-semibold"
+                >
+                  Alamat Kantor / Gedung
+                </Label>
+                <Textarea
+                  id="client-address"
+                  rows={2}
+                  value={address}
+                  onChange={(event) => setAddress(event.target.value)}
+                  placeholder="Alamat gedung, kawasan industri, atau kantor klien"
+                  className="bg-white"
+                />
+              </div>
+            </section>
+
+            {/* Group 2: Kontak PIC Gedung */}
+            <section className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+              <div className="flex items-center gap-2 border-b border-slate-200/80 pb-2">
+                <UserRound className="size-4 text-sky-700" />
+                <div>
+                  <h3 className="text-xs font-bold tracking-wide text-slate-900 uppercase">
+                    Kontak PIC Gedung
+                  </h3>
+                  <p className="text-[11px] text-slate-500">
+                    Narahubung engineering, building management, atau
+                    procurement.
+                  </p>
+                </div>
+              </div>
+
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="client-pic" className="text-xs font-semibold">
-                  Nama PIC <span className="text-rose-600">*</span>
+                  Nama PIC Gedung <span className="text-rose-600">*</span>
                 </Label>
                 <Input
                   id="client-pic"
                   value={contactPerson}
-                  onChange={(event) => setContactPerson(event.target.value)}
-                  placeholder="Nama kontak"
+                  aria-invalid={Boolean(errors.contactPerson)}
+                  onChange={(event) => {
+                    setContactPerson(event.target.value)
+                    if (errors.contactPerson) {
+                      setErrors((prev) => ({
+                        ...prev,
+                        contactPerson: undefined,
+                      }))
+                    }
+                  }}
+                  placeholder="Contoh: Bpk. Hendra (Chief Engineering)"
+                  className="h-10 bg-white"
                 />
+                <FieldError message={errors.contactPerson} />
               </div>
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="client-phone" className="text-xs font-semibold">
-                  Telepon <span className="text-rose-600">*</span>
-                </Label>
-                <Input
-                  id="client-phone"
-                  value={phone}
-                  onChange={(event) => setPhone(event.target.value)}
-                  placeholder="0812-xxxx-xxxx"
-                />
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="flex flex-col gap-1.5">
+                  <Label
+                    htmlFor="client-phone"
+                    className="text-xs font-semibold"
+                  >
+                    Telepon / WhatsApp <span className="text-rose-600">*</span>
+                  </Label>
+                  <Input
+                    id="client-phone"
+                    value={phone}
+                    aria-invalid={Boolean(errors.phone)}
+                    onChange={(event) => {
+                      setPhone(event.target.value)
+                      if (errors.phone) {
+                        setErrors((prev) => ({ ...prev, phone: undefined }))
+                      }
+                    }}
+                    placeholder="0812-xxxx-xxxx"
+                    className="h-10 bg-white"
+                  />
+                  <FieldError message={errors.phone} />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <Label
+                    htmlFor="client-email"
+                    className="text-xs font-semibold"
+                  >
+                    Email
+                  </Label>
+                  <Input
+                    id="client-email"
+                    type="email"
+                    value={email}
+                    aria-invalid={Boolean(errors.email)}
+                    onChange={(event) => {
+                      setEmail(event.target.value)
+                      if (errors.email) {
+                        setErrors((prev) => ({ ...prev, email: undefined }))
+                      }
+                    }}
+                    placeholder="pic@perusahaan.co.id"
+                    className="h-10 bg-white"
+                  />
+                  <FieldError message={errors.email} />
+                </div>
               </div>
-            </div>
+            </section>
 
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="client-email" className="text-xs font-semibold">
-                Email
-              </Label>
-              <Input
-                id="client-email"
-                type="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder="nama@perusahaan.co.id"
-              />
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <Label className="text-xs font-semibold">Tipe Klien</Label>
-              <Select
-                items={CREATE_CLIENT_TYPE_ITEMS}
-                value={clientType}
-                onValueChange={(value) => {
-                  if (typeof value === 'string') {
-                    setClientType(value as ClientType)
-                  }
-                }}
-              >
-                <SelectTrigger className="w-full bg-white">
-                  <SelectValue placeholder="Pilih tipe klien" />
-                </SelectTrigger>
-                <SelectContent>
-                  {Object.entries(CREATE_CLIENT_TYPE_ITEMS).map(([value, label]) => (
-                    <SelectItem key={value} value={value}>
-                      {label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <p className="text-[11px] text-slate-500">
-                Tipe Retainer tidak tersedia untuk Sales karena melewati
-                approval kontrak (Gerbang 1). Hubungi Owner bila klien perlu
-                ditetapkan sebagai Retainer.
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="client-address" className="text-xs font-semibold">
-                Alamat
-              </Label>
-              <Textarea
-                id="client-address"
-                rows={2}
-                value={address}
-                onChange={(event) => setAddress(event.target.value)}
-                placeholder="Alamat kantor / lokasi klien"
-              />
-            </div>
-
-            {formError ? (
-              <p className="text-[11px] font-semibold text-rose-600">
-                {formError}
-              </p>
-            ) : null}
+            <FieldError message={errors.submit} />
           </div>
 
-          <DialogFooter className="flex-row justify-end gap-2">
+          <SheetFooter className="flex-row justify-end gap-2 border-t border-slate-200 bg-slate-50/70 px-5 py-3">
             <Button
               type="button"
               variant="outline"
+              disabled={createClientMutation.isPending}
               onClick={() => setAddOpen(false)}
             >
               Batal
             </Button>
             <Button
               type="button"
-              className="bg-indigo-600 hover:bg-indigo-700"
+              className="gap-1.5 bg-sky-700 text-white hover:bg-sky-800"
               disabled={createClientMutation.isPending}
               onClick={handleCreateClient}
             >
+              {createClientMutation.isPending ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <Plus className="size-4" />
+              )}
               {createClientMutation.isPending ? 'Menyimpan...' : 'Simpan Klien'}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </SheetFooter>
+        </SheetContent>
+      </Sheet>
     </div>
   )
 }
