@@ -1,12 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { queryKeys } from '@/hooks/query-keys'
+import { fetchFieldTasks } from '@/hooks/use-field'
 import { api } from '@/lib/api'
 import { isInvoiceOverdue } from '@/lib/finance'
 import type { ApiResponse, Role } from '@/types/auth'
 import type { Contract } from '@/types/contracts'
 import type { ExpenseSummary } from '@/types/expenses'
-import type { FieldTask } from '@/types/field'
 import type { InvoiceRecord } from '@/types/finance'
 import type { ProjectSummary } from '@/types/projects'
 
@@ -84,20 +84,7 @@ export function useNavBadges(role?: Role): Record<string, number> {
 
   const fieldTasks = useQuery({
     queryKey: queryKeys.fieldTasks,
-    queryFn: async (): Promise<FieldTask[]> => {
-      const response = await api.get<ApiResponse<ProjectSummary[]>>('/projects')
-      return response.data.data.map((project) => ({
-        id: project.id,
-        projectCode: project.projectCode,
-        projectId: project.id,
-        title: project.title,
-        clientName: project.client.companyName,
-        status: project.status,
-        progressPercent: project.progressPercent,
-        locationAddress: project.locationAddress,
-        fieldLead: project.fieldLead,
-      }))
-    },
+    queryFn: fetchFieldTasks,
     enabled: isFieldStaff,
   })
 

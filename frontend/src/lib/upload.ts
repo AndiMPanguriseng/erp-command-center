@@ -70,7 +70,9 @@ export async function uploadToBucket(
     })
     ticket = response.data.data
   } catch (error) {
-    throw new Error(getApiErrorMessage(error, 'Gagal menyiapkan unggahan.'))
+    throw new Error(getApiErrorMessage(error, 'Gagal menyiapkan unggahan.'), {
+      cause: error,
+    })
   }
 
   const upload = await fetch(ticket.uploadUrl, {

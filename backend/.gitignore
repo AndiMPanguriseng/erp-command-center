@@ -1,10 +1,17 @@
+# Dependencies
 node_modules
-# Keep environment variables out of version control
-.env
 
+# Compiled output & TypeScript build cache
+dist
+*.tsbuildinfo
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Generated Prisma Client
 /src/generated/prisma
 
-# Ignore unit test files
-*.spec.ts
-*.test.ts
-/test/*
+# Test coverage
+coverage

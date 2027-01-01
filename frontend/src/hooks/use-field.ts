@@ -14,7 +14,7 @@ import type {
   ToggleChecklistItemResult,
 } from '@/types/projects'
 
-async function fetchFieldTasks(): Promise<FieldTask[]> {
+export async function fetchFieldTasks(): Promise<FieldTask[]> {
   const response = await api.get<ApiResponse<ProjectSummary[]>>('/projects')
   return response.data.data.map((project) => {
     const checklistItems = project.checklistItems ?? []
@@ -124,7 +124,7 @@ export function useToggleChecklistItem() {
       queryClient.invalidateQueries({ queryKey: queryKeys.fieldTasks })
       queryClient.invalidateQueries({ queryKey: ['projects'] })
       queryClient.invalidateQueries({
-        queryKey: queryKeys.project(variables.projectId),
+        queryKey: queryKeys.projectDetail(variables.projectId),
       })
     },
   })
