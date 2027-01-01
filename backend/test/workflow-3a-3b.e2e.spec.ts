@@ -15,6 +15,7 @@ import {
   ProjectStatus,
   QuotationStatus,
   Role,
+  ServiceType,
 } from '../src/generated/prisma/enums.js';
 import { AuditService } from '../src/modules/audit/audit.service.js';
 import { ClientsService } from '../src/modules/clients/clients.service.js';
@@ -141,6 +142,8 @@ interface StoredProject {
   contractId: string | null;
   fieldLeadId: string | null;
   title: string;
+  serviceType: ServiceType;
+  unitSummary: string | null;
   contractValue: Prisma.Decimal;
   estimatedCost: Prisma.Decimal;
   progressPercent: number;
@@ -152,6 +155,15 @@ interface StoredProject {
   longitude: number | null;
   startDate: Date | null;
   deadline: Date | null;
+  checklistItems: {
+    id: string;
+    projectId: string;
+    label: string;
+    isChecked: boolean;
+    sortOrder: number;
+    checkedAt: Date | null;
+    checkedById: string | null;
+  }[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -355,6 +367,7 @@ function createInMemoryWorkflowHarness() {
       client: hydrateClient(cl),
       contract: ctr ? hydrateContract(ctr) : null,
       fieldLead: getUser(proj.fieldLeadId),
+      checklistItems: proj.checklistItems,
       logs,
       expenses: projExpenses,
       invoices: projInvoices,
@@ -721,6 +734,8 @@ function createInMemoryWorkflowHarness() {
           contractId: string | null;
           fieldLeadId?: string | null;
           title: string;
+          serviceType?: ServiceType;
+          unitSummary?: string | null;
           contractValue: Prisma.Decimal;
           estimatedCost: Prisma.Decimal;
           status: ProjectStatus;
@@ -731,16 +746,26 @@ function createInMemoryWorkflowHarness() {
           longitude: number | null;
           startDate: Date | null;
           deadline: Date | null;
+          checklistItems?: {
+            create?: {
+              label: string;
+              sortOrder?: number;
+              isChecked?: boolean;
+            }[];
+          };
         };
       }) => {
         const now = nextDate();
+        const projectId = nextUuid();
         const created: StoredProject = {
-          id: nextUuid(),
+          id: projectId,
           projectCode: args.data.projectCode,
           clientId: args.data.clientId,
           contractId: args.data.contractId,
           fieldLeadId: args.data.fieldLeadId ?? null,
           title: args.data.title,
+          serviceType: args.data.serviceType ?? ServiceType.INSTALLATION,
+          unitSummary: args.data.unitSummary ?? null,
           contractValue: args.data.contractValue,
           estimatedCost: args.data.estimatedCost,
           progressPercent: 0,
@@ -752,6 +777,17 @@ function createInMemoryWorkflowHarness() {
           longitude: args.data.longitude,
           startDate: args.data.startDate,
           deadline: args.data.deadline,
+          checklistItems: (args.data.checklistItems?.create ?? []).map(
+            (item, idx) => ({
+              id: nextUuid(),
+              projectId,
+              label: item.label,
+              isChecked: item.isChecked ?? false,
+              sortOrder: item.sortOrder ?? idx,
+              checkedAt: null,
+              checkedById: null,
+            }),
+          ),
           createdAt: now,
           updatedAt: now,
         };
