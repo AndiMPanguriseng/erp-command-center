@@ -34,7 +34,7 @@ Peta target besar per fase untuk **PT KaryaOps Teknik Nusantara** (*MEP & HVAC I
 
 ## Fase 6: Pasca-Deploy — Stabilisasi & Kualitas Jangka Panjang
 - [ ] Pasang `@playwright/test` dan bangun suite E2E otomatis lintas 4 role (aktifkan kembali pola Playwright E2E).
-- [ ] Perketat `@typescript-eslint/no-explicit-any` di `backend/oxlint.json` dari `"warn"` menjadi `"error"` (dan pastikan `strict: true` bersih di seluruh workspace).
+- [ ] Perketat `@typescript-eslint/no-explicit-any` di `backend/oxlint.json` dari `"warn"` menjadi `"error"`, serta rapikan warning ESLint komponen lama (`react-hooks/set-state-in-effect`, `react-hooks/refs`, `react-refresh/only-export-components`, `innerHTML`) agar kembali ke `"error"`.
 - [ ] Mulai dokumentasi `docs/adr/` secara bertahap untuk setiap keputusan arsitektur baru pasca-live.
 - [ ] Buat `README.md` root yang ringkas & bersihkan template bawaan `backend/README.md` dan `frontend/README.md`.
 - [ ] Evaluasi performa query & indeks PostgreSQL berdasarkan data produksi aktual.
