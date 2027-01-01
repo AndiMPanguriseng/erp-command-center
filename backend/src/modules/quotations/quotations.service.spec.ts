@@ -23,6 +23,10 @@ describe('QuotationsService', () => {
     client: {
       findUnique: ReturnType<typeof vi.fn>;
     };
+    auditLog: {
+      create: ReturnType<typeof vi.fn>;
+    };
+    $transaction: ReturnType<typeof vi.fn>;
   };
 
   const salesUser: AuthenticatedUser = {
@@ -53,6 +57,12 @@ describe('QuotationsService', () => {
       client: {
         findUnique: vi.fn(),
       },
+      auditLog: {
+        create: vi.fn().mockResolvedValue({ id: 'audit-1' }),
+      },
+      $transaction: vi.fn((cb: (tx: typeof prismaMock) => Promise<unknown>) =>
+        cb(prismaMock),
+      ),
     };
     quotationsService = new QuotationsService(
       prismaMock as unknown as PrismaService,
@@ -187,10 +197,13 @@ describe('QuotationsService', () => {
   it('updates quotation status and serializes totalAmount', async () => {
     prismaMock.quotation.findUnique.mockResolvedValue({
       id: 'qt-1',
-      status: QuotationStatus.DRAFT,
+      quotationCode: 'QT-2026-001',
+      status: QuotationStatus.SENT,
+      salesId: salesUser.id,
     });
     prismaMock.quotation.update.mockResolvedValue({
       id: 'qt-1',
+      quotationCode: 'QT-2026-001',
       status: QuotationStatus.NEGOTIATION,
       totalAmount: new Prisma.Decimal('200000000.00'),
     });
@@ -210,7 +223,9 @@ describe('QuotationsService', () => {
   it('rejects status update when quotation is already WON', async () => {
     prismaMock.quotation.findUnique.mockResolvedValue({
       id: 'qt-1',
+      quotationCode: 'QT-2026-001',
       status: QuotationStatus.WON,
+      salesId: salesUser.id,
     });
 
     await expect(
