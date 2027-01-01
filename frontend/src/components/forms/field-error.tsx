@@ -19,7 +19,7 @@ export function FieldError({
       id={id}
       role="alert"
       className={cn(
-        'flex items-center gap-1.5 text-xs font-medium text-rose-600',
+        'flex items-center gap-1.5 text-xs font-semibold text-sem-danger',
         className,
       )}
     >

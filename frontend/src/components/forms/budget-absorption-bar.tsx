@@ -28,27 +28,27 @@ export function BudgetAbsorptionBar({
     progressPercent !== undefined && absorption > progressPercent + 20
 
   const barColor = isOver
-    ? 'bg-rose-600'
+    ? 'bg-sem-danger'
     : isWarning
-      ? 'bg-amber-500'
-      : 'bg-emerald-600'
+      ? 'bg-sem-warning'
+      : 'bg-sem-success'
 
   const textTone = isOver
-    ? 'text-rose-700'
+    ? 'text-sem-danger'
     : isWarning
-      ? 'text-amber-700'
-      : 'text-emerald-700'
+      ? 'text-amber-800'
+      : 'text-sem-success'
 
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
       <div className="flex items-center justify-between gap-2 text-[11px]">
-        <span className="font-medium text-slate-600">
+        <span className="font-semibold text-ink-secondary">
           Serapan Biaya{' '}
           {!compact && estimatedCost > 0
             ? `(${formatCompactCurrency(approvedExpenses)} / ${formatCompactCurrency(estimatedCost)})`
             : ''}
         </span>
-        <span className={cn('font-bold tabular-nums', textTone)}>
+        <span className={cn('font-mono font-bold tabular-nums', textTone)}>
           {absorption}%
         </span>
       </div>
@@ -62,8 +62,8 @@ export function BudgetAbsorptionBar({
 
       {progressPercent !== undefined ? (
         <div className="flex items-center justify-between gap-2 text-[11px]">
-          <span className="text-slate-500">Progres Fisik Lapangan</span>
-          <span className="font-semibold tabular-nums text-sky-700">
+          <span className="font-medium text-ink-muted">Progres Fisik Lapangan</span>
+          <span className="font-mono font-bold tabular-nums text-brand-cyan">
             {progressPercent}%
           </span>
         </div>
@@ -72,7 +72,7 @@ export function BudgetAbsorptionBar({
       {progressPercent !== undefined ? (
         <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200/70">
           <div
-            className="h-full rounded-full bg-sky-600 transition-all"
+            className="brand-grad h-full rounded-full transition-all"
             style={{ width: `${Math.min(100, Math.max(0, progressPercent))}%` }}
           />
         </div>
@@ -81,10 +81,10 @@ export function BudgetAbsorptionBar({
       {(isOver || isWarning || isAheadOfProgress) && !compact ? (
         <div
           className={cn(
-            'mt-0.5 flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-medium',
+            'mt-0.5 flex items-center gap-1.5 rounded-2xl border px-3 py-1.5 text-[11px] font-semibold',
             isOver
-              ? 'border-rose-200 bg-rose-50 text-rose-700'
-              : 'border-amber-200 bg-amber-50 text-amber-800',
+              ? 'border-rose-200 bg-rose-50/90 text-rose-800'
+              : 'border-amber-200 bg-amber-50/90 text-amber-900',
           )}
         >
           <AlertTriangle className="size-3.5 shrink-0" />

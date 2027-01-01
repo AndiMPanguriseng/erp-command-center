@@ -27,7 +27,7 @@ Peta target besar per fase untuk **PT KaryaOps Teknik Nusantara** (*MEP & HVAC I
 ## Fase 5: Pra-Deploy — Perombakan UI v2, Security Hardening, UX QA & Rilis Pertama *(Aktif)*
 - [x] Pembenahan alur kerja AI, `backend/.gitignore`, linter keamanan, static guardrail test, dan GitHub Actions CI.
 - [ ] **Perombakan UI/UX v2 — Luminous Bento Glass (Prioritas #1 — Eksekusi Pertama):** Migrasi penuh seluruh 27 layar + `DESIGN_SYSTEM.md` ke acuan `docs/stitch_field_service_erp_suite_new/` (frontend-only, `Two-Way Door`):
-  - [ ] Fondasi Design System v2, Luminous Glass Shell, Login & Profil → [`docs/tasks/003-ui-v2-foundation-shell-auth.md`](docs/tasks/003-ui-v2-foundation-shell-auth.md).
+  - [x] Fondasi Design System v2, Luminous Glass Shell, Login & Profil → [`docs/tasks/archive/003-ui-v2-foundation-shell-auth.md`](docs/tasks/archive/003-ui-v2-foundation-shell-auth.md).
   - [ ] Suite Owner & Command Center Map (7 layar) → [`docs/tasks/004-ui-v2-owner-suite-map.md`](docs/tasks/004-ui-v2-owner-suite-map.md).
   - [ ] Suite Sales & Finance (12 layar + Detail Quotation) → [`docs/tasks/005-ui-v2-sales-finance-suites.md`](docs/tasks/005-ui-v2-sales-finance-suites.md).
   - [ ] Suite Field Staff Mobile, Print A4 & Final Polish (6 layar) → [`docs/tasks/006-ui-v2-field-mobile-print-polish.md`](docs/tasks/006-ui-v2-field-mobile-print-polish.md).

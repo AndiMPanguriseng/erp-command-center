@@ -1,79 +1,76 @@
-# Design System & UI/UX Guidelines (KaryaOps)
-**Identitas Visual:** Industrial Command Center (*Dark Command Sidebar + High-Contrast Industrial Light Canvas*)  
-**Styling Engine:** Tailwind CSS v4 (`@import "tailwindcss";` di `src/index.css`) + Shadcn UI (Slate base)  
-**Font:** `Geist Variable` / `Inter`, sans-serif (`tabular-nums` untuk seluruh nominal & angka operasional)  
+# Design System & UI/UX Guidelines (KaryaOps v2)
+**Identitas Visual:** **Luminous Bento Glass** (*Ambient Light Canvas + Frosted Bento Glass Cards + Floating Hover-Expand Rail*)  
+**Styling Engine:** Tailwind CSS v4 (`@theme inline` + `@layer components` di `frontend/src/index.css`) + Shadcn UI  
+**Font:** `Plus Jakarta Sans` (400–800) untuk UI & heading, `JetBrains Mono` (500–700) dengan `tabular-nums` untuk nominal, angka operasional, dan kode dokumen (`QT-`, `CTR-`, `SPK-`, `INV-`)  
 **Iconography:** `lucide-react` (stroke width `1.75` atau `2`)
 
 ---
 
 ## 1. Color Palette & Semantic Tokens
 
-| Peran / Status | Tailwind Class | Hex | Penggunaan |
+| Token / Peran | Tailwind Token / Class | Hex / Value | Penggunaan |
 | :--- | :--- | :--- | :--- |
-| **Dark Command Sidebar** | `bg-slate-950 border-slate-800 text-slate-200` | `#020617` | Sidebar desktop/drawer & header ringkas mobile teknisi |
-| **Sidebar Active Item** | `bg-sky-500/15 text-sky-300 border-l-2 border-sky-400` | `#0EA5E9` | Menu aktif dengan garis indikator kiri tegas |
-| **App Background (Canvas)** | `bg-slate-100/70` | `#F1F5F9` | Latar belakang utama area kerja |
-| **Card Surface** | `bg-white border-slate-200/90` | `#FFFFFF` | Card, Modal, Drawer, Table container |
-| **Primary Action** | `bg-sky-700 hover:bg-sky-800 text-white` | `#0369A1` | Tombol utama, fokus input (`ring-sky-500/30`), progress bar |
-| **Success / Profit / On Track** | `text-emerald-700 bg-emerald-50 border-emerald-200` | `#059669` | Real Net Profit, Approved, Paid, Budget `<80%`, Pin Hijau |
-| **Warning / Pending** | `text-amber-700 bg-amber-50 border-amber-200` | `#D97706` | Pending Approval, Partial Paid, Budget `80–100%`, Pin Kuning |
-| **Danger / Delayed / Over Budget** | `text-rose-700 bg-rose-50 border-rose-200` | `#E11D48` | Overdue, Budget `>100%`, Rejected, Pin Merah |
-| **Primary Text** | `text-slate-900` | `#0F172A` | Judul, angka KPI, nama klien |
-| **Secondary Text** | `text-slate-500` | `#64748B` | Label, metadata, timestamp |
+| **Ambient Canvas Base** | `bg-canvas-base` / `.ambient-canvas` | `#F4F7FB` + radial cyan/cobalt glow | Latar belakang utama seluruh aplikasi |
+| **Brand Cyan** | `brand-cyan` | `#0369A1` | Aksen primer, tautan aktif, highlight fokus |
+| **Brand Cobalt** | `brand-cobalt` | `#1D4ED8` | Ujung gradasi brand CTA & highlight instalasi |
+| **Brand Glow** | `brand-glow` | `#38BDF8` | Focus ring & kilau lembut ambient |
+| **Brand Gradient** | `.brand-grad` + `shadow-cta` | `135deg, #0369A1 → #1D4ED8` | CTA utama pill, nav aktif, brand mark, ring avatar |
+| **Ink Primary** | `text-ink-primary` | `#0F172A` | Judul, angka KPI, nama klien, teks utama |
+| **Ink Secondary** | `text-ink-secondary` | `#475569` | Subjudul, deskripsi, item navigasi non-aktif |
+| **Ink Muted** | `text-ink-muted` | `#4E5D73` | Label kecil, metadata, timestamp, placeholder |
+| **Success / Profit / On Track** | `sem-success` / `bg-emerald-100 text-emerald-800` | `#047857` | Profit riil, Approved, Paid, Budget `<80%`, Pin Hijau |
+| **Warning / Pending** | `sem-warning` / `bg-amber-100 text-amber-900` | `#D97706` | Pending Approval, Partial Paid, Budget `80–100%`, Pin Kuning |
+| **Danger / Delayed / Over Budget** | `sem-danger` / `bg-rose-100 text-rose-800` | `#E11D48` | Overdue, Budget `>100%`, Rejected, Pin Merah |
 
 ---
 
-## 2. Format Data & Tipografi
-- **Mata Uang:** Selalu format ke Rupiah Indonesia (`Rp 150.000.000`) menggunakan `Intl.NumberFormat('id-ID')`. Gunakan `tabular-nums` pada semua angka di tabel, RAB, dan KPI card agar sejajar rapi.
-- **Kode Dokumen:** Gunakan `font-mono text-xs font-semibold` untuk `QT-2026-XXX`, `CTR-2026-XXX`, `SPK-2026-XXX`, dan `INV-2026-XXX`.
+## 2. Glass Surfaces, Radius & Elevation (`src/index.css`)
+- **`.ambient-canvas`:** `#F4F7FB` dengan 2 radial gradient halus (`rgba(14,165,233,0.12)` kiri atas & `rgba(37,99,235,0.09)` kanan bawah).
+- **`.bento-glass`:** `rgba(255,255,255,0.74)`, `backdrop-filter: blur(20px)`, border `rgba(255,255,255,0.92)`, shadow `glass` + hairline ring `rgba(148,163,184,0.20)`.
+- **`.glass-card` / `.glass-mini`:** Varian permukaan kartu elevated untuk Login/Auth (`0.76`, blur `22px`) dan mini-widget (`0.72`, blur `18px`).
+- **`.mobile-glass`:** Opacity lebih tinggi (`0.90`, blur `18px`) agar kontras terbaca jelas di luar ruangan untuk `FIELD_STAFF`.
+- **`.floating-rail`:** Rail desktop mengambang `68px → 248px` (overlay saat hover/focus-within, tidak menggeser bento grid).
+- **`.bottom-dock`:** Floating bottom navigation pill (`0.94`, blur `22px`, `rounded-full`) khusus `FIELD_STAFF`.
+- **Border Radius:** `rounded-bento` / `rounded-3xl` (`24px`) untuk kartu utama, `rounded-sub` / `rounded-2xl` (`16px`) untuk sub-kartu/baris, `rounded-full` untuk tombol CTA, badge, nav item, dan search pill.
+- **Shadows:** `shadow-glass`, `shadow-rail`, `shadow-cta`.
+
+---
+
+## 3. Format Data & Tipografi
+- **Mata Uang:** Selalu format ke Rupiah Indonesia (`Rp 150.000.000`) menggunakan `Intl.NumberFormat('id-ID')` dengan `font-mono tabular-nums`.
+- **Kode Dokumen:** Gunakan `font-mono text-xs font-bold` untuk `QT-2026-XXX`, `CTR-2026-XXX`, `SPK-2026-XXX`, dan `INV-2026-XXX`.
 - **Hierarki Judul:**
-  - Page Title: `text-2xl font-bold tracking-tight text-slate-900`
-  - Section Title (Action / Insight / Operational): `text-xs font-semibold tracking-wider uppercase text-slate-500`
-  - Card Title: `text-base font-semibold text-slate-900`
-  - KPI Number: `text-2xl lg:text-3xl font-bold tabular-nums`
+  - Page Title: `text-2xl font-extrabold tracking-tight text-ink-primary`
+  - Section Title: `text-base font-bold text-ink-primary`
+  - Eyebrow / Meta: `text-xs font-semibold text-ink-muted`
+  - KPI Number: `font-mono text-xl lg:text-2xl font-bold tabular-nums`
 
 ---
 
-## 3. Layout & Responsiveness per Role
+## 4. Layout & App Shell per Role
 
-### A. Desktop Layout (`OWNER`, `FINANCE`, `SALES`)
-- **Dark Command Sidebar Kiri:** Fixed `w-64`, `bg-slate-950 text-slate-200 border-r border-slate-800`. Brand mark `PT KaryaOps Teknik Nusantara` (`MEP & HVAC Command Center`) + menu dinamis sesuai `user.role` dengan badge antrean angka.
-- **Top Bar:** Tinggi `h-16`, `bg-white/95 border-b border-slate-200`, menampilkan judul halaman, badge role industrial, dan menu user.
-- **Hierarki 3 Zona Dashboard:**
-  1. **Action / Alert Zone** (antrean keputusan, warning budget, tagihan jatuh tempo).
-  2. **KPI & Insight Zone** (KPI cards 4 kolom, grafik perbandingan, breakdown layanan).
-  3. **Operational Data Zone** (tabel berdensitas tinggi / Kanban pipeline).
+### A. Desktop (`>=1024px`) — `OWNER`, `FINANCE`, `SALES`
+- **Detached Floating Hover-Expand Glass Icon Rail:** `fixed left-4 top-4 bottom-4 z-40 rounded-3xl floating-rail` (`68px` kolaps → `248px` expand overlay). Menu aktif memakai pill `.brand-grad text-white shadow-cta`, badge antrean dari `useNavBadges`, serta footer profil & logout.
+- **Main Content Area:** `lg:pl-[104px] pr-4 lg:pr-6 py-5 max-w-[1440px] mx-auto` — tidak pernah bergeser saat rail meluas.
+- **Minimal Floating Top Header:** Judul halaman + pill role di kiri; **Command Palette (`⌘K`)**, **Notification Bell Popover** (ringkasan antrean nyata dari `useNavBadges`), dan **User Pill** (avatar inisial `.brand-grad` + menu) di kanan.
 
-### B. Mobile-First Layout (`FIELD_STAFF`)
-- **Dark Command Header Kompak:** `bg-slate-950 text-white` pada header atas (`max-w-md mx-auto`) untuk konsistensi merek tanpa memakan ruang kerja.
-- **Canvas Terang Kontras Tinggi:** `max-w-md mx-auto min-h-screen pb-24` agar tetap terbaca jelas di bawah cahaya luar ruangan / ruang mesin.
-- **Bottom Navigation Bar:** Fixed di bawah (`Tugas Saya`, `Klaim Biaya`, `Riwayat`) dengan target sentuh minimal `h-12`.
-- **Form Input:** Tombol aksi utama selalu `w-full h-11` atau `h-12` dengan input nominal terformat otomatis.
+### B. Tablet & Mobile (`<1024px`) — `OWNER`, `FINANCE`, `SALES`
+- **Floating Top Glass Bar:** Tombol hamburger membuka slide-out Glass Drawer (`Sheet`), judul halaman + role badge, tombol search `⌘K`, notifikasi, dan user menu.
 
----
-
-## 4. Spesifikasi Reusable Form Kit (`src/components/forms/`)
-- **`CurrencyInput`:** Input Rupiah dengan pemisah ribuan otomatis (`Rp 150.000.000`), `inputMode="numeric"`, mengembalikan nilai `number | null`.
-- **`DatePresetInput`:** Input tanggal dengan shortcut cepat (`Hari ini`, `+7 hr`, `+14 hr`, `+30 hr`, `+60 hr`).
-- **`FieldError`:** Pesan validasi *inline* di bawah input (`text-xs font-medium text-rose-600`).
-- **`BudgetAbsorptionBar`:** Dual bar membandingkan **Serapan Budget %** (Emerald `<80%`, Amber `80–100%`, Rose `>100%`) sejajar dengan **Progres Fisik %**.
-- **`ChecklistEditor`:** Editor unit & checklist teknis MEP/HVAC dengan tombol muat preset otomatis per `ServiceType`.
-- **`WizardStepHeader`:** Indikator 3 langkah untuk form SPK Standard & Retainer.
+### C. Mobile-First — `FIELD_STAFF`
+- **Container:** `ambient-canvas` terpusat `max-w-md mx-auto min-h-screen pb-28`.
+- **Compact Frosted Top Header:** Pill `TEKNISI LAPANGAN` + tanggal hari ini, sapaan `Halo, <Nama>`, dan avatar inisial `.brand-grad` menuju `/profile`.
+- **Floating Bottom Pill Dock:** `fixed bottom-3.5 inset-x-3 z-40 max-w-[366px] mx-auto bottom-dock rounded-full p-1.5 grid grid-cols-3` (`Tugas Saya`, `Klaim Biaya`, `Riwayat`) dengan target sentuh `h-12`.
 
 ---
 
-## 5. Spesifikasi Khusus: Command Center Map (`react-leaflet`)
-- **Tile Layer:** CartoDB Positron (minimalis abu-abu terang, tanpa API key):
-  `https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png`
-- **Floating Filter Bar:** Posisi `absolute top-4 left-4 z-[1000]`, gunakan `bg-white/95 backdrop-blur-md shadow-lg border border-slate-200 rounded-xl p-2`.
-- **Map Pins (Custom `L.divIcon`):**
-  - `GREEN`: Lingkaran `bg-emerald-500 border-2 border-white shadow-md`.
-  - `AMBER`: Lingkaran `bg-amber-500 border-2 border-white shadow-md`.
-  - `RED`: Lingkaran `bg-rose-600 border-2 border-white shadow-md` + efek ring pulse (`animate-ping`).
-- **Detail Drawer:** Gunakan Shadcn `Sheet` (atau panel kanan fixed `w-[420px]`) saat pin diklik, menampilkan: Header SPK + Tipe Layanan + Unit, Sales & Field PIC, Progress Bar + Rasio Checklist + foto terakhir, `BudgetAbsorptionBar`, Financial Box, dan tombol detail.
+## 5. Reusable Form Kit (`src/components/forms/`) & Shadcn UI (`src/components/ui/`)
+- **Form Kit:** `CurrencyInput`, `DatePresetInput`, `FieldError`, `BudgetAbsorptionBar`, `ChecklistEditor`, `WizardStepHeader` — seluruhnya menggunakan gaya rounded/glass/pill v2 dengan kontras WCAG AA.
+- **Shadcn Primitives Tersedia:** `button`, `card`, `input`, `label`, `badge`, `table`, `dialog`, `sheet`, `tabs`, `select`, `textarea`, `separator`, `avatar`, `dropdown-menu`, `progress`, `sonner`.
 
 ---
 
-## 6. Komponen Shadcn UI Tersedia
-Gunakan komponen yang sudah terpasang di `src/components/ui/`:
-`button`, `card`, `input`, `label`, `badge`, `table`, `dialog`, `sheet`, `tabs`, `select`, `textarea`, `separator`, `avatar`, `dropdown-menu`, `progress`, `sonner`.
+## 6. Spesifikasi Khusus: Command Center Map (`react-leaflet`)
+- **Tile Layer:** CartoDB Positron (`https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png`).
+- **Floating Filter Bar:** `bento-glass rounded-2xl p-2`.
+- **Map Pins (`L.divIcon`):** `GREEN` (`bg-emerald-500`), `AMBER` (`bg-amber-500`), `RED` (`bg-rose-600` + `animate-ping`).

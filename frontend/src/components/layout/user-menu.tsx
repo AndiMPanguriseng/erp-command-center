@@ -31,28 +31,28 @@ export function UserMenu() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex items-center gap-2 rounded-full border border-slate-200 bg-white p-1 pr-2 text-left transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40">
-        <Avatar size="sm" className="bg-sky-100 text-sky-700">
-          <AvatarFallback className="bg-sky-100 text-xs font-semibold text-sky-800">
+      <DropdownMenuTrigger className="bento-glass flex h-10 items-center gap-2 rounded-full pr-3 pl-1.5 text-left transition-colors hover:border-brand-cyan/40 focus-visible:ring-2 focus-visible:ring-sky-400/40 focus-visible:outline-none">
+        <Avatar size="sm" className="size-7 border border-white shadow-xs">
+          <AvatarFallback className="text-[11px] font-bold">
             {getInitials(user.fullName)}
           </AvatarFallback>
         </Avatar>
-        <span className="hidden max-w-32 truncate text-xs font-semibold text-slate-700 sm:block">
+        <span className="hidden max-w-32 truncate text-xs font-bold text-ink-primary sm:block">
           {user.fullName}
         </span>
-        <ChevronDown className="hidden size-3.5 text-slate-400 sm:block" />
+        <ChevronDown className="hidden size-3.5 text-ink-muted sm:block" />
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="end" className="w-56">
+      <DropdownMenuContent align="end" className="w-60">
         <DropdownMenuGroup>
           <DropdownMenuLabel className="flex flex-col gap-0.5 py-2">
-            <span className="text-sm font-semibold text-slate-900">
+            <span className="text-sm font-bold text-ink-primary">
               {user.fullName}
             </span>
-            <span className="truncate text-xs font-normal text-slate-500">
+            <span className="truncate text-xs font-normal text-ink-secondary">
               {user.email}
             </span>
-            <span className="mt-1 text-[11px] font-semibold text-sky-700">
+            <span className="mt-1.5 inline-flex self-start rounded-full border border-sky-200 bg-sky-100/90 px-2.5 py-0.5 text-[10px] font-extrabold text-sky-900">
               {ROLE_LABELS[user.role]}
             </span>
           </DropdownMenuLabel>
@@ -63,7 +63,7 @@ export function UserMenu() {
           className="gap-2"
         >
           <UserRound className="size-4" />
-          Profil
+          Profil &amp; Keamanan Sesi
         </DropdownMenuItem>
         <DropdownMenuItem
           variant="destructive"

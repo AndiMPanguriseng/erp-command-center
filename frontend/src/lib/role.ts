@@ -1,10 +1,10 @@
 import type { Role } from '@/types/auth'
 
 export const ROLE_BADGE_CLASSES: Record<Role, string> = {
-  OWNER: 'border-slate-300 bg-slate-900 text-white',
-  SALES: 'border-sky-200 bg-sky-50 text-sky-800',
-  FIELD_STAFF: 'border-emerald-200 bg-emerald-50 text-emerald-800',
-  FINANCE: 'border-amber-200 bg-amber-50 text-amber-800',
+  OWNER: 'border-sky-200 bg-sky-100/90 text-sky-900',
+  SALES: 'border-indigo-200 bg-indigo-100/90 text-indigo-900',
+  FIELD_STAFF: 'border-sky-200 bg-sky-100 text-sky-900',
+  FINANCE: 'border-amber-200 bg-amber-100/90 text-amber-900',
 }
 
 export function getInitials(fullName: string): string {
