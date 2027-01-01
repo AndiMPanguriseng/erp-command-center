@@ -18,5 +18,46 @@ export default defineConfig([
     languageOptions: {
       globals: globals.browser,
     },
+    rules: {
+      // Deterministic security & hygiene guardrails (migrated from AGENTS.md / secure-coding)
+      'no-eval': 'error',
+      'no-implied-eval': 'error',
+      'no-new-func': 'error',
+      'no-script-url': 'error',
+      'no-console': ['warn', { allow: ['warn', 'error'] }],
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@supabase/supabase-js',
+              message:
+                'Upload file wajib lewat signed URL backend (@/lib/upload); jangan memakai Supabase SDK di frontend.',
+            },
+          ],
+        },
+      ],
+      'no-restricted-properties': [
+        'warn',
+        {
+          property: 'innerHTML',
+          message:
+            'Hindari innerHTML untuk mencegah XSS; gunakan rendering React atau DOM API (textContent) bila memungkinkan.',
+        },
+        {
+          property: 'outerHTML',
+          message:
+            'Hindari outerHTML untuk mencegah XSS; gunakan rendering React atau DOM API bila memungkinkan.',
+        },
+      ],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'JSXAttribute[name.name="dangerouslySetInnerHTML"]',
+          message:
+            'Dilarang memakai dangerouslySetInnerHTML tanpa sanitasi dan izin eksplisit.',
+        },
+      ],
+    },
   },
 ])

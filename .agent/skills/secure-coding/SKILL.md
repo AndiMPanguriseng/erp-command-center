@@ -40,11 +40,11 @@ Write the simplest code that correctly solves the task, uses each library the wa
 - Add indexes for columns used in frequent filters and foreign keys.
 
 ## Supabase
-- **Frontend uses only the `anon` key.** The `service_role` key lives only in backend env vars and is never exposed, logged, or prefixed `VITE_`.
-- Verify identity on the backend: validate the access token server-side (`supabase.auth.getUser(token)` or JWT verification). Never trust a user id sent in the request body.
+- **Frontend never talks to Supabase directly and never holds any Supabase key (`anon` or `service_role`).** Both `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` live strictly in backend env vars and are never exposed, logged, or prefixed `VITE_`.
+- Verify identity on the backend: validate the JWT server-side via NestJS `JwtAuthGuard`. Never trust a user id or role sent in the request body.
 - **Tables exposed through Supabase APIs must have RLS enabled** with explicit policies per operation (SELECT/INSERT/UPDATE/DELETE) based on `auth.uid()` and the project's role/tenant model. No `USING (true)` on sensitive tables.
-- If the backend accesses the database through Prisma (bypassing RLS), authorization must be enforced in NestJS; consider keeping RLS enabled as defense in depth.
-- Storage: private buckets for documents; policies by path/owner; validate file type and size; generate signed URLs with short expiry.
+- Because the backend accesses PostgreSQL through Prisma (bypassing RLS), authorization and IDOR checks must be enforced in NestJS; keep RLS enabled as defense in depth.
+- Storage: private buckets for documents; upload via backend-issued signed upload URLs (`POST /storage/upload-ticket`), validate file type and size on both sides, and generate short-lived signed read URLs.
 - `SECURITY DEFINER` functions: set `search_path` explicitly and check the caller inside the function.
 
 ## Frontend: Vite + React
