@@ -55,7 +55,7 @@ export function CurrencyInput({
     <div className="relative flex items-center">
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute left-3 text-xs font-semibold text-slate-500 select-none"
+        className="pointer-events-none absolute left-3.5 font-mono text-xs font-bold text-ink-muted select-none"
       >
         Rp
       </span>
@@ -72,7 +72,7 @@ export function CurrencyInput({
         aria-invalid={invalid}
         aria-describedby={describedBy}
         className={cn(
-          'h-10 pl-9 text-right font-semibold tabular-nums',
+          'h-10 rounded-xl pl-10 text-right font-mono font-bold tabular-nums',
           className,
         )}
       />

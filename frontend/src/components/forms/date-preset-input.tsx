@@ -73,10 +73,10 @@ export function DatePresetInput({
               disabled={disabled}
               onClick={() => onChange(computed)}
               className={cn(
-                'rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors disabled:opacity-50',
+                'rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition-colors disabled:opacity-50',
                 active
-                  ? 'border-sky-600 bg-sky-50 text-sky-800'
-                  : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:bg-slate-100',
+                  ? 'border-sky-200 bg-sky-100 text-sky-900'
+                  : 'border-slate-200/90 bg-white/80 text-ink-secondary hover:border-brand-cyan/40 hover:bg-sky-50/70 hover:text-brand-cyan',
               )}
             >
               {preset.label}

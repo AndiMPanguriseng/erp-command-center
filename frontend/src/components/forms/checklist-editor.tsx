@@ -41,10 +41,10 @@ export function ChecklistEditor({
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-xs font-semibold text-slate-900">
+          <p className="text-xs font-bold text-ink-primary">
             Checklist Teknis MEP / HVAC ({items.length} item)
           </p>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-ink-muted">
             Teknisi lapangan akan mencentang item ini sebagai bukti inspeksi.
           </p>
         </div>
@@ -63,11 +63,11 @@ export function ChecklistEditor({
           </Button>
           <Button
             type="button"
-            variant="outline"
+            variant="secondary"
             size="sm"
             disabled={disabled || items.length >= 50}
             onClick={handleAdd}
-            className="h-8 gap-1.5 border-sky-200 bg-sky-50 text-xs text-sky-800 hover:bg-sky-100"
+            className="h-8 gap-1.5 text-xs"
           >
             <Plus className="size-3.5" />
             Tambah Item
@@ -76,7 +76,7 @@ export function ChecklistEditor({
       </div>
 
       {items.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 text-center text-xs text-slate-500">
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white/60 p-4 text-center text-xs text-ink-muted">
           Belum ada item checklist. Klik &ldquo;Muat Preset&rdquo; atau
           &ldquo;Tambah Item&rdquo;.
         </div>
@@ -85,7 +85,7 @@ export function ChecklistEditor({
           {items.map((item, idx) => (
             <div
               key={idx}
-              className="grid grid-cols-1 gap-2 rounded-lg border border-slate-200 bg-slate-50/70 p-2 sm:grid-cols-[150px_1fr_auto]"
+              className="grid grid-cols-1 gap-2 rounded-2xl border border-slate-200/80 bg-white/75 p-2.5 sm:grid-cols-[150px_1fr_auto]"
             >
               <Input
                 value={item.unitTag ?? ''}
@@ -110,7 +110,7 @@ export function ChecklistEditor({
                 disabled={disabled}
                 aria-label={`Hapus item ${idx + 1}`}
                 onClick={() => handleRemove(idx)}
-                className="size-9 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                className="size-9 text-ink-muted hover:bg-rose-50 hover:text-sem-danger"
               >
                 <Trash2 className="size-4" />
               </Button>
