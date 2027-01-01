@@ -25,7 +25,7 @@ Manajemen proyek memakai 3 lapis: [`ROADMAP.md`](ROADMAP.md) (peta fase), [`docs
    - **Backend (NestJS/Prisma):** `docs/SPEC.md`, `docs/PRD.md` (bila terkait alur bisnis), dan modul target di `backend/src/modules/`.
    - **Frontend (React/UI):** File halaman/komponen target, `docs/DESIGN_SYSTEM.md`, `docs/GLOSSARY.md`, dan `docs/SPEC.md` (Bagian 3–5).
    - **Tugas Spesifik / Deploy:** Kartu terkait di `docs/tasks/` atau `docs/DEPLOY_CHECKLIST.md`.
-3. **Larangan Scan Stitch:** DILARANG memindai folder referensi Stitch (`docs/stitch-refs/` atau `docs/stitch_field_service_erp_suite/`) kecuali diminta eksplisit oleh user.
+3. **Larangan Scan Stitch:** DILARANG memindai folder referensi Stitch (`docs/stitch-refs/` atau `docs/stitch_field_service_erp_suite_new/`) kecuali diminta eksplisit oleh user.
 
 ---
 

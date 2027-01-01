@@ -1,9 +1,14 @@
 # Shift Log & Active Progress (PROGRESS.md)
 > **Aturan File Ini:** Khusus buku catatan shift aktif (**maksimal ~50 baris**). Peta fase & riwayat checklist berada di [`ROADMAP.md`](ROADMAP.md); detail per tugas berada di [`docs/tasks/`](docs/tasks/).
 
-## Fokus Aktif (Menuju Deploy Pertama — Target 1 Minggu)
-- **Prioritas #1 (Keamanan):** Audit keamanan menyeluruh & penambalan celah pra-deploy → [`docs/tasks/001-pre-deploy-security-hardening.md`](docs/tasks/001-pre-deploy-security-hardening.md).
-- **Prioritas #2 (Frontend & UX):** Perbaikan UI/UX dan pengujian alur pengguna lintas 4 role (`OWNER`, `SALES`, `FINANCE`, `FIELD_STAFF`) → [`docs/tasks/002-frontend-ux-qa-4-roles.md`](docs/tasks/002-frontend-ux-qa-4-roles.md).
+## Fokus Aktif (Urutan Eksekusi Menuju Deploy Pertama)
+- **Prioritas #1 (Perombakan UI/UX v2 — Eksekusi Pertama):** Migrasi total frontend ke desain **Luminous Bento Glass** (`docs/stitch_field_service_erp_suite_new/`) dalam 4 tahap modular:
+  - [`docs/tasks/003-ui-v2-foundation-shell-auth.md`](docs/tasks/003-ui-v2-foundation-shell-auth.md) — Fondasi Design System v2, Shell Glass Rail/Dock, Login & Profil *(mulai di sini)*.
+  - [`docs/tasks/004-ui-v2-owner-suite-map.md`](docs/tasks/004-ui-v2-owner-suite-map.md) — Suite Owner & Command Center Map (7 layar).
+  - [`docs/tasks/005-ui-v2-sales-finance-suites.md`](docs/tasks/005-ui-v2-sales-finance-suites.md) — Suite Sales & Finance (12 layar + Detail Quotation).
+  - [`docs/tasks/006-ui-v2-field-mobile-print-polish.md`](docs/tasks/006-ui-v2-field-mobile-print-polish.md) — Suite Field Staff Mobile, Print A4 & Polish (6 layar).
+- **Prioritas #2 (Keamanan):** Audit keamanan & penambalan celah pra-deploy → [`docs/tasks/001-pre-deploy-security-hardening.md`](docs/tasks/001-pre-deploy-security-hardening.md).
+- **Prioritas #3 (UX QA 4 Role):** Uji alur pengguna lintas 4 role setelah UI v2 selesai → [`docs/tasks/002-frontend-ux-qa-4-roles.md`](docs/tasks/002-frontend-ux-qa-4-roles.md).
 
 ## Baru Selesai
 - Implementasi penuh 4 Fase MEP & HVAC Command Center (`PT KaryaOps Teknik Nusantara`) sudah tergabung di `main` (PR #1 + fix `tsc --noEmit`).
@@ -19,7 +24,6 @@
 - Laporan `security-audit` terbaru belum dibuat di `docs/security/` untuk mengecek kode setelah penggabungan Fase 1–4.
 
 ## Langkah Berikutnya (Next Actions)
-1. Review & merge PR pembenahan workflow AI (`chore/ai-workflow-audit-cleanup`).
-2. Jalankan `security-audit` (read-only) untuk menghasilkan `docs/security/audit-YYYY-MM-DD.md`, lalu lanjutkan `security-fix` untuk temuan Critical/High (`docs/tasks/001-pre-deploy-security-hardening.md`).
-3. Uji alur UX 4 role di browser & perbaiki temuan frontend memakai skill `karyaops-ui-ux-qa` (`docs/tasks/002-frontend-ux-qa-4-roles.md`).
-4. Jalankan seluruh item di [`docs/DEPLOY_CHECKLIST.md`](docs/DEPLOY_CHECKLIST.md) sebelum deploy produksi.
+1. Mulai eksekusi Task `003` (`/plan` fondasi Design System v2, Luminous Glass Shell, Login & Profil), lalu lanjutkan `004` → `005` → `006` (verifikasi `lint`, `tsc`, `build` per task; cek visual browser oleh user).
+2. Jalankan `security-audit` & `security-fix` untuk temuan Critical/High (`docs/tasks/001-pre-deploy-security-hardening.md`).
+3. Uji alur UX 4 role pasca-v2 (`docs/tasks/002-frontend-ux-qa-4-roles.md`) dan selesaikan [`docs/DEPLOY_CHECKLIST.md`](docs/DEPLOY_CHECKLIST.md) sebelum deploy produksi.
