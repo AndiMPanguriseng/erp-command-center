@@ -1,0 +1,370 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Executive Dashboard — KaryaOps v2</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        'canvas-base': '#F4F7FB',
+        'brand-cyan': '#0369A1',
+        'brand-cobalt': '#1D4ED8',
+        'brand-glow': '#38BDF8',
+        'ink-primary': '#0F172A',
+        'ink-secondary': '#475569',
+        'ink-muted': '#4E5D73',
+        'sem-success': '#047857',
+        'sem-warning': '#D97706',
+        'sem-danger': '#E11D48',
+      },
+      fontFamily: {
+        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'monospace'],
+      },
+      borderRadius: {
+        'bento': '24px',
+        'sub': '16px',
+        'pill': '9999px',
+      },
+      boxShadow: {
+        'glass': '0 10px 30px -10px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
+        'rail': '0 16px 40px -12px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
+        'cta': '0 8px 20px -6px rgba(37, 99, 235, 0.40)',
+      }
+    }
+  }
+};
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; overflow: hidden; white-space: nowrap; vertical-align: middle; }
+    .ambient-canvas {
+      background-color: #F4F7FB;
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(14, 165, 233, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 88% 84%, rgba(37, 99, 235, 0.09) 0%, transparent 42%);
+    }
+    .bento-glass {
+      background: rgba(255, 255, 255, 0.74);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(148, 163, 184, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .floating-rail {
+      width: 68px;
+      background: rgba(255, 255, 255, 0.80);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 16px 40px -12px rgba(15, 23, 42, 0.11), 0 0 0 1px rgba(148, 163, 184, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease;
+    }
+    .floating-rail:hover {
+      width: 248px;
+      background: rgba(255, 255, 255, 0.92);
+    }
+    .floating-rail .rail-label {
+      opacity: 0;
+      transform: translateX(-6px);
+      transition: opacity 160ms ease, transform 180ms ease;
+      white-space: nowrap;
+    }
+    .floating-rail:hover .rail-label {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    .brand-grad { background: linear-gradient(135deg, #0369A1 0%, #1D4ED8 100%); }
+  </style>
+</head>
+<body class="ambient-canvas text-ink-primary font-sans antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Detached Floating Hover-Expand Glass Icon Rail (Overlay, never shifts bento grid) -->
+  <aside aria-label="Navigasi Utama Owner" class="floating-rail fixed left-4 top-4 bottom-4 z-40 rounded-3xl p-2.5 flex flex-col justify-between overflow-hidden">
+    <div class="flex flex-col gap-3">
+      <!-- Brand Lockup -->
+      <a href="../redesign-owner-dashboard/OwnerDashboardBento.html" class="flex items-center gap-3 px-1.5 py-1.5">
+        <div class="w-9 h-9 rounded-2xl brand-grad text-white flex items-center justify-center shrink-0 shadow-cta">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">hub</span>
+        </div>
+        <div class="rail-label min-w-0">
+          <p class="text-sm font-extrabold tracking-tight text-ink-primary leading-tight">KaryaOps</p>
+          <p class="text-[11px] font-medium text-ink-muted truncate">PT KaryaOps Teknik Nusantara</p>
+        </div>
+      </a>
+
+      <!-- Nav Icons -->
+      <nav class="flex flex-col gap-1.5 pt-2">
+        <a href="../redesign-owner-dashboard/OwnerDashboardBento.html" class="flex items-center gap-3 px-2.5 py-2.5 rounded-full brand-grad text-white shadow-cta">
+          <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">dashboard</span>
+          <span class="rail-label text-sm font-semibold">Executive Dashboard</span>
+        </a>
+        <a href="../approval-center/ApprovalCenter.html" class="flex items-center justify-between gap-2 px-2.5 py-2.5 rounded-full text-ink-secondary hover:bg-sky-50/90 hover:text-brand-cyan transition-colors relative">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">fact_check</span>
+            <span class="rail-label text-sm font-semibold">Approval Center</span>
+          </div>
+          <span class="rail-label px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-mono text-[11px] font-bold">4</span>
+        </a>
+        <a href="../redesign-owner-map/OwnerMapBento.html" class="flex items-center gap-3 px-2.5 py-2.5 rounded-full text-ink-secondary hover:bg-sky-50/90 hover:text-brand-cyan transition-colors">
+          <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">map</span>
+          <span class="rail-label text-sm font-semibold">Command Center Map</span>
+        </a>
+        <a href="../daftar-proyek-desktop/DaftarProyekDesktop.html" class="flex items-center justify-between gap-2 px-2.5 py-2.5 rounded-full text-ink-secondary hover:bg-sky-50/90 hover:text-brand-cyan transition-colors">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">folder_open</span>
+            <span class="rail-label text-sm font-semibold">Daftar Proyek</span>
+          </div>
+          <span class="rail-label font-mono text-[11px] text-ink-muted">12</span>
+        </a>
+        <a href="../keuangan-owner-desktop/KeuanganOwnerDesktop.html" class="flex items-center gap-3 px-2.5 py-2.5 rounded-full text-ink-secondary hover:bg-sky-50/90 hover:text-brand-cyan transition-colors">
+          <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">account_balance_wallet</span>
+          <span class="rail-label text-sm font-semibold">Ringkasan Keuangan</span>
+        </a>
+        <a href="../audit-trail-desktop/AuditTrailDesktop.html" class="flex items-center gap-3 px-2.5 py-2.5 rounded-full text-ink-secondary hover:bg-sky-50/90 hover:text-brand-cyan transition-colors">
+          <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">history</span>
+          <span class="rail-label text-sm font-semibold">Audit Trail</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Bottom User Block -->
+    <div class="pt-3 border-t border-slate-200/70 flex items-center justify-between gap-2 px-1">
+      <a href="../shared-profil/ProfilPengguna.html?role=owner" class="flex items-center gap-2.5 min-w-0">
+        <img src="images/image_1.png" alt="Budi Santoso" class="w-9 h-9 rounded-full object-cover border-2 border-white shadow-sm shrink-0">
+        <div class="rail-label min-w-0">
+          <p class="text-xs font-bold text-ink-primary truncate">Budi Santoso</p>
+          <span class="inline-block px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 text-[10px] font-bold">OWNER</span>
+        </div>
+      </a>
+      <a href="../redesign-login/LoginBentoGlass.html" aria-label="Keluar" class="rail-label w-8 h-8 rounded-full hover:bg-rose-50 text-ink-muted hover:text-sem-danger flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content (Fixed left padding for 68px collapsed rail + 16px inset) -->
+  <div class="pl-[104px] pr-6 py-5 max-w-[1440px] mx-auto flex flex-col gap-5">
+
+    <!-- Minimal Floating Top Header -->
+    <header class="flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <h1 class="text-2xl font-extrabold tracking-tight text-ink-primary">Executive Dashboard</h1>
+        <span class="px-3 py-1 rounded-full bg-sky-100/90 text-sky-900 border border-sky-200 text-xs font-bold">OWNER</span>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="bento-glass rounded-full px-4 h-10 flex items-center gap-2 w-64">
+          <span class="material-symbols-outlined text-[18px] text-ink-muted" aria-hidden="true">search</span>
+          <input type="search" placeholder="Cari proyek, klien, SPK..." class="bg-transparent border-0 p-0 text-xs text-ink-primary placeholder:text-ink-muted focus:ring-0 w-full">
+          <span class="font-mono text-[11px] text-ink-muted px-1.5 py-0.5 rounded bg-slate-100">⌘K</span>
+        </div>
+        <a href="../shared-notifikasi/Notifikasi.html?role=owner" aria-label="Notifikasi" class="bento-glass w-10 h-10 rounded-full flex items-center justify-center text-ink-secondary relative">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+          <span class="w-2 h-2 rounded-full bg-sem-danger absolute top-2.5 right-2.5"></span>
+        </a>
+        <a href="../shared-profil/ProfilPengguna.html?role=owner" class="bento-glass rounded-full pl-1.5 pr-3.5 py-1 flex items-center gap-2">
+          <img src="images/image_1.png" alt="Budi Santoso" class="w-7 h-7 rounded-full object-cover">
+          <span class="text-xs font-semibold text-ink-primary">Budi Santoso</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Zone 1: Decision Queue Banner -->
+    <section class="bento-glass rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4 border-l-4 border-l-brand-cyan">
+      <div class="flex flex-col gap-1">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-[20px] text-sem-warning" aria-hidden="true">pending_actions</span>
+          <h2 class="text-base font-bold text-ink-primary">Decision Queue — Menunggu Persetujuan Anda</h2>
+        </div>
+        <p class="text-sm text-ink-secondary">
+          <span class="font-mono font-bold text-ink-primary tabular-nums">Rp 1.485.000.000</span> nilai kontrak &amp; SPK tertahan membutuhkan keputusan Owner.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <a href="../approval-center/ApprovalCenter.html?tab=kontrak" class="px-3.5 py-2 rounded-full bg-amber-100/90 text-amber-900 border border-amber-200 text-xs font-semibold">2 Kontrak Menunggu</a>
+        <a href="../approval-center/ApprovalCenter.html?tab=spk" class="px-3.5 py-2 rounded-full bg-sky-100/90 text-sky-900 border border-sky-200 text-xs font-semibold">2 SPK Menunggu</a>
+        <a href="../approval-center/ApprovalCenter.html" class="px-5 py-2.5 rounded-full brand-grad text-white text-xs font-bold shadow-cta">Tinjau Approval →</a>
+      </div>
+    </section>
+
+    <!-- Zone 2: KPI Bento Row (4 equal cards) -->
+    <section aria-label="KPI Utama" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <a href="../daftar-proyek-desktop/DaftarProyekDesktop.html" class="bento-glass rounded-3xl p-5 flex flex-col gap-2 hover:border-brand-cyan transition-colors">
+        <span class="text-xs font-semibold text-ink-muted">Total Nilai Kontrak Aktif</span>
+        <p class="font-mono text-xl font-bold text-ink-primary tabular-nums">Rp 4.820.000.000</p>
+        <span class="self-start px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 font-mono text-[11px] font-semibold tabular-nums">+18,4% vs kuartal lalu</span>
+      </a>
+      <a href="../keuangan-owner-desktop/KeuanganOwnerDesktop.html" class="bento-glass rounded-3xl p-5 flex flex-col gap-2 hover:border-brand-cyan transition-colors">
+        <span class="text-xs font-semibold text-ink-muted">Profit Riil Bersih</span>
+        <p class="font-mono text-xl font-bold text-sem-success tabular-nums">Rp 1.390.500.000</p>
+        <span class="self-start px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 font-mono text-[11px] font-semibold tabular-nums">Margin 28,8%</span>
+      </a>
+      <a href="../keuangan-owner-desktop/KeuanganOwnerDesktop.html" class="bento-glass rounded-3xl p-5 flex flex-col gap-2 hover:border-brand-cyan transition-colors">
+        <span class="text-xs font-semibold text-ink-muted">Piutang Belum Tertagih</span>
+        <p class="font-mono text-xl font-bold text-ink-primary tabular-nums">Rp 845.000.000</p>
+        <span class="self-start px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-200 font-mono text-[11px] font-semibold">3 Invoice jatuh tempo</span>
+      </a>
+      <a href="../daftar-proyek-desktop/DaftarProyekDesktop.html" class="bento-glass rounded-3xl p-5 flex flex-col gap-2 hover:border-brand-cyan transition-colors">
+        <span class="text-xs font-semibold text-ink-muted">Proyek Aktif</span>
+        <p class="font-mono text-xl font-bold text-ink-primary tabular-nums">12 SPK</p>
+        <span class="self-start px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-900 border border-sky-200 text-[11px] font-semibold">7 Instalasi • 5 PM</span>
+      </a>
+    </section>
+
+    <!-- Zone 3: Asymmetric Bento Insights (7 cols / 5 cols) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Left 7 cols: Estimasi vs Profit Riil Chart -->
+      <div class="lg:col-span-7 bento-glass rounded-3xl p-6 flex flex-col justify-between gap-5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-ink-primary">Estimasi vs Profit Riil (6 Bulan Terakhir)</h2>
+            <p class="text-xs text-ink-muted">Perbandingan margin rencana RAB terhadap realisasi biaya lapangan</p>
+          </div>
+          <div class="flex items-center gap-3 text-xs font-semibold">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-brand-cyan"></span>Estimasi</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sem-success"></span>Profit Riil</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-6 gap-3 items-end h-52 pt-4">
+          <div class="flex flex-col items-center gap-2 h-full justify-end">
+            <div class="flex items-end gap-1.5 w-full justify-center h-36">
+              <div class="w-3.5 rounded-t-full bg-sky-400/70" style="height: 62%"></div>
+              <div class="w-3.5 rounded-t-full bg-emerald-500" style="height: 58%"></div>
+            </div>
+            <span class="font-mono text-[11px] text-ink-muted">Jul</span>
+          </div>
+          <div class="flex flex-col items-center gap-2 h-full justify-end">
+            <div class="flex items-end gap-1.5 w-full justify-center h-36">
+              <div class="w-3.5 rounded-t-full bg-sky-400/70" style="height: 70%"></div>
+              <div class="w-3.5 rounded-t-full bg-emerald-500" style="height: 66%"></div>
+            </div>
+            <span class="font-mono text-[11px] text-ink-muted">Agu</span>
+          </div>
+          <div class="flex flex-col items-center gap-2 h-full justify-end">
+            <div class="flex items-end gap-1.5 w-full justify-center h-36">
+              <div class="w-3.5 rounded-t-full bg-sky-400/70" style="height: 74%"></div>
+              <div class="w-3.5 rounded-t-full bg-emerald-500" style="height: 79%"></div>
+            </div>
+            <span class="font-mono text-[11px] text-ink-muted">Sep</span>
+          </div>
+          <div class="flex flex-col items-center gap-2 h-full justify-end">
+            <div class="flex items-end gap-1.5 w-full justify-center h-36">
+              <div class="w-3.5 rounded-t-full bg-sky-400/70" style="height: 82%"></div>
+              <div class="w-3.5 rounded-t-full bg-emerald-500" style="height: 80%"></div>
+            </div>
+            <span class="font-mono text-[11px] text-ink-muted">Okt</span>
+          </div>
+          <div class="flex flex-col items-center gap-2 h-full justify-end">
+            <div class="flex items-end gap-1.5 w-full justify-center h-36">
+              <div class="w-3.5 rounded-t-full bg-sky-400/70" style="height: 88%"></div>
+              <div class="w-3.5 rounded-t-full bg-emerald-500" style="height: 92%"></div>
+            </div>
+            <span class="font-mono text-[11px] text-ink-muted">Nov</span>
+          </div>
+          <div class="flex flex-col items-center gap-2 h-full justify-end">
+            <div class="flex items-end gap-1.5 w-full justify-center h-36">
+              <div class="w-3.5 rounded-t-full bg-sky-400/70" style="height: 94%"></div>
+              <div class="w-3.5 rounded-t-full bg-emerald-500" style="height: 98%"></div>
+            </div>
+            <span class="font-mono text-[11px] font-bold text-ink-primary">Des</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right 5 cols: Burn-Rate Alert & Service Breakdown -->
+      <div class="lg:col-span-5 flex flex-col gap-5">
+        <div class="bento-glass rounded-3xl p-5 flex flex-col gap-3.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-ink-primary">Peringatan Burn-Rate Biaya</h2>
+            <a href="../daftar-proyek-desktop/DaftarProyekDesktop.html?filter=overbudget" class="text-xs font-semibold text-brand-cyan hover:underline">Lihat semua</a>
+          </div>
+          <a href="../detail-proyek-desktop/DetailProyekDesktop.html" class="p-3.5 rounded-2xl bg-white/75 border border-rose-200 flex flex-col gap-2 hover:border-sem-danger transition-colors">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs font-bold text-ink-primary">SPK-2026-011 • Hotel Claro Chiller</span>
+              <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-mono text-[11px] font-bold">106%</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <p class="text-[11px] text-ink-muted mb-1">Serapan Budget</p>
+                <div class="h-2 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-sem-danger rounded-full" style="width: 100%"></div></div>
+              </div>
+              <div>
+                <p class="text-[11px] text-ink-muted mb-1">Progres Fisik (65%)</p>
+                <div class="h-2 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-brand-cyan rounded-full" style="width: 65%"></div></div>
+              </div>
+            </div>
+          </a>
+
+          <a href="../detail-proyek-desktop/DetailProyekDesktop.html" class="p-3.5 rounded-2xl bg-white/75 border border-amber-200 flex flex-col gap-2 hover:border-sem-warning transition-colors">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs font-bold text-ink-primary">SPK-2026-014 • RS Siloam AHU</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-mono text-[11px] font-bold">86%</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <p class="text-[11px] text-ink-muted mb-1">Serapan Budget</p>
+                <div class="h-2 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-sem-warning rounded-full" style="width: 86%"></div></div>
+              </div>
+              <div>
+                <p class="text-[11px] text-ink-muted mb-1">Progres Fisik (70%)</p>
+                <div class="h-2 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-brand-cyan rounded-full" style="width: 70%"></div></div>
+              </div>
+            </div>
+          </a>
+        </div>
+
+        <div class="bento-glass rounded-3xl p-5 flex flex-col gap-3">
+          <h2 class="text-base font-bold text-ink-primary">Breakdown Tipe Layanan</h2>
+          <div class="flex flex-col gap-2.5">
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1"><span>Instalasi Baru</span><span class="font-mono text-brand-cobalt">62%</span></div>
+              <div class="h-2.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-brand-cobalt rounded-full" style="width: 62%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1"><span>Preventive Maintenance</span><span class="font-mono text-brand-cyan">38%</span></div>
+              <div class="h-2.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-brand-cyan rounded-full" style="width: 38%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Zone 4: Bottom Bento Row -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-6 bento-glass rounded-3xl p-5 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-sky-100 text-brand-cyan flex items-center justify-center border border-sky-200 shrink-0">
+            <span class="material-symbols-outlined text-[28px]" aria-hidden="true">map</span>
+          </div>
+          <div>
+            <h2 class="text-base font-bold text-ink-primary">Command Center Map</h2>
+            <p class="text-xs text-ink-secondary mt-0.5">6 Hijau • 4 Kuning • 2 Merah (Makassar, Jakarta, Surabaya)</p>
+          </div>
+        </div>
+        <a href="../redesign-owner-map/OwnerMapBento.html" class="px-4 py-2.5 rounded-full brand-grad text-white text-xs font-bold shadow-cta shrink-0">Buka Peta Penuh →</a>
+      </div>
+
+      <div class="lg:col-span-6 bento-glass rounded-3xl p-5 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-ink-primary">Aktivitas Audit Terbaru</h2>
+          <a href="../audit-trail-desktop/AuditTrailDesktop.html" class="text-xs font-semibold text-brand-cyan hover:underline">Lihat semua</a>
+        </div>
+        <div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-200/70">
+          <span><strong>Dewi Kartika</strong> (FINANCE) menyetujui klaim BBM <span class="font-mono text-brand-cyan">SPK-2026-011</span></span>
+          <span class="font-mono text-ink-muted">10 mnt lalu</span>
+        </div>
+        <div class="flex items-center justify-between text-xs py-1">
+          <span><strong>Rina Wulandari</strong> (SALES) mengirim kontrak <span class="font-mono text-brand-cyan">CTR-2026-014</span></span>
+          <span class="font-mono text-ink-muted">2 jam lalu</span>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+
+</body></html>

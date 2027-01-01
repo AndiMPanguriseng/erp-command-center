@@ -1,0 +1,156 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Klaim Biaya Lapangan — KaryaOps Teknisi</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        'canvas-base': '#F4F7FB',
+        'brand-cyan': '#0369A1',
+        'brand-cobalt': '#1D4ED8',
+        'brand-glow': '#38BDF8',
+        'ink-primary': '#0F172A',
+        'ink-secondary': '#475569',
+        'ink-muted': '#4E5D73',
+        'sem-success': '#047857',
+        'sem-warning': '#D97706',
+        'sem-danger': '#E11D48',
+      },
+      fontFamily: {
+        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'monospace'],
+      },
+      borderRadius: {
+        'bento': '24px',
+        'sub': '16px',
+        'pill': '9999px',
+      },
+      boxShadow: {
+        'glass': '0 10px 30px -10px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
+        'rail': '0 16px 40px -12px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
+        'cta': '0 8px 20px -6px rgba(37, 99, 235, 0.40)',
+      }
+    }
+  }
+};
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; overflow: hidden; white-space: nowrap; vertical-align: middle; }
+    .ambient-canvas {
+      background-color: #F4F7FB;
+      background-image:
+        radial-gradient(circle at 18% 10%, rgba(14, 165, 233, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(37, 99, 235, 0.10) 0%, transparent 45%);
+    }
+    .mobile-glass {
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 10px 28px -10px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(148, 163, 184, 0.22);
+    }
+    .bottom-dock {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.96);
+      box-shadow: 0 14px 36px -8px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(148, 163, 184, 0.22);
+    }
+    .brand-grad { background: linear-gradient(135deg, #0369A1 0%, #1D4ED8 100%); }
+  </style>
+</head>
+<body class="ambient-canvas text-ink-primary font-sans antialiased min-h-[884px] flex justify-center" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <div class="w-full max-w-[390px] min-h-[884px] relative pb-28 flex flex-col gap-4 px-4 pt-4" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header>
+      <h1 class="text-xl font-extrabold tracking-tight text-ink-primary">Klaim Biaya Lapangan</h1>
+      <p class="text-xs font-medium text-ink-secondary mt-0.5">Unggah struk untuk verifikasi Finance</p>
+    </header>
+
+    <main class="mobile-glass rounded-3xl p-4 flex flex-col gap-4">
+      <label class="flex flex-col gap-1.5">
+        <span class="text-xs font-bold text-ink-secondary">Proyek SPK</span>
+        <select class="rounded-2xl border-slate-200 bg-white text-xs font-bold text-ink-primary h-12">
+          <option>SPK-2026-011 • Hotel Claro Chiller</option>
+          <option>SPK-2026-013 • RS Siloam AHU</option>
+        </select>
+      </label>
+
+      <!-- 2x3 Interactive MEP Category Tap-Grid -->
+      <div class="flex flex-col gap-1.5">
+        <span class="text-xs font-bold text-ink-secondary">Kategori Biaya MEP</span>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" class="h-14 rounded-2xl brand-grad text-white text-[11px] font-bold shadow-cta flex flex-col items-center justify-center gap-0.5">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">build</span>
+            <span>Sparepart</span>
+          </button>
+          <button type="button" class="h-14 rounded-2xl bg-slate-50 border border-slate-200 text-ink-primary text-[11px] font-semibold flex flex-col items-center justify-center gap-0.5">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">inventory_2</span>
+            <span>Consumables</span>
+          </button>
+          <button type="button" class="h-14 rounded-2xl bg-slate-50 border border-slate-200 text-ink-primary text-[11px] font-semibold flex flex-col items-center justify-center gap-0.5">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">handyman</span>
+            <span>Sewa Alat</span>
+          </button>
+          <button type="button" class="h-14 rounded-2xl bg-slate-50 border border-slate-200 text-ink-primary text-[11px] font-semibold flex flex-col items-center justify-center gap-0.5">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_gas_station</span>
+            <span>Transport</span>
+          </button>
+          <button type="button" class="h-14 rounded-2xl bg-slate-50 border border-slate-200 text-ink-primary text-[11px] font-semibold flex flex-col items-center justify-center gap-0.5">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">engineering</span>
+            <span>Subkon</span>
+          </button>
+          <button type="button" class="h-14 rounded-2xl bg-slate-50 border border-slate-200 text-ink-primary text-[11px] font-semibold flex flex-col items-center justify-center gap-0.5">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+            <span>Lainnya</span>
+          </button>
+        </div>
+      </div>
+
+      <label class="flex flex-col gap-1.5">
+        <span class="text-xs font-bold text-ink-secondary">Nominal Klaim</span>
+        <input type="text" value="Rp 1.850.000" class="rounded-2xl border-slate-200 bg-white font-mono text-lg font-extrabold text-ink-primary h-12">
+      </label>
+
+      <label class="flex flex-col gap-1.5">
+        <span class="text-xs font-bold text-ink-secondary">Deskripsi Singkat</span>
+        <textarea rows="2" class="rounded-2xl border-slate-200 bg-white text-xs text-ink-primary">Pembelian contactor Schneider &amp; seal kit pompa CHWP</textarea>
+      </label>
+
+      <div class="rounded-2xl border-2 border-dashed border-sky-300 bg-sky-50/70 p-3 flex items-center gap-3">
+        <img src="images/image_1.png" alt="Preview Struk" class="w-14 h-14 rounded-xl object-cover shrink-0">
+        <div class="min-w-0">
+          <p class="text-xs font-bold text-sky-900">Ambil Foto Struk / Nota</p>
+          <p class="text-[11px] text-ink-muted truncate">nota_hardware_12okt.jpg terlampir</p>
+        </div>
+      </div>
+
+      <a href="../redesign-field-history/FieldHistoryMobileBento.html" class="w-full h-12 rounded-full brand-grad text-white text-sm font-bold shadow-cta flex items-center justify-center">
+        Kirim Klaim Biaya
+      </a>
+    </main>
+
+    <!-- Fixed Floating Frosted Glass Bottom Pill Dock -->
+    <nav aria-label="Navigasi Teknisi" class="fixed bottom-3.5 inset-x-0 z-40 mx-auto max-w-[366px] bottom-dock rounded-full p-1.5 grid grid-cols-3 gap-1">
+      <a href="../redesign-field-mobile/FieldDispatchMobileBento.html" class="h-12 rounded-full text-ink-secondary hover:bg-sky-50 flex items-center justify-center gap-1.5 text-xs font-bold">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">assignment</span>
+        <span>Tugas Saya</span>
+      </a>
+      <a href="../redesign-field-expenses/FieldExpensesMobileBento.html" class="h-12 rounded-full brand-grad text-white flex items-center justify-center gap-1.5 text-xs font-bold shadow-cta">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span>
+        <span>Klaim Biaya</span>
+      </a>
+      <a href="../redesign-field-history/FieldHistoryMobileBento.html" class="h-12 rounded-full text-ink-secondary hover:bg-sky-50 flex items-center justify-center gap-1.5 text-xs font-bold">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">history</span>
+        <span>Riwayat</span>
+      </a>
+    </nav>
+  </div>
+
+
+
+</body></html>

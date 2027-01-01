@@ -1,0 +1,500 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sales Pipeline &amp; Action Hub — KaryaOps v2</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        'canvas-base': '#F4F7FB',
+        'brand-cyan': '#0369A1',
+        'brand-cobalt': '#1D4ED8',
+        'brand-glow': '#38BDF8',
+        'ink-primary': '#0F172A',
+        'ink-secondary': '#475569',
+        'ink-muted': '#4E5D73',
+        'sem-success': '#047857',
+        'sem-warning': '#D97706',
+        'sem-danger': '#E11D48',
+      },
+      fontFamily: {
+        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'monospace'],
+      },
+      borderRadius: {
+        'bento': '24px',
+        'sub': '16px',
+        'pill': '9999px',
+      },
+      boxShadow: {
+        'glass': '0 10px 30px -10px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
+        'rail': '0 16px 40px -12px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
+        'cta': '0 8px 20px -6px rgba(37, 99, 235, 0.40)',
+      }
+    }
+  }
+};
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; overflow: hidden; white-space: nowrap; vertical-align: middle; }
+    .ambient-canvas {
+      background-color: #F4F7FB;
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(14, 165, 233, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 88% 84%, rgba(37, 99, 235, 0.09) 0%, transparent 42%);
+    }
+    .bento-glass {
+      background: rgba(255, 255, 255, 0.74);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(148, 163, 184, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .kanban-tray {
+      background: rgba(255, 255, 255, 0.52);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 6px 20px -8px rgba(15, 23, 42, 0.05), 0 0 0 1px rgba(148, 163, 184, 0.16);
+    }
+    .floating-rail {
+      width: 68px;
+      background: rgba(255, 255, 255, 0.80);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 16px 40px -12px rgba(15, 23, 42, 0.11), 0 0 0 1px rgba(148, 163, 184, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease;
+    }
+    .floating-rail:hover {
+      width: 248px;
+      background: rgba(255, 255, 255, 0.94);
+    }
+    .floating-rail .rail-label {
+      opacity: 0;
+      transform: translateX(-6px);
+      transition: opacity 160ms ease, transform 180ms ease;
+      white-space: nowrap;
+    }
+    .floating-rail:hover .rail-label {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    .brand-grad { background: linear-gradient(135deg, #0369A1 0%, #1D4ED8 100%); }
+  </style>
+</head>
+<body class="ambient-canvas text-ink-primary font-sans antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Detached Floating Hover-Expand Glass Icon Rail (Sales: 6 icons) -->
+  <aside aria-label="Navigasi Utama Sales" class="floating-rail fixed left-4 top-4 bottom-4 z-40 rounded-3xl p-2.5 flex flex-col justify-between overflow-hidden">
+    <div class="flex flex-col gap-3">
+      <!-- Brand Lockup -->
+      <a href="../redesign-sales-pipeline/SalesPipelineBento.html" class="flex items-center gap-3 px-1.5 py-1.5">
+        <div class="w-9 h-9 rounded-2xl brand-grad text-white flex items-center justify-center shrink-0 shadow-cta">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">hub</span>
+        </div>
+        <div class="rail-label min-w-0">
+          <p class="text-sm font-extrabold tracking-tight text-ink-primary leading-tight">KaryaOps</p>
+          <p class="text-[11px] font-medium text-ink-muted truncate">PT KaryaOps Teknik Nusantara</p>
+        </div>
+      </a>
+
+      <!-- Sales Nav Icons (6 items) -->
+      <nav class="flex flex-col gap-1.5 pt-2">
+        <a href="../redesign-sales-pipeline/SalesPipelineBento.html" class="flex items-center gap-3 px-2.5 py-2.5 rounded-full brand-grad text-white shadow-cta">
+          <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">view_kanban</span>
+          <span class="rail-label text-sm font-semibold">Sales Pipeline</span>
+        </a>
+        <a href="../sales-klien-desktop/SalesKlienDesktop.html" class="flex items-center justify-between gap-2 px-2.5 py-2.5 rounded-full text-ink-secondary hover:bg-sky-50/90 hover:text-brand-cyan transition-colors">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">apartment</span>
+            <span class="rail-label text-sm font-semibold">Master Klien</span>
+          </div>
+          <span class="rail-label font-mono text-[11px] text-ink-muted">18</span>
+        </a>
+        <a href="../sales-quotation-desktop/SalesQuotationDesktop.html" class="flex items-center justify-between gap-2 px-2.5 py-2.5 rounded-full text-ink-secondary hover:bg-sky-50/90 hover:text-brand-cyan transition-colors">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">request_quote</span>
+            <span class="rail-label text-sm font-semibold">Daftar Quotation</span>
+          </div>
+          <span class="rail-label px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-mono text-[11px] font-bold">2</span>
+        </a>
+        <a href="../sales-kontrak-desktop/SalesKontrakDesktop.html" class="flex items-center justify-between gap-2 px-2.5 py-2.5 rounded-full text-ink-secondary hover:bg-sky-50/90 hover:text-brand-cyan transition-colors">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">description</span>
+            <span class="rail-label text-sm font-semibold">Kontrak &amp; TTD</span>
+          </div>
+          <span class="rail-label px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 font-mono text-[11px] font-bold">3</span>
+        </a>
+        <a href="../sales-spk-desktop/SalesSpkDesktop.html" class="flex items-center gap-3 px-2.5 py-2.5 rounded-full text-ink-secondary hover:bg-sky-50/90 hover:text-brand-cyan transition-colors">
+          <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">assignment</span>
+          <span class="rail-label text-sm font-semibold">SPK Saya</span>
+        </a>
+        <a href="../sales-repeat-order-desktop/SalesRepeatOrderDesktop.html" class="flex items-center gap-3 px-2.5 py-2.5 rounded-full text-ink-secondary hover:bg-sky-50/90 hover:text-brand-cyan transition-colors">
+          <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">bolt</span>
+          <span class="rail-label text-sm font-semibold">Repeat Order Cepat</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Bottom User Block -->
+    <div class="pt-3 border-t border-slate-200/70 flex items-center justify-between gap-2 px-1">
+      <a href="../shared-profil/ProfilPengguna.html?role=sales" class="flex items-center gap-2.5 min-w-0">
+        <img src="images/image_1.png" alt="Rina Wulandari" class="w-9 h-9 rounded-full object-cover border-2 border-white shadow-sm shrink-0">
+        <div class="rail-label min-w-0">
+          <p class="text-xs font-bold text-ink-primary truncate">Rina Wulandari</p>
+          <span class="inline-block px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 text-[10px] font-bold">SALES</span>
+        </div>
+      </a>
+      <a href="../redesign-login/LoginBentoGlass.html" aria-label="Keluar" class="rail-label w-8 h-8 rounded-full hover:bg-rose-50 text-ink-muted hover:text-sem-danger flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="pl-[104px] pr-6 py-5 max-w-[1440px] mx-auto flex flex-col gap-5">
+
+    <!-- Top Floating Header -->
+    <header class="flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <h1 class="text-2xl font-extrabold tracking-tight text-ink-primary">Sales Pipeline &amp; Action Hub</h1>
+        <span class="px-3 py-1 rounded-full bg-sky-100/90 text-sky-900 border border-sky-200 text-xs font-bold">SALES</span>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="bento-glass rounded-full px-4 h-10 flex items-center gap-2 w-60">
+          <span class="material-symbols-outlined text-[18px] text-ink-muted" aria-hidden="true">search</span>
+          <input type="search" placeholder="Cari quotation, klien..." class="bg-transparent border-0 p-0 text-xs text-ink-primary placeholder:text-ink-muted focus:ring-0 w-full">
+        </div>
+        <a href="../shared-notifikasi/Notifikasi.html?role=sales" aria-label="Notifikasi" class="bento-glass w-10 h-10 rounded-full flex items-center justify-center text-ink-secondary relative">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+          <span class="w-2 h-2 rounded-full bg-sem-danger absolute top-2.5 right-2.5"></span>
+        </a>
+        <a href="../sales-quotation-form-desktop/SalesQuotationFormDesktop.html" class="px-5 py-2.5 rounded-full brand-grad text-white text-xs font-bold shadow-cta flex items-center gap-1.5 hover:opacity-95 transition-opacity">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+          <span>Buat Quotation RAB</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Zone 1: Sales Action Hub (4 compact frosted bento alert tiles) -->
+    <section aria-label="Tindakan Prioritas Sales" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <a href="../sales-quotation-desktop/SalesQuotationDesktop.html?filter=expiring" class="bento-glass rounded-2xl p-4 flex items-center gap-3.5 hover:border-amber-300 transition-colors">
+        <div class="w-11 h-11 rounded-2xl bg-amber-100/90 text-amber-800 flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">timer</span>
+        </div>
+        <div class="min-w-0">
+          <p class="text-xs font-semibold text-ink-secondary truncate">Quotation Hampir Expired</p>
+          <p class="text-sm font-extrabold text-ink-primary mt-0.5">2 penawaran &lt; 5 hari</p>
+        </div>
+      </a>
+
+      <a href="../sales-kontrak-desktop/SalesKontrakDesktop.html?status=approved" class="bento-glass rounded-2xl p-4 flex items-center gap-3.5 hover:border-sky-300 transition-colors">
+        <div class="w-11 h-11 rounded-2xl bg-sky-100/90 text-sky-800 flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">draw</span>
+        </div>
+        <div class="min-w-0">
+          <p class="text-xs font-semibold text-ink-secondary truncate">Kontrak Siap TTD Klien</p>
+          <p class="text-sm font-extrabold text-ink-primary mt-0.5">3 kontrak APPROVED</p>
+        </div>
+      </a>
+
+      <a href="../sales-repeat-order-desktop/SalesRepeatOrderDesktop.html" class="bento-glass rounded-2xl p-4 flex items-center gap-3.5 hover:border-emerald-300 transition-colors">
+        <div class="w-11 h-11 rounded-2xl bg-emerald-100/90 text-emerald-800 flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">autorenew</span>
+        </div>
+        <div class="min-w-0">
+          <p class="text-xs font-semibold text-ink-secondary truncate">Klien Retainer Siap PM</p>
+          <p class="text-sm font-extrabold text-ink-primary mt-0.5">4 gedung jadwal bulan ini</p>
+        </div>
+      </a>
+
+      <a href="../sales-quotation-desktop/SalesQuotationDesktop.html?status=won" class="bento-glass rounded-2xl p-4 flex items-center gap-3.5 hover:border-blue-300 transition-colors">
+        <div class="w-11 h-11 rounded-2xl bg-blue-100/90 text-blue-800 flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">emoji_events</span>
+        </div>
+        <div class="min-w-0">
+          <p class="text-xs font-semibold text-ink-secondary truncate">Win-Rate Kuartal Ini</p>
+          <p class="text-sm font-extrabold text-ink-primary mt-0.5 font-mono tabular-nums">64,5% <span class="text-emerald-700 font-sans text-xs font-bold">+8%</span></p>
+        </div>
+      </a>
+    </section>
+
+    <!-- Zone 2: Horizontal Glass Kanban Board (4 Columns) -->
+    <section aria-label="Papan Pipeline Quotation" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-start">
+
+      <!-- Column 1: Draft (3) -->
+      <div class="kanban-tray rounded-3xl p-3.5 flex flex-col gap-3">
+        <div class="flex items-center justify-between px-1">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+            <h2 class="text-sm font-bold text-ink-primary">Draft</h2>
+            <span class="px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-800 font-mono text-[11px] font-bold">3</span>
+          </div>
+          <span class="font-mono text-[11px] font-semibold text-ink-muted tabular-nums">Rp 585 jt</span>
+        </div>
+
+        <a href="../sales-quotation-detail-desktop/SalesQuotationDetailDesktop.html" class="bg-white/90 rounded-2xl p-3.5 border border-white shadow-sm hover:shadow-md transition-all flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-[11px] font-bold text-ink-secondary">QT-2026-022</span>
+            <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 text-[10px] font-bold">Instalasi</span>
+          </div>
+          <div>
+            <p class="text-sm font-bold text-ink-primary leading-snug">PT Kawasan Industri Makassar</p>
+            <p class="text-xs text-ink-secondary mt-0.5 line-clamp-2">Pengadaan &amp; Pasang Panel LVMDP 1200A Gedung Pabrik 2</p>
+          </div>
+          <div class="pt-2 border-t border-slate-100 flex items-end justify-between">
+            <div>
+              <p class="font-mono text-sm font-bold text-ink-primary tabular-nums">Rp 320.000.000</p>
+              <p class="text-[10px] font-semibold text-ink-muted">+ PPN 11%</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-semibold">Edit Draft</span>
+          </div>
+        </a>
+
+        <a href="../sales-quotation-detail-desktop/SalesQuotationDetailDesktop.html" class="bg-white/90 rounded-2xl p-3.5 border border-white shadow-sm hover:shadow-md transition-all flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-[11px] font-bold text-ink-secondary">QT-2026-021</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-bold">PM Retainer</span>
+          </div>
+          <div>
+            <p class="text-sm font-bold text-ink-primary leading-snug">RS Stella Maris Makassar</p>
+            <p class="text-xs text-ink-secondary mt-0.5">Kontrak Preventive Maintenance 8 Unit AHU Ruang OK</p>
+          </div>
+          <div class="pt-2 border-t border-slate-100 flex items-end justify-between">
+            <div>
+              <p class="font-mono text-sm font-bold text-ink-primary tabular-nums">Rp 145.000.000</p>
+              <p class="text-[10px] font-semibold text-ink-muted">+ PPN 11%</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-semibold">14 Hari</span>
+          </div>
+        </a>
+
+        <a href="../sales-quotation-detail-desktop/SalesQuotationDetailDesktop.html" class="bg-white/90 rounded-2xl p-3.5 border border-white shadow-sm hover:shadow-md transition-all flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-[11px] font-bold text-ink-secondary">QT-2026-020</span>
+            <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 text-[10px] font-bold">Instalasi</span>
+          </div>
+          <div>
+            <p class="text-sm font-bold text-ink-primary leading-snug">Bank Sulselbar Pusat</p>
+            <p class="text-xs text-ink-secondary mt-0.5">Upgrade Ducting &amp; Exhaust Fan Lantai Basement</p>
+          </div>
+          <div class="pt-2 border-t border-slate-100 flex items-end justify-between">
+            <div>
+              <p class="font-mono text-sm font-bold text-ink-primary tabular-nums">Rp 120.000.000</p>
+              <p class="text-[10px] font-semibold text-ink-muted">+ PPN 11%</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-semibold">Draft</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- Column 2: Terkirim / Sent (4) -->
+      <div class="kanban-tray rounded-3xl p-3.5 flex flex-col gap-3">
+        <div class="flex items-center justify-between px-1">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-brand-cyan"></span>
+            <h2 class="text-sm font-bold text-ink-primary">Terkirim / Sent</h2>
+            <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 font-mono text-[11px] font-bold">4</span>
+          </div>
+          <span class="font-mono text-[11px] font-semibold text-ink-muted tabular-nums">Rp 1,14 M</span>
+        </div>
+
+        <a href="../sales-quotation-detail-desktop/SalesQuotationDetailDesktop.html" class="bg-white/90 rounded-2xl p-3.5 border border-amber-200/80 shadow-sm hover:shadow-md transition-all flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-[11px] font-bold text-ink-secondary">QT-2026-019</span>
+            <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 text-[10px] font-bold">Instalasi</span>
+          </div>
+          <div>
+            <p class="text-sm font-bold text-ink-primary leading-snug">PT Pelindo IV Makassar</p>
+            <p class="text-xs text-ink-secondary mt-0.5">Pengadaan &amp; Pasang 4 Unit AHU Terminal Penumpang</p>
+          </div>
+          <div class="pt-2 border-t border-slate-100 flex items-end justify-between">
+            <div>
+              <p class="font-mono text-sm font-bold text-ink-primary tabular-nums">Rp 415.000.000</p>
+              <p class="text-[10px] font-semibold text-ink-muted">+ PPN 11%</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">Sisa 3 hr</span>
+          </div>
+        </a>
+
+        <a href="../sales-quotation-detail-desktop/SalesQuotationDetailDesktop.html" class="bg-white/90 rounded-2xl p-3.5 border border-white shadow-sm hover:shadow-md transition-all flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-[11px] font-bold text-ink-secondary">QT-2026-018</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-bold">PM Retainer</span>
+          </div>
+          <div>
+            <p class="text-sm font-bold text-ink-primary leading-snug">Nipah Park Makassar</p>
+            <p class="text-xs text-ink-secondary mt-0.5">Maintenance Chiller &amp; Cooling Tower Kuartal IV</p>
+          </div>
+          <div class="pt-2 border-t border-slate-100 flex items-end justify-between">
+            <div>
+              <p class="font-mono text-sm font-bold text-ink-primary tabular-nums">Rp 185.000.000</p>
+              <p class="text-[10px] font-semibold text-ink-muted">+ PPN 11%</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-800 text-[10px] font-semibold">Berlaku 10 hr</span>
+          </div>
+        </a>
+
+        <a href="../sales-quotation-detail-desktop/SalesQuotationDetailDesktop.html" class="bg-white/90 rounded-2xl p-3.5 border border-white shadow-sm hover:shadow-md transition-all flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-[11px] font-bold text-ink-secondary">QT-2026-017</span>
+            <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 text-[10px] font-bold">Instalasi</span>
+          </div>
+          <div>
+            <p class="text-sm font-bold text-ink-primary leading-snug">Universitas Hasanuddin</p>
+            <p class="text-xs text-ink-secondary mt-0.5">Sistem VRV Daikin Gedung Riset Terpadu</p>
+          </div>
+          <div class="pt-2 border-t border-slate-100 flex items-end justify-between">
+            <div>
+              <p class="font-mono text-sm font-bold text-ink-primary tabular-nums">Rp 540.000.000</p>
+              <p class="text-[10px] font-semibold text-ink-muted">+ PPN 11%</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">Sisa 4 hr</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- Column 3: Negosiasi (3) -->
+      <div class="kanban-tray rounded-3xl p-3.5 flex flex-col gap-3">
+        <div class="flex items-center justify-between px-1">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-sem-warning"></span>
+            <h2 class="text-sm font-bold text-ink-primary">Negosiasi</h2>
+            <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-mono text-[11px] font-bold">3</span>
+          </div>
+          <span class="font-mono text-[11px] font-semibold text-ink-muted tabular-nums">Rp 1,42 M</span>
+        </div>
+
+        <a href="../sales-quotation-detail-desktop/SalesQuotationDetailDesktop.html" class="bg-white/90 rounded-2xl p-3.5 border border-sky-200 shadow-sm hover:shadow-md transition-all flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-[11px] font-bold text-ink-secondary">QT-2026-015</span>
+            <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 text-[10px] font-bold">Instalasi</span>
+          </div>
+          <div>
+            <p class="text-sm font-bold text-ink-primary leading-snug">PT Semen Tonasa</p>
+            <p class="text-xs text-ink-secondary mt-0.5">Instalasi Chiller Ruang Kontrol &amp; Piping Pangkep</p>
+          </div>
+          <div class="pt-2 border-t border-slate-100 flex items-end justify-between">
+            <div>
+              <p class="font-mono text-sm font-bold text-ink-primary tabular-nums">Rp 780.000.000</p>
+              <p class="text-[10px] font-semibold text-ink-muted">+ PPN 11%</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 text-[10px] font-bold">Final RAB</span>
+          </div>
+        </a>
+
+        <a href="../sales-quotation-detail-desktop/SalesQuotationDetailDesktop.html" class="bg-white/90 rounded-2xl p-3.5 border border-white shadow-sm hover:shadow-md transition-all flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-[11px] font-bold text-ink-secondary">QT-2026-014</span>
+            <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 text-[10px] font-bold">Instalasi</span>
+          </div>
+          <div>
+            <p class="text-sm font-bold text-ink-primary leading-snug">Four Points by Sheraton</p>
+            <p class="text-xs text-ink-secondary mt-0.5">Overhaul Pompa Booster &amp; Hydrant Ballroom</p>
+          </div>
+          <div class="pt-2 border-t border-slate-100 flex items-end justify-between">
+            <div>
+              <p class="font-mono text-sm font-bold text-ink-primary tabular-nums">Rp 395.000.000</p>
+              <p class="text-[10px] font-semibold text-ink-muted">+ PPN 11%</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-semibold">Revisi Termin</span>
+          </div>
+        </a>
+
+        <a href="../sales-quotation-detail-desktop/SalesQuotationDetailDesktop.html" class="bg-white/90 rounded-2xl p-3.5 border border-white shadow-sm hover:shadow-md transition-all flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-[11px] font-bold text-ink-secondary">QT-2026-013</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-bold">PM Retainer</span>
+          </div>
+          <div>
+            <p class="text-sm font-bold text-ink-primary leading-snug">RS Awal Bros Makassar</p>
+            <p class="text-xs text-ink-secondary mt-0.5">Perpanjangan Kontrak PM Chiller Tahunan</p>
+          </div>
+          <div class="pt-2 border-t border-slate-100 flex items-end justify-between">
+            <div>
+              <p class="font-mono text-sm font-bold text-ink-primary tabular-nums">Rp 245.000.000</p>
+              <p class="text-[10px] font-semibold text-ink-muted">+ PPN 11%</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-800 text-[10px] font-semibold">Review Legal</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- Column 4: Won / Deal (5) -->
+      <div class="kanban-tray rounded-3xl p-3.5 flex flex-col gap-3">
+        <div class="flex items-center justify-between px-1">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-sem-success"></span>
+            <h2 class="text-sm font-bold text-ink-primary">Won / Deal</h2>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-mono text-[11px] font-bold">5</span>
+          </div>
+          <span class="font-mono text-[11px] font-semibold text-emerald-700 tabular-nums">Rp 2,18 M</span>
+        </div>
+
+        <a href="../sales-kontrak-desktop/SalesKontrakDesktop.html" class="bg-white/95 rounded-2xl p-3.5 border border-emerald-200/80 shadow-sm hover:shadow-md transition-all flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-[11px] font-bold text-ink-secondary">QT-2026-011</span>
+            <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 text-[10px] font-bold">Instalasi</span>
+          </div>
+          <div>
+            <p class="text-sm font-bold text-ink-primary leading-snug">PT Mall Panakkukang</p>
+            <p class="text-xs text-ink-secondary mt-0.5">Instalasi Sistem VRV Daikin 120 PK Area Foodcourt</p>
+          </div>
+          <div class="pt-2 border-t border-slate-100 flex items-end justify-between">
+            <div>
+              <p class="font-mono text-sm font-bold text-emerald-700 tabular-nums">Rp 920.000.000</p>
+              <p class="text-[10px] font-semibold text-ink-muted">Termasuk PPN 11%</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-bold">Kontrak</span>
+          </div>
+        </a>
+
+        <a href="../sales-kontrak-desktop/SalesKontrakDesktop.html" class="bg-white/95 rounded-2xl p-3.5 border border-emerald-200/80 shadow-sm hover:shadow-md transition-all flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-[11px] font-bold text-ink-secondary">QT-2026-009</span>
+            <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 text-[10px] font-bold">Instalasi</span>
+          </div>
+          <div>
+            <p class="text-sm font-bold text-ink-primary leading-snug">PT Hotel Claro Makassar</p>
+            <p class="text-xs text-ink-secondary mt-0.5">Overhaul &amp; Instalasi Chiller 250 TR Gedung Utama</p>
+          </div>
+          <div class="pt-2 border-t border-slate-100 flex items-end justify-between">
+            <div>
+              <p class="font-mono text-sm font-bold text-emerald-700 tabular-nums">Rp 680.000.000</p>
+              <p class="text-[10px] font-semibold text-ink-muted">Termasuk PPN 11%</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-bold">SPK Aktif</span>
+          </div>
+        </a>
+
+        <a href="../sales-kontrak-desktop/SalesKontrakDesktop.html" class="bg-white/95 rounded-2xl p-3.5 border border-emerald-200/80 shadow-sm hover:shadow-md transition-all flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-[11px] font-bold text-ink-secondary">QT-2026-008</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-bold">PM Retainer</span>
+          </div>
+          <div>
+            <p class="text-sm font-bold text-ink-primary leading-snug">RS Siloam Makassar</p>
+            <p class="text-xs text-ink-secondary mt-0.5">Preventive Maintenance AHU &amp; HEPA Filter</p>
+          </div>
+          <div class="pt-2 border-t border-slate-100 flex items-end justify-between">
+            <div>
+              <p class="font-mono text-sm font-bold text-emerald-700 tabular-nums">Rp 280.000.000</p>
+              <p class="text-[10px] font-semibold text-ink-muted">Termasuk PPN 11%</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-bold">SPK Aktif</span>
+          </div>
+        </a>
+      </div>
+
+    </section>
+
+  </div>
+
+
+
+</body></html>

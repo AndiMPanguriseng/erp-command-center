@@ -1,0 +1,230 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tugas Saya — KaryaOps Teknisi</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        'canvas-base': '#F4F7FB',
+        'brand-cyan': '#0369A1',
+        'brand-cobalt': '#1D4ED8',
+        'brand-glow': '#38BDF8',
+        'ink-primary': '#0F172A',
+        'ink-secondary': '#475569',
+        'ink-muted': '#4E5D73',
+        'sem-success': '#047857',
+        'sem-warning': '#D97706',
+        'sem-danger': '#E11D48',
+      },
+      fontFamily: {
+        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'monospace'],
+      },
+      borderRadius: {
+        'bento': '24px',
+        'sub': '16px',
+        'pill': '9999px',
+      },
+      boxShadow: {
+        'glass': '0 10px 30px -10px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
+        'rail': '0 16px 40px -12px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
+        'cta': '0 8px 20px -6px rgba(37, 99, 235, 0.40)',
+      }
+    }
+  }
+};
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; overflow: hidden; white-space: nowrap; vertical-align: middle; }
+    .ambient-canvas {
+      background-color: #F4F7FB;
+      background-image:
+        radial-gradient(circle at 18% 10%, rgba(14, 165, 233, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(37, 99, 235, 0.10) 0%, transparent 45%);
+    }
+    .mobile-glass {
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 10px 28px -10px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(148, 163, 184, 0.22);
+    }
+    .bottom-dock {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.96);
+      box-shadow: 0 14px 36px -8px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(148, 163, 184, 0.22);
+    }
+    .brand-grad { background: linear-gradient(135deg, #0369A1 0%, #1D4ED8 100%); }
+  </style>
+</head>
+<body class="ambient-canvas text-ink-primary font-sans antialiased min-h-[884px] flex justify-center" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <!-- 390px Mobile-First Container -->
+  <div class="w-full max-w-[390px] min-h-[884px] relative pb-28 flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Compact Frosted Header -->
+    <header class="px-4 pt-4 pb-3 flex items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-900 text-[10px] font-extrabold tracking-wide">TEKNISI LAPANGAN</span>
+          <span class="text-xs font-semibold text-ink-muted">Senin, 12 Okt</span>
+        </div>
+        <h1 class="text-lg font-extrabold text-ink-primary tracking-tight mt-1">Halo, Andi Pratama</h1>
+      </div>
+      <a href="../field-profil-mobile/FieldProfilMobile.html" class="shrink-0">
+        <img src="images/image_1.png" alt="Andi Pratama" class="w-11 h-11 rounded-full object-cover border-2 border-white shadow-sm">
+      </a>
+    </header>
+
+    <!-- Daily Dispatch Summary Bento Strip -->
+    <section aria-label="Ringkasan Harian" class="px-4 grid grid-cols-3 gap-2.5">
+      <div class="mobile-glass rounded-2xl p-3 text-center">
+        <p class="font-mono text-lg font-extrabold text-brand-cyan tabular-nums">3</p>
+        <p class="text-[11px] font-semibold text-ink-secondary">SPK Aktif</p>
+      </div>
+      <div class="mobile-glass rounded-2xl p-3 text-center">
+        <p class="text-xs font-extrabold text-amber-800 leading-tight mt-1">Besok</p>
+        <p class="text-[11px] font-semibold text-ink-secondary mt-0.5">Deadline</p>
+      </div>
+      <div class="mobile-glass rounded-2xl p-3 text-center">
+        <p class="font-mono text-lg font-extrabold text-ink-primary tabular-nums">2</p>
+        <p class="text-[11px] font-semibold text-ink-secondary">Klaim Pending</p>
+      </div>
+    </section>
+
+    <!-- Active Task Glass Cards -->
+    <main class="px-4 mt-4 flex flex-col gap-3.5">
+      <!-- Card 1 (Prominent) -->
+      <article class="mobile-glass rounded-3xl p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-mono text-xs font-bold text-ink-primary bg-slate-100 px-2.5 py-1 rounded-full">SPK-2026-011</span>
+          <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-900 text-[11px] font-bold">Instalasi Baru</span>
+        </div>
+
+        <div>
+          <h2 class="text-base font-extrabold text-ink-primary leading-snug">Overhaul Chiller 250 TR — PT Hotel Claro</h2>
+          <p class="text-xs font-medium text-ink-secondary mt-1">2 Unit Chiller York • 4 Pompa CHWP</p>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="font-semibold text-ink-secondary">Progres Fisik</span>
+            <span class="font-mono font-bold text-brand-cyan tabular-nums">65% • 13/20 Checklist</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
+            <div class="h-full rounded-full brand-grad" style="width: 65%"></div>
+          </div>
+        </div>
+
+        <!-- 2 Large 48px Thumb-Friendly Quick Action Pills -->
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <a href="../field-peta-mobile/FieldPetaMobile.html" class="h-12 rounded-full bg-sky-50 border border-sky-200 text-sky-900 text-xs font-bold flex items-center justify-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px] text-brand-cyan" aria-hidden="true">location_on</span>
+            <span>Buka Google Maps</span>
+          </a>
+          <a href="tel:+628114409921" class="h-12 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold flex items-center justify-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px] text-sem-success" aria-hidden="true">call</span>
+            <span>Hubungi PIC</span>
+          </a>
+        </div>
+
+        <!-- Primary 48px Gradient Pill CTA -->
+        <button type="button" onclick="toggleSheet(true)" class="w-full h-12 rounded-full brand-grad text-white text-sm font-bold shadow-cta flex items-center justify-center gap-2">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">checklist</span>
+          <span>Update Progres &amp; Checklist</span>
+        </button>
+      </article>
+
+      <!-- Card 2 (Secondary Preview) -->
+      <a href="../field-detail-mobile/FieldDetailMobile.html" class="mobile-glass rounded-3xl p-4 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="font-mono text-[11px] font-bold text-ink-secondary">SPK-2026-013</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-bold">PM Retainer</span>
+          </div>
+          <p class="text-sm font-bold text-ink-primary truncate mt-1">Preventive Maintenance AHU — RS Siloam</p>
+        </div>
+        <span class="material-symbols-outlined text-ink-muted shrink-0" aria-hidden="true">chevron_right</span>
+      </a>
+    </main>
+
+    <!-- Half-Open Frosted Bottom Sheet Overlay: Update Progres & Checklist -->
+    <section id="progressSheet" aria-label="Update Progres Lapangan" class="fixed inset-x-0 bottom-[76px] z-30 mx-auto max-w-[390px] px-2">
+      <div class="mobile-glass rounded-3xl p-4 shadow-2xl border border-white flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="font-mono text-[11px] font-bold text-brand-cyan">SPK-2026-011 • UPDATE PROGRES</p>
+            <h3 class="text-sm font-extrabold text-ink-primary">Checklist &amp; Foto Lapangan</h3>
+          </div>
+          <button type="button" onclick="toggleSheet(false)" aria-label="Tutup panel" class="w-8 h-8 rounded-full bg-slate-100 text-ink-secondary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+
+        <!-- Checklist Row (48px tap target) -->
+        <label class="min-h-[48px] rounded-2xl bg-sky-50/80 border border-sky-200 px-3 py-2 flex items-center gap-3 cursor-pointer">
+          <input type="checkbox" checked class="w-5 h-5 rounded text-brand-cyan focus:ring-brand-cyan">
+          <span class="text-xs font-bold text-ink-primary">Uji tekanan freon &amp; kebocoran pipa</span>
+        </label>
+
+        <!-- Smart Suggestion Chip + Slider -->
+        <div class="flex flex-col gap-1.5">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-bold">Saran Progres: 75% (berdasarkan checklist)</span>
+            <span class="font-mono text-sm font-extrabold text-brand-cyan tabular-nums">75%</span>
+          </div>
+          <input type="range" min="0" max="100" value="75" class="w-full accent-brand-cyan">
+        </div>
+
+        <!-- Side-by-side Before / After Camera Upload Cards -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-2 flex flex-col gap-1.5">
+            <img src="images/image_2.png" alt="Foto Before" class="w-full h-16 object-cover rounded-xl">
+            <span class="text-[10px] font-bold text-ink-secondary text-center">Foto Before (Opsional)</span>
+          </div>
+          <button type="button" class="rounded-2xl bg-sky-50/70 border border-dashed border-sky-300 p-2 flex flex-col items-center justify-center gap-1 min-h-[88px]">
+            <span class="material-symbols-outlined text-[22px] text-brand-cyan" aria-hidden="true">photo_camera</span>
+            <span class="text-[10px] font-bold text-sky-900 text-center">Foto After (Wajib 100%)</span>
+          </button>
+        </div>
+
+        <a href="../field-detail-mobile/FieldDetailMobile.html" class="w-full h-12 rounded-full brand-grad text-white text-sm font-bold shadow-cta flex items-center justify-center">
+          Simpan &amp; Kirim Update
+        </a>
+      </div>
+    </section>
+
+    <!-- Fixed Floating Frosted Glass Bottom Pill Dock (3 tabs, 48px tap targets) -->
+    <nav aria-label="Navigasi Teknisi" class="fixed bottom-3.5 inset-x-0 z-40 mx-auto max-w-[366px] bottom-dock rounded-full p-1.5 grid grid-cols-3 gap-1">
+      <a href="../redesign-field-mobile/FieldDispatchMobileBento.html" class="h-12 rounded-full brand-grad text-white flex items-center justify-center gap-1.5 text-xs font-bold shadow-cta">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">assignment</span>
+        <span>Tugas Saya</span>
+      </a>
+      <a href="../field-biaya-mobile/FieldBiayaMobile.html" class="h-12 rounded-full text-ink-secondary hover:bg-sky-50 flex items-center justify-center gap-1.5 text-xs font-bold">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span>
+        <span>Klaim Biaya</span>
+      </a>
+      <a href="../field-profil-mobile/FieldProfilMobile.html" class="h-12 rounded-full text-ink-secondary hover:bg-sky-50 flex items-center justify-center gap-1.5 text-xs font-bold">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">history</span>
+        <span>Riwayat</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    function toggleSheet(open) {
+      const sheet = document.getElementById('progressSheet');
+      if (sheet) sheet.style.display = open ? 'block' : 'none';
+    }
+  </script>
+
+
+
+</body></html>

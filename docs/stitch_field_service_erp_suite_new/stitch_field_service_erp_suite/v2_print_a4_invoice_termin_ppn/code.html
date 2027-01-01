@@ -1,0 +1,118 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Print A4: Invoice INV-2026-021 — PT KaryaOps Teknik Nusantara</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        'canvas-base': '#F4F7FB',
+        'brand-cyan': '#0369A1',
+        'brand-cobalt': '#1D4ED8',
+        'brand-glow': '#38BDF8',
+        'ink-primary': '#0F172A',
+        'ink-secondary': '#475569',
+        'ink-muted': '#4E5D73',
+        'sem-success': '#047857',
+        'sem-warning': '#D97706',
+        'sem-danger': '#E11D48',
+      },
+      fontFamily: {
+        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'monospace'],
+      },
+      borderRadius: {
+        'bento': '24px',
+        'sub': '16px',
+        'pill': '9999px',
+      },
+      boxShadow: {
+        'glass': '0 10px 30px -10px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
+        'rail': '0 16px 40px -12px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
+        'cta': '0 8px 20px -6px rgba(37, 99, 235, 0.40)',
+      }
+    }
+  }
+};
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-slate-100 text-ink-primary font-sans antialiased py-8 px-4 flex justify-center">
+
+  <main class="w-full max-w-[794px] bg-white border border-slate-200 shadow-sm p-10 flex flex-col gap-6">
+    <header class="flex items-start justify-between gap-4 pb-5 border-b-2 border-brand-cyan">
+      <div>
+        <p class="text-base font-extrabold tracking-tight text-ink-primary">PT KARYAOPS TEKNIK NUSANTARA</p>
+        <p class="text-xs text-ink-secondary mt-0.5">Jl. Andi Pangeran Pettarani No. 88, Makassar • NPWP: 01.234.567.8-801.000</p>
+      </div>
+      <div class="text-right">
+        <h1 class="text-xl font-extrabold tracking-tight text-ink-primary">INVOICE</h1>
+        <p class="font-mono text-xs font-bold text-brand-cyan mt-1">INV-2026-021</p>
+        <span class="inline-block mt-1 px-2.5 py-0.5 border border-amber-600 text-amber-800 text-[10px] font-extrabold rounded">BELUM LUNAS</span>
+      </div>
+    </header>
+
+    <section class="grid grid-cols-2 gap-6 text-xs">
+      <div>
+        <p class="text-[10px] font-bold uppercase tracking-wider text-ink-muted">Ditagihkan Kepada</p>
+        <p class="font-bold text-ink-primary mt-1">PT Hotel Claro Makassar</p>
+        <p class="text-ink-secondary">Jl. A.P. Pettarani No. 3, Makassar</p>
+        <p class="text-ink-muted">UP: Hendra Wijaya (Chief Engineering)</p>
+      </div>
+      <div class="text-right flex flex-col gap-1">
+        <p><span class="text-ink-muted">Referensi SPK:</span> <strong class="font-mono">SPK-2026-011</strong></p>
+        <p><span class="text-ink-muted">Termin:</span> <strong>Termin Progres 50%</strong></p>
+        <p><span class="text-ink-muted">Tanggal Terbit:</span> <span class="font-mono">01 Okt 2026</span></p>
+        <p><span class="text-ink-muted">Jatuh Tempo:</span> <strong class="font-mono text-sem-danger">15 Okt 2026</strong></p>
+      </div>
+    </section>
+
+    <table class="w-full text-left text-xs border border-slate-200">
+      <thead class="bg-slate-50 border-b border-slate-200">
+        <tr>
+          <th class="py-2.5 px-3">Deskripsi Tagihan</th>
+          <th class="py-2.5 px-3 text-right">DPP</th>
+          <th class="py-2.5 px-3 text-right">PPN 11%</th>
+          <th class="py-2.5 px-3 text-right">Jumlah</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="py-3 px-3 font-semibold text-ink-primary">Tagihan Termin Progres 50% — Overhaul &amp; Instalasi Chiller 250 TR</td>
+          <td class="py-3 px-3 text-right font-mono tabular-nums">Rp 306.306.306</td>
+          <td class="py-3 px-3 text-right font-mono tabular-nums">Rp 33.693.694</td>
+          <td class="py-3 px-3 text-right font-mono font-bold tabular-nums">Rp 340.000.000</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <section class="flex justify-end">
+      <div class="w-80 border border-slate-200 rounded-xl p-4 flex flex-col gap-1.5 text-xs">
+        <div class="flex justify-between"><span>Subtotal (DPP)</span><span class="font-mono font-bold tabular-nums">Rp 306.306.306</span></div>
+        <div class="flex justify-between"><span>PPN 11%</span><span class="font-mono font-bold tabular-nums">Rp 33.693.694</span></div>
+        <div class="flex justify-between pt-2 border-t border-slate-200 font-extrabold text-brand-cyan text-sm">
+          <span>Total Tagihan</span><span class="font-mono tabular-nums">Rp 340.000.000</span>
+        </div>
+        <p class="text-[11px] italic text-ink-muted pt-1">Terbilang: Tiga Ratus Empat Puluh Juta Rupiah</p>
+      </div>
+    </section>
+
+    <footer class="grid grid-cols-2 gap-6 pt-6 border-t border-slate-200 text-xs">
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+        <p class="font-bold text-ink-primary">Pembayaran via Transfer Bank:</p>
+        <p class="text-ink-secondary mt-1">Bank BCA Cabang Makassar</p>
+        <p class="font-mono font-bold text-ink-primary mt-0.5">No. Rek: 789-0123-456</p>
+        <p class="text-ink-muted">a.n. PT KaryaOps Teknik Nusantara</p>
+      </div>
+      <div class="text-center">
+        <p class="font-bold text-ink-primary">Finance &amp; Accounting</p>
+        <div class="h-16"></div>
+        <p class="font-bold text-ink-primary border-t border-slate-300 pt-1 inline-block px-8">Dewi Kartika</p>
+      </div>
+    </footer>
+  </main>
+
+
+
+</body></html>

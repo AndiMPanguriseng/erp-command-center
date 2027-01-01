@@ -1,0 +1,168 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monitoring Piutang (AR) — KaryaOps v2</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        'canvas-base': '#F4F7FB',
+        'brand-cyan': '#0369A1',
+        'brand-cobalt': '#1D4ED8',
+        'brand-glow': '#38BDF8',
+        'ink-primary': '#0F172A',
+        'ink-secondary': '#475569',
+        'ink-muted': '#4E5D73',
+        'sem-success': '#047857',
+        'sem-warning': '#D97706',
+        'sem-danger': '#E11D48',
+      },
+      fontFamily: {
+        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'monospace'],
+      },
+      borderRadius: {
+        'bento': '24px',
+        'sub': '16px',
+        'pill': '9999px',
+      },
+      boxShadow: {
+        'glass': '0 10px 30px -10px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
+        'rail': '0 16px 40px -12px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
+        'cta': '0 8px 20px -6px rgba(37, 99, 235, 0.40)',
+      }
+    }
+  }
+};
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; overflow: hidden; white-space: nowrap; vertical-align: middle; }
+    .ambient-canvas {
+      background-color: #F4F7FB;
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(14, 165, 233, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 88% 84%, rgba(37, 99, 235, 0.09) 0%, transparent 42%);
+    }
+    .bento-glass {
+      background: rgba(255, 255, 255, 0.74);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(148, 163, 184, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .floating-rail {
+      width: 68px;
+      background: rgba(255, 255, 255, 0.80);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 16px 40px -12px rgba(15, 23, 42, 0.11), 0 0 0 1px rgba(148, 163, 184, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease;
+    }
+    .floating-rail:hover { width: 248px; background: rgba(255, 255, 255, 0.94); }
+    .floating-rail .rail-label { opacity: 0; transform: translateX(-6px); transition: opacity 160ms ease, transform 180ms ease; white-space: nowrap; }
+    .floating-rail:hover .rail-label { opacity: 1; transform: translateX(0); }
+    .brand-grad { background: linear-gradient(135deg, #0369A1 0%, #1D4ED8 100%); }
+  </style>
+</head>
+<body class="ambient-canvas text-ink-primary font-sans antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <aside aria-label="Navigasi Utama Finance" class="floating-rail fixed left-4 top-4 bottom-4 z-40 rounded-3xl p-2.5 flex flex-col justify-between overflow-hidden">
+    <div class="flex flex-col gap-3">
+      <a href="../redesign-finance-dashboard/FinanceDashboardBento.html" class="flex items-center gap-3 px-1.5 py-1.5">
+        <div class="w-9 h-9 rounded-2xl brand-grad text-white flex items-center justify-center shrink-0 shadow-cta">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">hub</span>
+        </div>
+        <div class="rail-label min-w-0">
+          <p class="text-sm font-extrabold tracking-tight text-ink-primary leading-tight">KaryaOps</p>
+          <p class="text-[11px] font-medium text-ink-muted truncate">PT KaryaOps Teknik Nusantara</p>
+        </div>
+      </a>
+      <nav class="flex flex-col gap-1.5 pt-2">
+        <a href="../redesign-finance-dashboard/FinanceDashboardBento.html" class="flex items-center gap-3 px-2.5 py-2.5 rounded-full text-ink-secondary hover:bg-sky-50/90 hover:text-brand-cyan transition-colors">
+          <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">account_balance</span>
+          <span class="rail-label text-sm font-semibold">Dashboard Keuangan</span>
+        </a>
+        <a href="../redesign-finance-expenses/FinanceExpensesBento.html" class="flex items-center gap-3 px-2.5 py-2.5 rounded-full text-ink-secondary hover:bg-sky-50/90 hover:text-brand-cyan transition-colors">
+          <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">receipt_long</span>
+          <span class="rail-label text-sm font-semibold">Approval Biaya</span>
+        </a>
+        <a href="../redesign-finance-invoices/FinanceInvoicesBento.html" class="flex items-center gap-3 px-2.5 py-2.5 rounded-full text-ink-secondary hover:bg-sky-50/90 hover:text-brand-cyan transition-colors">
+          <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">receipt</span>
+          <span class="rail-label text-sm font-semibold">Invoice &amp; Pembayaran</span>
+        </a>
+        <a href="../redesign-finance-receivables/FinanceReceivablesBento.html" class="flex items-center gap-3 px-2.5 py-2.5 rounded-full brand-grad text-white shadow-cta">
+          <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">schedule_send</span>
+          <span class="rail-label text-sm font-semibold">Piutang (AR)</span>
+        </a>
+        <a href="../redesign-finance-profit/FinanceProfitBento.html" class="flex items-center gap-3 px-2.5 py-2.5 rounded-full text-ink-secondary hover:bg-sky-50/90 hover:text-brand-cyan transition-colors">
+          <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">trending_up</span>
+          <span class="rail-label text-sm font-semibold">Profit Proyek</span>
+        </a>
+      </nav>
+    </div>
+  </aside>
+
+  <div class="pl-[104px] pr-6 py-5 max-w-[1440px] mx-auto flex flex-col gap-5">
+    <header class="flex items-center justify-between">
+      <h1 class="text-2xl font-extrabold tracking-tight text-ink-primary">Monitoring Piutang (Accounts Receivable)</h1>
+      <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-bold">FINANCE</span>
+    </header>
+
+    <!-- 4 Aging Bucket Frosted Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bento-glass rounded-3xl p-5">
+        <p class="text-xs font-semibold text-ink-secondary">Belum Jatuh Tempo</p>
+        <p class="font-mono text-xl font-extrabold text-brand-cyan mt-1.5 tabular-nums">Rp 420.000.000</p>
+      </div>
+      <div class="bento-glass rounded-3xl p-5 border-l-4 border-l-sem-warning">
+        <p class="text-xs font-semibold text-amber-900">Terlambat 1–30 Hari</p>
+        <p class="font-mono text-xl font-extrabold text-amber-900 mt-1.5 tabular-nums">Rp 185.000.000</p>
+      </div>
+      <div class="bento-glass rounded-3xl p-5 border-l-4 border-l-orange-500">
+        <p class="text-xs font-semibold text-orange-900">Terlambat 31–60 Hari</p>
+        <p class="font-mono text-xl font-extrabold text-orange-900 mt-1.5 tabular-nums">Rp 95.000.000</p>
+      </div>
+      <div class="bento-glass rounded-3xl p-5 border-l-4 border-l-sem-danger">
+        <p class="text-xs font-semibold text-rose-900">Kritis &gt; 60 Hari</p>
+        <p class="font-mono text-xl font-extrabold text-sem-danger mt-1.5 tabular-nums">Rp 45.000.000</p>
+      </div>
+    </section>
+
+    <section class="bento-glass rounded-3xl p-5 overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead>
+          <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+            <th class="py-2.5 pr-3">No. Invoice</th>
+            <th class="py-2.5 px-3">Klien &amp; PIC Kontak</th>
+            <th class="py-2.5 px-3">Termin</th>
+            <th class="py-2.5 px-3">Jatuh Tempo</th>
+            <th class="py-2.5 px-3 text-right">Sisa Piutang</th>
+            <th class="py-2.5 pl-3 text-right">Aksi</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200/70">
+          <tr>
+            <td class="py-3.5 pr-3 font-mono font-bold text-brand-cyan">INV-2026-008</td>
+            <td class="py-3.5 px-3">
+              <p class="font-bold text-ink-primary">PT Kawasan Industri Makassar</p>
+              <p class="text-[11px] text-ink-muted">Ir. Wahyudi • 0813-5520-114</p>
+            </td>
+            <td class="py-3.5 px-3 text-ink-secondary">Pelunasan 30%</td>
+            <td class="py-3.5 px-3"><span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-900 font-bold text-[10px]">Terlambat 18 hr</span></td>
+            <td class="py-3.5 px-3 text-right font-mono font-bold tabular-nums">Rp 185.000.000</td>
+            <td class="py-3.5 pl-3 text-right">
+              <a href="../redesign-finance-invoices/FinanceInvoicesBento.html" class="px-3 py-1.5 rounded-full brand-grad text-white font-bold">Catat Bayar</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+
+
+</body></html>

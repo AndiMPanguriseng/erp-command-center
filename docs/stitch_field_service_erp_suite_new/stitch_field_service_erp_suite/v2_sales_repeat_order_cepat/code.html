@@ -1,0 +1,188 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Repeat Order Cepat — KaryaOps v2</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        'canvas-base': '#F4F7FB',
+        'brand-cyan': '#0369A1',
+        'brand-cobalt': '#1D4ED8',
+        'brand-glow': '#38BDF8',
+        'ink-primary': '#0F172A',
+        'ink-secondary': '#475569',
+        'ink-muted': '#4E5D73',
+        'sem-success': '#047857',
+        'sem-warning': '#D97706',
+        'sem-danger': '#E11D48',
+      },
+      fontFamily: {
+        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'monospace'],
+      },
+      borderRadius: {
+        'bento': '24px',
+        'sub': '16px',
+        'pill': '9999px',
+      },
+      boxShadow: {
+        'glass': '0 10px 30px -10px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
+        'rail': '0 16px 40px -12px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
+        'cta': '0 8px 20px -6px rgba(37, 99, 235, 0.40)',
+      }
+    }
+  }
+};
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; overflow: hidden; white-space: nowrap; vertical-align: middle; }
+    .ambient-canvas {
+      background-color: #F4F7FB;
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(14, 165, 233, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 88% 84%, rgba(37, 99, 235, 0.09) 0%, transparent 42%);
+    }
+    .bento-glass {
+      background: rgba(255, 255, 255, 0.74);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(148, 163, 184, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .floating-rail {
+      width: 68px;
+      background: rgba(255, 255, 255, 0.80);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 16px 40px -12px rgba(15, 23, 42, 0.11), 0 0 0 1px rgba(148, 163, 184, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease;
+    }
+    .floating-rail:hover { width: 248px; background: rgba(255, 255, 255, 0.94); }
+    .floating-rail .rail-label { opacity: 0; transform: translateX(-6px); transition: opacity 160ms ease, transform 180ms ease; white-space: nowrap; }
+    .floating-rail:hover .rail-label { opacity: 1; transform: translateX(0); }
+    .brand-grad { background: linear-gradient(135deg, #0369A1 0%, #1D4ED8 100%); }
+  </style>
+</head>
+<body class="ambient-canvas text-ink-primary font-sans antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <aside aria-label="Navigasi Utama Sales" class="floating-rail fixed left-4 top-4 bottom-4 z-40 rounded-3xl p-2.5 flex flex-col justify-between overflow-hidden">
+    <div class="flex flex-col gap-3">
+      <a href="../redesign-sales-pipeline/SalesPipelineBento.html" class="flex items-center gap-3 px-1.5 py-1.5">
+        <div class="w-9 h-9 rounded-2xl brand-grad text-white flex items-center justify-center shrink-0 shadow-cta">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">hub</span>
+        </div>
+        <div class="rail-label min-w-0">
+          <p class="text-sm font-extrabold tracking-tight text-ink-primary leading-tight">KaryaOps</p>
+          <p class="text-[11px] font-medium text-ink-muted truncate">PT KaryaOps Teknik Nusantara</p>
+        </div>
+      </a>
+      <nav class="flex flex-col gap-1.5 pt-2">
+        <a href="../redesign-sales-pipeline/SalesPipelineBento.html" class="flex items-center gap-3 px-2.5 py-2.5 rounded-full text-ink-secondary hover:bg-sky-50/90 hover:text-brand-cyan transition-colors">
+          <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">view_kanban</span>
+          <span class="rail-label text-sm font-semibold">Sales Pipeline</span>
+        </a>
+        <a href="../redesign-sales-clients/SalesClientsBento.html" class="flex items-center gap-3 px-2.5 py-2.5 rounded-full text-ink-secondary hover:bg-sky-50/90 hover:text-brand-cyan transition-colors">
+          <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">apartment</span>
+          <span class="rail-label text-sm font-semibold">Master Klien</span>
+        </a>
+        <a href="../redesign-sales-quotations/SalesQuotationsBento.html" class="flex items-center gap-3 px-2.5 py-2.5 rounded-full text-ink-secondary hover:bg-sky-50/90 hover:text-brand-cyan transition-colors">
+          <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">request_quote</span>
+          <span class="rail-label text-sm font-semibold">Daftar Quotation</span>
+        </a>
+        <a href="../redesign-sales-contracts/SalesContractsBento.html" class="flex items-center gap-3 px-2.5 py-2.5 rounded-full text-ink-secondary hover:bg-sky-50/90 hover:text-brand-cyan transition-colors">
+          <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">description</span>
+          <span class="rail-label text-sm font-semibold">Kontrak &amp; TTD</span>
+        </a>
+        <a href="../redesign-sales-spk/SalesSpkBento.html" class="flex items-center gap-3 px-2.5 py-2.5 rounded-full text-ink-secondary hover:bg-sky-50/90 hover:text-brand-cyan transition-colors">
+          <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">assignment</span>
+          <span class="rail-label text-sm font-semibold">SPK Saya</span>
+        </a>
+        <a href="../redesign-sales-repeat-order/SalesRepeatOrderBento.html" class="flex items-center gap-3 px-2.5 py-2.5 rounded-full brand-grad text-white shadow-cta">
+          <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">bolt</span>
+          <span class="rail-label text-sm font-semibold">Repeat Order Cepat</span>
+        </a>
+      </nav>
+    </div>
+  </aside>
+
+  <div class="pl-[104px] pr-6 py-5 max-w-[1440px] mx-auto flex flex-col gap-5">
+    <header>
+      <h1 class="text-2xl font-extrabold tracking-tight text-ink-primary">Repeat Order Cepat — Klien Retainer</h1>
+      <p class="text-xs text-ink-secondary mt-1">Ajukan SPK Preventive Maintenance langsung tanpa mengulang Quotation &amp; Kontrak</p>
+    </header>
+
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Left (7 cols): Form -->
+      <div class="lg:col-span-7 bento-glass rounded-3xl p-6 flex flex-col gap-4">
+        <label class="flex flex-col gap-1.5">
+          <span class="text-xs font-bold text-ink-secondary">Pilih Klien Retainer</span>
+          <select class="rounded-2xl border-slate-200 bg-white text-xs font-bold text-ink-primary h-11">
+            <option>PT Mall Panakkukang • RETAINER</option>
+            <option>PT Hotel Claro Makassar • RETAINER</option>
+            <option>RS Siloam Makassar • RETAINER</option>
+          </select>
+        </label>
+
+        <label class="bg-sky-50/80 rounded-2xl p-3.5 border border-sky-200 flex items-center gap-3 cursor-pointer">
+          <input type="checkbox" checked class="w-5 h-5 rounded text-brand-cyan focus:ring-brand-cyan">
+          <span class="text-xs font-bold text-sky-900">Gunakan lokasi &amp; koordinat proyek terakhir (Makassar)</span>
+        </label>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <label class="flex flex-col gap-1.5">
+            <span class="text-xs font-bold text-ink-secondary">Nilai SPK PM</span>
+            <input type="text" value="Rp 65.000.000" class="rounded-2xl border-slate-200 bg-white font-mono text-sm font-extrabold text-ink-primary h-11">
+            <span class="text-[11px] font-bold text-sem-success">+0% sama dengan order terakhir</span>
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span class="text-xs font-bold text-ink-secondary">Estimasi Biaya Lapangan</span>
+            <input type="text" value="Rp 38.000.000" class="rounded-2xl border-slate-200 bg-white font-mono text-sm font-extrabold text-ink-primary h-11">
+          </label>
+        </div>
+
+        <div class="bg-slate-50/90 rounded-2xl p-4 border border-slate-200 flex flex-col gap-2">
+          <p class="text-xs font-bold text-ink-primary">Preset Checklist Preventive Maintenance</p>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <span class="px-3 py-1 rounded-full bg-white border border-slate-200 font-semibold">Cek tekanan freon</span>
+            <span class="px-3 py-1 rounded-full bg-white border border-slate-200 font-semibold">Cuci filter &amp; coil AHU</span>
+            <span class="px-3 py-1 rounded-full bg-white border border-slate-200 font-semibold">Cek ampere kompresor</span>
+          </div>
+        </div>
+
+        <a href="../redesign-sales-spk/SalesSpkBento.html" class="w-full h-11 rounded-full brand-grad text-white text-xs font-bold shadow-cta flex items-center justify-center">
+          Ajukan SPK Repeat Order ke Owner →
+        </a>
+      </div>
+
+      <!-- Right (5 cols): Referensi Order Terakhir -->
+      <aside class="lg:col-span-5 bento-glass rounded-3xl p-6 flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-ink-primary">Referensi Order Terakhir</h2>
+          <span class="font-mono text-xs font-bold text-brand-cyan">SPK-2026-004</span>
+        </div>
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div class="bg-white/85 rounded-2xl p-3.5 border border-slate-200">
+            <p class="text-[10px] font-semibold text-ink-muted">Nilai Order Terakhir</p>
+            <p class="font-mono font-extrabold text-ink-primary mt-0.5 tabular-nums">Rp 65.000.000</p>
+          </div>
+          <div class="bg-white/85 rounded-2xl p-3.5 border border-slate-200">
+            <p class="text-[10px] font-semibold text-ink-muted">PIC Lapangan</p>
+            <p class="font-bold text-ink-primary mt-0.5">Andi Pratama</p>
+          </div>
+        </div>
+        <div class="bg-emerald-50/90 rounded-2xl p-4 border border-emerald-200 flex items-center justify-between">
+          <span class="text-xs font-bold text-emerald-900">Estimasi Profit Bersih</span>
+          <span class="font-mono text-lg font-extrabold text-sem-success tabular-nums">Rp 27.000.000 (41,5%)</span>
+        </div>
+      </aside>
+    </section>
+  </div>
+
+
+
+</body></html>

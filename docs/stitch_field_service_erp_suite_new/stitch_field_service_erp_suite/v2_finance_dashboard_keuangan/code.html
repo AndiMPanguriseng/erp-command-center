@@ -1,0 +1,399 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Keuangan — KaryaOps v2</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        'canvas-base': '#F4F7FB',
+        'brand-cyan': '#0369A1',
+        'brand-cobalt': '#1D4ED8',
+        'brand-glow': '#38BDF8',
+        'ink-primary': '#0F172A',
+        'ink-secondary': '#475569',
+        'ink-muted': '#4E5D73',
+        'sem-success': '#047857',
+        'sem-warning': '#D97706',
+        'sem-danger': '#E11D48',
+      },
+      fontFamily: {
+        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'monospace'],
+      },
+      borderRadius: {
+        'bento': '24px',
+        'sub': '16px',
+        'pill': '9999px',
+      },
+      boxShadow: {
+        'glass': '0 10px 30px -10px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
+        'rail': '0 16px 40px -12px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
+        'cta': '0 8px 20px -6px rgba(37, 99, 235, 0.40)',
+      }
+    }
+  }
+};
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; overflow: hidden; white-space: nowrap; vertical-align: middle; }
+    .ambient-canvas {
+      background-color: #F4F7FB;
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(14, 165, 233, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 88% 84%, rgba(37, 99, 235, 0.09) 0%, transparent 42%);
+    }
+    .bento-glass {
+      background: rgba(255, 255, 255, 0.74);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(148, 163, 184, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .floating-rail {
+      width: 68px;
+      background: rgba(255, 255, 255, 0.80);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 16px 40px -12px rgba(15, 23, 42, 0.11), 0 0 0 1px rgba(148, 163, 184, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease;
+    }
+    .floating-rail:hover {
+      width: 248px;
+      background: rgba(255, 255, 255, 0.94);
+    }
+    .floating-rail .rail-label {
+      opacity: 0;
+      transform: translateX(-6px);
+      transition: opacity 160ms ease, transform 180ms ease;
+      white-space: nowrap;
+    }
+    .floating-rail:hover .rail-label {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    .brand-grad { background: linear-gradient(135deg, #0369A1 0%, #1D4ED8 100%); }
+  </style>
+</head>
+<body class="ambient-canvas text-ink-primary font-sans antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Detached Floating Hover-Expand Glass Icon Rail (Finance: 5 icons) -->
+  <aside aria-label="Navigasi Utama Finance" class="floating-rail fixed left-4 top-4 bottom-4 z-40 rounded-3xl p-2.5 flex flex-col justify-between overflow-hidden">
+    <div class="flex flex-col gap-3">
+      <a href="../redesign-finance-dashboard/FinanceDashboardBento.html" class="flex items-center gap-3 px-1.5 py-1.5">
+        <div class="w-9 h-9 rounded-2xl brand-grad text-white flex items-center justify-center shrink-0 shadow-cta">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">hub</span>
+        </div>
+        <div class="rail-label min-w-0">
+          <p class="text-sm font-extrabold tracking-tight text-ink-primary leading-tight">KaryaOps</p>
+          <p class="text-[11px] font-medium text-ink-muted truncate">PT KaryaOps Teknik Nusantara</p>
+        </div>
+      </a>
+
+      <nav class="flex flex-col gap-1.5 pt-2">
+        <a href="../redesign-finance-dashboard/FinanceDashboardBento.html" class="flex items-center gap-3 px-2.5 py-2.5 rounded-full brand-grad text-white shadow-cta">
+          <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">account_balance</span>
+          <span class="rail-label text-sm font-semibold">Dashboard Keuangan</span>
+        </a>
+        <a href="../finance-approval-biaya-desktop/FinanceApprovalBiayaDesktop.html" class="flex items-center justify-between gap-2 px-2.5 py-2.5 rounded-full text-ink-secondary hover:bg-sky-50/90 hover:text-brand-cyan transition-colors">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">receipt_long</span>
+            <span class="rail-label text-sm font-semibold">Approval Biaya</span>
+          </div>
+          <span class="rail-label px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-mono text-[11px] font-bold">5</span>
+        </a>
+        <a href="../finance-invoice-desktop/FinanceInvoiceDesktop.html" class="flex items-center gap-3 px-2.5 py-2.5 rounded-full text-ink-secondary hover:bg-sky-50/90 hover:text-brand-cyan transition-colors">
+          <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">receipt</span>
+          <span class="rail-label text-sm font-semibold">Invoice &amp; Pembayaran</span>
+        </a>
+        <a href="../finance-piutang-desktop/FinancePiutangDesktop.html" class="flex items-center justify-between gap-2 px-2.5 py-2.5 rounded-full text-ink-secondary hover:bg-sky-50/90 hover:text-brand-cyan transition-colors">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">schedule_send</span>
+            <span class="rail-label text-sm font-semibold">Piutang (AR)</span>
+          </div>
+          <span class="rail-label px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 font-mono text-[11px] font-bold">2</span>
+        </a>
+        <a href="../finance-profit-proyek-desktop/FinanceProfitProyekDesktop.html" class="flex items-center gap-3 px-2.5 py-2.5 rounded-full text-ink-secondary hover:bg-sky-50/90 hover:text-brand-cyan transition-colors">
+          <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">trending_up</span>
+          <span class="rail-label text-sm font-semibold">Profit Proyek</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="pt-3 border-t border-slate-200/70 flex items-center justify-between gap-2 px-1">
+      <a href="../shared-profil/ProfilPengguna.html?role=finance" class="flex items-center gap-2.5 min-w-0">
+        <img src="images/image_1.png" alt="Dewi Kartika" class="w-9 h-9 rounded-full object-cover border-2 border-white shadow-sm shrink-0">
+        <div class="rail-label min-w-0">
+          <p class="text-xs font-bold text-ink-primary truncate">Dewi Kartika</p>
+          <span class="inline-block px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-bold">FINANCE</span>
+        </div>
+      </a>
+      <a href="../redesign-login/LoginBentoGlass.html" aria-label="Keluar" class="rail-label w-8 h-8 rounded-full hover:bg-rose-50 text-ink-muted hover:text-sem-danger flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="pl-[104px] pr-6 py-5 max-w-[1440px] mx-auto flex flex-col gap-5">
+
+    <!-- Top Floating Header -->
+    <header class="flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <h1 class="text-2xl font-extrabold tracking-tight text-ink-primary">Dashboard Keuangan</h1>
+        <span class="px-3 py-1 rounded-full bg-emerald-100/90 text-emerald-900 border border-emerald-200 text-xs font-bold">FINANCE</span>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <a href="../shared-notifikasi/Notifikasi.html?role=finance" aria-label="Notifikasi" class="bento-glass w-10 h-10 rounded-full flex items-center justify-center text-ink-secondary relative">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+          <span class="w-2 h-2 rounded-full bg-sem-danger absolute top-2.5 right-2.5"></span>
+        </a>
+        <a href="../finance-invoice-form-desktop/FinanceInvoiceFormDesktop.html" class="px-5 py-2.5 rounded-full brand-grad text-white text-xs font-bold shadow-cta flex items-center gap-1.5 hover:opacity-95 transition-opacity">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+          <span>Buat Invoice Termin</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Top Bento KPI Row (4 cards) -->
+    <section aria-label="Ringkasan KPI Keuangan" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <a href="../finance-pembayaran-desktop/FinancePembayaranDesktop.html" class="bento-glass rounded-3xl p-5 flex flex-col gap-2 hover:border-emerald-300 transition-colors">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-ink-secondary">Kas Masuk Bulan Ini</span>
+          <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-bold">+14,2%</span>
+        </div>
+        <p class="font-mono text-xl font-bold text-ink-primary tabular-nums">Rp 1.120.000.000</p>
+        <p class="text-[11px] text-ink-muted">9 pembayaran terverifikasi</p>
+      </a>
+
+      <a href="../finance-invoice-form-desktop/FinanceInvoiceFormDesktop.html" class="bento-glass rounded-3xl p-5 flex flex-col gap-2 hover:border-sky-300 transition-colors">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-ink-secondary">Unbilled Revenue</span>
+          <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 text-[10px] font-bold">Siap Tagih</span>
+        </div>
+        <p class="font-mono text-xl font-bold text-brand-cyan tabular-nums">Rp 640.000.000</p>
+        <p class="text-[11px] text-ink-muted">3 proyek progres ≥ 70%</p>
+      </a>
+
+      <a href="../finance-piutang-desktop/FinancePiutangDesktop.html" class="bento-glass rounded-3xl p-5 flex flex-col gap-2 hover:border-rose-300 transition-colors">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-ink-secondary">Piutang Jatuh Tempo</span>
+          <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 text-[10px] font-bold">Overdue</span>
+        </div>
+        <p class="font-mono text-xl font-bold text-sem-danger tabular-nums">Rp 285.000.000</p>
+        <p class="text-[11px] text-ink-muted">2 invoice &gt; 30 hari</p>
+      </a>
+
+      <a href="../finance-approval-biaya-desktop/FinanceApprovalBiayaDesktop.html" class="bento-glass rounded-3xl p-5 flex flex-col gap-2 hover:border-amber-300 transition-colors">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-ink-secondary">Klaim Biaya Menunggu</span>
+          <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">Perlu Cek</span>
+        </div>
+        <p class="font-mono text-xl font-bold text-ink-primary tabular-nums">5 Klaim</p>
+        <p class="font-mono text-xs font-semibold text-amber-800 tabular-nums">Rp 48.750.000</p>
+      </a>
+    </section>
+
+    <!-- Middle Bento Split (7 cols / 5 cols) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Left (7 cols): Arus Kas Chart + Aging Buckets -->
+      <div class="lg:col-span-7 bento-glass rounded-3xl p-5 flex flex-col justify-between gap-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-ink-primary">Arus Kas Masuk vs Biaya Disetujui</h2>
+            <p class="text-xs text-ink-muted">6 bulan terakhir (dalam Juta Rupiah)</p>
+          </div>
+          <div class="flex items-center gap-4 text-xs font-semibold">
+            <span class="flex items-center gap-1.5 text-emerald-800"><span class="w-2.5 h-2.5 rounded-full bg-sem-success"></span>Kas Masuk</span>
+            <span class="flex items-center gap-1.5 text-rose-800"><span class="w-2.5 h-2.5 rounded-full bg-sem-danger"></span>Biaya Disetujui</span>
+          </div>
+        </div>
+
+        <!-- Clean SVG Area/Bar Chart -->
+        <div class="w-full h-48">
+          <svg viewBox="0 0 600 180" class="w-full h-full" role="img" aria-label="Grafik Arus Kas Masuk vs Biaya Disetujui">
+            <defs>
+              <linearGradient id="cashInGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#059669" stop-opacity="0.28"></stop>
+                <stop offset="100%" stop-color="#059669" stop-opacity="0.02"></stop>
+              </linearGradient>
+              <linearGradient id="costGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#E11D48" stop-opacity="0.20"></stop>
+                <stop offset="100%" stop-color="#E11D48" stop-opacity="0.02"></stop>
+              </linearGradient>
+            </defs>
+            <line x1="36" y1="30" x2="580" y2="30" stroke="#E2E8F0" stroke-dasharray="4 4"></line>
+            <line x1="36" y1="75" x2="580" y2="75" stroke="#E2E8F0" stroke-dasharray="4 4"></line>
+            <line x1="36" y1="120" x2="580" y2="120" stroke="#E2E8F0" stroke-dasharray="4 4"></line>
+            <line x1="36" y1="155" x2="580" y2="155" stroke="#CBD5E1"></line>
+
+            <path d="M50,95 C120,82 170,68 230,74 C290,80 350,48 410,55 C470,62 520,34 570,28 L570,155 L50,155 Z" fill="url(#cashInGrad)"></path>
+            <path d="M50,95 C120,82 170,68 230,74 C290,80 350,48 410,55 C470,62 520,34 570,28" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round"></path>
+
+            <path d="M50,126 C120,120 170,115 230,118 C290,122 350,104 410,109 C470,114 520,98 570,92 L570,155 L50,155 Z" fill="url(#costGrad)"></path>
+            <path d="M50,126 C120,120 170,115 230,118 C290,122 350,104 410,109 C470,114 520,98 570,92" fill="none" stroke="#E11D48" stroke-width="2.5" stroke-linecap="round"></path>
+
+            <text x="50" y="172" font-size="11" fill="#64748B" text-anchor="middle">Mei</text>
+            <text x="154" y="172" font-size="11" fill="#64748B" text-anchor="middle">Jun</text>
+            <text x="258" y="172" font-size="11" fill="#64748B" text-anchor="middle">Jul</text>
+            <text x="362" y="172" font-size="11" fill="#64748B" text-anchor="middle">Agu</text>
+            <text x="466" y="172" font-size="11" fill="#64748B" text-anchor="middle">Sep</text>
+            <text x="570" y="172" font-size="11" fill="#0F172A" font-weight="700" text-anchor="middle">Okt</text>
+          </svg>
+        </div>
+
+        <!-- Compact Aging Receivables Buckets Bar -->
+        <div class="pt-3 border-t border-slate-200/70">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-ink-primary">Aging Piutang (Accounts Receivable)</span>
+            <a href="../finance-piutang-desktop/FinancePiutangDesktop.html" class="text-xs font-semibold text-brand-cyan hover:underline">Lihat Detail →</a>
+          </div>
+          <div class="grid grid-cols-4 gap-2.5">
+            <div class="bg-white/80 rounded-2xl p-2.5 border border-slate-200/80">
+              <p class="text-[10px] font-semibold text-ink-muted">0–30 Hari</p>
+              <p class="font-mono text-xs font-bold text-ink-primary mt-0.5 tabular-nums">Rp 420 jt</p>
+            </div>
+            <div class="bg-amber-50/80 rounded-2xl p-2.5 border border-amber-200/80">
+              <p class="text-[10px] font-semibold text-amber-800">31–60 Hari</p>
+              <p class="font-mono text-xs font-bold text-amber-900 mt-0.5 tabular-nums">Rp 185 jt</p>
+            </div>
+            <div class="bg-orange-50/80 rounded-2xl p-2.5 border border-orange-200/80">
+              <p class="text-[10px] font-semibold text-orange-800">61–90 Hari</p>
+              <p class="font-mono text-xs font-bold text-orange-900 mt-0.5 tabular-nums">Rp 55 jt</p>
+            </div>
+            <div class="bg-rose-50/80 rounded-2xl p-2.5 border border-rose-200/80">
+              <p class="text-[10px] font-semibold text-rose-800">&gt; 90 Hari</p>
+              <p class="font-mono text-xs font-bold text-rose-900 mt-0.5 tabular-nums">Rp 45 jt</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right (5 cols): Stacked Unbilled Revenue & Budget Watch Alert -->
+      <div class="lg:col-span-5 flex flex-col gap-4">
+        <!-- Card A: Proyek Siap Ditagih -->
+        <div class="bento-glass rounded-3xl p-5 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-ink-primary">Proyek Siap Ditagih (Unbilled Revenue)</h2>
+            <span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-900 text-[10px] font-bold">2 SPK</span>
+          </div>
+
+          <div class="bg-white/85 rounded-2xl p-3.5 border border-slate-200/70 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="font-mono text-xs font-bold text-ink-primary">SPK-2026-009 • Progres 90%</p>
+              <p class="text-xs text-ink-secondary truncate">RS Siloam Makassar — AHU &amp; HEPA</p>
+              <p class="font-mono text-xs font-bold text-brand-cyan mt-1 tabular-nums">Sisa: Rp 320.000.000</p>
+            </div>
+            <a href="../finance-invoice-form-desktop/FinanceInvoiceFormDesktop.html" class="px-3 py-2 rounded-full bg-sky-100 text-sky-900 hover:bg-sky-200 text-xs font-bold shrink-0 transition-colors">Tagih Sekarang</a>
+          </div>
+
+          <div class="bg-white/85 rounded-2xl p-3.5 border border-slate-200/70 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="font-mono text-xs font-bold text-ink-primary">SPK-2026-011 • Progres 75%</p>
+              <p class="text-xs text-ink-secondary truncate">PT Hotel Claro — Chiller 250 TR</p>
+              <p class="font-mono text-xs font-bold text-brand-cyan mt-1 tabular-nums">Sisa: Rp 320.000.000</p>
+            </div>
+            <a href="../finance-invoice-form-desktop/FinanceInvoiceFormDesktop.html" class="px-3 py-2 rounded-full bg-sky-100 text-sky-900 hover:bg-sky-200 text-xs font-bold shrink-0 transition-colors">Tagih Sekarang</a>
+          </div>
+        </div>
+
+        <!-- Card B: Budget Watch Alert -->
+        <div class="bento-glass rounded-3xl p-5 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[18px] text-sem-danger" aria-hidden="true">warning</span>
+              <h2 class="text-sm font-bold text-ink-primary">Budget Watch Alert</h2>
+            </div>
+            <a href="../finance-profit-proyek-desktop/FinanceProfitProyekDesktop.html" class="text-xs font-semibold text-brand-cyan hover:underline">Profit Proyek →</a>
+          </div>
+
+          <div class="flex flex-col gap-2.5">
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1">
+                <span class="font-mono font-bold text-ink-primary">SPK-2026-011 • Hotel Claro</span>
+                <span class="font-mono font-bold text-sem-danger tabular-nums">106%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+                <div class="h-full rounded-full bg-sem-danger" style="width: 100%"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1">
+                <span class="font-mono font-bold text-ink-primary">SPK-2026-014 • Pelindo IV</span>
+                <span class="font-mono font-bold text-amber-800 tabular-nums">88%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+                <div class="h-full rounded-full bg-sem-warning" style="width: 88%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Bento Card: Top Piutang Jatuh Tempo -->
+    <section class="bento-glass rounded-3xl p-5 flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold text-ink-primary">Top Piutang Jatuh Tempo</h2>
+        <a href="../finance-invoice-desktop/FinanceInvoiceDesktop.html?status=overdue" class="text-xs font-semibold text-brand-cyan hover:underline">Semua Invoice Overdue →</a>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200/80 text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+              <th class="py-2.5 pr-4">No. Invoice</th>
+              <th class="py-2.5 px-4">Klien &amp; Proyek</th>
+              <th class="py-2.5 px-4">Termin</th>
+              <th class="py-2.5 px-4">Keterlambatan</th>
+              <th class="py-2.5 px-4 text-right">Sisa Piutang</th>
+              <th class="py-2.5 pl-4 text-right">Tindakan</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200/60 text-xs">
+            <tr class="hover:bg-white/60 transition-colors">
+              <td class="py-3 pr-4 font-mono font-bold text-ink-primary">INV-2026-008</td>
+              <td class="py-3 px-4">
+                <p class="font-bold text-ink-primary">PT Kawasan Industri Makassar</p>
+                <p class="text-[11px] text-ink-muted">SPK-2026-005 • Panel LVMDP</p>
+              </td>
+              <td class="py-3 px-4 text-ink-secondary">Pelunasan 30%</td>
+              <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-900 font-bold text-[11px]">Terlambat 18 hr</span></td>
+              <td class="py-3 px-4 text-right font-mono font-bold text-ink-primary tabular-nums">Rp 185.000.000</td>
+              <td class="py-3 pl-4 text-right">
+                <div class="inline-flex items-center gap-1.5">
+                  <a href="../finance-invoice-detail-desktop/FinanceInvoiceDetailDesktop.html" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-ink-primary font-semibold hover:bg-slate-50">Catat Bayar</a>
+                </div>
+              </td>
+            </tr>
+            <tr class="hover:bg-white/60 transition-colors">
+              <td class="py-3 pr-4 font-mono font-bold text-ink-primary">INV-2026-012</td>
+              <td class="py-3 px-4">
+                <p class="font-bold text-ink-primary">PT Hotel Claro Makassar</p>
+                <p class="text-[11px] text-ink-muted">SPK-2026-011 • Overhaul Chiller 250 TR</p>
+              </td>
+              <td class="py-3 px-4 text-ink-secondary">Termin Progres 50%</td>
+              <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 font-bold text-[11px]">Terlambat 6 hr</span></td>
+              <td class="py-3 px-4 text-right font-mono font-bold text-ink-primary tabular-nums">Rp 100.000.000</td>
+              <td class="py-3 pl-4 text-right">
+                <div class="inline-flex items-center gap-1.5">
+                  <a href="../finance-invoice-detail-desktop/FinanceInvoiceDetailDesktop.html" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-ink-primary font-semibold hover:bg-slate-50">Catat Bayar</a>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+
+
+</body></html>

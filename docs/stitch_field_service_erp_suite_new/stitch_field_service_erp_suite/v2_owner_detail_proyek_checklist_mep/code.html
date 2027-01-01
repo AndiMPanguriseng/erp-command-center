@@ -1,0 +1,264 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detail Proyek SPK-2026-011 — KaryaOps v2</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        'canvas-base': '#F4F7FB',
+        'brand-cyan': '#0369A1',
+        'brand-cobalt': '#1D4ED8',
+        'brand-glow': '#38BDF8',
+        'ink-primary': '#0F172A',
+        'ink-secondary': '#475569',
+        'ink-muted': '#4E5D73',
+        'sem-success': '#047857',
+        'sem-warning': '#D97706',
+        'sem-danger': '#E11D48',
+      },
+      fontFamily: {
+        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'monospace'],
+      },
+      borderRadius: {
+        'bento': '24px',
+        'sub': '16px',
+        'pill': '9999px',
+      },
+      boxShadow: {
+        'glass': '0 10px 30px -10px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
+        'rail': '0 16px 40px -12px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
+        'cta': '0 8px 20px -6px rgba(37, 99, 235, 0.40)',
+      }
+    }
+  }
+};
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; overflow: hidden; white-space: nowrap; vertical-align: middle; }
+    .ambient-canvas {
+      background-color: #F4F7FB;
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(14, 165, 233, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 88% 84%, rgba(37, 99, 235, 0.09) 0%, transparent 42%);
+    }
+    .bento-glass {
+      background: rgba(255, 255, 255, 0.74);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(148, 163, 184, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .floating-rail {
+      width: 68px;
+      background: rgba(255, 255, 255, 0.80);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 16px 40px -12px rgba(15, 23, 42, 0.11), 0 0 0 1px rgba(148, 163, 184, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease;
+    }
+    .floating-rail:hover { width: 248px; background: rgba(255, 255, 255, 0.94); }
+    .floating-rail .rail-label { opacity: 0; transform: translateX(-6px); transition: opacity 160ms ease, transform 180ms ease; white-space: nowrap; }
+    .floating-rail:hover .rail-label { opacity: 1; transform: translateX(0); }
+    .brand-grad { background: linear-gradient(135deg, #0369A1 0%, #1D4ED8 100%); }
+  </style>
+</head>
+<body class="ambient-canvas text-ink-primary font-sans antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <aside aria-label="Navigasi Utama Owner" class="floating-rail fixed left-4 top-4 bottom-4 z-40 rounded-3xl p-2.5 flex flex-col justify-between overflow-hidden">
+    <div class="flex flex-col gap-3">
+      <a href="../redesign-owner-dashboard/OwnerDashboardBento.html" class="flex items-center gap-3 px-1.5 py-1.5">
+        <div class="w-9 h-9 rounded-2xl brand-grad text-white flex items-center justify-center shrink-0 shadow-cta">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">hub</span>
+        </div>
+        <div class="rail-label min-w-0">
+          <p class="text-sm font-extrabold tracking-tight text-ink-primary leading-tight">KaryaOps</p>
+          <p class="text-[11px] font-medium text-ink-muted truncate">PT KaryaOps Teknik Nusantara</p>
+        </div>
+      </a>
+      <nav class="flex flex-col gap-1.5 pt-2">
+        <a href="../redesign-owner-dashboard/OwnerDashboardBento.html" class="flex items-center gap-3 px-2.5 py-2.5 rounded-full text-ink-secondary hover:bg-sky-50/90 hover:text-brand-cyan transition-colors">
+          <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">dashboard</span>
+          <span class="rail-label text-sm font-semibold">Executive Dashboard</span>
+        </a>
+        <a href="../redesign-owner-approvals/OwnerApprovalsBento.html" class="flex items-center gap-3 px-2.5 py-2.5 rounded-full text-ink-secondary hover:bg-sky-50/90 hover:text-brand-cyan transition-colors">
+          <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">fact_check</span>
+          <span class="rail-label text-sm font-semibold">Approval Center</span>
+        </a>
+        <a href="../redesign-owner-map/OwnerMapBento.html" class="flex items-center gap-3 px-2.5 py-2.5 rounded-full text-ink-secondary hover:bg-sky-50/90 hover:text-brand-cyan transition-colors">
+          <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">map</span>
+          <span class="rail-label text-sm font-semibold">Command Center Map</span>
+        </a>
+        <a href="../redesign-owner-projects/OwnerProjectsBento.html" class="flex items-center gap-3 px-2.5 py-2.5 rounded-full brand-grad text-white shadow-cta">
+          <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">folder_open</span>
+          <span class="rail-label text-sm font-semibold">Daftar Proyek</span>
+        </a>
+        <a href="../redesign-owner-finance/OwnerFinanceBento.html" class="flex items-center gap-3 px-2.5 py-2.5 rounded-full text-ink-secondary hover:bg-sky-50/90 hover:text-brand-cyan transition-colors">
+          <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">account_balance_wallet</span>
+          <span class="rail-label text-sm font-semibold">Ringkasan Keuangan</span>
+        </a>
+        <a href="../redesign-owner-audit/OwnerAuditBento.html" class="flex items-center gap-3 px-2.5 py-2.5 rounded-full text-ink-secondary hover:bg-sky-50/90 hover:text-brand-cyan transition-colors">
+          <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">history</span>
+          <span class="rail-label text-sm font-semibold">Audit Trail</span>
+        </a>
+      </nav>
+    </div>
+    <div class="pt-3 border-t border-slate-200/70 flex items-center justify-between gap-2 px-1">
+      <a href="../redesign-shared-profile/SharedProfileBento.html" class="flex items-center gap-2.5 min-w-0">
+        <img src="images/image_1.png" alt="Budi Santoso" class="w-9 h-9 rounded-full object-cover border-2 border-white shadow-sm shrink-0">
+        <div class="rail-label min-w-0">
+          <p class="text-xs font-bold text-ink-primary truncate">Budi Santoso</p>
+          <span class="inline-block px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 text-[10px] font-bold">OWNER</span>
+        </div>
+      </a>
+    </div>
+  </aside>
+
+  <div class="pl-[104px] pr-6 py-5 max-w-[1440px] mx-auto flex flex-col gap-5">
+    <!-- Hero Bento Header Card -->
+    <section class="bento-glass rounded-3xl p-6 flex flex-col gap-5">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div class="flex flex-col gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <a href="../redesign-owner-projects/OwnerProjectsBento.html" class="px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-bold text-ink-secondary hover:text-ink-primary">← Daftar Proyek</a>
+            <span class="font-mono text-xs font-bold text-brand-cyan bg-sky-50 px-2.5 py-1 rounded-full">SPK-2026-011</span>
+            <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-900 text-[11px] font-bold">Instalasi Baru</span>
+          </div>
+          <h1 class="text-2xl font-extrabold tracking-tight text-ink-primary">Overhaul &amp; Instalasi Chiller 250 TR — Gedung Utama</h1>
+          <p class="text-xs font-medium text-ink-secondary">Klien: <strong class="text-ink-primary">PT Hotel Claro Makassar</strong> • PIC Lapangan: <strong class="text-ink-primary">Andi Pratama</strong></p>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <a href="../redesign-print-spk/PrintSpkA4.html" class="px-4 py-2 rounded-full bg-white border border-slate-200 text-xs font-bold text-ink-primary hover:bg-slate-50 flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">print</span>
+            <span>Cetak SPK A4</span>
+          </a>
+          <a href="../redesign-owner-map/OwnerMapBento.html" class="px-4 py-2 rounded-full bg-sky-50 border border-sky-200 text-xs font-bold text-sky-900 hover:bg-sky-100 flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">location_on</span>
+            <span>Lihat di Peta</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 4 Compact Financial Strip Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white/85 rounded-2xl p-3.5 border border-slate-200/80">
+          <p class="text-[11px] font-semibold text-ink-muted">Nilai Kontrak</p>
+          <p class="font-mono text-base font-extrabold text-ink-primary mt-0.5 tabular-nums">Rp 680.000.000</p>
+        </div>
+        <div class="bg-white/85 rounded-2xl p-3.5 border border-slate-200/80">
+          <p class="text-[11px] font-semibold text-ink-muted">Profit Riil</p>
+          <p class="font-mono text-base font-extrabold text-sem-success mt-0.5 tabular-nums">Rp 256.000.000</p>
+        </div>
+        <div class="bg-amber-50/80 rounded-2xl p-3.5 border border-amber-200/80">
+          <p class="text-[11px] font-semibold text-amber-900">Serapan Budget</p>
+          <p class="font-mono text-base font-extrabold text-amber-900 mt-0.5 tabular-nums">82% (Waspada)</p>
+        </div>
+        <div class="bg-sky-50/80 rounded-2xl p-3.5 border border-sky-200/80">
+          <p class="text-[11px] font-semibold text-sky-900">Progres Fisik</p>
+          <p class="font-mono text-base font-extrabold text-brand-cyan mt-0.5 tabular-nums">75% (15/20 Checklist)</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Frosted Pill Tab Bar -->
+    <div class="bento-glass rounded-full p-1.5 inline-flex flex-wrap items-center gap-1 self-start">
+      <button type="button" class="px-4 py-2 rounded-full text-ink-secondary text-xs font-semibold">Ringkasan</button>
+      <button type="button" class="px-4 py-2 rounded-full brand-grad text-white text-xs font-bold shadow-cta">Progres &amp; Checklist MEP</button>
+      <button type="button" class="px-4 py-2 rounded-full text-ink-secondary text-xs font-semibold">Biaya Lapangan (6)</button>
+      <button type="button" class="px-4 py-2 rounded-full text-ink-secondary text-xs font-semibold">Invoice &amp; Pembayaran (2)</button>
+      <button type="button" class="px-4 py-2 rounded-full text-ink-secondary text-xs font-semibold">Dokumen</button>
+      <button type="button" class="px-4 py-2 rounded-full text-ink-secondary text-xs font-semibold">Aktivitas</button>
+    </div>
+
+    <!-- Active Tab Content (2-Column Bento) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Left (5 cols): Checklist Teknis MEP/HVAC -->
+      <div class="lg:col-span-5 bento-glass rounded-3xl p-5 flex flex-col gap-3.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-ink-primary">Checklist Teknis MEP/HVAC</h2>
+          <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 font-mono text-[11px] font-bold">15 / 20 Selesai</span>
+        </div>
+
+        <div class="flex flex-col gap-2.5">
+          <div class="bg-white/85 rounded-2xl p-3.5 border border-emerald-200 flex items-start gap-3">
+            <span class="material-symbols-outlined text-[20px] text-sem-success mt-0.5" aria-hidden="true">check_circle</span>
+            <div>
+              <p class="font-mono text-[11px] font-bold text-ink-secondary">CH-01</p>
+              <p class="text-xs font-bold text-ink-primary mt-0.5">Pengukuran arus kompresor &amp; tekanan freon R134a</p>
+              <p class="text-[11px] text-ink-muted mt-1">Dicek oleh Andi Pratama • 11 Okt, 14:20</p>
+            </div>
+          </div>
+
+          <div class="bg-white/85 rounded-2xl p-3.5 border border-emerald-200 flex items-start gap-3">
+            <span class="material-symbols-outlined text-[20px] text-sem-success mt-0.5" aria-hidden="true">check_circle</span>
+            <div>
+              <p class="font-mono text-[11px] font-bold text-ink-secondary">AHU-02</p>
+              <p class="text-xs font-bold text-ink-primary mt-0.5">Penggantian V-Belt &amp; pembersihan coil evaporator</p>
+              <p class="text-[11px] text-ink-muted mt-1">Dicek oleh Andi Pratama • 12 Okt, 09:45</p>
+            </div>
+          </div>
+
+          <div class="bg-white/75 rounded-2xl p-3.5 border border-slate-200 flex items-start gap-3">
+            <span class="material-symbols-outlined text-[20px] text-ink-muted mt-0.5" aria-hidden="true">radio_button_unchecked</span>
+            <div>
+              <p class="font-mono text-[11px] font-bold text-ink-secondary">PANEL-LVMDP</p>
+              <p class="text-xs font-bold text-ink-primary mt-0.5">Uji thermography &amp; torsi busbar panel utama</p>
+              <p class="text-[11px] text-amber-800 font-semibold mt-1">Menunggu pengujian akhir</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right (7 cols): Log Progres & Foto Before / After -->
+      <div class="lg:col-span-7 bento-glass rounded-3xl p-5 flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-ink-primary">Log Progres &amp; Foto Before / After</h2>
+          <span class="px-3 py-1 rounded-full bg-sky-100 text-sky-900 font-mono text-xs font-bold">Progres 75%</span>
+        </div>
+
+        <article class="bg-white/85 rounded-2xl p-4 border border-slate-200/80 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <img src="images/image_2.png" alt="Andi Pratama" class="w-7 h-7 rounded-full object-cover">
+              <div>
+                <p class="text-xs font-bold text-ink-primary">Andi Pratama</p>
+                <p class="text-[11px] text-ink-muted">12 Okt 2026 • 10:15 WITA</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-900 font-mono text-xs font-bold">75%</span>
+          </div>
+
+          <p class="text-xs text-ink-secondary leading-relaxed">
+            Vacuum test pipa refrigerant selesai, tekanan stabil di -30 inHg. Pengisian oli kompresor &amp; freon R134a tahap awal pada Chiller Unit 1 berjalan lancar.
+          </p>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="relative rounded-2xl overflow-hidden border border-slate-200">
+              <img src="images/image_3.png" alt="Foto Before Chiller" class="w-full h-44 object-cover">
+              <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-slate-900/80 text-white text-[10px] font-bold">BEFORE</span>
+              <a href="../shared-photo-viewer/FullscreenPhotoViewer.html" aria-label="Perbesar foto before" class="absolute bottom-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 text-ink-primary flex items-center justify-center shadow">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">zoom_in</span>
+              </a>
+            </div>
+            <div class="relative rounded-2xl overflow-hidden border border-slate-200">
+              <img src="images/image_3.png" alt="Foto After Chiller" class="w-full h-44 object-cover">
+              <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-emerald-800/90 text-white text-[10px] font-bold">AFTER</span>
+              <a href="../shared-photo-viewer/FullscreenPhotoViewer.html" aria-label="Perbesar foto after" class="absolute bottom-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 text-ink-primary flex items-center justify-center shadow">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">zoom_in</span>
+              </a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </div>
+
+
+
+</body></html>

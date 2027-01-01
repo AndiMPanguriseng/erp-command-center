@@ -1,0 +1,147 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Riwayat &amp; Profil — KaryaOps Teknisi</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        'canvas-base': '#F4F7FB',
+        'brand-cyan': '#0369A1',
+        'brand-cobalt': '#1D4ED8',
+        'brand-glow': '#38BDF8',
+        'ink-primary': '#0F172A',
+        'ink-secondary': '#475569',
+        'ink-muted': '#4E5D73',
+        'sem-success': '#047857',
+        'sem-warning': '#D97706',
+        'sem-danger': '#E11D48',
+      },
+      fontFamily: {
+        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'monospace'],
+      },
+      borderRadius: {
+        'bento': '24px',
+        'sub': '16px',
+        'pill': '9999px',
+      },
+      boxShadow: {
+        'glass': '0 10px 30px -10px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
+        'rail': '0 16px 40px -12px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
+        'cta': '0 8px 20px -6px rgba(37, 99, 235, 0.40)',
+      }
+    }
+  }
+};
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; overflow: hidden; white-space: nowrap; vertical-align: middle; }
+    .ambient-canvas {
+      background-color: #F4F7FB;
+      background-image:
+        radial-gradient(circle at 18% 10%, rgba(14, 165, 233, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(37, 99, 235, 0.10) 0%, transparent 45%);
+    }
+    .mobile-glass {
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 10px 28px -10px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(148, 163, 184, 0.22);
+    }
+    .bottom-dock {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.96);
+      box-shadow: 0 14px 36px -8px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(148, 163, 184, 0.22);
+    }
+    .brand-grad { background: linear-gradient(135deg, #0369A1 0%, #1D4ED8 100%); }
+  </style>
+</head>
+<body class="ambient-canvas text-ink-primary font-sans antialiased min-h-[884px] flex justify-center" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <div class="w-full max-w-[390px] min-h-[884px] relative pb-28 flex flex-col gap-4 px-4 pt-4" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Frosted Profile Summary Glass Card -->
+    <section class="mobile-glass rounded-3xl p-4 flex items-center gap-3.5">
+      <img src="images/image_1.png" alt="Andi Pratama" class="w-14 h-14 rounded-full object-cover border-2 border-white shadow">
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center justify-between gap-2">
+          <h1 class="text-base font-extrabold text-ink-primary truncate">Andi Pratama</h1>
+          <a href="../redesign-login/LoginBentoGlass.html" class="text-xs font-bold text-rose-800">Keluar</a>
+        </div>
+        <span class="inline-block px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 text-[10px] font-extrabold mt-0.5">TEKNISI LAPANGAN</span>
+        <p class="text-[11px] font-medium text-ink-secondary mt-1">14 Log Progres Bulan Ini • 8 Klaim Disetujui</p>
+      </div>
+    </section>
+
+    <!-- Frosted Segmented Pill Switcher -->
+    <div class="mobile-glass rounded-full p-1 grid grid-cols-2 gap-1">
+      <button type="button" class="h-10 rounded-full brand-grad text-white text-xs font-bold">Riwayat Klaim Biaya</button>
+      <button type="button" class="h-10 rounded-full text-ink-secondary text-xs font-semibold">Log Progres Saya</button>
+    </div>
+
+    <!-- Vertical Feed -->
+    <main class="flex flex-col gap-3">
+      <article class="mobile-glass rounded-2xl p-4 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-xs font-bold text-ink-primary">Sparepart • SPK-2026-011</p>
+          <p class="font-mono text-base font-extrabold text-ink-primary mt-0.5 tabular-nums">Rp 1.850.000</p>
+          <div class="flex items-center gap-2 mt-1.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">Menunggu Finance</span>
+            <span class="text-[11px] text-ink-muted">12 Okt 2026</span>
+          </div>
+        </div>
+        <img src="images/image_2.png" alt="Struk Sparepart" class="w-12 h-12 rounded-xl object-cover shrink-0">
+      </article>
+
+      <article class="mobile-glass rounded-2xl p-4 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-xs font-bold text-ink-primary">Transport &amp; BBM • SPK-2026-009</p>
+          <p class="font-mono text-base font-extrabold text-ink-primary mt-0.5 tabular-nums">Rp 450.000</p>
+          <div class="flex items-center gap-2 mt-1.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-bold">Disetujui</span>
+            <span class="text-[11px] text-ink-muted">10 Okt 2026</span>
+          </div>
+        </div>
+        <img src="images/image_3.png" alt="Struk BBM" class="w-12 h-12 rounded-xl object-cover shrink-0">
+      </article>
+
+      <article class="mobile-glass rounded-2xl p-4 border-l-4 border-l-sem-danger flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold text-ink-primary">Consumables • SPK-2026-011</p>
+            <p class="font-mono text-base font-extrabold text-ink-primary mt-0.5 tabular-nums">Rp 720.000</p>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-900 text-[10px] font-bold">Ditolak</span>
+        </div>
+        <p class="text-[11px] font-medium text-rose-900 bg-rose-50 rounded-xl px-3 py-2">
+          Alasan Finance: Foto struk buram, mohon unggah ulang
+        </p>
+      </article>
+    </main>
+
+    <!-- Fixed Floating Frosted Glass Bottom Pill Dock -->
+    <nav aria-label="Navigasi Teknisi" class="fixed bottom-3.5 inset-x-0 z-40 mx-auto max-w-[366px] bottom-dock rounded-full p-1.5 grid grid-cols-3 gap-1">
+      <a href="../redesign-field-mobile/FieldDispatchMobileBento.html" class="h-12 rounded-full text-ink-secondary hover:bg-sky-50 flex items-center justify-center gap-1.5 text-xs font-bold">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">assignment</span>
+        <span>Tugas Saya</span>
+      </a>
+      <a href="../redesign-field-expenses/FieldExpensesMobileBento.html" class="h-12 rounded-full text-ink-secondary hover:bg-sky-50 flex items-center justify-center gap-1.5 text-xs font-bold">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span>
+        <span>Klaim Biaya</span>
+      </a>
+      <a href="../redesign-field-history/FieldHistoryMobileBento.html" class="h-12 rounded-full brand-grad text-white flex items-center justify-center gap-1.5 text-xs font-bold shadow-cta">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">history</span>
+        <span>Riwayat</span>
+      </a>
+    </nav>
+  </div>
+
+
+
+</body></html>
