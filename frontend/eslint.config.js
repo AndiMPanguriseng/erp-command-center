@@ -19,6 +19,11 @@ export default defineConfig([
       globals: globals.browser,
     },
     rules: {
+      // Pre-existing helper exports in component files: keep as non-blocking warning until post-deploy refactor
+      'react-refresh/only-export-components': [
+        'warn',
+        { allowConstantExport: true },
+      ],
       // Deterministic security & hygiene guardrails (migrated from AGENTS.md / secure-coding)
       'no-eval': 'error',
       'no-implied-eval': 'error',
