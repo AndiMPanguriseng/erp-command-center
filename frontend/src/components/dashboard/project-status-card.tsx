@@ -19,12 +19,12 @@ const STATUS_ORDER: ProjectStatus[] = [
 ]
 
 const STATUS_COLORS: Record<ProjectStatus, string> = {
-  PENDING_APPROVAL: '#94a3b8',
-  APPROVED: '#059669',
-  SURVEY: '#0284c7',
-  IN_PROGRESS: '#4f46e5',
-  COMPLETED: '#0d9488',
-  CANCELLED: '#e11d48',
+  PENDING_APPROVAL: '#D97706',
+  APPROVED: '#047857',
+  SURVEY: '#38BDF8',
+  IN_PROGRESS: '#0369A1',
+  COMPLETED: '#1D4ED8',
+  CANCELLED: '#E11D48',
 }
 
 export function ProjectStatusCard({
@@ -42,20 +42,18 @@ export function ProjectStatusCard({
   const total = projects.length
 
   return (
-    <Card className="border border-slate-200 shadow-sm">
+    <Card>
       <CardHeader>
-        <CardTitle className="text-base font-semibold text-slate-900">
-          Status Proyek
-        </CardTitle>
-        <CardDescription className="text-xs">
+        <CardTitle>Status Proyek</CardTitle>
+        <CardDescription className="text-ink-muted">
           Distribusi {total} SPK yang tercatat di sistem.
         </CardDescription>
       </CardHeader>
       <CardContent>
         {isLoading ? (
-          <div className="h-[240px] w-full animate-pulse rounded-lg bg-slate-100" />
+          <div className="h-[240px] w-full animate-pulse rounded-2xl bg-slate-200/70" />
         ) : total === 0 ? (
-          <div className="flex h-[240px] items-center justify-center rounded-lg border border-dashed border-slate-200 text-sm text-slate-400">
+          <div className="flex h-[240px] items-center justify-center rounded-2xl border border-dashed border-slate-300/80 bg-white/50 text-sm font-medium text-ink-muted">
             Belum ada proyek.
           </div>
         ) : (
@@ -82,10 +80,10 @@ export function ProjectStatusCard({
                 </PieChart>
               </ResponsiveContainer>
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-2xl font-bold tabular-nums text-slate-900">
+                <span className="font-mono text-2xl font-bold text-ink-primary tabular-nums">
                   {total}
                 </span>
-                <span className="text-[11px] font-semibold text-slate-500">
+                <span className="text-[11px] font-semibold text-ink-muted">
                   Total SPK
                 </span>
               </div>
@@ -97,14 +95,14 @@ export function ProjectStatusCard({
                   key={entry.status}
                   className="flex items-center justify-between gap-2 text-xs"
                 >
-                  <span className="flex items-center gap-2 font-medium text-slate-600">
+                  <span className="flex items-center gap-2 font-semibold text-ink-secondary">
                     <span
                       className="size-2.5 rounded-full"
                       style={{ backgroundColor: STATUS_COLORS[entry.status] }}
                     />
                     {PROJECT_STATUS_LABELS[entry.status]}
                   </span>
-                  <span className="font-semibold tabular-nums text-slate-900">
+                  <span className="font-mono font-bold text-ink-primary tabular-nums">
                     {entry.count}
                   </span>
                 </li>

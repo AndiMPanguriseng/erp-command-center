@@ -16,9 +16,9 @@ import {
 
 const PIN_ICON = L.divIcon({
   className: '',
-  html: '<div class="size-4 rounded-full border-2 border-white bg-indigo-600 shadow-md"></div>',
-  iconSize: [16, 16],
-  iconAnchor: [8, 8],
+  html: '<div class="size-4.5 rounded-full border-2 border-white shadow-md" style="background:linear-gradient(135deg,#0369A1 0%,#1D4ED8 100%);"></div>',
+  iconSize: [18, 18],
+  iconAnchor: [9, 9],
 })
 
 function ClickHandler({
@@ -72,23 +72,25 @@ export function LocationPickerMap({
 }) {
   return (
     <div
-      className={`overflow-hidden rounded-xl border border-slate-200 ${className}`}
+      className={`bento-glass overflow-hidden rounded-2xl p-1 ${className}`}
     >
-      <MapContainer
-        center={[latitude, longitude]}
-        zoom={12}
-        scrollWheelZoom={false}
-        className="h-full w-full"
-      >
-        <TileLayer
-          attribution={CARTO_ATTRIBUTION}
-          url={CARTO_TILE_URL}
-          subdomains={CARTO_SUBDOMAINS}
-        />
-        <ClickHandler onPick={onPick} />
-        <MapViewSync latitude={latitude} longitude={longitude} />
-        <Marker position={[latitude, longitude]} icon={PIN_ICON} />
-      </MapContainer>
+      <div className="h-full w-full overflow-hidden rounded-xl border border-slate-200/70">
+        <MapContainer
+          center={[latitude, longitude]}
+          zoom={12}
+          scrollWheelZoom={false}
+          className="h-full w-full"
+        >
+          <TileLayer
+            attribution={CARTO_ATTRIBUTION}
+            url={CARTO_TILE_URL}
+            subdomains={CARTO_SUBDOMAINS}
+          />
+          <ClickHandler onPick={onPick} />
+          <MapViewSync latitude={latitude} longitude={longitude} />
+          <Marker position={[latitude, longitude]} icon={PIN_ICON} />
+        </MapContainer>
+      </div>
     </div>
   )
 }

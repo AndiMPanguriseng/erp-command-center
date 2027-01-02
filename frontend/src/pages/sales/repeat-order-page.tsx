@@ -19,50 +19,50 @@ export function RepeatOrderPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <header className="flex flex-col gap-2">
+      <header className="bento-glass flex flex-col gap-2.5 rounded-3xl p-5">
         <Link
           to="/sales"
-          className="inline-flex w-fit items-center gap-1 text-xs font-semibold text-slate-500 hover:text-sky-700"
+          className="inline-flex w-fit items-center gap-1.5 rounded-full border border-slate-200/90 bg-white/90 px-3.5 py-1.5 text-xs font-bold text-ink-secondary transition-colors hover:border-brand-cyan/40 hover:text-brand-cyan"
         >
           <ArrowLeft className="size-3.5" />
-          Kembali ke Dashboard Sales
+          Kembali ke Sales Pipeline
         </Link>
         <div className="flex flex-col gap-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-slate-900">
-              <Zap className="size-6 text-sky-700" />
-              Repeat Order Cepat
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight text-ink-primary">
+              <span className="flex size-9 items-center justify-center rounded-2xl brand-grad text-white shadow-cta">
+                <Zap className="size-5" />
+              </span>
+              Repeat Order Cepat — Klien Retainer
             </h1>
             <span
               className={cn(
-                'rounded-full border px-2.5 py-0.5 text-[11px] font-semibold',
+                'rounded-full border px-2.5 py-0.5 text-[11px] font-bold',
                 SERVICE_TYPE_BADGES.PREVENTIVE_MAINTENANCE,
               )}
             >
               {SERVICE_TYPE_LABELS.PREVENTIVE_MAINTENANCE}
             </span>
           </div>
-          <p className="text-sm text-slate-500">
-            Khusus klien retainer — ajukan SPK ulang tanpa membuat quotation
-            baru dengan referensi tarif, lokasi gedung, &amp; checklist PM
-            terakhir.
+          <p className="text-sm text-ink-secondary">
+            Ajukan SPK Preventive Maintenance langsung tanpa mengulang Quotation
+            &amp; Kontrak — lengkap dengan referensi tarif, lokasi gedung, &amp;
+            checklist PM terakhir.
           </p>
         </div>
       </header>
 
-      <Card className="mx-auto w-full max-w-3xl border border-slate-200 shadow-sm">
-        <CardHeader className="flex flex-row items-start justify-between gap-3">
+      <Card className="mx-auto w-full max-w-4xl">
+        <CardHeader className="flex flex-row items-start justify-between gap-3 border-b border-slate-200/70">
           <div className="flex flex-col gap-1">
-            <CardTitle className="text-base font-semibold text-slate-900">
-              Formulir Repeat Order Klien Retainer
-            </CardTitle>
-            <CardDescription className="text-xs">
+            <CardTitle>Formulir Repeat Order Klien Retainer</CardTitle>
+            <CardDescription>
               SPK akan diajukan ke Owner dengan status PENDING_APPROVAL.
             </CardDescription>
           </div>
           <span
             className={cn(
-              'shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold',
+              'shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-bold',
               SERVICE_TYPE_BADGES.PREVENTIVE_MAINTENANCE,
             )}
           >
@@ -78,8 +78,12 @@ export function RepeatOrderPage() {
             }}
           />
           {user ? (
-            <p className="text-center text-[11px] text-slate-400">
-              Diajukan sebagai {user.fullName} ({user.email})
+            <p className="text-center text-[11px] font-medium text-ink-muted">
+              Diajukan sebagai{' '}
+              <span className="font-semibold text-ink-secondary">
+                {user.fullName}
+              </span>{' '}
+              ({user.email})
             </p>
           ) : null}
         </CardContent>

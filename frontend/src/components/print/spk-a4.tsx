@@ -1,10 +1,5 @@
-import { formatCurrency, formatDate } from '@/lib/format'
-import {
-  PROJECT_STATUS_BADGES,
-  PROJECT_STATUS_LABELS,
-  SERVICE_TYPE_BADGES,
-  SERVICE_TYPE_LABELS,
-} from '@/lib/status'
+import { formatDate } from '@/lib/format'
+import { PROJECT_STATUS_LABELS, SERVICE_TYPE_LABELS } from '@/lib/status'
 import type { ProjectDetail, ProjectSummary } from '@/types/projects'
 
 function hasLogs(
@@ -52,237 +47,205 @@ export function SpkA4({
       .join(', ') || '-'
 
   return (
-    <article className="mx-auto flex min-h-[1040px] w-[794px] shrink-0 flex-col justify-between gap-6 bg-white p-10 text-sm text-slate-900">
-      <div className="flex flex-col gap-5">
-        <div className="flex items-start justify-between gap-4 border-b-2 border-sky-800 pb-5">
+    <article className="print-a4-sheet mx-auto flex min-h-[1040px] w-[794px] max-w-[794px] shrink-0 flex-col justify-between gap-6 border border-slate-200 bg-white p-10 text-ink-primary shadow-sm">
+      <div className="flex flex-col gap-6">
+        {/* Official Letterhead */}
+        <header className="flex items-start justify-between gap-4 border-b-2 border-brand-cyan pb-5">
           <div>
-            <p className="text-xl font-bold tracking-tight text-sky-800">
+            <p className="text-base font-extrabold tracking-tight text-ink-primary">
               PT KARYAOPS TEKNIK NUSANTARA
             </p>
-            <p className="text-xs font-semibold text-slate-700">
-              MEP &amp; HVAC Engineering Services — Divisi Operasional Lapangan
+            <p className="mt-0.5 text-xs text-ink-secondary">
+              Mechanical, Electrical, Plumbing (MEP) &amp; HVAC Engineering
+              Services
             </p>
-            <p className="mt-1 text-sm font-bold tracking-wide text-slate-900 uppercase">
-              Surat Perintah Kerja (SPK)
+            <p className="mt-0.5 text-[11px] text-ink-muted">
+              Jl. Andi Pangeran Pettarani No. 88, Makassar • Divisi Operasional
+              Lapangan
             </p>
           </div>
           <div className="text-right">
-            <div className="flex flex-wrap justify-end gap-1.5">
-              <span
-                className={`inline-flex rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${
-                  SERVICE_TYPE_BADGES[project.serviceType]
-                }`}
-              >
-                {SERVICE_TYPE_LABELS[project.serviceType]}
-              </span>
-              <span
-                className={`inline-flex rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${
-                  PROJECT_STATUS_BADGES[project.status]
-                }`}
-              >
-                {PROJECT_STATUS_LABELS[project.status]} ({project.progressPercent}%)
-              </span>
-            </div>
-            <p className="mt-1.5 font-mono text-xs font-bold text-slate-900">
-              {project.projectCode}
+            <h1 className="text-lg font-extrabold tracking-tight text-ink-primary">
+              SURAT PERINTAH KERJA (SPK)
+            </h1>
+            <p className="mt-1 font-mono text-xs font-bold text-brand-cyan uppercase">
+              {project.projectCode} • {SERVICE_TYPE_LABELS[project.serviceType]}
             </p>
-            <p className="text-[11px] text-slate-500">
-              Tenggat: {formatDate(project.deadline)}
+            <p className="mt-0.5 text-[11px] font-semibold text-ink-muted">
+              Status: {PROJECT_STATUS_LABELS[project.status]} (
+              {project.progressPercent}%)
             </p>
           </div>
-        </div>
+        </header>
 
-        <div className="grid grid-cols-2 gap-4 rounded border border-slate-200 bg-slate-50 p-4 text-[12px]">
+        {/* Project & Unit Info Box */}
+        <section className="grid grid-cols-2 gap-x-6 gap-y-2 rounded-xl border border-slate-200 p-4 text-xs">
           <div>
-            <p className="text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
-              Klien &amp; Lokasi Pekerjaan
-            </p>
-            <p className="text-sm font-bold text-slate-900">
+            <span className="text-ink-muted">Klien: </span>
+            <strong className="text-ink-primary">
               {project.client.companyName}
-            </p>
-            <p className="text-slate-600">{location}</p>
+            </strong>
           </div>
           <div>
-            <p className="text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
-              Tim Penanggung Jawab
-            </p>
-            <p className="text-sm font-bold text-slate-900">
-              PIC Lapangan: {project.fieldLead?.fullName ?? 'Belum ditentukan'}
-            </p>
-            <p className="text-slate-600">
-              Sales Deal: {project.client.assignedSales.fullName}
-            </p>
+            <span className="text-ink-muted">PIC Teknisi: </span>
+            <strong className="text-ink-primary">
+              {project.fieldLead?.fullName ?? 'Belum ditentukan'}
+            </strong>
           </div>
-        </div>
-
-        <div className="rounded border border-sky-200 bg-sky-50/60 p-3.5 text-[12px]">
-          <p className="text-[10px] font-semibold tracking-wide text-sky-800 uppercase">
-            Ringkasan Unit MEP/HVAC &amp; Judul Pekerjaan
-          </p>
-          <p className="mt-0.5 text-sm font-bold text-slate-900">
-            {project.title}
-          </p>
-          <p className="mt-1 text-xs font-medium text-slate-700">
-            Unit / Aset:{' '}
-            {project.unitSummary ?? 'Sesuai lingkup teknis kontrak / SPK'}
-          </p>
-        </div>
-
-        <div className="grid grid-cols-3 gap-3">
-          <div className="rounded border border-slate-200 px-3 py-2">
-            <p className="text-[10px] font-semibold text-slate-500 uppercase">
-              Nilai Kontrak
-            </p>
-            <p className="text-sm font-bold tabular-nums text-sky-800">
-              {formatCurrency(project.contractValue)}
-            </p>
+          <div>
+            <span className="text-ink-muted">Lokasi: </span>
+            <strong className="text-ink-primary">{location}</strong>
           </div>
-          <div className="rounded border border-slate-200 px-3 py-2">
-            <p className="text-[10px] font-semibold text-slate-500 uppercase">
-              Estimasi Biaya
-            </p>
-            <p className="text-sm font-bold tabular-nums text-slate-900">
-              {formatCurrency(project.estimatedCost)}
-            </p>
+          <div>
+            <span className="text-ink-muted">Deadline: </span>
+            <strong className="font-mono text-ink-primary">
+              {formatDate(project.deadline)}
+            </strong>
           </div>
-          <div className="rounded border border-slate-200 px-3 py-2">
-            <p className="text-[10px] font-semibold text-slate-500 uppercase">
-              Referensi Kontrak
-            </p>
-            <p className="font-mono text-xs font-bold text-slate-900">
+          <div>
+            <span className="text-ink-muted">Referensi Kontrak: </span>
+            <strong className="font-mono text-ink-primary">
               {project.contract?.contractNumber ?? 'Repeat Order / Retainer'}
-            </p>
+            </strong>
           </div>
-        </div>
+          <div>
+            <span className="text-ink-muted">PIC Gedung: </span>
+            <strong className="text-ink-primary">
+              {project.client.contactPerson}
+              {project.client.phone ? ` (${project.client.phone})` : ''}
+            </strong>
+          </div>
+          <div className="col-span-2 border-t border-slate-100 pt-2">
+            <span className="text-ink-muted">Pekerjaan: </span>
+            <strong className="text-ink-primary">{project.title}</strong>
+          </div>
+          <div className="col-span-2">
+            <span className="text-ink-muted">Ringkasan Unit: </span>
+            <strong className="text-ink-primary">
+              {project.unitSummary ?? 'Sesuai lingkup teknis kontrak / SPK'}
+            </strong>
+          </div>
+        </section>
 
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center justify-between">
-            <p className="text-xs font-bold tracking-wide text-slate-900 uppercase">
-              Checklist Inspeksi Teknis
-            </p>
+        {/* Technical MEP/HVAC Checklist Table */}
+        <section>
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <h2 className="text-xs font-bold tracking-wider text-ink-muted uppercase">
+              Daftar Checklist Inspeksi &amp; Pengujian Teknis MEP/HVAC
+            </h2>
             {checklistItems.length > 0 ? (
-              <p className="text-[11px] font-semibold tabular-nums text-sky-800">
+              <span className="font-mono text-[11px] font-bold text-brand-cyan tabular-nums">
                 Terverifikasi: {completedChecklist}/{checklistItems.length} item
-              </p>
+              </span>
             ) : null}
           </div>
 
           {checklistItems.length > 0 ? (
-            <table className="w-full border border-slate-300 text-left text-[11px]">
-              <thead className="bg-slate-900 text-[10px] font-semibold text-white uppercase">
+            <table className="w-full border border-slate-200 text-left text-xs">
+              <thead className="border-b border-slate-200 bg-slate-50 text-ink-secondary">
                 <tr>
-                  <th className="w-10 border-b border-slate-700 p-2.5">No</th>
-                  <th className="w-28 border-b border-slate-700 p-2.5">
-                    Unit Tag
+                  <th className="w-10 px-3 py-2 font-bold">No</th>
+                  <th className="w-28 px-3 py-2 font-bold">Tag Unit</th>
+                  <th className="px-3 py-2 font-bold">
+                    Item Pekerjaan / Parameter Uji
                   </th>
-                  <th className="border-b border-slate-700 p-2.5">
-                    Item Inspeksi / Pekerjaan Teknis
-                  </th>
-                  <th className="w-24 border-b border-slate-700 p-2.5 text-center">
+                  <th className="w-20 px-3 py-2 text-center font-bold">
                     Status
                   </th>
+                  <th className="w-36 px-3 py-2 font-bold">Catatan Teknisi</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-slate-200">
                 {checklistItems.map((item, index) => (
-                  <tr key={item.id} className="even:bg-slate-50/50">
-                    <td className="border-b border-slate-200 p-2.5 tabular-nums">
+                  <tr key={item.id}>
+                    <td className="px-3 py-2.5 font-mono tabular-nums">
                       {index + 1}
                     </td>
-                    <td className="border-b border-slate-200 p-2.5 font-mono text-[10px] font-semibold text-sky-800">
+                    <td className="px-3 py-2.5 font-mono font-bold text-ink-primary">
                       {item.unitTag ?? '—'}
                     </td>
-                    <td className="border-b border-slate-200 p-2.5 text-slate-900">
+                    <td className="px-3 py-2.5 text-ink-primary">
                       {item.label}
                     </td>
-                    <td className="border-b border-slate-200 p-2.5 text-center">
-                      <span className="inline-flex items-center justify-center gap-1.5">
-                        <span
-                          className={`inline-flex size-4 items-center justify-center rounded-[3px] border text-[10px] font-bold ${
-                            item.isChecked
-                              ? 'border-sky-800 bg-sky-800 text-white'
-                              : 'border-slate-400 bg-white text-transparent'
-                          }`}
-                        >
-                          {item.isChecked ? '✓' : '·'}
-                        </span>
-                        <span className="text-[10px] font-semibold text-slate-700">
-                          {item.isChecked ? 'OK' : 'Belum'}
-                        </span>
-                      </span>
+                    <td className="px-3 py-2.5 text-center font-mono font-bold text-ink-primary">
+                      {item.isChecked ? '[✓]' : '[ ]'}
+                    </td>
+                    <td className="px-3 py-2.5 text-ink-secondary">
+                      {item.isChecked && item.checkedAt
+                        ? `OK • ${formatDate(item.checkedAt)}`
+                        : item.isChecked
+                          ? 'Terverifikasi'
+                          : '—'}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           ) : (
-            <table className="w-full border border-slate-300 text-left text-[12px]">
-              <thead className="bg-slate-900 text-[10px] font-semibold text-white uppercase">
+            <table className="w-full border border-slate-200 text-left text-xs">
+              <thead className="border-b border-slate-200 bg-slate-50 text-ink-secondary">
                 <tr>
-                  <th className="w-10 border-b border-slate-700 p-2.5">No</th>
-                  <th className="border-b border-slate-700 p-2.5">
-                    Tahap Pekerjaan / Inspeksi
+                  <th className="w-10 px-3 py-2 font-bold">No</th>
+                  <th className="w-28 px-3 py-2 font-bold">Tanggal</th>
+                  <th className="px-3 py-2 font-bold">
+                    Tahap Pekerjaan / Log Lapangan
                   </th>
-                  <th className="w-28 border-b border-slate-700 p-2.5">
-                    Target
-                  </th>
-                  <th className="w-24 border-b border-slate-700 p-2.5 text-center">
+                  <th className="w-20 px-3 py-2 text-center font-bold">
                     Status
                   </th>
+                  <th className="w-28 px-3 py-2 font-bold">Progres</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-slate-200">
                 {fallbackRows.map((row, index) => (
                   <tr key={`${index}-${row.label.slice(0, 16)}`}>
-                    <td className="border-b border-slate-200 p-2.5 tabular-nums">
+                    <td className="px-3 py-2.5 font-mono tabular-nums">
                       {index + 1}
                     </td>
-                    <td className="border-b border-slate-200 p-2.5 text-slate-900">
-                      {row.label}
-                    </td>
-                    <td className="border-b border-slate-200 p-2.5 text-slate-600">
+                    <td className="px-3 py-2.5 font-mono text-ink-secondary">
                       {row.tag}
                     </td>
-                    <td className="border-b border-slate-200 p-2.5 text-center">
-                      <span className="inline-flex items-center justify-center gap-1.5">
-                        <span
-                          className={`inline-flex size-4 items-center justify-center rounded-[3px] border text-[10px] font-bold ${
-                            row.checked
-                              ? 'border-sky-800 bg-sky-800 text-white'
-                              : 'border-slate-400 bg-white text-transparent'
-                          }`}
-                        >
-                          {row.checked ? '✓' : '·'}
-                        </span>
-                        <span className="text-[10px] font-semibold text-sky-800">
-                          {row.statusText}
-                        </span>
-                      </span>
+                    <td className="px-3 py-2.5 text-ink-primary">
+                      {row.label}
+                    </td>
+                    <td className="px-3 py-2.5 text-center font-mono font-bold text-ink-primary">
+                      {row.checked ? '[✓]' : '[ ]'}
+                    </td>
+                    <td className="px-3 py-2.5 font-mono font-bold text-brand-cyan">
+                      {row.statusText}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           )}
-        </div>
+        </section>
       </div>
 
-      <div className="grid grid-cols-2 gap-8 pt-10 text-center text-[12px]">
+      {/* 3-Column Signature Block */}
+      <footer className="print-avoid-break grid grid-cols-3 gap-6 pt-10 text-center text-xs">
         <div>
-          <p className="mb-16 text-slate-500">
-            Pemberi Perintah Kerja (PT KaryaOps Teknik Nusantara)
-          </p>
-          <p className="border-t border-slate-400 pt-2 font-semibold text-slate-900">
-            {ownerName} — Owner
+          <p className="font-bold text-ink-primary">Disetujui (Owner)</p>
+          <div className="h-16" />
+          <p className="border-t border-slate-300 pt-1 font-semibold text-ink-primary">
+            {ownerName}
           </p>
         </div>
         <div>
-          <p className="mb-16 text-slate-500">Pelaksana Lapangan</p>
-          <p className="border-t border-slate-400 pt-2 font-semibold text-slate-900">
-            {project.fieldLead?.fullName ?? 'Belum ditentukan'} — Staf Lapangan
+          <p className="font-bold text-ink-primary">Pelaksana (Teknisi)</p>
+          <div className="h-16" />
+          <p className="border-t border-slate-300 pt-1 font-semibold text-ink-primary">
+            {project.fieldLead?.fullName ?? 'Teknisi Lapangan'}
           </p>
         </div>
-      </div>
+        <div>
+          <p className="font-bold text-ink-primary">Mengetahui (PIC Gedung)</p>
+          <div className="h-16" />
+          <p className="border-t border-slate-300 pt-1 font-semibold text-ink-primary">
+            {project.client.contactPerson}
+          </p>
+        </div>
+      </footer>
     </article>
   )
 }

@@ -228,21 +228,21 @@ export function QuotationsPage() {
 
   if (summaryQuery.isLoading || listQuery.isLoading) {
     return (
-      <div className="flex items-center justify-center gap-2 py-24 text-slate-500">
-        <Loader2 className="size-5 animate-spin" />
-        <span className="text-sm">Memuat data quotation...</span>
+      <div className="bento-glass flex items-center justify-center gap-2.5 rounded-3xl py-24 text-ink-secondary">
+        <Loader2 className="size-5 animate-spin text-brand-cyan" />
+        <span className="text-sm font-semibold">Memuat data quotation...</span>
       </div>
     )
   }
 
   if (summaryQuery.isError || listQuery.isError) {
     return (
-      <Card className="border border-rose-200 bg-white">
+      <Card className="border-rose-200/90">
         <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-          <p className="text-sm font-semibold text-slate-900">
+          <p className="text-sm font-bold text-ink-primary">
             Gagal memuat data quotation
           </p>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-ink-secondary">
             Terjadi kendala koneksi ke server. Silakan coba lagi.
           </p>
           <Button
@@ -265,66 +265,77 @@ export function QuotationsPage() {
     <div className="flex flex-col gap-5">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Buat &amp; Kelola Quotation
+          <h1 className="text-2xl font-extrabold tracking-tight text-ink-primary">
+            Daftar Quotation &amp; RAB
           </h1>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-ink-secondary">
             Susun penawaran RAB, pantau status negosiasi, dan konversi menjadi
             kontrak.
           </p>
         </div>
         <Button
           type="button"
-          className="w-fit gap-2 bg-sky-700 text-white hover:bg-sky-800"
+          className="w-fit gap-2"
           render={<Link to="/sales/quotations/new" />}
         >
           <Plus className="size-4" />
-          Buat Quotation
+          Buat Quotation RAB
         </Button>
       </header>
 
       <section
         aria-label="Ringkasan status quotation"
-        className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5"
+        className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-5"
       >
-        {summary.map((entry) => (
-          <Card
-            key={entry.status}
-            className="border border-slate-200 shadow-sm"
-          >
-            <CardContent className="flex flex-col gap-1.5 py-3">
+        {summary.map((entry) => {
+          const isSelected = statusFilter === entry.status
+          return (
+            <button
+              key={entry.status}
+              type="button"
+              onClick={() => {
+                setStatusFilter((prev) =>
+                  prev === entry.status ? 'ALL' : entry.status,
+                )
+                setPage(1)
+              }}
+              className={cn(
+                'bento-glass flex flex-col gap-1.5 rounded-2xl p-4 text-left transition-all hover:shadow-rail',
+                isSelected && 'ring-2 ring-brand-cyan/60',
+              )}
+            >
               <span
                 className={cn(
-                  'w-fit rounded-full border px-2 py-0.5 text-[10px] font-semibold',
+                  'w-fit rounded-full border px-2.5 py-0.5 text-[10px] font-bold',
                   QUOTATION_STATUS_BADGES[entry.status],
                 )}
               >
                 {QUOTATION_STATUS_LABELS[entry.status]}
               </span>
-              <span className="text-xl font-bold tabular-nums text-slate-900">
+              <span className="font-mono text-2xl font-extrabold text-ink-primary tabular-nums">
                 {entry.count}
-                <span className="ml-1 text-[11px] font-medium text-slate-500">
+                <span className="ml-1 font-sans text-[11px] font-semibold text-ink-muted">
                   quotation
                 </span>
               </span>
-              <span className="text-[11px] font-semibold tabular-nums text-slate-600">
+              <span className="font-mono text-[11px] font-semibold text-ink-secondary tabular-nums">
                 {formatCurrency(entry.value)}
               </span>
-            </CardContent>
-          </Card>
-        ))}
+            </button>
+          )
+        })}
       </section>
 
-      <Card className="border border-slate-200 shadow-sm">
-        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <Card className="py-0">
+        <CardHeader className="flex flex-col gap-3 border-b border-slate-200/70 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-0.5">
-            <CardTitle className="flex items-center gap-2 text-base font-semibold text-slate-900">
+            <CardTitle className="flex items-center gap-2">
               Daftar Quotation ({totalItems})
               {listQuery.isFetching ? (
-                <Loader2 className="size-3.5 animate-spin text-sky-600" />
+                <Loader2 className="size-3.5 animate-spin text-brand-cyan" />
               ) : null}
             </CardTitle>
-            <CardDescription className="text-xs">
+            <CardDescription>
               Urut prioritas: Terkirim, Negosiasi, Deal Won, Ditolak, lalu
               Draft. Gunakan menu titik tiga untuk aksi.
             </CardDescription>
@@ -342,7 +353,7 @@ export function QuotationsPage() {
             >
               <SelectTrigger
                 aria-label="Filter status quotation"
-                className="h-9 w-full bg-white text-xs sm:w-40"
+                className="h-9 w-full rounded-full bg-white/90 text-xs sm:w-44"
               >
                 <SelectValue placeholder="Filter status" />
               </SelectTrigger>
@@ -355,28 +366,28 @@ export function QuotationsPage() {
               </SelectContent>
             </Select>
             <div className="relative w-full sm:w-64">
-              <Search className="absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-slate-400" />
+              <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-ink-muted" />
               <Input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Cari kode, klien, atau judul..."
-                className="h-9 bg-white pl-8 text-xs"
+                className="h-9 rounded-full bg-white/90 pl-9 text-xs"
               />
             </div>
           </div>
         </CardHeader>
         <CardContent className="p-0">
           {quotations.length === 0 ? (
-            <div className="flex flex-col items-center gap-2 py-14 text-center">
-              <span className="flex size-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+            <div className="flex flex-col items-center gap-2 py-16 text-center">
+              <span className="flex size-12 items-center justify-center rounded-2xl bg-sky-50 text-brand-cyan">
                 <FileText className="size-5" />
               </span>
-              <p className="text-sm font-semibold text-slate-900">
+              <p className="text-sm font-bold text-ink-primary">
                 Tidak ada quotation ditemukan
               </p>
-              <p className="max-w-xs text-xs text-slate-500">
+              <p className="max-w-xs text-xs text-ink-secondary">
                 Ubah filter atau kata kunci, atau buat quotation baru melalui
-                tombol Buat Quotation.
+                tombol Buat Quotation RAB.
               </p>
             </div>
           ) : (
@@ -388,7 +399,7 @@ export function QuotationsPage() {
                     <TableHead>Klien</TableHead>
                     <TableHead>Judul &amp; Layanan</TableHead>
                     <TableHead>Tanggal</TableHead>
-                    <TableHead className="text-right">Nilai</TableHead>
+                    <TableHead className="text-right">Total + PPN</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead className="text-right">Aksi</TableHead>
                   </TableRow>
@@ -396,7 +407,7 @@ export function QuotationsPage() {
                 <TableBody>
                   {quotations.map((quotation) => (
                     <TableRow key={quotation.id}>
-                      <TableCell className="font-mono text-xs font-semibold whitespace-nowrap text-sky-700">
+                      <TableCell className="font-mono text-xs font-bold whitespace-nowrap text-brand-cyan">
                         <Link
                           to={`/sales/quotations/${quotation.id}`}
                           className="hover:underline"
@@ -406,22 +417,22 @@ export function QuotationsPage() {
                       </TableCell>
                       <TableCell>
                         <div className="flex flex-col">
-                          <span className="text-xs font-semibold text-slate-900">
+                          <span className="text-xs font-bold text-ink-primary">
                             {quotation.client.companyName}
                           </span>
-                          <span className="text-[11px] text-slate-500">
+                          <span className="text-[11px] text-ink-muted">
                             {CLIENT_TYPE_LABELS[quotation.client.type]}
                           </span>
                         </div>
                       </TableCell>
-                      <TableCell className="max-w-[260px]">
+                      <TableCell className="max-w-[260px] whitespace-normal">
                         <div className="flex flex-col gap-1">
-                          <span className="line-clamp-2 text-xs font-medium text-slate-700">
+                          <span className="line-clamp-2 text-xs font-semibold text-ink-primary">
                             {quotation.title}
                           </span>
                           <span
                             className={cn(
-                              'w-fit rounded-full border px-2 py-0.5 text-[10px] font-semibold',
+                              'w-fit rounded-full border px-2 py-0.5 text-[10px] font-bold',
                               SERVICE_TYPE_BADGES[quotation.serviceType],
                             )}
                           >
@@ -429,14 +440,14 @@ export function QuotationsPage() {
                           </span>
                         </div>
                       </TableCell>
-                      <TableCell className="text-xs whitespace-nowrap text-slate-500">
+                      <TableCell className="font-mono text-xs whitespace-nowrap text-ink-muted">
                         {formatDate(quotation.createdAt)}
                       </TableCell>
-                      <TableCell className="text-right text-xs font-semibold whitespace-nowrap tabular-nums text-slate-900">
+                      <TableCell className="text-right font-mono text-xs font-bold whitespace-nowrap text-ink-primary tabular-nums">
                         <div className="flex flex-col items-end">
                           <span>{formatCurrency(quotation.totalAmount)}</span>
                           {quotation.taxRate > 0 ? (
-                            <span className="text-[10px] font-normal text-slate-400">
+                            <span className="font-sans text-[10px] font-semibold text-ink-muted">
                               Termasuk PPN {quotation.taxRate}%
                             </span>
                           ) : null}
@@ -445,7 +456,7 @@ export function QuotationsPage() {
                       <TableCell>
                         <span
                           className={cn(
-                            'rounded-full border px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap',
+                            'rounded-full border px-2.5 py-0.5 text-[10px] font-bold whitespace-nowrap',
                             QUOTATION_STATUS_BADGES[quotation.status],
                           )}
                         >
@@ -456,7 +467,7 @@ export function QuotationsPage() {
                         <DropdownMenu>
                           <DropdownMenuTrigger
                             aria-label={`Aksi quotation ${quotation.quotationCode}`}
-                            className="inline-flex size-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-900"
+                            className="inline-flex size-8 items-center justify-center rounded-full border border-slate-200/90 bg-white/90 text-ink-secondary shadow-xs transition-colors hover:border-brand-cyan/40 hover:bg-sky-50 hover:text-brand-cyan"
                           >
                             <MoreHorizontal className="size-4" />
                           </DropdownMenuTrigger>
@@ -576,8 +587,8 @@ export function QuotationsPage() {
             </div>
           )}
 
-          <div className="flex flex-col gap-2 border-t border-slate-100 p-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-[11px] text-slate-500">
+          <div className="flex flex-col gap-2 border-t border-slate-200/70 bg-white/50 px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="font-mono text-[11px] font-medium text-ink-muted tabular-nums">
               Halaman {meta?.page ?? page} dari {totalPages} • {totalItems}{' '}
               quotation
             </p>
@@ -589,7 +600,7 @@ export function QuotationsPage() {
                   setLimit(Number(event.target.value))
                   setPage(1)
                 }}
-                className="h-8 cursor-pointer rounded-md border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 outline-none focus:border-sky-600"
+                className="h-8 cursor-pointer rounded-full border border-slate-200/90 bg-white/90 px-3 text-xs font-semibold text-ink-primary outline-none focus:border-brand-cyan"
               >
                 {PAGE_SIZE_OPTIONS.map((option) => (
                   <option key={option} value={option}>
@@ -634,9 +645,12 @@ export function QuotationsPage() {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle className="text-base font-semibold text-slate-900">
+            <DialogTitle>
               Tolak quotation{' '}
-              {confirmQuotation?.quotation.quotationCode ?? ''}?
+              <span className="font-mono">
+                {confirmQuotation?.quotation.quotationCode ?? ''}
+              </span>
+              ?
             </DialogTitle>
             <DialogDescription className="text-xs">
               Quotation akan berstatus LOST dan tidak dapat dikonversi menjadi
@@ -653,7 +667,8 @@ export function QuotationsPage() {
             </Button>
             <Button
               type="button"
-              className="bg-rose-600 text-white hover:bg-rose-700"
+              variant="destructive"
+              className="bg-sem-danger text-white hover:bg-rose-700"
               disabled={updateStatusMutation.isPending}
               onClick={() => {
                 if (confirmQuotation) {
@@ -682,10 +697,12 @@ export function QuotationsPage() {
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-base font-semibold text-slate-900">
-              <FileSignature className="size-4 text-sky-700" />
+            <DialogTitle className="flex items-center gap-2">
+              <FileSignature className="size-4 text-brand-cyan" />
               Buat Kontrak dari{' '}
-              {contractQuotation?.quotationCode ?? 'Quotation'}
+              <span className="font-mono">
+                {contractQuotation?.quotationCode ?? 'Quotation'}
+              </span>
             </DialogTitle>
             <DialogDescription className="text-xs">
               Quotation akan ditandai WON dan kontrak diajukan ke Owner untuk
@@ -694,11 +711,11 @@ export function QuotationsPage() {
           </DialogHeader>
 
           <div className="flex flex-col gap-3">
-            <div className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2">
-              <p className="text-xs font-semibold text-slate-900">
+            <div className="rounded-2xl border border-sky-200/90 bg-sky-50/80 px-3.5 py-2.5">
+              <p className="text-xs font-bold text-ink-primary">
                 {contractQuotation?.client.companyName}
               </p>
-              <p className="text-[11px] text-slate-600">
+              <p className="text-[11px] text-ink-secondary">
                 {contractQuotation?.title}
               </p>
             </div>
@@ -706,9 +723,9 @@ export function QuotationsPage() {
             <div className="flex flex-col gap-1.5">
               <Label
                 htmlFor="contract-value"
-                className="text-xs font-semibold"
+                className="text-xs font-bold text-ink-secondary"
               >
-                Nilai Kontrak (Rp) <span className="text-rose-600">*</span>
+                Nilai Kontrak (Rp) <span className="text-sem-danger">*</span>
               </Label>
               <CurrencyInput
                 id="contract-value"
@@ -733,7 +750,7 @@ export function QuotationsPage() {
             <div className="flex flex-col gap-1.5">
               <Label
                 htmlFor="contract-terms"
-                className="text-xs font-semibold"
+                className="text-xs font-bold text-ink-secondary"
               >
                 Syarat &amp; Ketentuan
               </Label>
@@ -742,6 +759,7 @@ export function QuotationsPage() {
                 rows={5}
                 value={termsAndCond}
                 onChange={(event) => setTermsAndCond(event.target.value)}
+                className="rounded-2xl bg-white/95"
               />
             </div>
 
@@ -758,7 +776,6 @@ export function QuotationsPage() {
             </Button>
             <Button
               type="button"
-              className="bg-sky-700 text-white hover:bg-sky-800"
               disabled={createContractMutation.isPending}
               onClick={handleCreateContract}
             >

@@ -1,19 +1,95 @@
 import {
   getDaysOverdue,
-  getDaysUntilDue,
   getEffectiveInvoiceStatus,
 } from '@/lib/finance'
 import { formatCurrency, formatDate } from '@/lib/format'
-import {
-  INVOICE_STATUS_BADGES,
-  INVOICE_STATUS_LABELS,
-} from '@/lib/status'
+import { INVOICE_STATUS_LABELS } from '@/lib/status'
 import type { InvoiceRecord } from '@/types/finance'
+
+const ONES = [
+  '',
+  'Satu',
+  'Dua',
+  'Tiga',
+  'Empat',
+  'Lima',
+  'Enam',
+  'Tujuh',
+  'Delapan',
+  'Sembilan',
+  'Sepuluh',
+  'Sebelas',
+]
+
+function numberToIndonesianWords(n: number): string {
+  const num = Math.floor(Math.abs(n))
+  if (num < 12) {
+    return ONES[num] ?? ''
+  }
+  if (num < 20) {
+    return `${numberToIndonesianWords(num - 10)} Belas`
+  }
+  if (num < 100) {
+    const tens = Math.floor(num / 10)
+    const rem = num % 10
+    return rem > 0
+      ? `${ONES[tens]} Puluh ${numberToIndonesianWords(rem)}`
+      : `${ONES[tens]} Puluh`
+  }
+  if (num < 200) {
+    const rem = num - 100
+    return rem > 0 ? `Seratus ${numberToIndonesianWords(rem)}` : 'Seratus'
+  }
+  if (num < 1_000) {
+    const hundreds = Math.floor(num / 100)
+    const rem = num % 100
+    return rem > 0
+      ? `${ONES[hundreds]} Ratus ${numberToIndonesianWords(rem)}`
+      : `${ONES[hundreds]} Ratus`
+  }
+  if (num < 2_000) {
+    const rem = num - 1_000
+    return rem > 0 ? `Seribu ${numberToIndonesianWords(rem)}` : 'Seribu'
+  }
+  if (num < 1_000_000) {
+    const thousands = Math.floor(num / 1_000)
+    const rem = num % 1_000
+    return rem > 0
+      ? `${numberToIndonesianWords(thousands)} Ribu ${numberToIndonesianWords(rem)}`
+      : `${numberToIndonesianWords(thousands)} Ribu`
+  }
+  if (num < 1_000_000_000) {
+    const millions = Math.floor(num / 1_000_000)
+    const rem = num % 1_000_000
+    return rem > 0
+      ? `${numberToIndonesianWords(millions)} Juta ${numberToIndonesianWords(rem)}`
+      : `${numberToIndonesianWords(millions)} Juta`
+  }
+  if (num < 1_000_000_000_000) {
+    const billions = Math.floor(num / 1_000_000_000)
+    const rem = num % 1_000_000_000
+    return rem > 0
+      ? `${numberToIndonesianWords(billions)} Miliar ${numberToIndonesianWords(rem)}`
+      : `${numberToIndonesianWords(billions)} Miliar`
+  }
+  const trillions = Math.floor(num / 1_000_000_000_000)
+  const rem = num % 1_000_000_000_000
+  return rem > 0
+    ? `${numberToIndonesianWords(trillions)} Triliun ${numberToIndonesianWords(rem)}`
+    : `${numberToIndonesianWords(trillions)} Triliun`
+}
+
+function formatTerbilang(amount: number): string {
+  const safeAmount = Number.isFinite(amount) ? Math.round(Math.abs(amount)) : 0
+  if (safeAmount === 0) {
+    return 'Nol Rupiah'
+  }
+  return `${numberToIndonesianWords(safeAmount)} Rupiah`
+}
 
 export function InvoiceA4({ invoice }: { invoice: InvoiceRecord }) {
   const status = getEffectiveInvoiceStatus(invoice)
   const daysOverdue = getDaysOverdue(invoice.dueDate)
-  const daysUntil = getDaysUntilDue(invoice.dueDate)
   const isPaid = status === 'PAID'
   const verifiedByName = invoice.payments[0]?.verifiedBy.fullName
   const { client } = invoice.project
@@ -29,318 +105,261 @@ export function InvoiceA4({ invoice }: { invoice: InvoiceRecord }) {
 
   const contactParts = [client.phone, client.email].filter(Boolean).join(' • ')
 
+  const stampTone = isPaid
+    ? 'border-emerald-600 text-emerald-800'
+    : status === 'OVERDUE' || daysOverdue > 0
+      ? 'border-rose-600 text-rose-800'
+      : 'border-amber-600 text-amber-800'
+
   return (
-    <article className="mx-auto flex min-h-[1040px] w-[794px] shrink-0 flex-col justify-between gap-6 bg-white p-10 text-sm text-slate-900">
-      <div className="flex flex-col gap-5">
-        <div className="flex items-start justify-between gap-4 border-b-2 border-sky-800 pb-5">
+    <article className="print-a4-sheet mx-auto flex min-h-[1040px] w-[794px] max-w-[794px] shrink-0 flex-col justify-between gap-6 border border-slate-200 bg-white p-10 text-ink-primary shadow-sm">
+      <div className="flex flex-col gap-6">
+        {/* Official Letterhead */}
+        <header className="flex items-start justify-between gap-4 border-b-2 border-brand-cyan pb-5">
           <div>
-            <p className="text-xl font-bold tracking-tight text-slate-900">
+            <p className="text-base font-extrabold tracking-tight text-ink-primary">
               PT KARYAOPS TEKNIK NUSANTARA
             </p>
-            <p className="text-xs font-semibold text-sky-800">
-              MEP &amp; HVAC Engineering Services
+            <p className="mt-0.5 text-xs text-ink-secondary">
+              Mechanical, Electrical, Plumbing (MEP) &amp; HVAC Engineering
+              Services
             </p>
-            <p className="mt-1 text-[11px] text-slate-500">
-              Jl. A.P. Pettarani No. 88, Makassar • NPWP: 09.412.883.1-805.000
+            <p className="mt-0.5 text-[11px] text-ink-muted">
+              Jl. Andi Pangeran Pettarani No. 88, Makassar • NPWP:
+              09.412.883.1-805.000
             </p>
           </div>
           <div className="text-right">
-            <p className="text-lg font-bold tracking-wide text-sky-800">
-              INVOICE TAGIHAN
+            <h1 className="text-xl font-extrabold tracking-tight text-ink-primary">
+              INVOICE
+            </h1>
+            <p className="mt-1 font-mono text-xs font-bold text-brand-cyan">
+              {invoice.invoiceNumber}
             </p>
-            <div className="mt-1 flex flex-wrap items-center justify-end gap-1.5">
-              {invoice.termLabel ? (
-                <span className="inline-flex rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[10px] font-semibold text-sky-800">
-                  {invoice.termLabel}
-                </span>
-              ) : null}
+            <div className="mt-1.5 flex flex-wrap items-center justify-end gap-1.5">
               <span
-                className={`inline-flex rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${
-                  INVOICE_STATUS_BADGES[status]
-                }`}
+                className={`inline-block rounded border px-2.5 py-0.5 text-[10px] font-extrabold uppercase ${stampTone}`}
               >
                 {INVOICE_STATUS_LABELS[status]}
               </span>
               {!isPaid && daysOverdue > 0 ? (
-                <span className="inline-flex rounded-full border border-rose-300 bg-rose-50 px-2.5 py-0.5 text-[10px] font-bold text-rose-700">
+                <span className="inline-block rounded border border-rose-600 px-2 py-0.5 text-[10px] font-extrabold text-rose-800 uppercase">
                   TERLAMBAT {daysOverdue} HARI
                 </span>
               ) : null}
             </div>
-            <p className="mt-1 font-mono text-xs font-bold text-slate-900">
-              {invoice.invoiceNumber}
-            </p>
           </div>
-        </div>
+        </header>
 
-        <div className="grid grid-cols-2 gap-4 rounded border border-slate-200 bg-slate-50 p-4 text-[12px]">
+        {/* Client & Invoice Metadata */}
+        <section className="grid grid-cols-2 gap-6 text-xs">
           <div>
-            <p className="text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
+            <p className="text-[10px] font-bold tracking-wider text-ink-muted uppercase">
               Ditagihkan Kepada
             </p>
-            <p className="text-sm font-bold text-slate-900">
+            <p className="mt-1 font-bold text-ink-primary">
               {client.companyName}
             </p>
-            <p className="text-slate-600">PIC: {client.contactPerson}</p>
-            {contactParts ? (
-              <p className="text-[11px] text-slate-500">{contactParts}</p>
-            ) : null}
             {client.address ? (
-              <p className="mt-0.5 text-[11px] text-slate-500">
-                {client.address}
-              </p>
+              <p className="text-ink-secondary">{client.address}</p>
             ) : null}
-            <p className="mt-1.5 text-slate-600">
-              Proyek: {invoice.project.projectCode} — {invoice.project.title}
-            </p>
+            <p className="text-ink-muted">UP: {client.contactPerson}</p>
+            {contactParts ? (
+              <p className="text-[11px] text-ink-muted">{contactParts}</p>
+            ) : null}
           </div>
-          <div>
-            <p className="text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
-              Jatuh Tempo &amp; Tanggal Terbit
-            </p>
-            <p
-              className={`text-sm font-bold ${
-                !isPaid && daysOverdue > 0 ? 'text-rose-600' : 'text-sky-800'
-              }`}
-            >
-              {formatDate(invoice.dueDate)}
-            </p>
-            <p className="text-slate-500">
-              Diterbitkan {formatDate(invoice.createdAt)}
+          <div className="flex flex-col gap-1 text-right">
+            <p>
+              <span className="text-ink-muted">Referensi SPK:</span>{' '}
+              <strong className="font-mono text-ink-primary">
+                {invoice.project.projectCode}
+              </strong>
             </p>
             {invoice.termLabel ? (
-              <p className="mt-1 text-[11px] font-semibold text-sky-800">
-                Termin: {invoice.termLabel}
+              <p>
+                <span className="text-ink-muted">Termin:</span>{' '}
+                <strong className="text-ink-primary">
+                  {invoice.termLabel}
+                </strong>
               </p>
             ) : null}
-            {!isPaid ? (
-              <p
-                className={`mt-1 text-[11px] font-semibold ${
-                  daysOverdue > 0
-                    ? 'text-rose-600'
-                    : daysUntil <= 7
-                      ? 'text-amber-600'
-                      : 'text-slate-500'
+            <p>
+              <span className="text-ink-muted">Tanggal Terbit:</span>{' '}
+              <span className="font-mono text-ink-primary">
+                {formatDate(invoice.createdAt)}
+              </span>
+            </p>
+            <p>
+              <span className="text-ink-muted">Jatuh Tempo:</span>{' '}
+              <strong
+                className={`font-mono ${
+                  !isPaid && daysOverdue > 0
+                    ? 'text-sem-danger'
+                    : 'text-ink-primary'
                 }`}
               >
-                {daysOverdue > 0
-                  ? `Melewati jatuh tempo ${daysOverdue} hari`
-                  : daysUntil === 0
-                    ? 'Jatuh tempo hari ini'
-                    : `Jatuh tempo dalam ${daysUntil} hari`}
-              </p>
-            ) : null}
+                {formatDate(invoice.dueDate)}
+              </strong>
+            </p>
           </div>
-        </div>
+        </section>
 
-        <div
-          className={`flex items-center justify-between gap-4 rounded-lg border p-4 ${
-            isPaid
-              ? 'border-emerald-200 bg-emerald-50/70'
-              : daysOverdue > 0
-                ? 'border-rose-200 bg-rose-50/70'
-                : 'border-sky-200 bg-sky-50/70'
-          }`}
-        >
-          <div>
-            <p className="text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
-              {isPaid
-                ? 'Status Pembayaran'
-                : 'Nominal Sisa yang Harus Dibayar'}
-            </p>
-            <p className="mt-0.5 text-xs text-slate-600">
-              Total Tagihan {formatCurrency(invoice.amount)} • Sudah Dibayar{' '}
-              {formatCurrency(invoice.totalPaid)}
-            </p>
-          </div>
-          <div className="text-right">
-            <p
-              className={`text-2xl font-bold tabular-nums ${
-                isPaid
-                  ? 'text-emerald-600'
-                  : daysOverdue > 0
-                    ? 'text-rose-600'
-                    : 'text-sky-800'
-              }`}
-            >
-              {isPaid ? 'LUNAS' : formatCurrency(invoice.remaining)}
-            </p>
-            {!isPaid ? (
-              <p className="text-[11px] font-medium text-slate-500">
-                {daysOverdue > 0
-                  ? 'Mohon segera dilunasi'
-                  : `Batas bayar ${formatDate(invoice.dueDate)}`}
-              </p>
-            ) : null}
-          </div>
-        </div>
-
-        <table className="w-full border border-slate-300 text-left text-[12px]">
-          <thead className="bg-slate-100 text-[10px] font-semibold text-slate-700 uppercase">
+        {/* Main Billing Table */}
+        <table className="w-full border border-slate-200 text-left text-xs">
+          <thead className="border-b border-slate-200 bg-slate-50 text-ink-secondary">
             <tr>
-              <th className="w-12 border-b border-slate-300 p-3">No</th>
-              <th className="border-b border-slate-300 p-3">
-                Deskripsi Tagihan
+              <th className="px-3 py-2.5 font-bold">Deskripsi Tagihan</th>
+              <th className="px-3 py-2.5 text-right font-bold">
+                {hasTax ? 'DPP' : 'Nominal'}
               </th>
-              <th className="border-b border-slate-300 p-3 text-right">
-                {hasTax ? 'DPP (Rp)' : 'Nominal (Rp)'}
-              </th>
+              {hasTax ? (
+                <th className="px-3 py-2.5 text-right font-bold">
+                  PPN {taxRate}%
+                </th>
+              ) : null}
+              <th className="px-3 py-2.5 text-right font-bold">Jumlah</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td className="border-b border-slate-200 p-3 align-top">1</td>
-              <td className="border-b border-slate-200 p-3">
-                <p className="font-semibold text-slate-900">
-                  Tagihan proyek {invoice.project.projectCode} —{' '}
-                  {invoice.project.title}
-                </p>
-                {invoice.termLabel ? (
-                  <p className="mt-0.5 text-[11px] font-medium text-sky-800">
-                    Termin: {invoice.termLabel}
-                  </p>
-                ) : null}
+              <td className="px-3 py-3 font-semibold text-ink-primary">
+                {invoice.termLabel ? `Tagihan ${invoice.termLabel} — ` : ''}
+                {invoice.project.title}
+                <span className="mt-0.5 block font-mono text-[11px] font-medium text-ink-muted">
+                  Ref: {invoice.project.projectCode}
+                </span>
               </td>
-              <td className="border-b border-slate-200 p-3 text-right align-top tabular-nums">
+              <td className="px-3 py-3 text-right font-mono tabular-nums">
                 {formatCurrency(hasTax ? subtotal : invoice.amount)}
               </td>
-            </tr>
-          </tbody>
-          <tfoot className="text-[12px]">
-            {hasTax ? (
-              <>
-                <tr>
-                  <td colSpan={2} className="px-3 pt-3 pb-1 text-right text-slate-600">
-                    DPP / Subtotal
-                  </td>
-                  <td className="px-3 pt-3 pb-1 text-right font-medium tabular-nums text-slate-800">
-                    {formatCurrency(subtotal)}
-                  </td>
-                </tr>
-                <tr>
-                  <td colSpan={2} className="px-3 py-1 text-right text-slate-600">
-                    PPN ({taxRate}%)
-                  </td>
-                  <td className="px-3 py-1 text-right font-medium tabular-nums text-slate-800">
-                    {formatCurrency(taxAmount)}
-                  </td>
-                </tr>
-              </>
-            ) : null}
-            <tr>
-              <td colSpan={2} className="p-3 text-right font-semibold text-slate-900">
-                Total Tagihan
-              </td>
-              <td className="p-3 text-right font-bold tabular-nums text-slate-900">
+              {hasTax ? (
+                <td className="px-3 py-3 text-right font-mono tabular-nums">
+                  {formatCurrency(taxAmount)}
+                </td>
+              ) : null}
+              <td className="px-3 py-3 text-right font-mono font-bold tabular-nums">
                 {formatCurrency(invoice.amount)}
               </td>
             </tr>
-            <tr>
-              <td colSpan={2} className="px-3 py-2 text-right text-slate-500">
-                Sudah Dibayar
-              </td>
-              <td className="px-3 py-2 text-right font-semibold tabular-nums text-emerald-600">
-                {formatCurrency(invoice.totalPaid)}
-              </td>
-            </tr>
-            <tr className="bg-slate-50">
-              <td
-                colSpan={2}
-                className="border-t border-slate-300 p-3 text-right font-bold text-slate-900"
-              >
-                {isPaid ? 'Sisa Tagihan' : 'Sisa Tagihan yang Harus Dibayar'}
-              </td>
-              <td
-                className={`border-t border-slate-300 p-3 text-right font-bold tabular-nums ${
-                  isPaid ? 'text-emerald-600' : 'text-rose-600'
-                }`}
-              >
-                {formatCurrency(invoice.remaining)}
-              </td>
-            </tr>
-          </tfoot>
+          </tbody>
         </table>
 
+        {/* Totals & Terbilang Summary Card */}
+        <section className="print-avoid-break flex justify-end">
+          <div className="flex w-84 flex-col gap-1.5 rounded-xl border border-slate-200 p-4 text-xs">
+            {hasTax ? (
+              <>
+                <div className="flex justify-between gap-4">
+                  <span className="text-ink-secondary">Subtotal (DPP)</span>
+                  <span className="font-mono font-bold tabular-nums">
+                    {formatCurrency(subtotal)}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <span className="text-ink-secondary">PPN {taxRate}%</span>
+                  <span className="font-mono font-bold tabular-nums">
+                    {formatCurrency(taxAmount)}
+                  </span>
+                </div>
+              </>
+            ) : null}
+            <div className="flex justify-between gap-4 border-t border-slate-200 pt-2 text-sm font-extrabold text-brand-cyan">
+              <span>Total Tagihan</span>
+              <span className="font-mono tabular-nums">
+                {formatCurrency(invoice.amount)}
+              </span>
+            </div>
+            {invoice.totalPaid > 0 ? (
+              <>
+                <div className="flex justify-between gap-4 pt-1 text-sem-success">
+                  <span>Sudah Dibayar</span>
+                  <span className="font-mono font-bold tabular-nums">
+                    {formatCurrency(invoice.totalPaid)}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-4 font-bold">
+                  <span className="text-ink-primary">Sisa Tagihan</span>
+                  <span
+                    className={`font-mono tabular-nums ${
+                      isPaid ? 'text-sem-success' : 'text-sem-danger'
+                    }`}
+                  >
+                    {formatCurrency(invoice.remaining)}
+                  </span>
+                </div>
+              </>
+            ) : null}
+            <p className="border-t border-slate-100 pt-2 text-[11px] leading-snug text-ink-muted italic">
+              Terbilang: {formatTerbilang(invoice.amount)}
+            </p>
+          </div>
+        </section>
+
+        {/* Payment History Table (if any) */}
         {invoice.payments.length > 0 ? (
-          <div className="flex flex-col gap-2">
-            <p className="text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
+          <section className="print-avoid-break flex flex-col gap-2">
+            <p className="text-[10px] font-bold tracking-wider text-ink-muted uppercase">
               Riwayat Pembayaran Diterima
             </p>
             <table className="w-full border border-slate-200 text-left text-[11px]">
-              <thead className="bg-slate-50 text-[10px] font-semibold text-slate-500 uppercase">
+              <thead className="border-b border-slate-200 bg-slate-50 text-[10px] font-bold text-ink-muted uppercase">
                 <tr>
-                  <th className="border-b border-slate-200 px-3 py-2">
-                    Tanggal
-                  </th>
-                  <th className="border-b border-slate-200 px-3 py-2">
-                    Metode
-                  </th>
-                  <th className="border-b border-slate-200 px-3 py-2">
-                    Verifikator
-                  </th>
-                  <th className="border-b border-slate-200 px-3 py-2 text-right">
-                    Nominal Dibayar
-                  </th>
+                  <th className="px-3 py-2">Tanggal</th>
+                  <th className="px-3 py-2">Metode</th>
+                  <th className="px-3 py-2">Verifikator</th>
+                  <th className="px-3 py-2 text-right">Nominal Dibayar</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-slate-200">
                 {invoice.payments.map((payment) => (
                   <tr key={payment.id}>
-                    <td className="border-b border-slate-100 px-3 py-2">
+                    <td className="px-3 py-2 font-mono">
                       {formatDate(payment.paymentDate)}
                     </td>
-                    <td className="border-b border-slate-100 px-3 py-2">
-                      {payment.method}
-                    </td>
-                    <td className="border-b border-slate-100 px-3 py-2">
-                      {payment.verifiedBy.fullName}
-                    </td>
-                    <td className="border-b border-slate-100 px-3 py-2 text-right font-semibold tabular-nums text-emerald-600">
+                    <td className="px-3 py-2">{payment.method}</td>
+                    <td className="px-3 py-2">{payment.verifiedBy.fullName}</td>
+                    <td className="px-3 py-2 text-right font-mono font-bold text-sem-success tabular-nums">
                       {formatCurrency(payment.amountPaid)}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          </div>
+          </section>
         ) : null}
+      </div>
 
-        <div className="rounded border border-slate-200 p-4 text-[11px] leading-relaxed text-slate-600">
-          <p className="mb-1 text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
-            Rekening Pembayaran
+      {/* Transfer Info & Finance Signature */}
+      <footer className="print-avoid-break grid grid-cols-2 gap-6 border-t border-slate-200 pt-6 text-xs">
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <p className="font-bold text-ink-primary">
+            Pembayaran via Transfer Bank:
           </p>
-          <p>
-            Bank Mandiri • No. Rekening 123-00-0987654-3 • a.n. PT KaryaOps
-            Teknik Nusantara
+          <p className="mt-1 text-ink-secondary">Bank Mandiri Cabang Makassar</p>
+          <p className="mt-0.5 font-mono font-bold text-ink-primary">
+            No. Rek: 123-00-0987654-3
           </p>
-          <p>
-            Mohon cantumkan nomor{' '}
-            <span className="font-mono font-bold text-slate-900">
+          <p className="text-ink-muted">a.n. PT KaryaOps Teknik Nusantara</p>
+          <p className="mt-1.5 text-[11px] text-ink-muted">
+            Berita transfer:{' '}
+            <strong className="font-mono text-ink-primary">
               {invoice.invoiceNumber}
-            </span>{' '}
-            pada berita transfer.
+            </strong>
           </p>
         </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-8 pt-10 text-center text-[12px]">
-        <div>
-          <p className="mb-16 text-slate-500">
-            Diterbitkan Oleh (Tim Finance)
-          </p>
-          <p className="border-t border-slate-400 pt-2 font-semibold">
-            {verifiedByName ?? 'Tim Finance'} — Finance
-          </p>
-        </div>
-        <div>
-          <p className="mb-16 text-slate-500">
-            Diterima Oleh ({client.companyName})
-          </p>
-          <p className="border-t border-slate-400 pt-2 font-semibold">
-            {client.contactPerson}
+        <div className="flex flex-col items-center justify-between text-center">
+          <div>
+            <p className="font-bold text-ink-primary">Finance &amp; Accounting</p>
+            <p className="text-[11px] text-ink-muted">
+              PT KaryaOps Teknik Nusantara
+            </p>
+          </div>
+          <div className="h-16" />
+          <p className="inline-block border-t border-slate-300 px-8 pt-1 font-bold text-ink-primary">
+            {verifiedByName ?? 'Tim Finance'}
           </p>
         </div>
-      </div>
+      </footer>
     </article>
   )
 }

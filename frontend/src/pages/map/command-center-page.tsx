@@ -98,24 +98,26 @@ export function CommandCenterPage() {
   }
 
   return (
-    <div className="relative h-[calc(100vh-7.5rem)] min-h-[560px] overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
-      {mapMode === 'leaflet' ? (
-        <CommandCenterMap
-          projects={projects}
-          center={preset.center}
-          zoom={preset.zoom}
-          selectedId={selectedId}
-          onSelect={handleSelect}
-        />
-      ) : (
-        <CommandCenterVectorMap
-          projects={projects}
-          center={preset.center}
-          zoom={preset.zoom}
-          selectedId={selectedId}
-          onSelect={handleSelect}
-        />
-      )}
+    <div className="relative isolate z-10 h-[calc(100vh-7.25rem)] min-h-[580px] overflow-hidden rounded-3xl border border-white/95 bg-sky-50/70 shadow-glass">
+      <div className="relative isolate z-0 size-full">
+        {mapMode === 'leaflet' ? (
+          <CommandCenterMap
+            projects={projects}
+            center={preset.center}
+            zoom={preset.zoom}
+            selectedId={selectedId}
+            onSelect={handleSelect}
+          />
+        ) : (
+          <CommandCenterVectorMap
+            projects={projects}
+            center={preset.center}
+            zoom={preset.zoom}
+            selectedId={selectedId}
+            onSelect={handleSelect}
+          />
+        )}
+      </div>
 
       <MapFilterBar
         area={area}
@@ -139,38 +141,54 @@ export function CommandCenterPage() {
         onMapModeChange={setMapMode}
       />
 
-      <div className="pointer-events-auto absolute bottom-3 left-3 z-[1000] flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white/90 px-3 py-2.5 shadow-lg backdrop-blur-md">
-        {pinCounts.map((entry) => (
-          <div key={entry.color} className="flex items-center gap-2">
-            <span
+      <div className="bento-glass pointer-events-auto absolute bottom-3.5 left-3.5 z-20 flex flex-wrap items-center gap-2 rounded-full px-3.5 py-2 shadow-rail">
+        {pinCounts.map((entry) => {
+          const pillTone =
+            entry.color === 'GREEN'
+              ? 'bg-emerald-100/90 text-emerald-800 border-emerald-200'
+              : entry.color === 'AMBER'
+                ? 'bg-amber-100/90 text-amber-900 border-amber-200'
+                : 'bg-rose-100/90 text-rose-800 border-rose-200'
+
+          return (
+            <div
+              key={entry.color}
               className={cn(
-                'size-2.5 rounded-full',
-                PIN_COLOR_DOTS[entry.color],
+                'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold',
+                pillTone,
               )}
-            />
-            <span className="text-[11px] font-semibold text-slate-700">
-              {PIN_COLOR_LABELS[entry.color]} ({entry.count})
-            </span>
-          </div>
-        ))}
+            >
+              <span
+                className={cn(
+                  'size-2 rounded-full',
+                  PIN_COLOR_DOTS[entry.color],
+                )}
+              />
+              <span>{PIN_COLOR_LABELS[entry.color]}</span>
+              <span className="font-mono font-bold tabular-nums">
+                ({entry.count})
+              </span>
+            </div>
+          )
+        })}
       </div>
 
       {mapQuery.isLoading ? (
-        <div className="pointer-events-none absolute inset-0 z-[900] flex items-center justify-center bg-white/40 backdrop-blur-[1px]">
-          <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-lg">
-            <Loader2 className="size-4 animate-spin text-indigo-600" />
+        <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-sky-50/40 backdrop-blur-[2px]">
+          <div className="bento-glass flex items-center gap-2.5 rounded-full px-5 py-2.5 text-xs font-bold text-ink-primary shadow-rail">
+            <Loader2 className="size-4 animate-spin text-brand-cyan" />
             Memuat peta proyek...
           </div>
         </div>
       ) : null}
 
       {mapQuery.isError ? (
-        <div className="absolute inset-x-4 top-16 z-[1001] flex items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 p-3 shadow-lg">
+        <div className="bento-glass absolute inset-x-4 top-20 z-30 flex items-center justify-between gap-3 rounded-2xl border-rose-200 bg-rose-50/95 p-3.5 shadow-rail">
           <div>
-            <p className="text-sm font-semibold text-rose-700">
+            <p className="text-sm font-bold text-sem-danger">
               Gagal memuat peta proyek
             </p>
-            <p className="text-xs text-rose-600">
+            <p className="text-xs text-rose-700">
               Terjadi kendala saat menghubungi server. Coba lagi.
             </p>
           </div>
@@ -178,7 +196,7 @@ export function CommandCenterPage() {
             type="button"
             variant="outline"
             onClick={() => mapQuery.refetch()}
-            className="shrink-0 gap-2 border-rose-300 bg-white text-rose-700 hover:bg-rose-100"
+            className="shrink-0 gap-2 border-rose-300 bg-white text-rose-800 hover:bg-rose-100"
           >
             <RefreshCw className="size-4" />
             Coba lagi
@@ -187,7 +205,7 @@ export function CommandCenterPage() {
       ) : null}
 
       {selectedProject ? (
-        <aside className="absolute top-3 right-3 bottom-3 z-[1000] hidden w-[420px] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl lg:flex">
+        <aside className="bento-glass absolute top-3.5 right-3.5 bottom-3.5 z-20 hidden w-[420px] max-w-[calc(100%-1.75rem)] flex-col overflow-hidden rounded-3xl bg-white/88 shadow-rail lg:flex">
           <ProjectMapDrawerContent
             project={selectedProject}
             onClose={closeDrawer}
@@ -201,7 +219,7 @@ export function CommandCenterPage() {
           <SheetContent
             side="right"
             showCloseButton={false}
-            className="w-full p-0 sm:max-w-md"
+            className="w-full border-l-white/90 bg-white/94 p-0 backdrop-blur-2xl sm:max-w-md"
           >
             <SheetHeader className="sr-only">
               <SheetTitle>Detail Proyek pada Peta</SheetTitle>

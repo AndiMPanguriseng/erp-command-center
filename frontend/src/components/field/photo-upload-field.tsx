@@ -17,6 +17,7 @@ interface PhotoUploadFieldProps {
   errorMessage?: string | null
   emptyTitle?: string
   emptySubtitle?: string
+  compact?: boolean
 }
 
 function formatFileSize(bytes: number): string {
@@ -37,6 +38,7 @@ export function PhotoUploadField({
   errorMessage,
   emptyTitle = 'Pilih atau Ambil Foto',
   emptySubtitle = 'JPG, PNG, WEBP • Maks. 10 MB',
+  compact = false,
 }: PhotoUploadFieldProps) {
   const inputRef = useRef<HTMLInputElement | null>(null)
 
@@ -87,19 +89,25 @@ export function PhotoUploadField({
   }
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-2">
-        <Label htmlFor={id} className="text-sm font-medium text-slate-900">
+        <Label
+          htmlFor={id}
+          className={cn(
+            'font-bold text-ink-secondary',
+            compact ? 'text-[11px]' : 'text-xs',
+          )}
+        >
           {label}
-          {required ? <span className="ml-0.5 text-rose-600">*</span> : null}
+          {required ? <span className="ml-0.5 text-sem-danger">*</span> : null}
         </Label>
         {requiredBadge ? (
           <span
             className={cn(
-              'rounded-full px-2 py-0.5 text-[11px] font-semibold',
+              'rounded-full px-2 py-0.5 text-[10px] font-extrabold',
               required
-                ? 'bg-rose-50 text-rose-700'
-                : 'bg-slate-100 text-slate-600',
+                ? 'bg-rose-100 text-rose-900'
+                : 'bg-slate-100 text-ink-muted',
             )}
           >
             {requiredBadge}
@@ -118,49 +126,65 @@ export function PhotoUploadField({
       />
 
       {file ? (
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+        <div className="overflow-hidden rounded-2xl border border-sky-200/80 bg-white/95 shadow-xs">
           {previewUrl ? (
             <img
               src={previewUrl}
               alt={`Pratinjau ${label}`}
-              className="h-44 w-full bg-slate-100 object-cover"
+              className={cn(
+                'w-full bg-slate-100 object-cover',
+                compact ? 'h-24' : 'h-40',
+              )}
             />
           ) : (
-            <div className="flex h-32 flex-col items-center justify-center gap-1.5 bg-slate-100 text-slate-500">
-              <FileImage className="size-8" />
-              <span className="text-xs font-medium">File siap diunggah</span>
+            <div
+              className={cn(
+                'flex flex-col items-center justify-center gap-1 bg-slate-100 text-ink-muted',
+                compact ? 'h-24' : 'h-32',
+              )}
+            >
+              <FileImage className="size-7" />
+              <span className="text-[11px] font-semibold">
+                File siap diunggah
+              </span>
             </div>
           )}
 
-          <div className="space-y-2.5 p-3">
+          <div className={cn('space-y-2', compact ? 'p-2' : 'p-3')}>
             <div className="flex items-center justify-between gap-2">
-              <p className="min-w-0 flex-1 truncate text-xs font-medium text-slate-900">
+              <p className="min-w-0 flex-1 truncate text-[11px] font-semibold text-ink-primary">
                 {file.name}
               </p>
-              <span className="shrink-0 text-[11px] tabular-nums text-slate-500">
+              <span className="shrink-0 font-mono text-[10px] font-medium text-ink-muted tabular-nums">
                 {formatFileSize(file.size)}
               </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-1.5">
               <Button
                 type="button"
                 variant="outline"
                 onClick={handleOpenPicker}
                 disabled={disabled}
-                className="min-h-10 w-full bg-white"
+                className={cn(
+                  'w-full rounded-full border-sky-200 bg-sky-50/70 text-xs font-bold text-sky-900 hover:bg-sky-100',
+                  compact ? 'h-9 px-2 text-[11px]' : 'h-10',
+                )}
               >
-                <RefreshCw className="mr-1.5 size-4" />
-                Ganti Foto
+                <RefreshCw className="mr-1 size-3.5" />
+                Ganti
               </Button>
               <Button
                 type="button"
-                variant="destructive"
+                variant="outline"
                 onClick={handleRemove}
                 disabled={disabled}
-                className="min-h-10 w-full"
+                className={cn(
+                  'w-full rounded-full border-rose-200 bg-rose-50/80 text-xs font-bold text-rose-800 hover:bg-rose-100',
+                  compact ? 'h-9 px-2 text-[11px]' : 'h-10',
+                )}
               >
-                <Trash2 className="mr-1.5 size-4" />
+                <Trash2 className="mr-1 size-3.5" />
                 Hapus
               </Button>
             </div>
@@ -172,35 +196,47 @@ export function PhotoUploadField({
           onClick={handleOpenPicker}
           disabled={disabled}
           className={cn(
-            'flex min-h-28 w-full flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed px-4 py-5 text-center transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-indigo-500/30 disabled:cursor-not-allowed disabled:opacity-50',
+            'flex w-full flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed text-center transition-all focus-visible:ring-2 focus-visible:ring-sky-400/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
+            compact ? 'min-h-[104px] px-2.5 py-3' : 'min-h-28 px-4 py-4',
             errorMessage
-              ? 'border-rose-300 bg-rose-50/50 text-rose-700 hover:bg-rose-50'
-              : 'border-slate-300 bg-slate-50 text-slate-600 hover:border-indigo-400 hover:bg-indigo-50/40',
+              ? 'border-rose-300 bg-rose-50/70 text-rose-800 hover:bg-rose-50'
+              : 'border-sky-300 bg-sky-50/70 text-sky-900 hover:border-brand-cyan hover:bg-sky-50',
           )}
         >
           <div
             className={cn(
-              'flex size-10 items-center justify-center rounded-full',
+              'flex items-center justify-center rounded-full',
+              compact ? 'size-9' : 'size-10',
               errorMessage
-                ? 'bg-rose-100 text-rose-600'
-                : 'bg-indigo-100 text-indigo-600',
+                ? 'bg-rose-100 text-sem-danger'
+                : 'bg-white text-brand-cyan shadow-xs',
             )}
           >
-            <Camera className="size-5" />
+            <Camera className={compact ? 'size-4' : 'size-5'} />
           </div>
-          <span className="text-sm font-semibold text-slate-900">
+          <span
+            className={cn(
+              'leading-tight font-bold',
+              compact ? 'text-[11px]' : 'text-xs',
+              errorMessage ? 'text-rose-900' : 'text-sky-900',
+            )}
+          >
             {emptyTitle}
           </span>
-          <span className="text-xs text-slate-500">{emptySubtitle}</span>
+          {!compact ? (
+            <span className="text-[11px] font-medium text-ink-muted">
+              {emptySubtitle}
+            </span>
+          ) : null}
         </button>
       )}
 
       {errorMessage ? (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs font-medium text-rose-700"
+          className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800"
         >
-          <AlertCircle className="mt-0.5 size-4 shrink-0 text-rose-600" />
+          <AlertCircle className="mt-0.5 size-4 shrink-0 text-sem-danger" />
           <span>{errorMessage}</span>
         </div>
       ) : null}

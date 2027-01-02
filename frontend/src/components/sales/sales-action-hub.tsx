@@ -114,314 +114,387 @@ export function SalesActionHub({
   return (
     <section
       aria-label="Sales Action Hub"
-      className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
+      className="flex flex-col gap-4"
     >
-      <div className="flex flex-col gap-3 border-b border-slate-100 pb-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-col gap-0.5">
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10px] font-bold tracking-wide text-sky-800 uppercase">
-              <Target className="size-3" />
-              Action Hub Prioritas
-            </span>
-            <span className="text-[11px] font-medium text-slate-500">
-              {totalPriorityItems} item siap tindak lanjut
-            </span>
+      {/* Zone 1: 4 Compact Frosted Bento Alert Tiles */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Link
+          to="/sales/quotations"
+          className="bento-glass group flex items-center gap-3.5 rounded-2xl p-4 transition-all hover:border-amber-300/90 hover:shadow-rail"
+        >
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-amber-100/90 text-amber-800 transition-transform group-hover:scale-105">
+            <Clock className="size-5" />
           </div>
-          <h2 className="text-base font-semibold text-slate-900">
-            Zona Prioritas Penjualan &amp; Konversi
-          </h2>
-        </div>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-xs font-semibold text-ink-secondary">
+              Quotation Hampir Expired
+            </p>
+            <p className="mt-0.5 truncate text-sm font-extrabold text-ink-primary">
+              <span className="font-mono tabular-nums">
+                {hubData.expiringQuotations.length}
+              </span>{' '}
+              penawaran ≤ 7 hari
+            </p>
+          </div>
+        </Link>
 
-        <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
-          <div className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
-              <TrendingUp className="size-4" />
-            </span>
-            <div className="flex flex-col">
-              <span className="text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
-                Win-Rate
-              </span>
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-base font-bold tabular-nums text-slate-900">
-                  {hubData.winRate}%
-                </span>
-                <span className="text-[10px] text-slate-500 tabular-nums">
-                  ({hubData.wonCount}/{hubData.closedCount})
-                </span>
-              </div>
-            </div>
+        <Link
+          to="/sales/contracts"
+          className="bento-glass group flex items-center gap-3.5 rounded-2xl p-4 transition-all hover:border-sky-300/90 hover:shadow-rail"
+        >
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-sky-100/90 text-sky-800 transition-transform group-hover:scale-105">
+            <FileSignature className="size-5" />
           </div>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-xs font-semibold text-ink-secondary">
+              Kontrak Siap TTD Klien
+            </p>
+            <p className="mt-0.5 truncate text-sm font-extrabold text-ink-primary">
+              <span className="font-mono tabular-nums">
+                {hubData.readyToSignContracts.length}
+              </span>{' '}
+              kontrak APPROVED
+            </p>
+          </div>
+        </Link>
 
-          <div className="flex items-center gap-2.5 rounded-xl border border-sky-200 bg-sky-50/70 px-3 py-2">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-sky-700 text-white">
-              <Target className="size-4" />
-            </span>
-            <div className="flex flex-col">
-              <span className="text-[10px] font-semibold tracking-wide text-sky-800 uppercase">
-                Pipeline Aktif
-              </span>
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-base font-bold tabular-nums text-sky-900">
-                  {formatCompactCurrency(hubData.activePipelineValue)}
-                </span>
-                <span className="text-[10px] text-sky-700 tabular-nums">
-                  {hubData.activeCount} QT
-                </span>
-              </div>
-            </div>
+        <Link
+          to="/sales/repeat-order"
+          className="bento-glass group flex items-center gap-3.5 rounded-2xl p-4 transition-all hover:border-emerald-300/90 hover:shadow-rail"
+        >
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-100/90 text-emerald-800 transition-transform group-hover:scale-105">
+            <Repeat className="size-5" />
           </div>
-        </div>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-xs font-semibold text-ink-secondary">
+              Klien Retainer Siap PM
+            </p>
+            <p className="mt-0.5 truncate text-sm font-extrabold text-ink-primary">
+              <span className="font-mono tabular-nums">
+                {hubData.retainerClients.length}
+              </span>{' '}
+              klien retainer aktif
+            </p>
+          </div>
+        </Link>
+
+        <Link
+          to="/sales/quotations"
+          className="bento-glass group flex items-center gap-3.5 rounded-2xl p-4 transition-all hover:border-blue-300/90 hover:shadow-rail"
+        >
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-blue-100/90 text-blue-800 transition-transform group-hover:scale-105">
+            <TrendingUp className="size-5" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-xs font-semibold text-ink-secondary">
+              Win-Rate &amp; Pipeline Aktif
+            </p>
+            <p className="mt-0.5 flex items-baseline gap-1.5 truncate font-mono text-sm font-extrabold text-ink-primary tabular-nums">
+              <span>{hubData.winRate}%</span>
+              <span className="text-xs font-bold text-sem-success">
+                {formatCompactCurrency(hubData.activePipelineValue)}
+              </span>
+            </p>
+          </div>
+        </Link>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-        {/* 1. Quotation Hampir Expired */}
-        <Card className="border border-amber-200/80 bg-amber-50/30 shadow-none">
-          <CardContent className="flex h-full flex-col gap-2.5 p-3.5">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span className="flex size-7 items-center justify-center rounded-lg bg-amber-100 text-amber-700">
-                  <Clock className="size-4" />
-                </span>
-                <div>
-                  <h3 className="text-xs font-semibold text-slate-900">
-                    Quotation Hampir Expired
-                  </h3>
-                  <p className="text-[10px] text-slate-500">
-                    SENT / NEGOTIATION berlaku ≤ 7 hari
-                  </p>
-                </div>
-              </div>
-              <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-bold tabular-nums text-amber-800 ring-1 ring-amber-200">
-                {hubData.expiringQuotations.length}
+      {/* Priority Action Queues Bento Container */}
+      <div className="bento-glass flex flex-col gap-3.5 rounded-3xl p-5">
+        <div className="flex flex-col gap-2 border-b border-slate-200/70 pb-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center gap-1 rounded-full border border-sky-200/90 bg-sky-100/90 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-sky-900 uppercase">
+                <Target className="size-3" />
+                Action Hub Prioritas
+              </span>
+              <span className="font-mono text-[11px] font-semibold text-ink-muted tabular-nums">
+                {totalPriorityItems} item siap tindak lanjut
               </span>
             </div>
+            <h2 className="text-base font-bold tracking-tight text-ink-primary">
+              Zona Prioritas Penjualan &amp; Konversi
+            </h2>
+          </div>
 
-            {hubData.expiringQuotations.length === 0 ? (
-              <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-amber-200/80 bg-white/70 px-3 py-5 text-center text-[11px] text-slate-500">
-                Tidak ada quotation mendekati masa berlaku dalam 7 hari ke depan.
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-white/85 px-3 py-1 font-medium text-ink-secondary">
+              Won/Closed:
+              <strong className="font-mono font-bold text-ink-primary tabular-nums">
+                {hubData.wonCount}/{hubData.closedCount}
+              </strong>
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-200/80 bg-sky-50/90 px-3 py-1 font-medium text-sky-900">
+              Aktif:
+              <strong className="font-mono font-bold tabular-nums">
+                {hubData.activeCount} QT
+              </strong>
+            </span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-3">
+          {/* 1. Quotation Hampir Expired */}
+          <Card className="glass-mini rounded-2xl border-amber-200/80 bg-amber-50/35 py-0 shadow-none">
+            <CardContent className="flex h-full flex-col gap-2.5 p-4">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex size-8 items-center justify-center rounded-xl bg-amber-100/90 text-amber-800">
+                    <Clock className="size-4" />
+                  </span>
+                  <div>
+                    <h3 className="text-xs font-bold text-ink-primary">
+                      Quotation Hampir Expired
+                    </h3>
+                    <p className="text-[11px] text-ink-muted">
+                      SENT / NEGOTIATION berlaku ≤ 7 hari
+                    </p>
+                  </div>
+                </div>
+                <span className="rounded-full bg-amber-100 px-2.5 py-0.5 font-mono text-[11px] font-bold text-amber-900 tabular-nums">
+                  {hubData.expiringQuotations.length}
+                </span>
               </div>
-            ) : (
-              <div className="flex flex-1 flex-col gap-2">
-                {hubData.expiringQuotations
-                  .slice(0, 3)
-                  .map(({ quotation, daysLeft }) => {
-                    const isExpired = daysLeft < 0
-                    const isToday = daysLeft === 0
-                    return (
-                      <div
-                        key={quotation.id}
-                        className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white p-2.5"
-                      >
-                        <div className="flex min-w-0 flex-col gap-0.5">
-                          <div className="flex items-center gap-1.5">
-                            <span className="font-mono text-[11px] font-semibold text-sky-700">
-                              {quotation.quotationCode}
-                            </span>
+
+              {hubData.expiringQuotations.length === 0 ? (
+                <div className="flex flex-1 items-center justify-center rounded-2xl border border-dashed border-amber-200/90 bg-white/75 px-3 py-5 text-center text-xs text-ink-muted">
+                  Tidak ada quotation mendekati masa berlaku dalam 7 hari ke
+                  depan.
+                </div>
+              ) : (
+                <div className="flex flex-1 flex-col gap-2">
+                  {hubData.expiringQuotations
+                    .slice(0, 3)
+                    .map(({ quotation, daysLeft }) => {
+                      const isExpired = daysLeft < 0
+                      const isToday = daysLeft === 0
+                      return (
+                        <div
+                          key={quotation.id}
+                          className="flex items-center justify-between gap-2 rounded-2xl border border-white bg-white/90 p-3 shadow-xs transition-all hover:border-amber-200"
+                        >
+                          <div className="flex min-w-0 flex-col gap-0.5">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="font-mono text-[11px] font-bold text-brand-cyan">
+                                {quotation.quotationCode}
+                              </span>
+                              <span
+                                className={cn(
+                                  'inline-flex items-center gap-0.5 rounded-full border px-2 py-0.5 text-[10px] font-bold',
+                                  isExpired
+                                    ? 'border-rose-200 bg-rose-100 text-rose-800'
+                                    : 'border-amber-200 bg-amber-100 text-amber-900',
+                                )}
+                              >
+                                {isExpired ? (
+                                  <>
+                                    <AlertTriangle className="size-2.5" />
+                                    Lewat {Math.abs(daysLeft)} hr
+                                  </>
+                                ) : isToday ? (
+                                  'Berakhir hari ini'
+                                ) : (
+                                  `Sisa ${daysLeft} hr`
+                                )}
+                              </span>
+                            </div>
+                            <p className="truncate text-xs font-bold text-ink-primary">
+                              {quotation.client.companyName}
+                            </p>
+                            <p className="truncate font-mono text-[11px] text-ink-muted tabular-nums">
+                              {formatCompactCurrency(quotation.totalAmount)} •
+                              s/d {formatDate(quotation.validUntil)}
+                            </p>
+                          </div>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="xs"
+                            className="shrink-0 gap-1"
+                            render={
+                              <Link to={`/sales/quotations/${quotation.id}`} />
+                            }
+                          >
+                            Detail
+                            <ArrowUpRight className="size-3" />
+                          </Button>
+                        </div>
+                      )
+                    })}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* 2. Kontrak Siap Upload TTD */}
+          <Card className="glass-mini rounded-2xl border-sky-200/80 bg-sky-50/35 py-0 shadow-none">
+            <CardContent className="flex h-full flex-col gap-2.5 p-4">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex size-8 items-center justify-center rounded-xl bg-sky-100/90 text-sky-800">
+                    <FileSignature className="size-4" />
+                  </span>
+                  <div>
+                    <h3 className="text-xs font-bold text-ink-primary">
+                      Kontrak Siap Upload TTD
+                    </h3>
+                    <p className="text-[11px] text-ink-muted">
+                      Disetujui Owner — cetak &amp; unggah tanda tangan
+                    </p>
+                  </div>
+                </div>
+                <span className="rounded-full bg-sky-100 px-2.5 py-0.5 font-mono text-[11px] font-bold text-sky-900 tabular-nums">
+                  {hubData.readyToSignContracts.length}
+                </span>
+              </div>
+
+              {hubData.readyToSignContracts.length === 0 ? (
+                <div className="flex flex-1 items-center justify-center rounded-2xl border border-dashed border-sky-200/90 bg-white/75 px-3 py-5 text-center text-xs text-ink-muted">
+                  Belum ada kontrak berstatus APPROVED yang menunggu unggah TTD.
+                </div>
+              ) : (
+                <div className="flex flex-1 flex-col gap-2">
+                  {hubData.readyToSignContracts.slice(0, 3).map((contract) => (
+                    <div
+                      key={contract.id}
+                      className="flex items-center justify-between gap-2 rounded-2xl border border-white bg-white/90 p-3 shadow-xs transition-all hover:border-sky-200"
+                    >
+                      <div className="flex min-w-0 flex-col gap-0.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="font-mono text-[11px] font-bold text-brand-cyan">
+                            {contract.contractNumber}
+                          </span>
+                          {contract.quotation.serviceType ? (
                             <span
                               className={cn(
-                                'inline-flex items-center gap-0.5 rounded-full border px-1.5 py-0.5 text-[10px] font-semibold',
-                                isExpired
-                                  ? 'border-rose-200 bg-rose-50 text-rose-700'
-                                  : 'border-amber-200 bg-amber-50 text-amber-800',
+                                'rounded-full border px-2 py-0.5 text-[9px] font-bold',
+                                SERVICE_TYPE_BADGES[
+                                  contract.quotation.serviceType
+                                ],
                               )}
                             >
-                              {isExpired ? (
-                                <>
-                                  <AlertTriangle className="size-2.5" />
-                                  Lewat {Math.abs(daysLeft)} hr
-                                </>
-                              ) : isToday ? (
-                                'Berakhir hari ini'
-                              ) : (
-                                `Sisa ${daysLeft} hr`
-                              )}
+                              {
+                                SERVICE_TYPE_LABELS[
+                                  contract.quotation.serviceType
+                                ]
+                              }
                             </span>
-                          </div>
-                          <p className="truncate text-xs font-semibold text-slate-900">
-                            {quotation.client.companyName}
-                          </p>
-                          <p className="truncate text-[11px] text-slate-500 tabular-nums">
-                            {formatCompactCurrency(quotation.totalAmount)} • s/d{' '}
-                            {formatDate(quotation.validUntil)}
-                          </p>
+                          ) : null}
                         </div>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="xs"
-                          className="shrink-0 gap-1 border-slate-200 bg-white text-sky-700 hover:bg-sky-50"
-                          render={<Link to={`/sales/quotations/${quotation.id}`} />}
-                        >
-                          Detail
-                          <ArrowUpRight className="size-3" />
-                        </Button>
+                        <p className="truncate text-xs font-bold text-ink-primary">
+                          {contract.client.companyName}
+                        </p>
+                        <p className="truncate text-[11px] text-ink-muted">
+                          <span className="font-mono font-semibold tabular-nums">
+                            {formatCompactCurrency(contract.totalValue)}
+                          </span>{' '}
+                          • {contract.quotation.title}
+                        </p>
                       </div>
-                    )
-                  })}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* 2. Kontrak Siap Upload TTD */}
-        <Card className="border border-sky-200/80 bg-sky-50/30 shadow-none">
-          <CardContent className="flex h-full flex-col gap-2.5 p-3.5">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span className="flex size-7 items-center justify-center rounded-lg bg-sky-100 text-sky-700">
-                  <FileSignature className="size-4" />
-                </span>
-                <div>
-                  <h3 className="text-xs font-semibold text-slate-900">
-                    Kontrak Siap Upload TTD
-                  </h3>
-                  <p className="text-[10px] text-slate-500">
-                    Disetujui Owner — cetak &amp; unggah tanda tangan
-                  </p>
+                      <Button
+                        type="button"
+                        size="xs"
+                        className="shrink-0 gap-1"
+                        render={
+                          <Link
+                            to={`/sales/contracts?selected=${contract.id}`}
+                          />
+                        }
+                      >
+                        Upload TTD
+                        <ArrowUpRight className="size-3" />
+                      </Button>
+                    </div>
+                  ))}
+                  {hubData.readyToSignContracts.length > 3 ? (
+                    <Link
+                      to="/sales/contracts"
+                      className="text-right text-[11px] font-bold text-brand-cyan hover:underline"
+                    >
+                      Lihat semua ({hubData.readyToSignContracts.length})
+                      kontrak →
+                    </Link>
+                  ) : null}
                 </div>
-              </div>
-              <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-bold tabular-nums text-sky-800 ring-1 ring-sky-200">
-                {hubData.readyToSignContracts.length}
-              </span>
-            </div>
+              )}
+            </CardContent>
+          </Card>
 
-            {hubData.readyToSignContracts.length === 0 ? (
-              <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-sky-200/80 bg-white/70 px-3 py-5 text-center text-[11px] text-slate-500">
-                Belum ada kontrak berstatus APPROVED yang menunggu unggah TTD.
+          {/* 3. Klien Retainer Siap Repeat Order PM */}
+          <Card className="glass-mini rounded-2xl border-emerald-200/80 bg-emerald-50/35 py-0 shadow-none">
+            <CardContent className="flex h-full flex-col gap-2.5 p-4">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex size-8 items-center justify-center rounded-xl bg-emerald-100/90 text-emerald-800">
+                    <Repeat className="size-4" />
+                  </span>
+                  <div>
+                    <h3 className="text-xs font-bold text-ink-primary">
+                      Klien Retainer Siap Repeat Order PM
+                    </h3>
+                    <p className="text-[11px] text-ink-muted">
+                      Ajukan SPK PM berkala 1-klik tanpa kontrak baru
+                    </p>
+                  </div>
+                </div>
+                <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 font-mono text-[11px] font-bold text-emerald-900 tabular-nums">
+                  {hubData.retainerClients.length}
+                </span>
               </div>
-            ) : (
-              <div className="flex flex-1 flex-col gap-2">
-                {hubData.readyToSignContracts.slice(0, 3).map((contract) => (
-                  <div
-                    key={contract.id}
-                    className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white p-2.5"
-                  >
-                    <div className="flex min-w-0 flex-col gap-0.5">
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-mono text-[11px] font-semibold text-sky-700">
-                          {contract.contractNumber}
-                        </span>
-                        {contract.quotation.serviceType ? (
-                          <span
-                            className={cn(
-                              'rounded-full border px-1.5 py-0.5 text-[9px] font-semibold',
-                              SERVICE_TYPE_BADGES[
-                                contract.quotation.serviceType
-                              ],
-                            )}
-                          >
-                            {
-                              SERVICE_TYPE_LABELS[
-                                contract.quotation.serviceType
-                              ]
-                            }
-                          </span>
-                        ) : null}
+
+              {hubData.retainerClients.length === 0 ? (
+                <div className="flex flex-1 items-center justify-center rounded-2xl border border-dashed border-emerald-200/90 bg-white/75 px-3 py-5 text-center text-xs text-ink-muted">
+                  Belum ada klien bertipe RETAINER yang terdaftar.
+                </div>
+              ) : (
+                <div className="flex flex-1 flex-col gap-2">
+                  {hubData.retainerClients.slice(0, 3).map((client) => (
+                    <div
+                      key={client.id}
+                      className="flex items-center justify-between gap-2 rounded-2xl border border-white bg-white/90 p-3 shadow-xs transition-all hover:border-emerald-200"
+                    >
+                      <div className="flex min-w-0 flex-col gap-0.5">
+                        <p className="truncate text-xs font-bold text-ink-primary">
+                          {client.companyName}
+                        </p>
+                        <p className="truncate text-[11px] text-ink-muted">
+                          PIC: {client.contactPerson} •{' '}
+                          <span className="font-mono font-semibold tabular-nums">
+                            {client._count.projects}
+                          </span>{' '}
+                          SPK tercatat
+                        </p>
                       </div>
-                      <p className="truncate text-xs font-semibold text-slate-900">
-                        {contract.client.companyName}
-                      </p>
-                      <p className="truncate text-[11px] text-slate-500 tabular-nums">
-                        {formatCompactCurrency(contract.totalValue)} •{' '}
-                        {contract.quotation.title}
-                      </p>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="xs"
+                        className="shrink-0 gap-1 border-emerald-200 bg-emerald-50/90 text-emerald-800 hover:bg-emerald-100 hover:text-emerald-900"
+                        render={
+                          <Link
+                            to={`/sales/repeat-order?clientId=${client.id}`}
+                          />
+                        }
+                      >
+                        Repeat PM
+                        <ArrowUpRight className="size-3" />
+                      </Button>
                     </div>
-                    <Button
-                      type="button"
-                      size="xs"
-                      className="shrink-0 gap-1 bg-sky-700 text-white hover:bg-sky-800"
-                      render={
-                        <Link
-                          to={`/sales/contracts?selected=${contract.id}`}
-                        />
-                      }
+                  ))}
+                  {hubData.retainerClients.length > 3 ? (
+                    <Link
+                      to="/sales/repeat-order"
+                      className="text-right text-[11px] font-bold text-sem-success hover:underline"
                     >
-                      Upload TTD
-                      <ArrowUpRight className="size-3" />
-                    </Button>
-                  </div>
-                ))}
-                {hubData.readyToSignContracts.length > 3 ? (
-                  <Link
-                    to="/sales/contracts"
-                    className="text-right text-[11px] font-semibold text-sky-700 hover:underline"
-                  >
-                    Lihat semua ({hubData.readyToSignContracts.length}) kontrak →
-                  </Link>
-                ) : null}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* 3. Klien Retainer Siap Repeat Order PM */}
-        <Card className="border border-teal-200/80 bg-teal-50/30 shadow-none">
-          <CardContent className="flex h-full flex-col gap-2.5 p-3.5">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span className="flex size-7 items-center justify-center rounded-lg bg-teal-100 text-teal-800">
-                  <Repeat className="size-4" />
-                </span>
-                <div>
-                  <h3 className="text-xs font-semibold text-slate-900">
-                    Klien Retainer Siap Repeat Order PM
-                  </h3>
-                  <p className="text-[10px] text-slate-500">
-                    Ajukan SPK PM berkala 1-klik tanpa kontrak baru
-                  </p>
+                      Lihat semua ({hubData.retainerClients.length}) klien
+                      retainer →
+                    </Link>
+                  ) : null}
                 </div>
-              </div>
-              <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-bold tabular-nums text-teal-800 ring-1 ring-teal-200">
-                {hubData.retainerClients.length}
-              </span>
-            </div>
-
-            {hubData.retainerClients.length === 0 ? (
-              <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-teal-200/80 bg-white/70 px-3 py-5 text-center text-[11px] text-slate-500">
-                Belum ada klien bertipe RETAINER yang terdaftar.
-              </div>
-            ) : (
-              <div className="flex flex-1 flex-col gap-2">
-                {hubData.retainerClients.slice(0, 3).map((client) => (
-                  <div
-                    key={client.id}
-                    className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white p-2.5"
-                  >
-                    <div className="flex min-w-0 flex-col gap-0.5">
-                      <p className="truncate text-xs font-semibold text-slate-900">
-                        {client.companyName}
-                      </p>
-                      <p className="truncate text-[11px] text-slate-500">
-                        PIC: {client.contactPerson} • {client._count.projects}{' '}
-                        SPK tercatat
-                      </p>
-                    </div>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="xs"
-                      className="shrink-0 gap-1 border-teal-200 bg-teal-50 text-teal-800 hover:bg-teal-100"
-                      render={
-                        <Link to={`/sales/projects?clientId=${client.id}`} />
-                      }
-                    >
-                      Repeat PM
-                      <ArrowUpRight className="size-3" />
-                    </Button>
-                  </div>
-                ))}
-                {hubData.retainerClients.length > 3 ? (
-                  <Link
-                    to="/sales/repeat-order"
-                    className="text-right text-[11px] font-semibold text-teal-800 hover:underline"
-                  >
-                    Lihat semua ({hubData.retainerClients.length}) klien retainer →
-                  </Link>
-                ) : null}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+              )}
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </section>
   )

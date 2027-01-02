@@ -38,62 +38,71 @@ function BreakdownRow({
   subtitle: string
   bucket: ServiceTypeBreakdownBucket
   sharePercent: number
-  tone: 'sky' | 'teal'
+  tone: 'cobalt' | 'cyan'
 }) {
   const margin = calcMargin(bucket)
-  const Icon = tone === 'sky' ? Wrench : ShieldCheck
+  const Icon = tone === 'cobalt' ? Wrench : ShieldCheck
 
   return (
-    <div className="flex flex-col gap-2.5 rounded-xl border border-slate-200/90 bg-slate-50/70 p-3.5">
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex items-center gap-2.5">
+    <div className="flex flex-col gap-2.5 rounded-2xl border border-slate-200/80 bg-white/75 p-3.5">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2.5">
           <span
             className={cn(
-              'flex size-8 shrink-0 items-center justify-center rounded-lg border',
-              tone === 'sky'
-                ? 'border-sky-200 bg-sky-50 text-sky-700'
-                : 'border-teal-200 bg-teal-50 text-teal-700',
+              'flex size-8 shrink-0 items-center justify-center rounded-xl border',
+              tone === 'cobalt'
+                ? 'border-blue-200 bg-blue-50 text-brand-cobalt'
+                : 'border-sky-200 bg-sky-50 text-brand-cyan',
             )}
           >
             <Icon className="size-4" />
           </span>
-          <div>
-            <p className="text-sm font-semibold text-slate-900">{title}</p>
-            <p className="text-[11px] text-slate-500">{subtitle}</p>
+          <div className="min-w-0">
+            <p className="truncate text-xs font-bold text-ink-primary">{title}</p>
+            <p className="truncate text-[11px] text-ink-muted">{subtitle}</p>
           </div>
         </div>
-        <span
-          className={cn(
-            'shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tabular-nums',
-            tone === 'sky'
-              ? 'border-sky-200 bg-sky-50 text-sky-800'
-              : 'border-teal-200 bg-teal-50 text-teal-800',
-          )}
-        >
-          {bucket.count} Proyek
-        </span>
+        <div className="flex shrink-0 items-center gap-2">
+          <span className="rounded-full border border-slate-200/80 bg-white px-2 py-0.5 font-mono text-[10px] font-bold text-ink-secondary tabular-nums">
+            {bucket.count} SPK
+          </span>
+          <span
+            className={cn(
+              'font-mono text-xs font-bold tabular-nums',
+              tone === 'cobalt' ? 'text-brand-cobalt' : 'text-brand-cyan',
+            )}
+          >
+            {sharePercent}%
+          </span>
+        </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-2 border-t border-slate-200/80 pt-2.5">
+      <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200/80">
+        <div
+          className={cn(
+            'h-full rounded-full transition-all',
+            tone === 'cobalt' ? 'bg-brand-cobalt' : 'bg-brand-cyan',
+          )}
+          style={{ width: `${Math.min(100, Math.max(0, sharePercent))}%` }}
+        />
+      </div>
+
+      <div className="grid grid-cols-3 gap-2 pt-0.5">
         <div>
-          <p className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
-            Pendapatan
-          </p>
+          <p className="text-[10px] font-semibold text-ink-muted">Pendapatan</p>
           <p
-            className="mt-0.5 text-xs font-bold tabular-nums text-slate-900"
+            className="font-mono text-xs font-bold text-ink-primary tabular-nums"
             title={formatCurrency(bucket.revenue)}
           >
             {formatCompactCurrency(bucket.revenue)}
           </p>
         </div>
         <div>
-          <p className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
-            Profit Riil
-          </p>
+          <p className="text-[10px] font-semibold text-ink-muted">Profit Riil</p>
           <p
             className={cn(
-              'mt-0.5 text-xs font-bold tabular-nums',
-              bucket.realProfit < 0 ? 'text-rose-600' : 'text-emerald-700',
+              'font-mono text-xs font-bold tabular-nums',
+              bucket.realProfit < 0 ? 'text-sem-danger' : 'text-sem-success',
             )}
             title={formatCurrency(bucket.realProfit)}
           >
@@ -101,33 +110,16 @@ function BreakdownRow({
           </p>
         </div>
         <div className="text-right">
-          <p className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
-            Margin Riil
-          </p>
+          <p className="text-[10px] font-semibold text-ink-muted">Margin</p>
           <p
             className={cn(
-              'mt-0.5 text-xs font-bold tabular-nums',
-              margin < 0 ? 'text-rose-600' : 'text-slate-900',
+              'font-mono text-xs font-bold tabular-nums',
+              margin < 0 ? 'text-sem-danger' : 'text-ink-primary',
             )}
           >
             {margin.toLocaleString('id-ID', { maximumFractionDigits: 1 })}%
           </p>
         </div>
-      </div>
-
-      <div className="flex items-center gap-2">
-        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200/80">
-          <div
-            className={cn(
-              'h-full rounded-full transition-all',
-              tone === 'sky' ? 'bg-sky-600' : 'bg-teal-600',
-            )}
-            style={{ width: `${Math.min(100, Math.max(0, sharePercent))}%` }}
-          />
-        </div>
-        <span className="text-[10px] font-semibold tabular-nums text-slate-500">
-          {sharePercent}% porsi omzet
-        </span>
       </div>
     </div>
   )
@@ -150,39 +142,38 @@ export function ServiceTypeBreakdownCard({
     totalRevenue > 0 ? Math.max(0, 100 - installationShare) : 0
 
   return (
-    <Card className="h-full border border-slate-200/90 bg-white shadow-sm">
+    <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base font-semibold text-slate-900">
-          <Layers className="size-4 text-sky-700" />
-          Bauran Layanan MEP &amp; HVAC
+        <CardTitle className="flex items-center gap-2">
+          <Layers className="size-4 text-brand-cyan" />
+          Breakdown Tipe Layanan
         </CardTitle>
-        <CardDescription className="text-xs">
-          Perbandingan kontribusi Instalasi Baru vs Preventive Maintenance
-          (Retainer).
+        <CardDescription className="text-ink-muted">
+          Kontribusi omzet Instalasi Baru vs Preventive Maintenance (Retainer).
         </CardDescription>
       </CardHeader>
 
       <CardContent className="flex flex-col gap-3">
         {isLoading ? (
           <div className="flex flex-col gap-3">
-            <div className="h-28 w-full animate-pulse rounded-xl bg-slate-100" />
-            <div className="h-28 w-full animate-pulse rounded-xl bg-slate-100" />
+            <div className="h-24 w-full animate-pulse rounded-2xl bg-slate-200/70" />
+            <div className="h-24 w-full animate-pulse rounded-2xl bg-slate-200/70" />
           </div>
         ) : (
           <>
             <BreakdownRow
               title={SERVICE_TYPE_LABELS.INSTALLATION}
-              subtitle="Proyek konstruksi & pemasangan unit baru"
+              subtitle="Proyek konstruksi & unit baru"
               bucket={installation}
               sharePercent={installationShare}
-              tone="sky"
+              tone="cobalt"
             />
             <BreakdownRow
               title={`${SERVICE_TYPE_LABELS.PREVENTIVE_MAINTENANCE} (Retainer)`}
-              subtitle="Kontrak perawatan berkala & repeat order"
+              subtitle="Perawatan berkala & repeat order"
               bucket={maintenance}
               sharePercent={maintenanceShare}
-              tone="teal"
+              tone="cyan"
             />
           </>
         )}

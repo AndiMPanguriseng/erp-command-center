@@ -223,17 +223,17 @@ export function ContractSalesDetail({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-5">
         <div className="flex items-start justify-between gap-2">
           <div className="flex flex-col gap-1">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="font-mono text-xs font-semibold text-sky-700">
+              <span className="font-mono text-xs font-bold text-brand-cyan">
                 {contract.contractNumber}
               </span>
               {contract.quotation.serviceType ? (
                 <span
                   className={cn(
-                    'rounded-full border px-2 py-0.5 text-[10px] font-semibold',
+                    'rounded-full border px-2 py-0.5 text-[10px] font-bold',
                     SERVICE_TYPE_BADGES[contract.quotation.serviceType],
                   )}
                 >
@@ -241,17 +241,20 @@ export function ContractSalesDetail({
                 </span>
               ) : null}
             </div>
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="text-lg font-extrabold tracking-tight text-ink-primary">
               {contract.client.companyName}
             </h2>
-            <span className="text-xs text-slate-500">
-              Ref: {contract.quotation.quotationCode} •{' '}
-              {formatDateTime(contract.createdAt)}
+            <span className="text-xs text-ink-muted">
+              Ref:{' '}
+              <span className="font-mono font-semibold text-ink-secondary">
+                {contract.quotation.quotationCode}
+              </span>{' '}
+              • {formatDateTime(contract.createdAt)}
             </span>
           </div>
           <span
             className={cn(
-              'shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold',
+              'shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-bold',
               CONTRACT_STATUS_BADGES[contract.status],
             )}
           >
@@ -259,20 +262,20 @@ export function ContractSalesDetail({
           </span>
         </div>
 
-        <div className="flex flex-col gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3">
+        <div className="flex flex-col gap-2.5 rounded-2xl border border-slate-200/80 bg-white/80 p-3.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
+            <span className="text-[10px] font-bold tracking-wider text-ink-muted uppercase">
               Alur Kerja Deal
             </span>
             <Button
               type="button"
               variant="outline"
               size="xs"
-              className="gap-1.5 bg-white"
+              className="gap-1.5"
               onClick={() => setPrintOpen(true)}
             >
               <Printer className="size-3" />
-              Cetak / Unduh PDF
+              Cetak PDF Kontrak A4
             </Button>
           </div>
           <DealWorkflowStepper
@@ -284,11 +287,11 @@ export function ContractSalesDetail({
         </div>
 
         {isRejected ? (
-          <div className="flex flex-col gap-2.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-3 text-xs text-rose-700">
-            <div className="flex items-start gap-2">
-              <CircleAlert className="mt-0.5 size-4 shrink-0 text-rose-600" />
+          <div className="flex flex-col gap-3 rounded-2xl border border-rose-200/90 bg-rose-50/90 p-4 text-xs text-rose-800">
+            <div className="flex items-start gap-2.5">
+              <CircleAlert className="mt-0.5 size-4 shrink-0 text-sem-danger" />
               <div className="flex flex-col gap-0.5">
-                <span className="font-semibold text-rose-800">
+                <span className="font-bold text-rose-900">
                   Kontrak Ditolak oleh Owner — Perlu Revisi
                 </span>
                 {contract.rejectionReason ? (
@@ -306,7 +309,8 @@ export function ContractSalesDetail({
             <Button
               type="button"
               size="sm"
-              className="w-full gap-1.5 bg-rose-600 text-white hover:bg-rose-700"
+              variant="destructive"
+              className="w-full gap-1.5 bg-sem-danger text-white hover:bg-rose-700"
               onClick={openResubmitDialog}
             >
               <RotateCcw className="size-3.5" />
@@ -316,78 +320,78 @@ export function ContractSalesDetail({
         ) : null}
 
         {contract.status === 'PENDING_APPROVAL' ? (
-          <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700">
+          <div className="rounded-2xl border border-amber-200/90 bg-amber-50/90 px-3.5 py-2.5 text-xs font-medium text-amber-900">
             Kontrak sedang menunggu persetujuan Owner di Approval Center.
           </div>
         ) : null}
 
-        <div className="grid grid-cols-2 gap-3 rounded-lg border border-slate-200 bg-white p-3">
+        <div className="grid grid-cols-2 gap-3 rounded-2xl border border-slate-200/80 bg-white/85 p-3.5">
           <div className="flex flex-col gap-0.5">
-            <span className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
+            <span className="text-[10px] font-bold tracking-wider text-ink-muted uppercase">
               PIC Klien
             </span>
-            <span className="text-sm text-slate-700">
+            <span className="text-xs font-bold text-ink-primary">
               {contract.client.contactPerson}
             </span>
-            <span className="text-[11px] text-slate-500">
+            <span className="font-mono text-[11px] text-ink-secondary">
               {contract.client.phone}
             </span>
           </div>
           <div className="flex flex-col gap-0.5">
-            <span className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
+            <span className="text-[10px] font-bold tracking-wider text-ink-muted uppercase">
               Pengaju Sales
             </span>
-            <span className="text-sm text-slate-700">
+            <span className="text-xs font-bold text-ink-primary">
               {contract.quotation.sales.fullName}
             </span>
-            <span className="text-[11px] text-slate-500">
+            <span className="font-mono text-[11px] text-ink-secondary">
               {formatDate(contract.createdAt)}
             </span>
           </div>
-          <div className="col-span-2 flex flex-col gap-0.5">
-            <span className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
+          <div className="col-span-2 flex flex-col gap-0.5 border-t border-slate-100 pt-2">
+            <span className="text-[10px] font-bold tracking-wider text-ink-muted uppercase">
               Alamat Klien
             </span>
-            <span className="text-xs text-slate-600">
+            <span className="text-xs text-ink-secondary">
               {contract.client.address ?? '-'}
             </span>
           </div>
         </div>
 
-        <div className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2.5">
-          <p className="text-[10px] font-semibold tracking-wide text-sky-700 uppercase">
-            Nilai Kontrak
+        <div className="rounded-2xl border border-sky-200/90 bg-sky-50/85 p-4">
+          <p className="text-[10px] font-bold tracking-wider text-sky-900 uppercase">
+            Nilai Kontrak Disepakati
           </p>
-          <p className="text-lg font-bold tabular-nums text-sky-900">
+          <p className="mt-0.5 font-mono text-xl font-extrabold text-brand-cyan tabular-nums">
             {formatCurrency(contract.totalValue)}
           </p>
-          <p className="text-[11px] text-sky-800">{contract.quotation.title}</p>
+          <p className="mt-0.5 text-xs font-medium text-sky-900/80">
+            {contract.quotation.title}
+          </p>
         </div>
 
         {/* Rincian RAB / PPN dari Quotation */}
-        <div className="flex flex-col gap-2 rounded-lg border border-slate-200 bg-white p-3">
+        <div className="flex flex-col gap-2.5 rounded-2xl border border-slate-200/80 bg-white/85 p-3.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="flex items-center gap-1.5 text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
-              <Layers className="size-3.5 text-sky-700" />
+            <span className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-ink-muted uppercase">
+              <Layers className="size-3.5 text-brand-cyan" />
               Rincian RAB &amp; PPN ({rabItems.length} item)
             </span>
             {quotationTaxRate > 0 ? (
-              <span className="rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10px] font-semibold text-sky-800">
+              <span className="rounded-full border border-sky-200 bg-sky-100/90 px-2 py-0.5 text-[10px] font-bold text-sky-900">
                 PPN {quotationTaxRate}%
               </span>
             ) : null}
           </div>
 
           {rabItems.length > 0 ? (
-            <div className="overflow-x-auto rounded-md border border-slate-100">
+            <div className="overflow-x-auto rounded-xl border border-slate-200/70 bg-white">
               <table className="w-full text-left text-[11px]">
-                <thead className="bg-slate-50 text-[10px] text-slate-500 uppercase">
+                <thead className="bg-slate-50/90 text-[10px] text-ink-muted uppercase">
                   <tr>
-                    <th className="px-2 py-1.5 font-semibold">Item</th>
-                    <th className="px-2 py-1.5 text-right font-semibold">
-                      Qty
-                    </th>
-                    <th className="px-2 py-1.5 text-right font-semibold">
+                    <th className="px-2.5 py-2 font-bold">Item</th>
+                    <th className="px-2.5 py-2 text-right font-bold">Qty</th>
+                    <th className="px-2.5 py-2 text-right font-bold">
                       Subtotal
                     </th>
                   </tr>
@@ -395,23 +399,23 @@ export function ContractSalesDetail({
                 <tbody className="divide-y divide-slate-100">
                   {rabItems.map((item) => (
                     <tr key={item.id}>
-                      <td className="px-2 py-1.5 align-top">
+                      <td className="px-2.5 py-2 align-top">
                         <span
                           className={cn(
-                            'mr-1 inline-block rounded border px-1 py-0.5 text-[9px] font-semibold',
+                            'mr-1.5 inline-block rounded-full border px-1.5 py-0.5 text-[9px] font-bold',
                             RAB_CATEGORY_BADGES[item.category],
                           )}
                         >
                           {RAB_CATEGORY_LABELS[item.category]}
                         </span>
-                        <span className="text-slate-700">
+                        <span className="font-medium text-ink-primary">
                           {item.description}
                         </span>
                       </td>
-                      <td className="px-2 py-1.5 text-right whitespace-nowrap align-top tabular-nums text-slate-600">
+                      <td className="px-2.5 py-2 text-right font-mono whitespace-nowrap align-top text-ink-secondary tabular-nums">
                         {item.quantity} {item.unit}
                       </td>
-                      <td className="px-2 py-1.5 text-right font-semibold whitespace-nowrap align-top tabular-nums text-slate-900">
+                      <td className="px-2.5 py-2 text-right font-mono font-bold whitespace-nowrap align-top text-ink-primary tabular-nums">
                         {formatCurrency(item.lineTotal)}
                       </td>
                     </tr>
@@ -420,79 +424,79 @@ export function ContractSalesDetail({
               </table>
             </div>
           ) : (
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-ink-muted">
               Menggunakan nilai penawaran lump-sum tanpa rincian baris RAB.
             </p>
           )}
 
-          <div className="flex flex-col gap-0.5 border-t border-slate-100 pt-2 text-[11px]">
-            <div className="flex items-center justify-between text-slate-600">
+          <div className="flex flex-col gap-1 border-t border-slate-200/70 pt-2.5 text-[11px]">
+            <div className="flex items-center justify-between text-ink-secondary">
               <span>Subtotal Penawaran (DPP)</span>
-              <span className="font-semibold tabular-nums">
+              <span className="font-mono font-bold text-ink-primary tabular-nums">
                 {formatCurrency(quotationSubtotal)}
               </span>
             </div>
-            <div className="flex items-center justify-between text-slate-600">
+            <div className="flex items-center justify-between text-ink-secondary">
               <span>PPN ({quotationTaxRate}%)</span>
-              <span className="font-semibold tabular-nums">
+              <span className="font-mono font-bold text-ink-primary tabular-nums">
                 {formatCurrency(quotationTaxAmount)}
               </span>
             </div>
-            <div className="flex items-center justify-between border-t border-slate-100 pt-1 text-xs font-bold text-sky-900">
+            <div className="flex items-center justify-between border-t border-slate-200/70 pt-1.5 text-xs font-extrabold text-brand-cyan">
               <span>Nilai Kontrak Disepakati</span>
-              <span className="tabular-nums">
+              <span className="font-mono tabular-nums">
                 {formatCurrency(contract.totalValue)}
               </span>
             </div>
           </div>
         </div>
 
-        <div className="flex flex-col gap-1">
-          <p className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
+        <div className="flex flex-col gap-1.5">
+          <p className="text-[10px] font-bold tracking-wider text-ink-muted uppercase">
             Lingkup Pekerjaan
           </p>
-          <p className="whitespace-pre-line text-sm leading-relaxed text-slate-700">
+          <p className="rounded-2xl border border-slate-200/70 bg-white/75 p-3.5 whitespace-pre-line text-xs leading-relaxed text-ink-primary">
             {contract.quotation.scopeOfWork}
           </p>
         </div>
 
-        <div className="flex flex-col gap-1">
-          <p className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
+        <div className="flex flex-col gap-1.5">
+          <p className="text-[10px] font-bold tracking-wider text-ink-muted uppercase">
             Syarat &amp; Ketentuan
           </p>
-          <p className="whitespace-pre-line text-xs leading-relaxed text-slate-500">
+          <p className="rounded-2xl border border-slate-200/70 bg-white/75 p-3.5 whitespace-pre-line text-xs leading-relaxed text-ink-secondary">
             {contract.termsAndCond}
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3 text-center text-xs">
-          <div className="flex flex-col gap-1">
-            <span className="text-[10px] font-semibold text-slate-500 uppercase">
+        <div className="grid grid-cols-2 gap-3 rounded-2xl border border-slate-200/80 bg-white/80 p-3.5 text-center text-xs">
+          <div className="flex flex-col gap-0.5">
+            <span className="text-[10px] font-bold tracking-wider text-ink-muted uppercase">
               Pihak Pertama (Owner)
             </span>
-            <span className="font-semibold text-slate-900">{ownerName}</span>
+            <span className="font-bold text-ink-primary">{ownerName}</span>
           </div>
-          <div className="flex flex-col gap-1">
-            <span className="text-[10px] font-semibold text-slate-500 uppercase">
+          <div className="flex flex-col gap-0.5">
+            <span className="text-[10px] font-bold tracking-wider text-ink-muted uppercase">
               Pihak Kedua (Klien)
             </span>
-            <span className="font-semibold text-slate-900">
+            <span className="font-bold text-ink-primary">
               {contract.client.contactPerson}
             </span>
           </div>
         </div>
 
         {contract.status === 'APPROVED' ? (
-          <div className="flex flex-col gap-3 rounded-lg border border-sky-200 bg-sky-50/60 p-3">
+          <div className="flex flex-col gap-3 rounded-2xl border border-sky-200/90 bg-sky-50/70 p-4">
             <div className="flex flex-col gap-0.5">
-              <p className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
-                <UploadCloud className="size-4 text-sky-700" />
+              <p className="flex items-center gap-1.5 text-sm font-bold text-ink-primary">
+                <UploadCloud className="size-4 text-brand-cyan" />
                 Unggah Bukti Tanda Tangan
               </p>
-              <p className="text-[11px] text-slate-600">
+              <p className="text-[11px] text-ink-secondary">
                 Setelah kontrak dicetak dan ditandatangani klien, unggah
                 scan/foto dokumen bertanda tangan agar status berubah menjadi
-                SIGNED.
+                SIGNED dan pengajuan SPK otomatis terbuka.
               </p>
             </div>
 
@@ -512,22 +516,22 @@ export function ContractSalesDetail({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-sky-300 bg-white px-4 py-4 text-center transition-colors hover:border-sky-600"
+              className="flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-sky-300 bg-white/85 px-4 py-6 text-center transition-colors hover:border-brand-cyan hover:bg-white"
             >
-              <UploadCloud className="size-5 text-sky-600" />
-              <span className="text-xs font-semibold text-slate-700">
+              <UploadCloud className="size-7 text-brand-cyan" />
+              <span className="text-xs font-bold text-sky-950">
                 {selectedFile
                   ? selectedFile.name
-                  : 'Pilih file PDF / JPG kontrak bertanda tangan'}
+                  : 'Unggah Bukti Kontrak Bertanda Tangan (PDF/JPG/PNG)'}
               </span>
-              <span className="text-[10px] text-slate-500">Maks. 10 MB</span>
+              <span className="text-[11px] text-ink-muted">Maks. 10 MB</span>
             </button>
 
             <FieldError message={uploadError} />
 
             <Button
               type="button"
-              className="gap-2 bg-sky-700 text-white hover:bg-sky-800"
+              className="h-11 w-full gap-2 font-bold"
               disabled={busy}
               onClick={() => void handleUploadSigned()}
             >
@@ -543,8 +547,8 @@ export function ContractSalesDetail({
 
         {contract.status === 'SIGNED' ? (
           <div className="flex flex-col gap-3">
-            <div className="flex flex-col gap-1 rounded-lg border border-emerald-200 bg-emerald-50 p-3">
-              <span className="text-xs font-semibold text-emerald-700">
+            <div className="flex flex-col gap-2 rounded-2xl border border-emerald-200/90 bg-emerald-50/85 p-3.5">
+              <span className="text-xs font-bold text-emerald-900">
                 Kontrak sudah ditandatangani klien.
               </span>
               {isStoragePath(contract.signedDocUrl) ? (
@@ -553,7 +557,7 @@ export function ContractSalesDetail({
                     type="button"
                     variant="outline"
                     size="xs"
-                    className="gap-1.5 bg-white"
+                    className="gap-1.5"
                     disabled={previewLoading}
                     onClick={() => void handlePreviewSigned()}
                   >
@@ -578,13 +582,13 @@ export function ContractSalesDetail({
                         ),
                       )
                     }}
-                    className="text-[11px] font-semibold text-sky-700 hover:underline"
+                    className="text-[11px] font-bold text-brand-cyan hover:underline"
                   >
                     Unduh dokumen
                   </button>
                 </div>
               ) : (
-                <p className="text-[11px] text-emerald-700">
+                <p className="text-[11px] text-emerald-800">
                   Dokumen bertanda tangan belum diunggah. Data kontrak tetap
                   tersimpan, tetapi berkas scan belum tersedia.
                 </p>
@@ -592,21 +596,21 @@ export function ContractSalesDetail({
             </div>
 
             {relatedProject ? (
-              <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white p-3">
-                <div className="flex flex-col">
-                  <span className="text-[10px] font-semibold text-slate-400 uppercase">
+              <div className="flex items-center justify-between gap-2 rounded-2xl border border-slate-200/80 bg-white/90 p-3.5">
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-[10px] font-bold tracking-wider text-ink-muted uppercase">
                     SPK sudah diajukan
                   </span>
-                  <span className="font-mono text-xs font-semibold text-sky-700">
+                  <span className="font-mono text-xs font-bold text-brand-cyan">
                     {relatedProject.projectCode}
                   </span>
-                  <span className="text-[11px] text-slate-500">
+                  <span className="text-[11px] text-ink-secondary">
                     {relatedProject.title}
                   </span>
                 </div>
                 <span
                   className={cn(
-                    'shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold',
+                    'shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-bold',
                     PROJECT_STATUS_BADGES[relatedProject.status],
                   )}
                 >
@@ -614,19 +618,19 @@ export function ContractSalesDetail({
                 </span>
               </div>
             ) : (
-              <div className="flex flex-col gap-2 rounded-xl border border-sky-200 bg-sky-50/80 p-3">
+              <div className="flex flex-col gap-2.5 rounded-2xl border border-sky-200/90 bg-sky-50/85 p-4">
                 <div className="flex flex-col gap-0.5 text-xs">
-                  <span className="font-semibold text-sky-900">
+                  <span className="font-bold text-sky-950">
                     Langkah Berikutnya: Pengajuan SPK
                   </span>
-                  <span className="text-[11px] text-sky-800">
+                  <span className="text-[11px] text-sky-900/90">
                     Kontrak sudah ditandatangani klien. Segera ajukan SPK ke
                     Owner agar proyek dapat dijadwalkan ke lapangan.
                   </span>
                 </div>
                 <Button
                   type="button"
-                  className="h-10 w-full gap-2 bg-sky-700 font-semibold text-white hover:bg-sky-800"
+                  className="h-10 w-full gap-2 font-bold"
                   render={
                     <Link to={`/sales/projects?contractId=${contract.id}`} />
                   }
@@ -660,24 +664,25 @@ export function ContractSalesDetail({
       >
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-base font-semibold text-slate-900">
-              <RotateCcw className="size-4 text-sky-700" />
+            <DialogTitle className="flex items-center gap-2">
+              <RotateCcw className="size-4 text-brand-cyan" />
               Revisi &amp; Ajukan Ulang Kontrak
             </DialogTitle>
             <DialogDescription className="text-xs">
-              {contract.contractNumber} • {contract.client.companyName}. Setelah
-              dikirim, status kontrak kembali ke Menunggu Approval Owner.
+              <span className="font-mono font-semibold">
+                {contract.contractNumber}
+              </span>{' '}
+              • {contract.client.companyName}. Setelah dikirim, status kontrak
+              kembali ke Menunggu Approval Owner.
             </DialogDescription>
           </DialogHeader>
 
           <div className="flex flex-col gap-3">
             {contract.rejectionReason ? (
-              <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
-                <CircleAlert className="mt-0.5 size-4 shrink-0" />
+              <div className="flex items-start gap-2 rounded-2xl border border-rose-200 bg-rose-50/90 px-3.5 py-2.5 text-xs text-rose-800">
+                <CircleAlert className="mt-0.5 size-4 shrink-0 text-sem-danger" />
                 <div className="flex flex-col gap-0.5">
-                  <span className="font-semibold">
-                    Alasan Penolakan Owner:
-                  </span>
+                  <span className="font-bold">Alasan Penolakan Owner:</span>
                   <span>&ldquo;{contract.rejectionReason}&rdquo;</span>
                 </div>
               </div>
@@ -686,9 +691,9 @@ export function ContractSalesDetail({
             <div className="flex flex-col gap-1.5">
               <Label
                 htmlFor="resubmit-contract-value"
-                className="text-xs font-semibold"
+                className="text-xs font-bold text-ink-secondary"
               >
-                Nilai Kontrak (Rp) <span className="text-rose-600">*</span>
+                Nilai Kontrak (Rp) <span className="text-sem-danger">*</span>
               </Label>
               <CurrencyInput
                 id="resubmit-contract-value"
@@ -718,9 +723,9 @@ export function ContractSalesDetail({
             <div className="flex flex-col gap-1.5">
               <Label
                 htmlFor="resubmit-contract-terms"
-                className="text-xs font-semibold"
+                className="text-xs font-bold text-ink-secondary"
               >
-                Syarat &amp; Ketentuan <span className="text-rose-600">*</span>
+                Syarat &amp; Ketentuan <span className="text-sem-danger">*</span>
               </Label>
               <Textarea
                 id="resubmit-contract-terms"
@@ -737,6 +742,7 @@ export function ContractSalesDetail({
                   }
                 }}
                 placeholder="Perbarui termin pembayaran, jadwal, atau ketentuan kontrak..."
+                className="rounded-2xl bg-white/95"
               />
               <FieldError message={resubmitErrors.termsAndCond} />
             </div>
@@ -754,7 +760,7 @@ export function ContractSalesDetail({
               </Button>
               <Button
                 type="button"
-                className="gap-1.5 bg-sky-700 text-white hover:bg-sky-800"
+                className="gap-1.5"
                 disabled={resubmitMutation.isPending}
                 onClick={handleResubmitContract}
               >
@@ -782,8 +788,9 @@ export function ContractSalesDetail({
       >
         <DialogContent className="sm:max-w-3xl">
           <DialogHeader>
-            <DialogTitle className="text-base font-semibold text-slate-900">
-              Dokumen Bertanda Tangan — {contract.contractNumber}
+            <DialogTitle>
+              Dokumen Bertanda Tangan —{' '}
+              <span className="font-mono">{contract.contractNumber}</span>
             </DialogTitle>
             <DialogDescription className="text-xs">
               Pratinjau diambil lewat tautan sementara. Tutup dialog untuk
@@ -795,13 +802,13 @@ export function ContractSalesDetail({
               <img
                 src={preview.objectUrl}
                 alt={`Dokumen bertanda tangan ${contract.contractNumber}`}
-                className="max-h-[70vh] w-full rounded-lg border border-slate-200 object-contain"
+                className="max-h-[70vh] w-full rounded-2xl border border-slate-200 object-contain"
               />
             ) : (
               <iframe
                 src={preview.objectUrl}
                 title={`Dokumen bertanda tangan ${contract.contractNumber}`}
-                className="h-[70vh] w-full rounded-lg border border-slate-200"
+                className="h-[70vh] w-full rounded-2xl border border-slate-200"
               />
             )
           ) : null}

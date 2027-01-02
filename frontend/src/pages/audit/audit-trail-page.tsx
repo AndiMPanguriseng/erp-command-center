@@ -1,5 +1,6 @@
 import {
   History,
+  Lock,
   RefreshCw,
   Search,
   ShieldCheck,
@@ -39,7 +40,16 @@ const ENTITY_LABELS: Record<string, string> = {
   Project: 'SPK / Proyek',
   Expense: 'Biaya',
   Invoice: 'Invoice',
+  Payment: 'Pembayaran',
 }
+
+const ENTITY_FILTER_PILLS = [
+  { key: 'ALL', label: 'Semua' },
+  { key: 'Contract', label: 'Kontrak' },
+  { key: 'Project', label: 'SPK' },
+  { key: 'Expense', label: 'Biaya' },
+  { key: 'Invoice', label: 'Pembayaran' },
+] as const
 
 const STATUS_LABELS: Record<string, string> = {
   APPROVED: 'Disetujui',
@@ -74,15 +84,15 @@ function getActionLabel(action: string): string {
 
 function getActionBadgeClass(action: string): string {
   if (action.startsWith('APPROVE')) {
-    return 'border-emerald-200 bg-emerald-50 text-emerald-700'
+    return 'border-emerald-200 bg-emerald-100/90 text-emerald-900'
   }
   if (action.startsWith('REJECT')) {
-    return 'border-rose-200 bg-rose-50 text-rose-700'
+    return 'border-rose-200 bg-rose-100/90 text-rose-900'
   }
-  if (action.startsWith('RECORD')) {
-    return 'border-indigo-200 bg-indigo-50 text-indigo-700'
+  if (action.startsWith('RECORD') || action.startsWith('UPLOAD')) {
+    return 'border-sky-200 bg-sky-100/90 text-sky-900'
   }
-  return 'border-slate-200 bg-slate-50 text-slate-600'
+  return 'border-slate-200 bg-slate-100/90 text-ink-secondary'
 }
 
 function getDocumentCode(record: Record<string, unknown> | null): string | null {
@@ -162,6 +172,7 @@ export function AuditTrailPage() {
   const { data: logs = [], isPending, isFetching, isError, refetch } =
     useAuditLogs()
   const [search, setSearch] = useState('')
+  const [entityFilter, setEntityFilter] = useState<string>('ALL')
   const [actionFilter, setActionFilter] = useState('ALL')
   const [userFilter, setUserFilter] = useState('ALL')
 
@@ -195,6 +206,15 @@ export function AuditTrailPage() {
   const keyword = search.trim().toLowerCase()
 
   const filteredLogs = sortedLogs.filter((log) => {
+    if (entityFilter !== 'ALL') {
+      if (entityFilter === 'Invoice') {
+        if (log.entityName !== 'Invoice' && log.entityName !== 'Payment') {
+          return false
+        }
+      } else if (log.entityName !== entityFilter) {
+        return false
+      }
+    }
     if (actionFilter !== 'ALL' && log.action !== actionFilter) {
       return false
     }
@@ -222,47 +242,51 @@ export function AuditTrailPage() {
   })
 
   const hasFilter =
-    keyword.length > 0 || actionFilter !== 'ALL' || userFilter !== 'ALL'
+    keyword.length > 0 ||
+    entityFilter !== 'ALL' ||
+    actionFilter !== 'ALL' ||
+    userFilter !== 'ALL'
 
   const resetFilters = () => {
     setSearch('')
+    setEntityFilter('ALL')
     setActionFilter('ALL')
     setUserFilter('ALL')
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Log Aktivitas &amp; Audit Sistem
-          </h1>
-          <p className="text-sm text-slate-500">
-            Jejak aktivitas krusial lintas modul beserta pelaku, objek, dan
-            waktunya.
+    <div className="flex flex-col gap-5">
+      {/* Top Sub-bar: Immutable Log badge + Quick Module Filter Pills + Refresh */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-100/90 px-3 py-1 text-xs font-bold text-sky-900">
+            <Lock className="size-3" />
+            Immutable Log
+          </span>
+          <p className="text-xs font-medium text-ink-secondary">
+            Jejak aktivitas krusial lintas modul beserta aktor, kode dokumen,
+            dan perubahannya.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => refetch()}
-            disabled={isFetching}
-            className="gap-2 border-slate-200 bg-white"
-          >
-            <RefreshCw className={cn('size-4', isFetching && 'animate-spin')} />
-            Segarkan
-          </Button>
-        </div>
-      </header>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => refetch()}
+          disabled={isFetching}
+          className="bento-glass h-9 gap-2 rounded-full px-4 text-xs font-bold"
+        >
+          <RefreshCw className={cn('size-3.5', isFetching && 'animate-spin')} />
+          Segarkan
+        </Button>
+      </div>
 
       {isError ? (
-        <Card className="border border-rose-200 bg-rose-50/60 shadow-none">
+        <Card className="border-rose-200 bg-rose-50/80">
           <CardHeader>
-            <CardTitle className="text-base font-semibold text-rose-700">
+            <CardTitle className="text-sem-danger">
               Gagal memuat audit trail
             </CardTitle>
-            <CardDescription className="text-xs text-rose-600">
+            <CardDescription className="text-rose-700">
               Terjadi kendala saat menghubungi server. Periksa koneksi lalu coba
               lagi.
             </CardDescription>
@@ -272,7 +296,7 @@ export function AuditTrailPage() {
               type="button"
               variant="outline"
               onClick={() => refetch()}
-              className="gap-2 border-rose-300 bg-white text-rose-700 hover:bg-rose-100"
+              className="gap-2 border-rose-300 bg-white text-rose-800 hover:bg-rose-100"
             >
               <RefreshCw className="size-4" />
               Coba lagi
@@ -281,24 +305,56 @@ export function AuditTrailPage() {
         </Card>
       ) : null}
 
-      <Card className="border border-slate-200 shadow-sm">
-        <CardContent className="flex flex-col gap-3 py-1 md:flex-row md:flex-wrap md:items-center">
-          <div className="relative flex-1 md:min-w-[220px]">
-            <Search className="absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-slate-400" />
+      {/* Bento Glass Filter Bar */}
+      <section
+        aria-label="Filter Audit Trail"
+        className="bento-glass flex flex-col gap-3 rounded-3xl p-4"
+      >
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative flex-1 min-w-[220px]">
+            <Search className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink-muted" />
             <input
-              type="text"
+              type="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Cari objek, pelaku, atau detail aktivitas..."
+              placeholder="Cari aksi, aktor, atau kode dokumen (CTR-, SPK-, INV-)..."
               aria-label="Cari audit trail"
-              className="h-9 w-full rounded-md border border-slate-200 bg-white pr-3 pl-8 text-xs text-slate-700 placeholder:text-slate-400 focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="h-10 w-full rounded-full border border-slate-200/80 bg-white/85 pr-4 pl-10 text-xs font-medium text-ink-primary placeholder:text-ink-muted focus:border-brand-cyan focus:ring-2 focus:ring-sky-400/30 focus:outline-none"
             />
           </div>
+
+          <div
+            role="group"
+            aria-label="Filter modul"
+            className="flex flex-wrap items-center gap-1.5"
+          >
+            {ENTITY_FILTER_PILLS.map((pill) => {
+              const active = entityFilter === pill.key
+              return (
+                <button
+                  key={pill.key}
+                  type="button"
+                  onClick={() => setEntityFilter(pill.key)}
+                  className={cn(
+                    'h-9 cursor-pointer rounded-full px-3.5 text-xs transition-all',
+                    active
+                      ? 'brand-grad font-bold text-white shadow-cta'
+                      : 'border border-slate-200/80 bg-white/85 font-semibold text-ink-secondary hover:border-brand-cyan/40 hover:text-brand-cyan',
+                  )}
+                >
+                  {pill.label}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5 border-t border-slate-200/60 pt-3">
           <select
             value={actionFilter}
             onChange={(event) => setActionFilter(event.target.value)}
             aria-label="Filter aksi"
-            className="h-9 rounded-md border border-slate-200 bg-white px-3 text-xs text-slate-700 focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="h-9 cursor-pointer rounded-full border border-slate-200/80 bg-white/85 px-3.5 text-xs font-semibold text-ink-primary focus:border-brand-cyan focus:ring-2 focus:ring-sky-400/30 focus:outline-none"
           >
             <option value="ALL">Aksi: Semua</option>
             {actionOptions.map((action) => (
@@ -307,11 +363,12 @@ export function AuditTrailPage() {
               </option>
             ))}
           </select>
+
           <select
             value={userFilter}
             onChange={(event) => setUserFilter(event.target.value)}
             aria-label="Filter pelaku"
-            className="h-9 rounded-md border border-slate-200 bg-white px-3 text-xs text-slate-700 focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="h-9 cursor-pointer rounded-full border border-slate-200/80 bg-white/85 px-3.5 text-xs font-semibold text-ink-primary focus:border-brand-cyan focus:ring-2 focus:ring-sky-400/30 focus:outline-none"
           >
             <option value="ALL">Pelaku: Semua</option>
             {userOptions.map((option) => (
@@ -320,26 +377,28 @@ export function AuditTrailPage() {
               </option>
             ))}
           </select>
+
           {hasFilter ? (
             <button
               type="button"
               onClick={resetFilters}
-              className="text-xs font-semibold text-indigo-600 hover:underline"
+              className="ml-auto text-xs font-bold text-brand-cyan hover:underline"
             >
               Reset filter
             </button>
           ) : null}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
-      <Card className="border border-slate-200 shadow-sm">
+      {/* Bento Glass Table */}
+      <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-2">
           <div className="flex flex-col gap-0.5">
-            <CardTitle className="flex items-center gap-2 text-base font-semibold text-slate-900">
-              <History className="size-4 text-indigo-600" />
-              Riwayat Audit
+            <CardTitle className="flex items-center gap-2">
+              <History className="size-4 text-brand-cyan" />
+              Riwayat Audit Aktivitas
             </CardTitle>
-            <CardDescription className="text-xs">
+            <CardDescription className="text-ink-muted">
               50 aktivitas terakhir yang tercatat sistem
               {logs.length > 0
                 ? ` • menampilkan ${filteredLogs.length} dari ${logs.length} aktivitas`
@@ -350,90 +409,94 @@ export function AuditTrailPage() {
         </CardHeader>
         <CardContent className="p-0">
           {isPending ? (
-            <div className="flex flex-col gap-2 p-4">
+            <div className="flex flex-col gap-2 p-5">
               {[0, 1, 2, 3, 4].map((item) => (
                 <div
                   key={item}
-                  className="h-12 w-full animate-pulse rounded-lg bg-slate-100"
+                  className="h-12 w-full animate-pulse rounded-2xl bg-slate-200/70"
                 />
               ))}
             </div>
           ) : sortedLogs.length === 0 ? (
             <div className="flex flex-col items-center gap-2 py-12 text-center">
-              <span className="flex size-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-500">
+              <span className="flex size-12 items-center justify-center rounded-2xl border border-sky-200 bg-sky-100/90 text-brand-cyan">
                 <ShieldCheck className="size-5" />
               </span>
-              <p className="text-sm font-semibold text-slate-900">
+              <p className="text-sm font-bold text-ink-primary">
                 Belum ada aktivitas tercatat
               </p>
-              <p className="max-w-xs text-xs text-slate-500">
+              <p className="max-w-xs text-xs text-ink-muted">
                 Audit trail akan terisi setelah ada approval atau pencatatan
                 pembayaran.
               </p>
             </div>
           ) : filteredLogs.length === 0 ? (
             <div className="flex flex-col items-center gap-2 py-12 text-center">
-              <span className="flex size-12 items-center justify-center rounded-2xl bg-amber-50 text-amber-500">
+              <span className="flex size-12 items-center justify-center rounded-2xl border border-amber-200 bg-amber-100/90 text-amber-800">
                 <Search className="size-5" />
               </span>
-              <p className="text-sm font-semibold text-slate-900">
+              <p className="text-sm font-bold text-ink-primary">
                 Tidak ada aktivitas sesuai filter
               </p>
-              <p className="max-w-xs text-xs text-slate-500">
-                Coba ubah kata kunci, filter aksi, atau filter pelaku.
+              <p className="max-w-xs text-xs text-ink-muted">
+                Coba ubah kata kunci, modul, filter aksi, atau filter pelaku.
               </p>
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
                 onClick={resetFilters}
-                className="mt-1 border-slate-200"
+                className="mt-1 rounded-full"
               >
                 Reset filter
               </Button>
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto px-5 pb-4">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Waktu</TableHead>
-                    <TableHead>Pelaku</TableHead>
+                    <TableHead>Timestamp</TableHead>
+                    <TableHead>Aktor &amp; Role</TableHead>
                     <TableHead>Aksi</TableHead>
-                    <TableHead>Objek</TableHead>
-                    <TableHead>Detail</TableHead>
+                    <TableHead>Entitas &amp; Kode</TableHead>
+                    <TableHead>Perubahan / Catatan</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {filteredLogs.map((log) => {
-                    const record = readRecord(log.newValue)
+                    const oldRecord = readRecord(log.oldValue)
+                    const newRecord = readRecord(log.newValue)
                     const code =
-                      getDocumentCode(record) ?? log.entityId.slice(0, 8)
+                      getDocumentCode(newRecord) ?? log.entityId.slice(0, 8)
+                    const oldStatus = readString(oldRecord, 'status')
+                    const newStatus = readString(newRecord, 'status')
+                    const isReject = log.action.startsWith('REJECT')
 
                     return (
                       <TableRow key={log.id}>
                         <TableCell className="whitespace-nowrap">
-                          <p className="text-xs font-medium tabular-nums text-slate-700">
+                          <p className="font-mono text-xs font-semibold text-ink-secondary tabular-nums">
                             {formatDateTime(log.createdAt)}
                           </p>
-                          <p className="text-[11px] text-slate-400">
+                          <p className="font-mono text-[10px] text-ink-muted tabular-nums">
                             {formatRelativeTime(log.createdAt)}
                           </p>
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-2.5">
-                            <Avatar size="sm" className="bg-indigo-100">
-                              <AvatarFallback className="bg-indigo-100 text-[10px] font-semibold text-indigo-700">
+                            <Avatar size="sm" className="border border-white shadow-xs">
+                              <AvatarFallback className="brand-grad text-[10px] font-bold text-white">
                                 {getInitials(log.user.fullName)}
                               </AvatarFallback>
                             </Avatar>
-                            <div className="flex flex-col gap-0.5">
-                              <span className="text-sm font-medium text-slate-900">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="text-xs font-bold text-ink-primary">
                                 {log.user.fullName}
                               </span>
                               <span
                                 className={cn(
-                                  'inline-flex w-fit rounded-full border px-2 py-0.5 text-[10px] font-semibold',
+                                  'inline-flex rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase',
                                   ROLE_BADGE_CLASSES[log.user.role],
                                 )}
                               >
@@ -443,25 +506,46 @@ export function AuditTrailPage() {
                           </div>
                         </TableCell>
                         <TableCell>
-                          <span
-                            className={cn(
-                              'inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap',
-                              getActionBadgeClass(log.action),
-                            )}
-                          >
-                            {getActionLabel(log.action)}
-                          </span>
+                          <div className="flex flex-col items-start gap-0.5">
+                            <span
+                              className={cn(
+                                'inline-flex rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-bold whitespace-nowrap',
+                                getActionBadgeClass(log.action),
+                              )}
+                            >
+                              {log.action}
+                            </span>
+                            <span className="text-[11px] font-medium text-ink-muted">
+                              {getActionLabel(log.action)}
+                            </span>
+                          </div>
                         </TableCell>
                         <TableCell>
-                          <p className="font-mono text-xs font-semibold text-indigo-600">
+                          <p className="font-mono text-xs font-bold text-brand-cyan">
                             {code}
                           </p>
-                          <p className="text-[11px] text-slate-500">
+                          <p className="text-[11px] font-medium text-ink-muted">
                             {ENTITY_LABELS[log.entityName] ?? log.entityName}
                           </p>
                         </TableCell>
-                        <TableCell className="min-w-[240px] text-xs leading-relaxed text-slate-600">
-                          {describeLog(log)}
+                        <TableCell className="min-w-[260px] whitespace-normal">
+                          <div className="flex flex-col items-start gap-1">
+                            {oldStatus && newStatus && oldStatus !== newStatus ? (
+                              <span className="inline-flex rounded-full border border-slate-200/80 bg-slate-100/90 px-2.5 py-0.5 font-mono text-[10px] font-bold text-ink-primary">
+                                {oldStatus} → {newStatus}
+                              </span>
+                            ) : null}
+                            <p
+                              className={cn(
+                                'text-xs leading-relaxed',
+                                isReject
+                                  ? 'font-semibold text-rose-800'
+                                  : 'text-ink-secondary',
+                              )}
+                            >
+                              {describeLog(log)}
+                            </p>
+                          </div>
                         </TableCell>
                       </TableRow>
                     )

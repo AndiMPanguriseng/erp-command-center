@@ -134,14 +134,14 @@ function OwnerFieldLeadPicker({
   }, [fieldStaff])
 
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3">
-      <div className="flex items-start gap-2 text-xs text-emerald-800">
-        <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+    <div className="flex flex-col gap-2.5 rounded-2xl border border-emerald-200/90 bg-emerald-50/80 p-4">
+      <div className="flex items-start gap-2.5 text-xs text-emerald-900">
+        <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-sem-success" />
         <div className="flex flex-col gap-0.5">
-          <span className="font-semibold">
+          <span className="font-bold">
             Penerbitan Langsung oleh Owner (Status APPROVED)
           </span>
-          <span className="text-[11px] text-emerald-700">
+          <span className="text-[11px] text-emerald-800">
             SPK klien retainer yang diterbitkan Owner bersama PIC Lapangan akan
             langsung berstatus <strong>APPROVED</strong> dan masuk daftar tugas
             teknisi tanpa antrean approval ulang.
@@ -150,9 +150,9 @@ function OwnerFieldLeadPicker({
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <Label className="flex items-center gap-1.5 text-xs font-semibold text-slate-800">
-          <UserCheck className="size-3.5 text-emerald-700" />
-          PIC Lapangan (Field Staff) <span className="text-rose-600">*</span>
+        <Label className="flex items-center gap-1.5 text-xs font-bold text-ink-primary">
+          <UserCheck className="size-3.5 text-sem-success" />
+          PIC Lapangan (Field Staff) <span className="text-sem-danger">*</span>
         </Label>
         <Select
           items={fieldStaffItems}
@@ -164,7 +164,7 @@ function OwnerFieldLeadPicker({
         >
           <SelectTrigger
             aria-invalid={Boolean(error)}
-            className="h-10 w-full bg-white"
+            className="h-10 w-full rounded-xl bg-white/95"
           >
             <SelectValue
               placeholder={
@@ -184,11 +184,11 @@ function OwnerFieldLeadPicker({
         </Select>
         <FieldError message={error} />
         {fieldStaffQuery.isError ? (
-          <p className="text-[11px] font-semibold text-rose-600">
+          <p className="text-[11px] font-bold text-sem-danger">
             Gagal memuat daftar PIC Lapangan.
           </p>
         ) : !fieldStaffQuery.isLoading && fieldStaff.length === 0 ? (
-          <p className="text-[11px] font-semibold text-amber-700">
+          <p className="text-[11px] font-bold text-amber-800">
             Belum ada akun teknisi (FIELD_STAFF) yang tersedia.
           </p>
         ) : null}
@@ -531,20 +531,22 @@ export function RetainerSpkForm({
     quotationsQuery.isLoading
   ) {
     return (
-      <div className="flex items-center justify-center gap-2 py-12 text-slate-500">
-        <Loader2 className="size-4 animate-spin" />
-        <span className="text-xs">Memuat data klien retainer...</span>
+      <div className="flex items-center justify-center gap-2.5 py-12 text-ink-secondary">
+        <Loader2 className="size-4 animate-spin text-brand-cyan" />
+        <span className="text-xs font-semibold">
+          Memuat data klien retainer...
+        </span>
       </div>
     )
   }
 
   if (retainerClientsQuery.isError || projectsQuery.isError) {
     return (
-      <div className="flex flex-col items-center gap-3 rounded-xl border border-rose-200 bg-rose-50/50 p-6 text-center">
-        <p className="text-sm font-semibold text-slate-900">
+      <div className="flex flex-col items-center gap-3 rounded-2xl border border-rose-200/90 bg-rose-50/75 p-6 text-center">
+        <p className="text-sm font-bold text-ink-primary">
           Gagal memuat data klien retainer
         </p>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-ink-secondary">
           Terjadi kendala koneksi ke server. Silakan coba lagi.
         </p>
         <Button
@@ -583,7 +585,7 @@ export function RetainerSpkForm({
   ).length
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <WizardStepHeader
         steps={WIZARD_STEPS}
         currentStep={step}
@@ -597,8 +599,8 @@ export function RetainerSpkForm({
       {step === 0 ? (
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
-            <Label className="text-xs font-semibold">
-              Pilih Klien RETAINER <span className="text-rose-600">*</span>
+            <Label className="text-xs font-bold text-ink-secondary">
+              Pilih Klien RETAINER <span className="text-sem-danger">*</span>
             </Label>
             <Select
               items={clientItems}
@@ -609,7 +611,7 @@ export function RetainerSpkForm({
             >
               <SelectTrigger
                 aria-invalid={Boolean(errors.clientId)}
-                className="h-10 w-full bg-white"
+                className="h-11 w-full rounded-2xl bg-white/95 font-semibold"
               >
                 <SelectValue placeholder="Pilih klien retainer" />
               </SelectTrigger>
@@ -624,40 +626,41 @@ export function RetainerSpkForm({
             <FieldError message={errors.clientId} />
 
             {retainerClients.length === 0 ? (
-              <p className="text-[11px] font-semibold text-amber-600">
+              <p className="text-[11px] font-bold text-amber-800">
                 Belum ada klien bertipe RETAINER. Klien RETAINER hanya dapat
                 ditetapkan oleh Owner.
               </p>
             ) : null}
 
             {selectedClient && reference ? (
-              <div className="flex flex-col gap-3 rounded-xl border border-sky-200 bg-sky-50/70 p-3">
+              <div className="glass-mini flex flex-col gap-3 rounded-2xl border-sky-200/80 bg-sky-50/60 p-4">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex flex-col gap-0.5">
-                    <span className="inline-flex w-fit items-center gap-1 rounded-full border border-teal-200 bg-teal-50 px-2 py-0.5 text-[10px] font-semibold text-teal-800">
+                    <span className="inline-flex w-fit items-center gap-1 rounded-full border border-emerald-200 bg-emerald-100/90 px-2.5 py-0.5 text-[10px] font-bold text-emerald-900">
                       <BadgeCheck className="size-3" />
                       RETAINER
                     </span>
-                    <span className="text-sm font-semibold text-slate-900">
+                    <span className="mt-0.5 text-sm font-extrabold text-ink-primary">
                       {selectedClient.companyName}
                     </span>
-                    <span className="text-[11px] text-slate-600">
-                      {selectedClient.contactPerson} • {selectedClient.phone}
+                    <span className="text-[11px] text-ink-secondary">
+                      {selectedClient.contactPerson} •{' '}
+                      <span className="font-mono">{selectedClient.phone}</span>
                     </span>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  <div className="rounded-lg border border-slate-200 bg-white p-2.5 text-xs">
-                    <span className="block text-[10px] font-semibold text-slate-400 uppercase">
-                      Kontrak / Order Terakhir
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  <div className="rounded-2xl border border-white bg-white/90 p-3 text-xs shadow-xs">
+                    <span className="block text-[10px] font-bold tracking-wider text-ink-muted uppercase">
+                      Referensi Order Terakhir
                     </span>
-                    <span className="block font-mono text-xs font-semibold text-sky-700">
+                    <span className="mt-0.5 block font-mono text-xs font-bold text-brand-cyan">
                       {reference.lastContract?.contractNumber ??
                         reference.lastProject?.projectCode ??
                         '-'}
                     </span>
-                    <span className="block text-[11px] text-slate-500">
+                    <span className="block text-[11px] text-ink-muted">
                       {reference.lastProject
                         ? `Order ${formatDate(reference.lastProject.createdAt)}`
                         : reference.lastContract
@@ -665,14 +668,14 @@ export function RetainerSpkForm({
                           : 'Belum ada riwayat order'}
                     </span>
                   </div>
-                  <div className="rounded-lg border border-slate-200 bg-white p-2.5 text-xs">
-                    <span className="block text-[10px] font-semibold text-slate-400 uppercase">
-                      Tarif / Nilai Terakhir
+                  <div className="rounded-2xl border border-white bg-white/90 p-3 text-xs shadow-xs">
+                    <span className="block text-[10px] font-bold tracking-wider text-ink-muted uppercase">
+                      Nilai Order Terakhir
                     </span>
-                    <span className="block text-sm font-bold tabular-nums text-sky-800">
+                    <span className="mt-0.5 block font-mono text-sm font-extrabold text-ink-primary tabular-nums">
                       {formatCurrency(reference.lastValue)}
                     </span>
-                    <span className="block truncate text-[11px] text-slate-500">
+                    <span className="block truncate text-[11px] text-ink-muted">
                       {reference.lastProject
                         ? reference.lastProject.title
                         : reference.lastQuotation
@@ -686,10 +689,10 @@ export function RetainerSpkForm({
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label className="text-xs font-semibold">
+            <Label className="text-xs font-bold text-ink-secondary">
               Tipe Layanan MEP / HVAC
             </Label>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2.5">
               {(
                 ['PREVENTIVE_MAINTENANCE', 'INSTALLATION'] as ServiceType[]
               ).map((typeOption) => {
@@ -700,24 +703,24 @@ export function RetainerSpkForm({
                     type="button"
                     onClick={() => handleServiceTypeChange(typeOption)}
                     className={cn(
-                      'flex items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs font-semibold transition-colors',
+                      'flex items-center gap-2.5 rounded-2xl border px-3.5 py-2.5 text-left text-xs font-bold transition-all',
                       active
-                        ? 'border-sky-600 bg-sky-50 text-sky-900'
-                        : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300',
+                        ? 'border-brand-cyan/60 bg-sky-50/90 text-sky-950 shadow-xs ring-1 ring-brand-cyan/25'
+                        : 'border-slate-200/90 bg-white/85 text-ink-secondary hover:border-sky-200',
                     )}
                   >
                     <span
                       className={cn(
-                        'flex size-5 shrink-0 items-center justify-center rounded',
+                        'flex size-6 shrink-0 items-center justify-center rounded-xl',
                         active
-                          ? 'bg-sky-700 text-white'
-                          : 'bg-slate-100 text-slate-400',
+                          ? 'brand-grad text-white shadow-cta'
+                          : 'bg-slate-100 text-ink-muted',
                       )}
                     >
                       {active ? (
-                        <Check className="size-3" />
+                        <Check className="size-3.5" />
                       ) : (
-                        <Wrench className="size-3" />
+                        <Wrench className="size-3.5" />
                       )}
                     </span>
                     <span className="truncate">
@@ -745,9 +748,9 @@ export function RetainerSpkForm({
           <div className="flex flex-col gap-1.5">
             <Label
               htmlFor="retainer-spk-title"
-              className="text-xs font-semibold"
+              className="text-xs font-bold text-ink-secondary"
             >
-              Judul Proyek / SPK <span className="text-rose-600">*</span>
+              Judul Proyek / SPK <span className="text-sem-danger">*</span>
             </Label>
             <Input
               id="retainer-spk-title"
@@ -760,27 +763,28 @@ export function RetainerSpkForm({
                 }
               }}
               placeholder="Contoh: Maintenance Chiller Gedung B — Periode Q2"
-              className="h-10"
+              className="h-11 rounded-2xl bg-white/95"
             />
             <FieldError message={errors.title} />
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             <div className="flex flex-col gap-1.5">
               <div className="flex flex-wrap items-center justify-between gap-1">
                 <Label
                   htmlFor="retainer-spk-value"
-                  className="text-xs font-semibold"
+                  className="text-xs font-bold text-ink-secondary"
                 >
-                  Nilai Kontrak (Rp) <span className="text-rose-600">*</span>
+                  Nilai SPK / Kontrak (Rp){' '}
+                  <span className="text-sem-danger">*</span>
                 </Label>
                 {priceDelta ? (
                   <span
                     className={cn(
-                      'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold tabular-nums',
+                      'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10px] font-bold tabular-nums',
                       priceDelta.isIncrease
-                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                        : 'border-amber-200 bg-amber-50 text-amber-700',
+                        ? 'border-emerald-200 bg-emerald-100/90 text-emerald-900'
+                        : 'border-amber-200 bg-amber-100/90 text-amber-900',
                     )}
                   >
                     {priceDelta.isIncrease ? (
@@ -810,7 +814,7 @@ export function RetainerSpkForm({
             <div className="flex flex-col gap-1.5">
               <Label
                 htmlFor="retainer-spk-estimate"
-                className="text-xs font-semibold"
+                className="text-xs font-bold text-ink-secondary"
               >
                 Estimasi Biaya Operasional (Rp)
               </Label>
@@ -836,29 +840,27 @@ export function RetainerSpkForm({
           {marginPreview ? (
             <div
               className={cn(
-                'flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-xs',
+                'flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-4 py-3 text-xs',
                 marginPreview.marginAmount < 0
-                  ? 'border-rose-200 bg-rose-50 text-rose-800'
+                  ? 'border-rose-200/90 bg-rose-50/90 text-rose-900'
                   : marginPreview.marginPercent < 20
-                    ? 'border-amber-200 bg-amber-50 text-amber-900'
-                    : 'border-emerald-200 bg-emerald-50 text-emerald-900',
+                    ? 'border-amber-200/90 bg-amber-50/90 text-amber-900'
+                    : 'border-emerald-200/90 bg-emerald-50/90 text-emerald-900',
               )}
             >
-              <span className="font-semibold">
-                Live Preview Estimasi Margin
-              </span>
-              <span className="font-bold tabular-nums">
+              <span className="font-bold">Estimasi Profit Bersih (Live)</span>
+              <span className="font-mono text-sm font-extrabold tabular-nums">
                 {formatCurrency(marginPreview.marginAmount)} (
                 {marginPreview.marginPercent}%)
               </span>
             </div>
           ) : null}
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             <div className="flex flex-col gap-1.5">
               <Label
                 htmlFor="retainer-spk-start"
-                className="text-xs font-semibold"
+                className="text-xs font-bold text-ink-secondary"
               >
                 Tanggal Mulai
               </Label>
@@ -876,7 +878,7 @@ export function RetainerSpkForm({
             <div className="flex flex-col gap-1.5">
               <Label
                 htmlFor="retainer-spk-deadline"
-                className="text-xs font-semibold"
+                className="text-xs font-bold text-ink-secondary"
               >
                 Target Deadline
               </Label>
@@ -901,30 +903,28 @@ export function RetainerSpkForm({
       ) : null}
 
       {step === 1 ? (
-        <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
-          <Label className="flex items-center gap-1.5 text-xs font-semibold text-slate-900">
-            <MapPin className="size-3.5 text-sky-700" />
+        <div className="glass-mini flex flex-col gap-3.5 rounded-2xl p-4">
+          <Label className="flex items-center gap-1.5 text-xs font-bold text-ink-primary">
+            <MapPin className="size-4 text-brand-cyan" />
             Lokasi Gedung &amp; Koordinat Lapangan
           </Label>
 
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             <button
               type="button"
               disabled={!canUseLastLocation}
               onClick={() => setLocationMode('last')}
               className={cn(
-                'flex flex-col items-start gap-0.5 rounded-lg border px-3 py-2 text-left text-xs transition-colors',
+                'flex flex-col items-start gap-0.5 rounded-2xl border px-3.5 py-3 text-left text-xs transition-all',
                 !canUseLastLocation
-                  ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400'
+                  ? 'cursor-not-allowed border-slate-200 bg-slate-100/80 text-ink-muted opacity-70'
                   : locationMode === 'last'
-                    ? 'border-sky-600 bg-sky-50 text-sky-900'
-                    : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300',
+                    ? 'border-brand-cyan/60 bg-sky-50/90 text-sky-950 ring-1 ring-brand-cyan/25'
+                    : 'border-slate-200/90 bg-white/90 text-ink-primary hover:border-sky-200',
               )}
             >
-              <span className="font-semibold">
-                Gunakan lokasi proyek terakhir
-              </span>
-              <span className="text-[11px] opacity-80">
+              <span className="font-bold">Gunakan lokasi proyek terakhir</span>
+              <span className="text-[11px] text-ink-secondary">
                 {canUseLastLocation
                   ? (reference?.lastProject?.city ??
                     reference?.lastProject?.locationAddress ??
@@ -937,36 +937,36 @@ export function RetainerSpkForm({
               type="button"
               onClick={() => setLocationMode('custom')}
               className={cn(
-                'flex flex-col items-start gap-0.5 rounded-lg border px-3 py-2 text-left text-xs transition-colors',
+                'flex flex-col items-start gap-0.5 rounded-2xl border px-3.5 py-3 text-left text-xs transition-all',
                 locationMode === 'custom'
-                  ? 'border-sky-600 bg-sky-50 text-sky-900'
-                  : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300',
+                  ? 'border-brand-cyan/60 bg-sky-50/90 text-sky-950 ring-1 ring-brand-cyan/25'
+                  : 'border-slate-200/90 bg-white/90 text-ink-primary hover:border-sky-200',
               )}
             >
-              <span className="font-semibold">Pilih lokasi baru di peta</span>
-              <span className="text-[11px] opacity-80">
+              <span className="font-bold">Pilih lokasi baru di peta</span>
+              <span className="text-[11px] text-ink-secondary">
                 Atur alamat, kota, dan pin koordinat baru
               </span>
             </button>
           </div>
 
           {locationMode === 'last' && reference?.lastProject ? (
-            <div className="flex flex-col gap-1 rounded-lg border border-slate-200 bg-white p-3 text-xs">
-              <span className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
+            <div className="flex flex-col gap-1 rounded-2xl border border-white bg-white/90 p-3.5 text-xs shadow-xs">
+              <span className="text-[10px] font-bold tracking-wider text-ink-muted uppercase">
                 Lokasi Proyek Terakhir ({reference.lastProject.projectCode})
               </span>
-              <span className="font-medium text-slate-800">
+              <span className="font-bold text-ink-primary">
                 {reference.lastProject.locationAddress ||
                   'Alamat belum tercatat'}
               </span>
-              <span className="text-[11px] text-slate-500">
+              <span className="text-[11px] text-ink-secondary">
                 {[reference.lastProject.city, reference.lastProject.province]
                   .filter(Boolean)
                   .join(', ') || 'Kota/Provinsi belum tercatat'}
               </span>
               {reference.lastProject.latitude !== null &&
               reference.lastProject.longitude !== null ? (
-                <span className="font-mono text-[11px] text-sky-700">
+                <span className="font-mono text-[11px] font-semibold text-brand-cyan">
                   {reference.lastProject.latitude.toFixed(6)},{' '}
                   {reference.lastProject.longitude.toFixed(6)}
                 </span>
@@ -977,7 +977,7 @@ export function RetainerSpkForm({
               <div className="flex flex-col gap-1.5">
                 <Label
                   htmlFor="retainer-spk-address"
-                  className="text-xs font-semibold"
+                  className="text-xs font-bold text-ink-secondary"
                 >
                   Alamat Lokasi Pekerjaan
                 </Label>
@@ -987,7 +987,7 @@ export function RetainerSpkForm({
                   value={locationAddress}
                   onChange={(event) => setLocationAddress(event.target.value)}
                   placeholder="Nama gedung, lantai/area mesin, jalan, kelurahan..."
-                  className="bg-white"
+                  className="rounded-xl bg-white/95"
                 />
               </div>
 
@@ -995,7 +995,7 @@ export function RetainerSpkForm({
                 <div className="flex flex-col gap-1.5">
                   <Label
                     htmlFor="retainer-spk-province"
-                    className="text-xs font-semibold"
+                    className="text-xs font-bold text-ink-secondary"
                   >
                     Provinsi
                   </Label>
@@ -1003,13 +1003,13 @@ export function RetainerSpkForm({
                     id="retainer-spk-province"
                     value={province}
                     onChange={(event) => setProvince(event.target.value)}
-                    className="h-10 bg-white"
+                    className="h-10 rounded-xl bg-white/95"
                   />
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label
                     htmlFor="retainer-spk-city"
-                    className="text-xs font-semibold"
+                    className="text-xs font-bold text-ink-secondary"
                   >
                     Kota / Kabupaten
                   </Label>
@@ -1017,7 +1017,7 @@ export function RetainerSpkForm({
                     id="retainer-spk-city"
                     value={city}
                     onChange={(event) => setCity(event.target.value)}
-                    className="h-10 bg-white"
+                    className="h-10 rounded-xl bg-white/95"
                   />
                 </div>
               </div>
@@ -1037,17 +1037,17 @@ export function RetainerSpkForm({
                     value={latitude}
                     onChange={(event) => setLatitude(event.target.value)}
                     placeholder={DEFAULT_LATITUDE}
-                    className="bg-white font-mono text-xs"
+                    className="rounded-xl bg-white/95 font-mono text-xs"
                   />
                   <Input
                     aria-label="Longitude"
                     value={longitude}
                     onChange={(event) => setLongitude(event.target.value)}
                     placeholder={DEFAULT_LONGITUDE}
-                    className="bg-white font-mono text-xs"
+                    className="rounded-xl bg-white/95 font-mono text-xs"
                   />
                 </div>
-                <p className="flex items-center gap-1 text-[11px] text-slate-500">
+                <p className="flex items-center gap-1 text-[11px] text-ink-muted">
                   <CalendarDays className="size-3" />
                   Klik pada peta untuk memindahkan pin titik proyek.
                 </p>
@@ -1062,9 +1062,9 @@ export function RetainerSpkForm({
           <div className="flex flex-col gap-1.5">
             <Label
               htmlFor="retainer-unit-summary"
-              className="flex items-center gap-1.5 text-xs font-semibold"
+              className="flex items-center gap-1.5 text-xs font-bold text-ink-secondary"
             >
-              <ClipboardCheck className="size-3.5 text-sky-700" />
+              <ClipboardCheck className="size-3.5 text-brand-cyan" />
               Ringkasan Unit / Objek MEP yang Dikerjakan
             </Label>
             <Input
@@ -1072,7 +1072,7 @@ export function RetainerSpkForm({
               value={unitSummary}
               onChange={(event) => setUnitSummary(event.target.value)}
               placeholder="Contoh: 2 unit Chiller 150 TR, 8 unit AHU Lt. 1–4, Panel MDP"
-              className="h-10"
+              className="h-11 rounded-2xl bg-white/95"
             />
           </div>
 
@@ -1086,39 +1086,39 @@ export function RetainerSpkForm({
             disabled={createProjectMutation.isPending}
           />
 
-          <div className="grid grid-cols-2 gap-2 rounded-xl border border-sky-200 bg-sky-50/70 p-3 text-xs sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 rounded-2xl border border-sky-200/90 bg-sky-50/80 p-4 text-xs sm:grid-cols-3">
             <div>
-              <span className="block text-[10px] font-semibold text-sky-700 uppercase">
+              <span className="block text-[10px] font-bold tracking-wider text-sky-900 uppercase">
                 Klien &amp; Layanan
               </span>
-              <span className="block truncate font-semibold text-slate-900">
+              <span className="mt-0.5 block truncate font-bold text-ink-primary">
                 {selectedClient?.companyName ?? '-'}
               </span>
-              <span className="text-[11px] text-slate-600">
+              <span className="text-[11px] text-ink-secondary">
                 {SERVICE_TYPE_LABELS[serviceType]}
               </span>
             </div>
             <div>
-              <span className="block text-[10px] font-semibold text-sky-700 uppercase">
+              <span className="block text-[10px] font-bold tracking-wider text-sky-900 uppercase">
                 Nilai / Estimasi Margin
               </span>
-              <span className="block font-bold tabular-nums text-slate-900">
+              <span className="mt-0.5 block font-mono font-extrabold text-brand-cyan tabular-nums">
                 {contractValue ? formatCurrency(contractValue) : '-'}
               </span>
-              <span className="text-[11px] tabular-nums text-slate-600">
+              <span className="font-mono text-[11px] font-semibold text-ink-secondary tabular-nums">
                 {marginPreview
                   ? `Margin ${marginPreview.marginPercent}%`
                   : 'Estimasi biaya opsional'}
               </span>
             </div>
             <div className="col-span-2 sm:col-span-1">
-              <span className="block text-[10px] font-semibold text-sky-700 uppercase">
+              <span className="block text-[10px] font-bold tracking-wider text-sky-900 uppercase">
                 Checklist Teknis
               </span>
-              <span className="block font-semibold text-slate-900">
+              <span className="mt-0.5 block font-mono font-bold text-ink-primary tabular-nums">
                 {activeChecklistCount} item inspeksi
               </span>
-              <span className="truncate text-[11px] text-slate-600">
+              <span className="truncate text-[11px] text-ink-secondary">
                 {locationMode === 'last'
                   ? (reference?.lastProject?.city ?? 'Lokasi proyek terakhir')
                   : city || 'Lokasi custom'}
@@ -1130,7 +1130,7 @@ export function RetainerSpkForm({
 
       <FieldError message={errors.submit} />
 
-      <div className="flex flex-col-reverse gap-2 border-t border-slate-100 pt-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col-reverse gap-2 border-t border-slate-200/70 pt-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           {step > 0 ? (
             <Button
@@ -1160,7 +1160,7 @@ export function RetainerSpkForm({
           {step < WIZARD_STEPS.length - 1 ? (
             <Button
               type="button"
-              className="gap-1.5 bg-sky-700 text-white hover:bg-sky-800 sm:min-w-44"
+              className="gap-1.5 font-bold sm:min-w-44"
               onClick={handleNextStep}
             >
               {step === 0
@@ -1172,8 +1172,8 @@ export function RetainerSpkForm({
             <Button
               type="button"
               className={cn(
-                'gap-2 bg-sky-700 text-white hover:bg-sky-800',
-                onCancel ? 'sm:min-w-48' : 'h-10 sm:min-w-52',
+                'gap-2 font-bold',
+                onCancel ? 'sm:min-w-48' : 'h-11 sm:min-w-56',
               )}
               disabled={createProjectMutation.isPending}
               onClick={handleSubmit}
@@ -1191,7 +1191,7 @@ export function RetainerSpkForm({
                   : 'Mengajukan...'
                 : mode === 'owner'
                   ? 'Terbitkan SPK (APPROVED)'
-                  : 'Ajukan SPK ke Owner'}
+                  : 'Ajukan SPK Repeat Order ke Owner'}
             </Button>
           )}
         </div>

@@ -1,6 +1,8 @@
 import {
-  ArrowUpRight,
+  ArrowRight,
   FolderKanban,
+  MapPin,
+  Plus,
   RefreshCw,
   Search,
   Wrench,
@@ -11,7 +13,6 @@ import { Link, useNavigate } from 'react-router-dom'
 import { BudgetAbsorptionBar } from '@/components/forms/budget-absorption-bar'
 import { RetainerSpkForm } from '@/components/sales/retainer-spk-form'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
 import {
   Dialog,
   DialogContent,
@@ -19,7 +20,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
 import {
   Table,
   TableBody,
@@ -31,7 +31,7 @@ import {
 import { useProjects } from '@/hooks/use-approval-center'
 import { useAuth } from '@/hooks/use-auth'
 import { useMapProjects } from '@/hooks/use-command-center'
-import { formatCurrency } from '@/lib/format'
+import { formatCompactCurrency, formatCurrency } from '@/lib/format'
 import {
   INVOICE_STATUS_BADGES,
   INVOICE_STATUS_LABELS,
@@ -43,6 +43,7 @@ import {
   SERVICE_TYPE_LABELS,
 } from '@/lib/status'
 import { cn } from '@/lib/utils'
+import type { ServiceType } from '@/types/contracts'
 import type { MapProject } from '@/types/map'
 import type {
   InvoiceStatus,
@@ -61,14 +62,23 @@ const STATUS_ORDER: ProjectStatus[] = [
   'CANCELLED',
 ]
 
+const STATUS_QUICK_PILLS: { value: ProjectStatus | 'ALL'; label: string }[] = [
+  { value: 'ALL', label: 'Semua' },
+  { value: 'IN_PROGRESS', label: 'Berjalan' },
+  { value: 'PENDING_APPROVAL', label: 'Menunggu Approval' },
+  { value: 'APPROVED', label: 'Disetujui' },
+  { value: 'SURVEY', label: 'Survey' },
+  { value: 'COMPLETED', label: 'Selesai' },
+]
+
 function HealthBadge({ project }: { project: MapProject | undefined }) {
   if (!project) {
-    return <span className="text-xs text-slate-400">—</span>
+    return null
   }
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap',
+        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-bold whitespace-nowrap',
         PIN_COLOR_BADGES[project.pinColor],
       )}
     >
@@ -88,17 +98,23 @@ function HealthBadge({ project }: { project: MapProject | undefined }) {
 }
 
 function ProgressCell({ project }: { project: ProjectSummary }) {
+  const checklist = project.checklistSummary
   return (
-    <div className="flex items-center gap-2">
-      <div className="h-2 w-20 overflow-hidden rounded-full bg-slate-100">
+    <div className="flex flex-col gap-1.5">
+      <div className="flex items-center justify-between gap-2 text-[11px]">
+        <span className="font-mono font-bold tabular-nums text-brand-cyan">
+          {project.progressPercent}%
+          {checklist && checklist.total > 0
+            ? ` • ${checklist.completed}/${checklist.total}`
+            : ''}
+        </span>
+      </div>
+      <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200/80">
         <div
-          className="h-full rounded-full bg-sky-700"
+          className="brand-grad h-full rounded-full transition-all"
           style={{ width: `${Math.min(project.progressPercent, 100)}%` }}
         />
       </div>
-      <span className="text-[11px] font-semibold tabular-nums text-slate-600">
-        {project.progressPercent}%
-      </span>
     </div>
   )
 }
@@ -128,6 +144,7 @@ export function ProjectsPage() {
   const navigate = useNavigate()
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState<ProjectStatus | 'ALL'>('ALL')
+  const [serviceType, setServiceType] = useState<ServiceType | 'ALL'>('ALL')
   const [payment, setPayment] = useState<InvoiceStatus | 'ALL'>('ALL')
   const [salesId, setSalesId] = useState('ALL')
   const [sort, setSort] = useState<SortKey>('newest')
@@ -138,8 +155,8 @@ export function ProjectsPage() {
   const projectsQuery = useProjects()
   const mapQuery = useMapProjects()
 
-  const projects = projectsQuery.data ?? []
-  const mapProjects = mapQuery.data ?? []
+  const projects = useMemo(() => projectsQuery.data ?? [], [projectsQuery.data])
+  const mapProjects = useMemo(() => mapQuery.data ?? [], [mapQuery.data])
 
   const mapById = useMemo(
     () => new Map(mapProjects.map((project) => [project.id, project])),
@@ -168,332 +185,423 @@ export function ProjectsPage() {
         project.client.companyName.toLowerCase().includes(keyword) ||
         (project.unitSummary?.toLowerCase().includes(keyword) ?? false)
       const matchStatus = status === 'ALL' || project.status === status
+      const matchServiceType =
+        serviceType === 'ALL' || project.serviceType === serviceType
       const matchPayment =
         payment === 'ALL' || mapProject?.paymentStatus === payment
       const matchSales =
         salesId === 'ALL' || project.client.assignedSalesId === salesId
 
-      return matchKeyword && matchStatus && matchPayment && matchSales
+      return (
+        matchKeyword &&
+        matchStatus &&
+        matchServiceType &&
+        matchPayment &&
+        matchSales
+      )
     })
 
     return sortProjects(rows, sort)
-  }, [projects, mapById, keyword, status, payment, salesId, sort])
+  }, [projects, mapById, keyword, status, serviceType, payment, salesId, sort])
 
   const isLoading = projectsQuery.isLoading || mapQuery.isLoading
   const isError = projectsQuery.isError
+  const hasActiveFilter =
+    Boolean(keyword) ||
+    status !== 'ALL' ||
+    serviceType !== 'ALL' ||
+    payment !== 'ALL' ||
+    salesId !== 'ALL' ||
+    sort !== 'newest'
+
   const selectClass =
-    'h-9 cursor-pointer rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 outline-none focus:border-sky-600'
+    'h-9 cursor-pointer rounded-full border border-slate-200/90 bg-white/90 px-3.5 text-xs font-semibold text-ink-primary outline-none transition-colors focus:border-brand-cyan'
 
   const resetFilters = () => {
     setSearch('')
     setStatus('ALL')
+    setServiceType('ALL')
     setPayment('ALL')
     setSalesId('ALL')
     setSort('newest')
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="flex flex-col gap-5">
+      {/* Header Row */}
+      <header className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Daftar Proyek &amp; SPK
-          </h1>
-          <p className="text-sm text-slate-500">
-            Pantau seluruh SPK, progres lapangan, unit MEP/HVAC, dan serapan
-            biaya proyek.
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-2xl font-extrabold tracking-tight text-ink-primary">
+              Daftar Proyek &amp; SPK
+            </h1>
+            <span className="rounded-full border border-sky-200 bg-sky-100/90 px-3 py-0.5 font-mono text-xs font-bold text-sky-900 tabular-nums">
+              {projects.length} Proyek
+            </span>
+          </div>
+          <p className="text-xs font-medium text-ink-secondary">
+            Pantau seluruh SPK, progres fisik lapangan, unit MEP/HVAC, dan
+            serapan anggaran proyek.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+
+        <div className="flex flex-wrap items-center gap-2.5">
           <Button
             variant="outline"
-            className="w-fit gap-2"
+            className="h-10 gap-2 rounded-full bg-white/90 px-4 text-xs font-bold"
             render={<Link to="/map" />}
           >
-            <FolderKanban className="size-4" />
-            Buka Peta Command Center
+            <MapPin className="size-4 text-brand-cyan" />
+            Command Center Map
           </Button>
           {isOwner ? (
             <Button
               type="button"
-              className="w-fit gap-2 bg-sky-700 text-white hover:bg-sky-800"
+              className="brand-grad shadow-cta h-10 gap-1.5 rounded-full px-5 text-xs font-bold text-white"
               onClick={() => setRetainerOpen(true)}
             >
-              <Zap className="size-4" />
-              Buat SPK Retainer
+              <Plus className="size-4" />
+              Repeat Order Retainer
             </Button>
           ) : null}
         </div>
       </header>
 
-      <Card className="border border-slate-200 shadow-sm">
-        <CardContent className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-          <div className="relative min-w-0 flex-1 sm:min-w-[220px]">
-            <Search className="absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-slate-400" />
-            <Input
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Cari kode SPK, judul, unit, atau nama klien..."
-              className="h-9 bg-white pl-8 text-xs"
-            />
+      {/* Frosted Filter Bar Card */}
+      <section className="bento-glass flex flex-col gap-3 rounded-3xl p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex h-9 w-full items-center gap-2 rounded-full border border-slate-200/90 bg-white/90 px-3.5 sm:w-64">
+              <Search className="size-4 shrink-0 text-ink-muted" />
+              <input
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Cari kode SPK, proyek, klien..."
+                className="w-full border-0 bg-transparent p-0 text-xs font-medium text-ink-primary placeholder:text-ink-muted focus:ring-0 focus:outline-none"
+              />
+            </div>
+
+            {STATUS_QUICK_PILLS.map((pill) => {
+              const active = status === pill.value
+              return (
+                <button
+                  key={pill.value}
+                  type="button"
+                  onClick={() => setStatus(pill.value)}
+                  className={cn(
+                    'rounded-full px-3.5 py-1.5 text-xs transition-all',
+                    active
+                      ? 'brand-grad shadow-cta font-bold text-white'
+                      : 'border border-slate-200/90 bg-white/90 font-semibold text-ink-secondary hover:border-sky-200 hover:bg-sky-50/80 hover:text-brand-cyan',
+                  )}
+                >
+                  {pill.label}
+                </button>
+              )
+            })}
           </div>
 
           <select
-            aria-label="Filter status proyek"
-            value={status}
+            aria-label="Filter tipe layanan"
+            value={serviceType}
             onChange={(event) =>
-              setStatus(event.target.value as ProjectStatus | 'ALL')
+              setServiceType(event.target.value as ServiceType | 'ALL')
             }
             className={selectClass}
           >
-            <option value="ALL">Status: Semua</option>
-            {STATUS_ORDER.map((value) => (
-              <option key={value} value={value}>
-                {PROJECT_STATUS_LABELS[value]}
-              </option>
-            ))}
-          </select>
-
-          <select
-            aria-label="Filter pembayaran"
-            value={payment}
-            onChange={(event) =>
-              setPayment(event.target.value as InvoiceStatus | 'ALL')
-            }
-            className={selectClass}
-          >
-            <option value="ALL">Pembayaran: Semua</option>
-            {(Object.keys(INVOICE_STATUS_LABELS) as InvoiceStatus[]).map(
+            <option value="ALL">Semua Tipe Layanan</option>
+            {(Object.keys(SERVICE_TYPE_LABELS) as ServiceType[]).map(
               (value) => (
                 <option key={value} value={value}>
-                  {INVOICE_STATUS_LABELS[value]}
+                  {SERVICE_TYPE_LABELS[value]}
                 </option>
               ),
             )}
           </select>
+        </div>
 
-          <select
-            aria-label="Filter sales"
-            value={salesId}
-            onChange={(event) => setSalesId(event.target.value)}
-            className={selectClass}
-          >
-            <option value="ALL">Sales: Semua</option>
-            {salesOptions.map(([id, name]) => (
-              <option key={id} value={id}>
-                {name}
-              </option>
-            ))}
-          </select>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/70 pt-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              aria-label="Filter pembayaran"
+              value={payment}
+              onChange={(event) =>
+                setPayment(event.target.value as InvoiceStatus | 'ALL')
+              }
+              className={selectClass}
+            >
+              <option value="ALL">Pembayaran: Semua</option>
+              {(Object.keys(INVOICE_STATUS_LABELS) as InvoiceStatus[]).map(
+                (value) => (
+                  <option key={value} value={value}>
+                    {INVOICE_STATUS_LABELS[value]}
+                  </option>
+                ),
+              )}
+            </select>
 
-          <select
-            aria-label="Urutkan proyek"
-            value={sort}
-            onChange={(event) => setSort(event.target.value as SortKey)}
-            className={selectClass}
-          >
-            <option value="newest">Urutkan: Terbaru</option>
-            <option value="value">Nominal Tertinggi</option>
-            <option value="status">Status</option>
-          </select>
-        </CardContent>
-      </Card>
+            <select
+              aria-label="Filter sales"
+              value={salesId}
+              onChange={(event) => setSalesId(event.target.value)}
+              className={selectClass}
+            >
+              <option value="ALL">Sales: Semua</option>
+              {salesOptions.map(([id, name]) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+            </select>
+
+            <select
+              aria-label="Urutkan proyek"
+              value={sort}
+              onChange={(event) => setSort(event.target.value as SortKey)}
+              className={selectClass}
+            >
+              <option value="newest">Urutkan: Terbaru</option>
+              <option value="value">Nominal Tertinggi</option>
+              <option value="status">Status</option>
+            </select>
+          </div>
+
+          {hasActiveFilter ? (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="rounded-full px-3 py-1 text-xs font-bold text-brand-cyan hover:bg-sky-50"
+            >
+              Reset Filter
+            </button>
+          ) : null}
+        </div>
+      </section>
 
       {isError ? (
-        <Card className="border border-rose-200 bg-rose-50/60 shadow-none">
-          <CardContent className="flex flex-col items-start gap-3 py-4">
-            <div>
-              <p className="text-sm font-semibold text-rose-700">
-                Gagal memuat daftar proyek
-              </p>
-              <p className="text-xs text-rose-600">
-                Terjadi kendala saat menghubungi server. Coba lagi.
-              </p>
-            </div>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                projectsQuery.refetch()
-                mapQuery.refetch()
-              }}
-              className="gap-2 border-rose-300 bg-white text-rose-700 hover:bg-rose-100"
-            >
-              <RefreshCw className="size-4" />
-              Coba lagi
-            </Button>
-          </CardContent>
-        </Card>
+        <section className="bento-glass flex flex-col items-start gap-3 rounded-3xl border-rose-200/90 bg-rose-50/75 p-5">
+          <div>
+            <p className="text-sm font-bold text-rose-800">
+              Gagal memuat daftar proyek
+            </p>
+            <p className="text-xs text-rose-700">
+              Terjadi kendala saat menghubungi server. Coba lagi.
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              void projectsQuery.refetch()
+              void mapQuery.refetch()
+            }}
+            className="gap-2 rounded-full border-rose-300 bg-white text-xs font-bold text-rose-800 hover:bg-rose-100"
+          >
+            <RefreshCw className="size-3.5" />
+            Coba lagi
+          </Button>
+        </section>
       ) : null}
 
       {isLoading ? (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-3">
           {[0, 1, 2, 3].map((item) => (
             <div
               key={item}
-              className="h-16 w-full animate-pulse rounded-xl bg-slate-100"
+              className="bento-glass h-20 w-full animate-pulse rounded-3xl"
             />
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <Card className="border border-dashed border-slate-200 shadow-none">
-          <CardContent className="flex flex-col items-center gap-2 py-12 text-center">
-            <span className="flex size-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
-              <FolderKanban className="size-5" />
-            </span>
-            <p className="text-sm font-semibold text-slate-900">
-              Tidak ada proyek ditemukan
-            </p>
-            <p className="max-w-xs text-xs text-slate-500">
-              Belum ada entri yang sesuai dengan filter saat ini.
-            </p>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={resetFilters}
-              className="mt-1"
-            >
-              Reset Filter
-            </Button>
-          </CardContent>
-        </Card>
+        <section className="bento-glass flex flex-col items-center gap-3 rounded-3xl px-6 py-14 text-center">
+          <span className="flex size-14 items-center justify-center rounded-2xl bg-sky-100/90 text-brand-cyan">
+            <FolderKanban className="size-6" />
+          </span>
+          <p className="text-base font-bold text-ink-primary">
+            Tidak ada proyek ditemukan
+          </p>
+          <p className="max-w-xs text-xs text-ink-secondary">
+            Belum ada entri SPK atau proyek yang sesuai dengan filter saat ini.
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={resetFilters}
+            className="mt-1 rounded-full bg-white/90 text-xs font-bold"
+          >
+            Reset Filter
+          </Button>
+        </section>
       ) : (
         <>
-          <Card className="hidden border border-slate-200 shadow-sm lg:block">
-            <CardContent className="p-0">
-              <Table>
-                <TableHeader>
-                  <TableRow className="bg-slate-50">
-                    <TableHead className="pl-4 text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
-                      Kode SPK &amp; Layanan
-                    </TableHead>
-                    <TableHead className="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
-                      Klien &amp; Unit
-                    </TableHead>
-                    <TableHead className="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
-                      Sales / PIC
-                    </TableHead>
-                    <TableHead className="min-w-[180px] text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
-                      Serapan &amp; Progres
-                    </TableHead>
-                    <TableHead className="text-right text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
-                      Nilai Kontrak
-                    </TableHead>
-                    <TableHead className="text-right text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
-                      Profit Riil
-                    </TableHead>
-                    <TableHead className="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
-                      Status
-                    </TableHead>
-                    <TableHead className="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
-                      Pembayaran
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filtered.map((project) => {
-                    const mapProject = mapById.get(project.id)
-                    return (
-                      <TableRow key={project.id}>
-                        <TableCell className="pl-4 align-top">
+          {/* Main Bento Glass Table (Desktop) */}
+          <section className="bento-glass hidden overflow-x-auto rounded-3xl p-5 lg:block">
+            <Table className="text-xs">
+              <TableHeader>
+                <TableRow className="border-slate-200/80 hover:bg-transparent">
+                  <TableHead className="pl-2">Kode &amp; Proyek</TableHead>
+                  <TableHead>Klien &amp; Kota</TableHead>
+                  <TableHead>PIC Lapangan</TableHead>
+                  <TableHead className="min-w-[200px]">
+                    Serapan Budget &amp; Progres
+                  </TableHead>
+                  <TableHead className="text-right">
+                    Nilai &amp; Profit Riil
+                  </TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="pr-2 text-right">Aksi</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody className="divide-y divide-slate-200/70">
+                {filtered.map((project) => {
+                  const mapProject = mapById.get(project.id)
+                  const checklist = project.checklistSummary
+                  const profitValue = mapProject?.realNetProfit ?? null
+
+                  return (
+                    <TableRow
+                      key={project.id}
+                      className="border-slate-200/70 hover:bg-white/65"
+                    >
+                      <TableCell className="py-3.5 pl-2 align-top whitespace-normal">
+                        <div className="flex flex-wrap items-center gap-1.5">
                           <Link
                             to={`/projects/${project.id}`}
-                            className="font-mono text-xs font-semibold text-sky-700 hover:underline"
+                            className="font-mono text-xs font-bold text-brand-cyan hover:underline"
                           >
                             {project.projectCode}
                           </Link>
-                          <div className="mt-1 flex flex-wrap items-center gap-1">
-                            <span
-                              className={cn(
-                                'rounded-full border px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap',
-                                SERVICE_TYPE_BADGES[project.serviceType],
-                              )}
-                            >
-                              {SERVICE_TYPE_LABELS[project.serviceType]}
+                          <span
+                            className={cn(
+                              'rounded-full border px-2 py-0.5 text-[10px] font-bold whitespace-nowrap',
+                              SERVICE_TYPE_BADGES[project.serviceType],
+                            )}
+                          >
+                            {SERVICE_TYPE_LABELS[project.serviceType]}
+                          </span>
+                        </div>
+                        <p className="mt-1 font-bold text-ink-primary">
+                          {project.title}
+                        </p>
+                        {project.unitSummary ? (
+                          <p className="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-ink-muted">
+                            <Wrench className="size-3 shrink-0 text-brand-cyan/70" />
+                            <span className="line-clamp-1">
+                              {project.unitSummary}
                             </span>
-                            <span className="text-[11px] text-slate-500">
-                              {PROJECT_STATUS_LABELS[project.status]}
-                            </span>
-                          </div>
-                        </TableCell>
-                        <TableCell className="align-top">
-                          <p className="text-sm font-medium text-slate-900">
-                            {project.client.companyName}
                           </p>
-                          {project.unitSummary ? (
-                            <p className="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-sky-800">
-                              <Wrench className="size-3 shrink-0 text-sky-600" />
-                              <span className="line-clamp-1">
-                                {project.unitSummary}
-                              </span>
-                            </p>
-                          ) : null}
-                          <p className="text-[11px] text-slate-500">
-                            {[project.city, project.province]
-                              .filter(Boolean)
-                              .join(', ') || '-'}
-                          </p>
-                        </TableCell>
-                        <TableCell className="align-top text-xs text-slate-600">
-                          {project.client.assignedSales.fullName}
-                          <span className="text-slate-400"> / </span>
-                          {project.fieldLead?.fullName ?? 'Belum ada PIC'}
-                        </TableCell>
-                        <TableCell className="align-top">
-                          {mapProject ? (
+                        ) : null}
+                      </TableCell>
+
+                      <TableCell className="py-3.5 align-top whitespace-normal">
+                        <p className="font-semibold text-ink-primary">
+                          {project.client.companyName}
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-ink-muted">
+                          {[project.city, project.province]
+                            .filter(Boolean)
+                            .join(', ') || '-'}
+                        </p>
+                      </TableCell>
+
+                      <TableCell className="py-3.5 align-top whitespace-normal">
+                        <p className="font-semibold text-ink-primary">
+                          {project.fieldLead?.fullName ?? (
+                            <span className="text-amber-700">Belum ada PIC</span>
+                          )}
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-ink-muted">
+                          Sales: {project.client.assignedSales.fullName}
+                        </p>
+                      </TableCell>
+
+                      <TableCell className="py-3.5 align-top whitespace-normal">
+                        {mapProject ? (
+                          <div className="flex max-w-[220px] flex-col gap-1">
                             <BudgetAbsorptionBar
                               compact
                               estimatedCost={project.estimatedCost}
                               approvedExpenses={mapProject.approvedExpenses}
                               progressPercent={project.progressPercent}
-                              className="max-w-[200px]"
                             />
-                          ) : (
+                            {checklist && checklist.total > 0 ? (
+                              <span className="font-mono text-[10px] font-semibold tabular-nums text-ink-muted">
+                                Checklist MEP: {checklist.completed}/
+                                {checklist.total}
+                              </span>
+                            ) : null}
+                          </div>
+                        ) : (
+                          <div className="max-w-[180px]">
                             <ProgressCell project={project} />
-                          )}
-                        </TableCell>
-                        <TableCell className="align-top text-right text-sm font-semibold tabular-nums text-slate-900">
+                          </div>
+                        )}
+                      </TableCell>
+
+                      <TableCell className="py-3.5 text-right align-top">
+                        <p className="font-mono font-bold tabular-nums text-ink-primary">
                           {formatCurrency(project.contractValue)}
-                        </TableCell>
-                        <TableCell
-                          className={cn(
-                            'align-top text-right text-sm font-semibold tabular-nums',
-                            (mapProject?.realNetProfit ?? 0) < 0
-                              ? 'text-rose-600'
-                              : 'text-emerald-600',
-                          )}
-                        >
-                          {mapProject
-                            ? formatCurrency(mapProject.realNetProfit)
-                            : '—'}
-                        </TableCell>
-                        <TableCell className="align-top">
+                        </p>
+                        {profitValue !== null ? (
+                          <p
+                            className={cn(
+                              'mt-0.5 font-mono text-[11px] font-bold tabular-nums',
+                              profitValue < 0
+                                ? 'text-sem-danger'
+                                : 'text-sem-success',
+                            )}
+                          >
+                            Profit {formatCompactCurrency(profitValue)}
+                          </p>
+                        ) : (
+                          <p className="mt-0.5 font-mono text-[11px] text-ink-muted">
+                            —
+                          </p>
+                        )}
+                      </TableCell>
+
+                      <TableCell className="py-3.5 align-top">
+                        <div className="flex flex-col items-start gap-1.5">
+                          <span
+                            className={cn(
+                              'inline-flex rounded-full border px-2.5 py-0.5 text-[10px] font-bold whitespace-nowrap',
+                              PROJECT_STATUS_BADGES[project.status],
+                            )}
+                          >
+                            {PROJECT_STATUS_LABELS[project.status]}
+                          </span>
                           <HealthBadge project={mapProject} />
-                        </TableCell>
-                        <TableCell className="align-top">
                           {mapProject ? (
                             <span
                               className={cn(
-                                'inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap',
-                                INVOICE_STATUS_BADGES[
-                                  mapProject.paymentStatus
-                                ],
+                                'inline-flex rounded-full border px-2.5 py-0.5 text-[10px] font-bold whitespace-nowrap',
+                                INVOICE_STATUS_BADGES[mapProject.paymentStatus],
                               )}
                             >
                               {INVOICE_STATUS_LABELS[mapProject.paymentStatus]}
                             </span>
-                          ) : (
-                            <span className="text-xs text-slate-400">—</span>
-                          )}
-                        </TableCell>
-                      </TableRow>
-                    )
-                  })}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
+                          ) : null}
+                        </div>
+                      </TableCell>
 
+                      <TableCell className="py-3.5 pr-2 text-right align-top">
+                        <Link
+                          to={`/projects/${project.id}`}
+                          className="inline-flex items-center gap-1 rounded-full bg-sky-50/90 px-3 py-1.5 text-xs font-bold text-brand-cyan transition-colors hover:bg-sky-100"
+                        >
+                          Detail
+                          <ArrowRight className="size-3.5" />
+                        </Link>
+                      </TableCell>
+                    </TableRow>
+                  )
+                })}
+              </TableBody>
+            </Table>
+          </section>
+
+          {/* Mobile / Tablet Bento Cards */}
           <div className="flex flex-col gap-3 lg:hidden">
             {filtered.map((project) => {
               const mapProject = mapById.get(project.id)
@@ -501,39 +609,40 @@ export function ProjectsPage() {
                 <Link
                   key={project.id}
                   to={`/projects/${project.id}`}
-                  className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-colors hover:border-sky-300"
+                  className="bento-glass flex flex-col gap-3.5 rounded-3xl p-4 transition-all hover:bg-white/90"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <p className="font-mono text-[11px] font-semibold text-sky-700">
+                        <span className="font-mono text-xs font-bold text-brand-cyan">
                           {project.projectCode}
-                        </p>
+                        </span>
                         <span
                           className={cn(
-                            'rounded-full border px-2 py-0.5 text-[10px] font-semibold',
+                            'rounded-full border px-2 py-0.5 text-[10px] font-bold',
                             SERVICE_TYPE_BADGES[project.serviceType],
                           )}
                         >
                           {SERVICE_TYPE_LABELS[project.serviceType]}
                         </span>
                       </div>
-                      <p className="mt-0.5 truncate text-sm font-semibold text-slate-900">
-                        {project.client.companyName}
-                      </p>
-                      <p className="truncate text-[11px] text-slate-500">
+                      <p className="mt-1 truncate text-sm font-extrabold text-ink-primary">
                         {project.title}
                       </p>
+                      <p className="truncate text-xs font-medium text-ink-secondary">
+                        {project.client.companyName}
+                        {project.city ? ` • ${project.city}` : ''}
+                      </p>
                       {project.unitSummary ? (
-                        <p className="mt-1 flex items-center gap-1 text-[11px] font-medium text-sky-800">
-                          <Wrench className="size-3 shrink-0 text-sky-600" />
+                        <p className="mt-1 flex items-center gap-1 text-[11px] font-medium text-ink-muted">
+                          <Wrench className="size-3 shrink-0 text-brand-cyan/70" />
                           <span className="truncate">{project.unitSummary}</span>
                         </p>
                       ) : null}
                     </div>
                     <span
                       className={cn(
-                        'shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold',
+                        'shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-bold',
                         PROJECT_STATUS_BADGES[project.status],
                       )}
                     >
@@ -549,33 +658,28 @@ export function ProjectsPage() {
                       progressPercent={project.progressPercent}
                     />
                   ) : (
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-semibold text-slate-500">
-                        Progres
-                      </span>
-                      <ProgressCell project={project} />
-                    </div>
+                    <ProgressCell project={project} />
                   )}
 
-                  <div className="grid grid-cols-2 gap-2 rounded-lg bg-slate-50 p-2.5">
+                  <div className="grid grid-cols-2 gap-2.5 rounded-2xl border border-slate-200/80 bg-white/80 p-3">
                     <div>
-                      <p className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
+                      <p className="text-[10px] font-bold tracking-wider text-ink-muted uppercase">
                         Nilai Kontrak
                       </p>
-                      <p className="text-xs font-bold tabular-nums text-slate-900">
+                      <p className="mt-0.5 font-mono text-xs font-extrabold tabular-nums text-ink-primary">
                         {formatCurrency(project.contractValue)}
                       </p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
+                      <p className="text-[10px] font-bold tracking-wider text-ink-muted uppercase">
                         Profit Riil
                       </p>
                       <p
                         className={cn(
-                          'text-xs font-bold tabular-nums',
+                          'mt-0.5 font-mono text-xs font-extrabold tabular-nums',
                           (mapProject?.realNetProfit ?? 0) < 0
-                            ? 'text-rose-600'
-                            : 'text-emerald-600',
+                            ? 'text-sem-danger'
+                            : 'text-sem-success',
                         )}
                       >
                         {mapProject
@@ -586,9 +690,21 @@ export function ProjectsPage() {
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <HealthBadge project={mapProject} />
-                    <span className="flex items-center gap-1 text-[11px] font-semibold text-sky-700">
-                      Detail <ArrowUpRight className="size-3.5" />
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <HealthBadge project={mapProject} />
+                      {mapProject ? (
+                        <span
+                          className={cn(
+                            'rounded-full border px-2.5 py-0.5 text-[10px] font-bold',
+                            INVOICE_STATUS_BADGES[mapProject.paymentStatus],
+                          )}
+                        >
+                          {INVOICE_STATUS_LABELS[mapProject.paymentStatus]}
+                        </span>
+                      ) : null}
+                    </div>
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-brand-cyan">
+                      Detail <ArrowRight className="size-3.5" />
                     </span>
                   </div>
                 </Link>
@@ -596,8 +712,16 @@ export function ProjectsPage() {
             })}
           </div>
 
-          <p className="text-[11px] font-semibold text-slate-500">
-            Menampilkan {filtered.length} dari {projects.length} proyek.
+          <p className="text-xs font-semibold text-ink-muted">
+            Menampilkan{' '}
+            <span className="font-mono font-bold text-ink-primary tabular-nums">
+              {filtered.length}
+            </span>{' '}
+            dari{' '}
+            <span className="font-mono font-bold text-ink-primary tabular-nums">
+              {projects.length}
+            </span>{' '}
+            proyek.
           </p>
         </>
       )}
@@ -606,8 +730,8 @@ export function ProjectsPage() {
         <Dialog open={retainerOpen} onOpenChange={setRetainerOpen}>
           <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2 text-base font-semibold text-slate-900">
-                <Zap className="size-4 text-sky-700" />
+              <DialogTitle className="flex items-center gap-2 text-base font-bold text-ink-primary">
+                <Zap className="size-4 text-brand-cyan" />
                 Buat SPK Retainer Langsung
               </DialogTitle>
               <DialogDescription className="text-xs">

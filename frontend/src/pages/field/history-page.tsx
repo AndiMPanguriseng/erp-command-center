@@ -1,39 +1,31 @@
 import {
   Activity,
-  Briefcase,
   CheckSquare,
+  ExternalLink,
   FileText,
-  History,
   Loader2,
-  ReceiptText,
+  LogOut,
   RefreshCw,
-  ShieldCheck,
-  Wrench,
 } from 'lucide-react'
-import { useMemo } from 'react'
-import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { useMemo, useState } from 'react'
+import { toast } from 'sonner'
 import { useAuth } from '@/hooks/use-auth'
 import { useExpenses, useFieldTasks } from '@/hooks/use-field'
+import { openAttachment } from '@/lib/attachments'
 import { formatCurrency, formatDate } from '@/lib/format'
+import { getInitials } from '@/lib/role'
 import {
   EXPENSE_STATUS_BADGES,
   EXPENSE_STATUS_LABELS,
-  MEP_EXPENSE_CATEGORY_BADGES,
   PROJECT_STATUS_BADGES,
   PROJECT_STATUS_LABELS,
-  SERVICE_TYPE_BADGES,
   SERVICE_TYPE_LABELS,
   getExpenseCategoryLabel,
 } from '@/lib/status'
+import { isStoragePath } from '@/lib/storage-path'
 import { cn } from '@/lib/utils'
 
-const DEFAULT_CATEGORY_BADGE = 'border-slate-200 bg-slate-100 text-slate-700'
+type HistoryTab = 'expenses' | 'progress'
 
 function clampProgress(value: number): number {
   if (!Number.isFinite(value)) {
@@ -43,290 +35,341 @@ function clampProgress(value: number): number {
 }
 
 export function HistoryPage() {
-  const { user } = useAuth()
+  const { user, logout } = useAuth()
+  const [activeTab, setActiveTab] = useState<HistoryTab>('expenses')
+  const [isLoggingOut, setIsLoggingOut] = useState(false)
+
   const {
     data: tasks,
     isPending: tasksPending,
+    isFetching: tasksFetching,
     refetch: refetchTasks,
   } = useFieldTasks()
   const {
     data: expenses,
     isPending: expensesPending,
+    isFetching: expensesFetching,
     refetch: refetchExpenses,
   } = useExpenses()
 
-  const recentTasks = useMemo(() => {
-    return [...(tasks ?? [])]
-      .sort((a, b) => b.progressPercent - a.progressPercent)
-      .slice(0, 5)
+  const sortedTasks = useMemo(() => {
+    return [...(tasks ?? [])].sort(
+      (a, b) => b.progressPercent - a.progressPercent,
+    )
   }, [tasks])
 
-  const recentExpenses = useMemo(() => {
-    return [...(expenses ?? [])]
-      .sort(
-        (a, b) =>
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-      )
-      .slice(0, 5)
+  const sortedExpenses = useMemo(() => {
+    return [...(expenses ?? [])].sort(
+      (a, b) =>
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+    )
   }, [expenses])
+
+  const approvedExpenseCount = useMemo(
+    () => (expenses ?? []).filter((item) => item.status === 'APPROVED').length,
+    [expenses],
+  )
+
+  const isRefreshing = tasksFetching || expensesFetching
+
+  const handleLogout = async () => {
+    setIsLoggingOut(true)
+    try {
+      await logout()
+    } catch {
+      toast.error('Gagal keluar dari sesi')
+    } finally {
+      setIsLoggingOut(false)
+    }
+  }
 
   if (tasksPending || expensesPending) {
     return (
       <div className="flex flex-col items-center justify-center py-20">
-        <Loader2 className="h-8 w-8 animate-spin text-sky-600" />
-        <p className="mt-2 text-sm text-slate-500">Memuat riwayat...</p>
+        <div className="mobile-glass flex flex-col items-center gap-3 rounded-3xl px-8 py-6">
+          <Loader2 className="size-7 animate-spin text-brand-cyan" />
+          <p className="text-xs font-semibold text-ink-secondary">
+            Memuat riwayat &amp; profil...
+          </p>
+        </div>
       </div>
     )
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-bold tracking-tight text-slate-900">
-            Riwayat
-          </h1>
-          <p className="text-xs text-slate-500">
-            Ringkasan progres SPK dan klaim biaya lapangan Anda.
+    <div className="flex flex-col gap-4">
+      {/* Top Frosted Profile Summary Glass Card */}
+      <section className="mobile-glass flex items-center gap-3.5 rounded-3xl p-4">
+        <div className="brand-grad flex size-14 shrink-0 items-center justify-center rounded-full border-2 border-white text-base font-extrabold text-white shadow-cta">
+          {getInitials(user?.fullName ?? 'Teknisi Lapangan')}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="truncate text-base font-extrabold text-ink-primary">
+              {user?.fullName ?? 'Staf Lapangan'}
+            </h2>
+            <button
+              type="button"
+              disabled={isLoggingOut}
+              onClick={() => void handleLogout()}
+              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-rose-50 px-2.5 py-1 text-xs font-bold text-rose-800 transition-colors hover:bg-rose-100 disabled:opacity-50"
+            >
+              <LogOut className="size-3.5" />
+              <span>{isLoggingOut ? '...' : 'Keluar'}</span>
+            </button>
+          </div>
+          <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
+            <span className="inline-block rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-extrabold text-sky-900">
+              TEKNISI LAPANGAN
+            </span>
+            {user?.email ? (
+              <span className="truncate text-[11px] font-medium text-ink-muted">
+                {user.email}
+              </span>
+            ) : null}
+          </div>
+          <p className="mt-1.5 text-[11px] font-semibold text-ink-secondary tabular-nums">
+            {tasks?.length ?? 0} SPK Ditugaskan • {approvedExpenseCount} Klaim
+            Disetujui
           </p>
         </div>
-        <Button
+      </section>
+
+      {/* Frosted Segmented Pill Switcher + Refresh */}
+      <div className="flex items-center gap-2">
+        <div
+          role="tablist"
+          aria-label="Filter riwayat teknisi"
+          className="mobile-glass grid flex-1 grid-cols-2 gap-1 rounded-full p-1"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'expenses'}
+            onClick={() => setActiveTab('expenses')}
+            className={cn(
+              'h-10 rounded-full text-xs transition-all',
+              activeTab === 'expenses'
+                ? 'brand-grad font-bold text-white shadow-cta'
+                : 'font-semibold text-ink-secondary hover:bg-sky-50/70',
+            )}
+          >
+            Riwayat Klaim ({sortedExpenses.length})
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'progress'}
+            onClick={() => setActiveTab('progress')}
+            className={cn(
+              'h-10 rounded-full text-xs transition-all',
+              activeTab === 'progress'
+                ? 'brand-grad font-bold text-white shadow-cta'
+                : 'font-semibold text-ink-secondary hover:bg-sky-50/70',
+            )}
+          >
+            Log Progres ({sortedTasks.length})
+          </button>
+        </div>
+
+        <button
+          type="button"
+          aria-label="Segarkan riwayat"
           onClick={() => {
             void refetchTasks()
             void refetchExpenses()
           }}
-          variant="outline"
-          size="sm"
-          className="min-h-9 shrink-0 bg-white"
+          className="mobile-glass flex size-12 shrink-0 items-center justify-center rounded-full text-ink-secondary transition-colors hover:text-brand-cyan"
         >
-          <RefreshCw className="mr-1.5 h-4 w-4" />
-          Segarkan
-        </Button>
+          <RefreshCw
+            className={cn('size-4', isRefreshing && 'animate-spin')}
+          />
+        </button>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card className="border-slate-200/90 bg-white shadow-xs">
-          <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100 pb-3">
-            <CardTitle className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-              <Wrench className="size-4 text-sky-700" />
-              Progres SPK Terbaru
-            </CardTitle>
-            <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-sky-800">
-              {recentTasks.length}
-            </span>
-          </CardHeader>
-          <CardContent className="pt-3">
-            {recentTasks.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-8 text-center">
-                <Activity className="mx-auto h-8 w-8 text-slate-400" />
-                <p className="mt-2 text-xs text-slate-500">
-                  Belum ada aktivitas progres SPK
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-2.5">
-                {recentTasks.map((task) => {
-                  const pct = clampProgress(task.progressPercent)
-                  return (
-                    <div
-                      key={task.id}
-                      className="space-y-2 rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 transition-colors hover:border-sky-200 hover:bg-sky-50/30"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0 flex-1 space-y-1">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="font-mono text-xs font-semibold text-sky-700">
-                              {task.projectCode}
-                            </span>
-                            <span
-                              className={cn(
-                                'rounded border px-1.5 py-0.5 text-[10px] font-semibold',
-                                SERVICE_TYPE_BADGES[task.serviceType],
-                              )}
-                            >
-                              {SERVICE_TYPE_LABELS[task.serviceType]}
-                            </span>
-                          </div>
-                          <p className="truncate text-xs font-semibold text-slate-900">
-                            {task.title}
-                          </p>
-                          <p className="truncate text-[11px] text-slate-500">
-                            {task.clientName}
-                          </p>
-                        </div>
+      {/* Vertical Feed */}
+      {activeTab === 'expenses' ? (
+        <section className="flex flex-col gap-3">
+          {sortedExpenses.length === 0 ? (
+            <div className="mobile-glass flex flex-col items-center justify-center rounded-3xl px-6 py-10 text-center">
+              <FileText className="size-8 text-ink-muted" />
+              <p className="mt-2 text-xs font-bold text-ink-primary">
+                Belum ada riwayat klaim biaya
+              </p>
+              <p className="mt-0.5 text-[11px] text-ink-muted">
+                Klaim biaya lapangan yang Anda kirim akan muncul di sini.
+              </p>
+            </div>
+          ) : (
+            sortedExpenses.map((expense) => {
+              const isRejected = expense.status === 'REJECTED'
+              const statusLabel =
+                expense.status === 'PENDING'
+                  ? 'Menunggu Finance'
+                  : EXPENSE_STATUS_LABELS[expense.status]
 
-                        <div className="flex shrink-0 flex-col items-end gap-1">
-                          <span className="text-xs font-bold tabular-nums text-slate-900">
-                            {pct}%
-                          </span>
-                          <span
-                            className={cn(
-                              'rounded-full border px-2 py-0.5 text-[10px] font-semibold',
-                              PROJECT_STATUS_BADGES[task.status],
-                            )}
-                          >
-                            {PROJECT_STATUS_LABELS[task.status]}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="space-y-1">
-                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
-                          <div
-                            className={cn(
-                              'h-1.5 rounded-full transition-all',
-                              pct >= 100 ? 'bg-emerald-600' : 'bg-sky-600',
-                            )}
-                            style={{ width: `${pct}%` }}
-                          />
-                        </div>
-                        <div className="flex items-center justify-between text-[10px] text-slate-500">
-                          <span className="inline-flex items-center gap-1 tabular-nums">
-                            <CheckSquare className="size-3 text-sky-700" />
-                            {task.checklistSummary.completed}/
-                            {task.checklistSummary.total} checklist
-                          </span>
-                          <span className="tabular-nums">
-                            {task.deadline
-                              ? `Tenggat ${formatDate(task.deadline)}`
-                              : 'Tanpa tenggat'}
-                          </span>
-                        </div>
+              return (
+                <article
+                  key={expense.id}
+                  className={cn(
+                    'mobile-glass flex flex-col gap-2 rounded-2xl p-4',
+                    isRejected && 'border-l-4 border-l-sem-danger',
+                  )}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-xs font-bold text-ink-primary">
+                        {getExpenseCategoryLabel(expense.category)} •{' '}
+                        <span className="font-mono text-brand-cyan">
+                          {expense.project.projectCode}
+                        </span>
+                      </p>
+                      <p className="mt-0.5 font-mono text-base font-extrabold text-ink-primary tabular-nums">
+                        {formatCurrency(Number(expense.amount))}
+                      </p>
+                      <p className="mt-0.5 line-clamp-1 text-[11px] font-medium text-ink-secondary">
+                        {expense.description}
+                      </p>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                        <span
+                          className={cn(
+                            'rounded-full border px-2.5 py-0.5 text-[10px] font-bold',
+                            EXPENSE_STATUS_BADGES[expense.status],
+                          )}
+                        >
+                          {statusLabel}
+                        </span>
+                        <span className="font-mono text-[11px] text-ink-muted tabular-nums">
+                          {formatDate(expense.createdAt)}
+                        </span>
                       </div>
                     </div>
-                  )
-                })}
-              </div>
-            )}
-          </CardContent>
-        </Card>
 
-        <Card className="border-slate-200/90 bg-white shadow-xs">
-          <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100 pb-3">
-            <CardTitle className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-              <ReceiptText className="size-4 text-sky-700" />
-              Klaim Biaya Terbaru
-            </CardTitle>
-            <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-sky-800">
-              {recentExpenses.length}
-            </span>
-          </CardHeader>
-          <CardContent className="pt-3">
-            {recentExpenses.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-8 text-center">
-                <FileText className="mx-auto h-8 w-8 text-slate-400" />
-                <p className="mt-2 text-xs text-slate-500">
-                  Belum ada klaim biaya
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-2.5">
-                {recentExpenses.map((expense) => {
-                  const categoryBadgeClass =
-                    MEP_EXPENSE_CATEGORY_BADGES[expense.category] ??
-                    DEFAULT_CATEGORY_BADGE
+                    {isStoragePath(expense.receiptUrl) ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!isStoragePath(expense.receiptUrl)) {
+                            return
+                          }
+                          openAttachment(expense.receiptUrl).catch((error) =>
+                            toast.error(
+                              error instanceof Error
+                                ? error.message
+                                : 'Gagal membuka struk',
+                            ),
+                          )
+                        }}
+                        aria-label="Lihat struk klaim"
+                        className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-sky-200 bg-sky-50 text-brand-cyan transition-colors hover:bg-sky-100"
+                      >
+                        <ExternalLink className="size-4" />
+                      </button>
+                    ) : null}
+                  </div>
 
-                  return (
-                    <div
-                      key={expense.id}
-                      className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 transition-colors hover:border-sky-200 hover:bg-sky-50/30"
-                    >
-                      <div className="flex items-start justify-between gap-2.5">
-                        <div className="min-w-0 flex-1 space-y-1">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="font-mono text-[11px] font-semibold text-sky-700">
-                              {expense.project.projectCode}
-                            </span>
-                            <span
-                              className={cn(
-                                'rounded border px-1.5 py-0.5 text-[10px] font-semibold',
-                                categoryBadgeClass,
-                              )}
-                            >
-                              {getExpenseCategoryLabel(expense.category)}
-                            </span>
-                          </div>
-                          <p className="line-clamp-1 text-xs font-medium text-slate-800">
-                            {expense.description}
-                          </p>
-                          <p className="text-[10px] tabular-nums text-slate-400">
-                            {formatDate(expense.createdAt)}
-                          </p>
-                        </div>
-
-                        <div className="flex shrink-0 flex-col items-end gap-1">
-                          <p className="whitespace-nowrap text-xs font-bold tabular-nums text-slate-900">
-                            {formatCurrency(Number(expense.amount))}
-                          </p>
-                          <span
-                            className={cn(
-                              'rounded-full border px-2 py-0.5 text-[10px] font-semibold',
-                              EXPENSE_STATUS_BADGES[expense.status],
-                            )}
-                          >
-                            {EXPENSE_STATUS_LABELS[expense.status]}
-                          </span>
-                        </div>
+                  {isRejected && expense.rejectionReason ? (
+                    <p className="rounded-xl bg-rose-50 px-3 py-2 text-[11px] font-medium text-rose-900">
+                      Alasan Finance: {expense.rejectionReason}
+                    </p>
+                  ) : null}
+                </article>
+              )
+            })
+          )}
+        </section>
+      ) : (
+        <section className="flex flex-col gap-3">
+          {sortedTasks.length === 0 ? (
+            <div className="mobile-glass flex flex-col items-center justify-center rounded-3xl px-6 py-10 text-center">
+              <Activity className="size-8 text-ink-muted" />
+              <p className="mt-2 text-xs font-bold text-ink-primary">
+                Belum ada log progres SPK
+              </p>
+              <p className="mt-0.5 text-[11px] text-ink-muted">
+                Progres SPK yang Anda kerjakan akan tercatat otomatis di sini.
+              </p>
+            </div>
+          ) : (
+            sortedTasks.map((task) => {
+              const pct = clampProgress(task.progressPercent)
+              const isPm = task.serviceType === 'PREVENTIVE_MAINTENANCE'
+              return (
+                <article
+                  key={task.id}
+                  className="mobile-glass flex flex-col gap-2.5 rounded-2xl p-4"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-bold text-ink-primary">
+                          {task.projectCode}
+                        </span>
+                        <span
+                          className={cn(
+                            'rounded-full px-2 py-0.5 text-[10px] font-bold',
+                            isPm
+                              ? 'bg-emerald-100 text-emerald-900'
+                              : 'bg-sky-100 text-sky-900',
+                          )}
+                        >
+                          {isPm
+                            ? 'PM Retainer'
+                            : SERVICE_TYPE_LABELS[task.serviceType]}
+                        </span>
                       </div>
+                      <p className="mt-1.5 text-sm leading-snug font-extrabold text-ink-primary">
+                        {task.title}
+                      </p>
+                      <p className="truncate text-[11px] font-medium text-ink-secondary">
+                        {task.clientName}
+                      </p>
                     </div>
-                  )
-                })}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </div>
 
-      <Card className="border-slate-200/90 bg-white shadow-xs">
-        <CardHeader className="border-b border-slate-100 pb-3">
-          <CardTitle className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-            <History className="size-4 text-sky-700" />
-            Profil Teknisi Lapangan
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3 pt-3">
-          <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-950 p-3 text-white">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-sky-500/20 text-sky-300">
-              <ShieldCheck className="size-5" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-white">
-                {user?.fullName ?? 'Staf Lapangan'}
-              </p>
-              <p className="truncate text-xs text-slate-300">
-                {user?.email ?? '-'}
-              </p>
-            </div>
-            <span className="shrink-0 rounded-md border border-sky-400/30 bg-sky-500/15 px-2 py-0.5 text-[10px] font-semibold text-sky-300">
-              FIELD STAFF
-            </span>
-          </div>
+                    <div className="flex shrink-0 flex-col items-end gap-1">
+                      <span className="font-mono text-sm font-extrabold text-brand-cyan tabular-nums">
+                        {pct}%
+                      </span>
+                      <span
+                        className={cn(
+                          'rounded-full border px-2 py-0.5 text-[10px] font-bold',
+                          PROJECT_STATUS_BADGES[task.status],
+                        )}
+                      >
+                        {PROJECT_STATUS_LABELS[task.status]}
+                      </span>
+                    </div>
+                  </div>
 
-          <div className="grid grid-cols-2 gap-2.5">
-            <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3">
-              <div className="flex items-center gap-1.5 text-xs text-slate-500">
-                <Briefcase className="size-3.5 text-sky-700" />
-                <span>Total SPK</span>
-              </div>
-              <p className="mt-1 text-lg font-bold tabular-nums text-slate-900">
-                {tasks?.length ?? 0}
-              </p>
-              <p className="text-[11px] text-slate-500">SPK ditugaskan</p>
-            </div>
-
-            <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3">
-              <div className="flex items-center gap-1.5 text-xs text-slate-500">
-                <ReceiptText className="size-3.5 text-sky-700" />
-                <span>Total Klaim</span>
-              </div>
-              <p className="mt-1 text-lg font-bold tabular-nums text-slate-900">
-                {expenses?.length ?? 0}
-              </p>
-              <p className="text-[11px] text-slate-500">Klaim diajukan</p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+                  <div className="space-y-1.5">
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
+                      <div
+                        className={cn(
+                          'h-full rounded-full transition-all',
+                          pct >= 100 ? 'bg-sem-success' : 'brand-grad',
+                        )}
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between text-[11px] font-medium text-ink-muted">
+                      <span className="inline-flex items-center gap-1 font-mono tabular-nums">
+                        <CheckSquare className="size-3.5 text-brand-cyan" />
+                        {task.checklistSummary.completed}/
+                        {task.checklistSummary.total} checklist
+                      </span>
+                      <span className="font-mono tabular-nums">
+                        {task.deadline
+                          ? `Tenggat ${formatDate(task.deadline)}`
+                          : 'Tanpa tenggat'}
+                      </span>
+                    </div>
+                  </div>
+                </article>
+              )
+            })
+          )}
+        </section>
+      )}
     </div>
   )
 }

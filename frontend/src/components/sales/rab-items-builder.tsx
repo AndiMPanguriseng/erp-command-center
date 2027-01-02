@@ -108,13 +108,13 @@ export function RabItemsBuilder({
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-sm font-semibold text-slate-900">
+          <h3 className="text-base font-bold text-ink-primary">
             Rincian Item RAB / BOQ ({items.length} baris)
           </h3>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-ink-secondary">
             Pisahkan komponen Jasa Teknisi dan Material / Unit agar perhitungan
             DPP &amp; PPN 11% transparan.
           </p>
@@ -122,13 +122,13 @@ export function RabItemsBuilder({
         <div className="flex flex-wrap items-center gap-2">
           <Button
             type="button"
-            variant="outline"
+            variant="secondary"
             size="sm"
             disabled={disabled}
             onClick={handleLoadSample}
-            className="h-8 gap-1.5 border-slate-200 bg-white text-xs text-slate-700 hover:bg-slate-50"
+            className="h-8 gap-1.5 text-xs font-bold"
           >
-            <Sparkles className="size-3.5 text-sky-700" />
+            <Sparkles className="size-3.5" />
             Muat Contoh RAB{' '}
             {serviceType === 'PREVENTIVE_MAINTENANCE' ? 'PM' : 'Instalasi'}
           </Button>
@@ -138,7 +138,7 @@ export function RabItemsBuilder({
             size="sm"
             disabled={disabled || items.length >= 100}
             onClick={handleAddRow}
-            className="h-8 gap-1.5 border-sky-200 bg-sky-50 text-xs font-semibold text-sky-800 hover:bg-sky-100"
+            className="h-8 gap-1.5 text-xs font-bold"
           >
             <Plus className="size-3.5" />
             Tambah Baris
@@ -147,17 +147,17 @@ export function RabItemsBuilder({
       </div>
 
       {items.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center">
-          <p className="text-xs font-semibold text-slate-700">
+        <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-slate-300 bg-white/60 px-4 py-8 text-center">
+          <p className="text-xs font-bold text-ink-primary">
             Belum ada baris item RAB
           </p>
-          <p className="max-w-sm text-[11px] text-slate-500">
+          <p className="max-w-sm text-[11px] text-ink-muted">
             Klik &ldquo;Muat Contoh RAB&rdquo; untuk memulai dari template MEP /
             HVAC atau tambahkan baris manual.
           </p>
         </div>
       ) : (
-        <div className="flex flex-col gap-2.5">
+        <div className="flex flex-col gap-3">
           {items.map((item, index) => {
             const lineTotal = computeRabLineTotal(item)
             const unitItems: Record<string, string> = Object.fromEntries(
@@ -170,14 +170,23 @@ export function RabItemsBuilder({
             return (
               <div
                 key={item.id}
-                className="flex flex-col gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3"
+                className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white/80 p-3.5 shadow-xs transition-colors hover:border-sky-200"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[11px] font-semibold text-slate-500">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold text-ink-muted">
                     Baris #{index + 1}
+                    <span
+                      className={
+                        item.category === 'JASA'
+                          ? 'rounded-full bg-emerald-100 px-2 py-0.5 font-sans text-[10px] font-bold text-emerald-900'
+                          : 'rounded-full bg-sky-100 px-2 py-0.5 font-sans text-[10px] font-bold text-sky-900'
+                      }
+                    >
+                      {item.category}
+                    </span>
                   </span>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold tabular-nums text-sky-800">
+                    <span className="font-mono text-xs font-extrabold text-brand-cyan tabular-nums">
                       Subtotal: {formatCurrency(lineTotal)}
                     </span>
                     <Button
@@ -187,7 +196,7 @@ export function RabItemsBuilder({
                       disabled={disabled}
                       aria-label={`Hapus baris RAB ${index + 1}`}
                       onClick={() => handleRemove(item.id)}
-                      className="size-7 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                      className="size-7 text-ink-muted hover:bg-rose-50 hover:text-sem-danger"
                     >
                       <Trash2 className="size-3.5" />
                     </Button>
@@ -196,7 +205,7 @@ export function RabItemsBuilder({
 
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-[150px_minmax(0,1fr)]">
                   <div className="flex flex-col gap-1">
-                    <span className="text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
+                    <span className="text-[10px] font-bold tracking-wider text-ink-muted uppercase">
                       Kategori
                     </span>
                     <Select
@@ -211,7 +220,7 @@ export function RabItemsBuilder({
                     >
                       <SelectTrigger
                         aria-label={`Kategori baris ${index + 1}`}
-                        className="h-10 w-full bg-white text-xs"
+                        className="h-10 w-full rounded-xl bg-white/95 text-xs font-semibold"
                       >
                         <SelectValue placeholder="Pilih kategori" />
                       </SelectTrigger>
@@ -227,7 +236,7 @@ export function RabItemsBuilder({
                   </div>
 
                   <div className="flex flex-col gap-1">
-                    <span className="text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
+                    <span className="text-[10px] font-bold tracking-wider text-ink-muted uppercase">
                       Deskripsi Pekerjaan / Unit
                     </span>
                     <Input
@@ -239,14 +248,14 @@ export function RabItemsBuilder({
                           description: event.target.value,
                         })
                       }
-                      className="h-10 bg-white text-xs"
+                      className="h-10 rounded-xl bg-white/95 text-xs font-medium"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-[100px_120px_minmax(0,1fr)]">
                   <div className="flex flex-col gap-1">
-                    <span className="text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
+                    <span className="text-[10px] font-bold tracking-wider text-ink-muted uppercase">
                       Qty
                     </span>
                     <Input
@@ -262,12 +271,12 @@ export function RabItemsBuilder({
                           quantity: Number.isFinite(parsed) && parsed >= 0 ? parsed : 0,
                         })
                       }}
-                      className="h-10 bg-white text-right text-xs font-semibold tabular-nums"
+                      className="h-10 rounded-xl bg-white/95 text-right font-mono text-xs font-bold tabular-nums"
                     />
                   </div>
 
                   <div className="flex flex-col gap-1">
-                    <span className="text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
+                    <span className="text-[10px] font-bold tracking-wider text-ink-muted uppercase">
                       Satuan
                     </span>
                     <Select
@@ -282,7 +291,7 @@ export function RabItemsBuilder({
                     >
                       <SelectTrigger
                         aria-label={`Satuan baris ${index + 1}`}
-                        className="h-10 w-full bg-white text-xs"
+                        className="h-10 w-full rounded-xl bg-white/95 text-xs font-semibold"
                       >
                         <SelectValue placeholder="Satuan" />
                       </SelectTrigger>
@@ -297,7 +306,7 @@ export function RabItemsBuilder({
                   </div>
 
                   <div className="col-span-2 flex flex-col gap-1 sm:col-span-1">
-                    <span className="text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
+                    <span className="text-[10px] font-bold tracking-wider text-ink-muted uppercase">
                       Harga Satuan (Rp)
                     </span>
                     <CurrencyInput
@@ -307,7 +316,7 @@ export function RabItemsBuilder({
                       onValueChange={(nextValue) =>
                         handleUpdate(item.id, { unitPrice: nextValue })
                       }
-                      className="bg-white text-xs"
+                      className="rounded-xl bg-white/95 text-xs"
                     />
                   </div>
                 </div>

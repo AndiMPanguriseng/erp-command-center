@@ -149,16 +149,16 @@ function MarginBanner({
   return (
     <div
       className={cn(
-        'flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-xs',
+        'flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-4 py-3 text-xs',
         marginAmount < 0
-          ? 'border-rose-200 bg-rose-50 text-rose-800'
+          ? 'border-rose-200/90 bg-rose-50/90 text-rose-900'
           : marginPercent < 20
-            ? 'border-amber-200 bg-amber-50 text-amber-900'
-            : 'border-emerald-200 bg-emerald-50 text-emerald-900',
+            ? 'border-amber-200/90 bg-amber-50/90 text-amber-900'
+            : 'border-emerald-200/90 bg-emerald-50/90 text-emerald-900',
       )}
     >
-      <span className="font-semibold">Live Preview Estimasi Margin</span>
-      <span className="font-bold tabular-nums">
+      <span className="font-bold">Live Preview Estimasi Margin</span>
+      <span className="font-mono text-sm font-extrabold tabular-nums">
         {formatCurrency(marginAmount)} ({marginPercent}%)
       </span>
     </div>
@@ -565,21 +565,21 @@ export function SpkPage() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center gap-2 py-24 text-slate-500">
-        <Loader2 className="size-5 animate-spin" />
-        <span className="text-sm">Memuat data SPK...</span>
+      <div className="bento-glass flex items-center justify-center gap-2.5 rounded-3xl py-24 text-ink-secondary">
+        <Loader2 className="size-5 animate-spin text-brand-cyan" />
+        <span className="text-sm font-semibold">Memuat data SPK...</span>
       </div>
     )
   }
 
   if (contractsQuery.isError || projectsQuery.isError) {
     return (
-      <Card className="border border-rose-200 bg-white">
+      <Card className="border-rose-200/90">
         <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-          <p className="text-sm font-semibold text-slate-900">
+          <p className="text-sm font-bold text-ink-primary">
             Gagal memuat data SPK
           </p>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-ink-secondary">
             Terjadi kendala koneksi ke server. Silakan coba lagi.
           </p>
           <Button
@@ -627,17 +627,17 @@ export function SpkPage() {
     <div className="flex flex-col gap-5">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Ajukan SPK &amp; Daftar SPK Saya
+          <h1 className="text-2xl font-extrabold tracking-tight text-ink-primary">
+            SPK Saya &amp; Wizard Pengajuan
           </h1>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-ink-secondary">
             Ajukan SPK dari kontrak SIGNED atau klien retainer, lalu pantau
             approval Owner dan revisi SPK yang ditolak.
           </p>
         </div>
         <Button
           type="button"
-          className="w-fit gap-2 bg-sky-700 text-white hover:bg-sky-800"
+          className="w-fit gap-2"
           onClick={() => {
             setContractErrors({})
             setContractStep(0)
@@ -645,18 +645,18 @@ export function SpkPage() {
           }}
         >
           <Briefcase className="size-4" />
-          Buat Pengajuan SPK
+          Ajukan SPK Baru
         </Button>
       </header>
 
       {rejectedProjectsCount > 0 ? (
-        <div className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">
-          <CircleAlert className="mt-0.5 size-4 shrink-0 text-rose-600" />
+        <div className="bento-glass flex items-start gap-3 rounded-2xl border-rose-200/90 bg-rose-50/85 px-4 py-3.5 text-xs text-rose-900">
+          <CircleAlert className="mt-0.5 size-4 shrink-0 text-sem-danger" />
           <div className="flex flex-col gap-0.5">
-            <span className="font-semibold">
+            <span className="font-bold">
               {rejectedProjectsCount} SPK ditolak oleh Owner dan perlu direvisi
             </span>
-            <span className="text-rose-700">
+            <span className="text-rose-800">
               Periksa alasan penolakan pada baris SPK di bawah, lalu klik{' '}
               <strong>Revisi &amp; Ajukan Ulang</strong> untuk mengirim kembali
               ke antrean approval Owner.
@@ -665,26 +665,22 @@ export function SpkPage() {
         </div>
       ) : null}
 
-      <Card className="min-w-0 border border-slate-200 shadow-sm">
-        <CardHeader>
-          <CardTitle className="text-base font-semibold text-slate-900">
-            Daftar SPK Saya ({projects.length})
-          </CardTitle>
-          <CardDescription className="text-xs">
+      <Card className="min-w-0 py-0">
+        <CardHeader className="border-b border-slate-200/70 p-5">
+          <CardTitle>Daftar SPK Saya ({projects.length})</CardTitle>
+          <CardDescription>
             Pantau progres approval dan status lapangan setiap SPK.
           </CardDescription>
         </CardHeader>
         <CardContent className="p-0">
           {sortedProjects.length === 0 ? (
-            <div className="flex flex-col items-center gap-2 py-14 text-center">
-              <span className="flex size-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+            <div className="flex flex-col items-center gap-2 py-16 text-center">
+              <span className="flex size-12 items-center justify-center rounded-2xl bg-sky-50 text-brand-cyan">
                 <Briefcase className="size-5" />
               </span>
-              <p className="text-sm font-semibold text-slate-900">
-                Belum ada SPK
-              </p>
-              <p className="max-w-xs text-xs text-slate-500">
-                Ajukan SPK melalui tombol Buat Pengajuan SPK.
+              <p className="text-sm font-bold text-ink-primary">Belum ada SPK</p>
+              <p className="max-w-xs text-xs text-ink-secondary">
+                Ajukan SPK melalui tombol Ajukan SPK Baru.
               </p>
             </div>
           ) : (
@@ -707,37 +703,37 @@ export function SpkPage() {
                     return (
                       <TableRow
                         key={project.id}
-                        className={revisable ? 'bg-rose-50/40' : undefined}
+                        className={revisable ? 'bg-rose-50/45' : undefined}
                       >
                         <TableCell>
                           <div className="flex flex-col">
-                            <span className="font-mono text-xs font-semibold text-sky-700">
+                            <span className="font-mono text-xs font-bold text-brand-cyan">
                               {project.projectCode}
                             </span>
-                            <span className="text-[11px] text-slate-500">
+                            <span className="font-mono text-[11px] text-ink-muted">
                               {formatDate(project.createdAt)}
                             </span>
                           </div>
                         </TableCell>
-                        <TableCell>
-                          <div className="flex max-w-[260px] flex-col gap-0.5">
-                            <span className="truncate text-xs font-semibold text-slate-900">
+                        <TableCell className="whitespace-normal">
+                          <div className="flex max-w-[280px] flex-col gap-0.5">
+                            <span className="truncate text-xs font-bold text-ink-primary">
                               {project.client.companyName}
                             </span>
-                            <span className="truncate text-[11px] text-slate-500">
+                            <span className="truncate text-[11px] text-ink-secondary">
                               {project.title}
                             </span>
                             <span
                               className={cn(
-                                'mt-0.5 w-fit rounded-full border px-2 py-0.5 text-[10px] font-semibold',
+                                'mt-0.5 w-fit rounded-full border px-2 py-0.5 text-[10px] font-bold',
                                 SERVICE_TYPE_BADGES[project.serviceType],
                               )}
                             >
                               {SERVICE_TYPE_LABELS[project.serviceType]}
                             </span>
                             {revisable ? (
-                              <div className="mt-1 flex items-start gap-1 rounded-md border border-rose-200 bg-rose-50 px-2 py-1 text-[11px] text-rose-700">
-                                <CircleAlert className="mt-0.5 size-3 shrink-0" />
+                              <div className="mt-1 flex items-start gap-1 rounded-xl border border-rose-200 bg-rose-50/90 px-2.5 py-1 text-[11px] text-rose-800">
+                                <CircleAlert className="mt-0.5 size-3 shrink-0 text-sem-danger" />
                                 <span className="line-clamp-2">
                                   {rejectionReason
                                     ? `Ditolak: "${rejectionReason}"`
@@ -749,28 +745,28 @@ export function SpkPage() {
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-2">
-                            <div className="h-2 w-14 overflow-hidden rounded-full bg-slate-100">
+                            <div className="h-2 w-16 overflow-hidden rounded-full bg-slate-200/75">
                               <div
-                                className="h-full rounded-full bg-sky-700"
+                                className="brand-grad h-full rounded-full"
                                 style={{
                                   width: `${Math.min(project.progressPercent, 100)}%`,
                                 }}
                               />
                             </div>
-                            <span className="text-[11px] font-semibold tabular-nums text-slate-600">
+                            <span className="font-mono text-[11px] font-bold text-ink-secondary tabular-nums">
                               {project.progressPercent}%
                             </span>
                           </div>
                         </TableCell>
                         <TableCell>
                           {revisable ? (
-                            <span className="rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap text-rose-700">
+                            <span className="rounded-full border border-rose-200 bg-rose-100 px-2.5 py-0.5 text-[10px] font-bold whitespace-nowrap text-rose-800">
                               Ditolak Owner
                             </span>
                           ) : (
                             <span
                               className={cn(
-                                'rounded-full border px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap',
+                                'rounded-full border px-2.5 py-0.5 text-[10px] font-bold whitespace-nowrap',
                                 PROJECT_STATUS_BADGES[project.status],
                               )}
                             >
@@ -778,7 +774,7 @@ export function SpkPage() {
                             </span>
                           )}
                         </TableCell>
-                        <TableCell className="text-right text-xs font-semibold whitespace-nowrap tabular-nums text-slate-900">
+                        <TableCell className="text-right font-mono text-xs font-bold whitespace-nowrap text-ink-primary tabular-nums">
                           {formatCurrency(project.contractValue)}
                         </TableCell>
                         <TableCell className="text-right">
@@ -786,16 +782,15 @@ export function SpkPage() {
                             <Button
                               type="button"
                               size="xs"
-                              className="gap-1.5 bg-rose-600 text-white hover:bg-rose-700"
+                              variant="destructive"
+                              className="gap-1.5 bg-sem-danger text-white hover:bg-rose-700"
                               onClick={() => openReviseDrawer(project)}
                             >
                               <RotateCcw className="size-3" />
                               Revisi &amp; Ajukan Ulang
                             </Button>
                           ) : (
-                            <span className="text-[11px] text-slate-400">
-                              —
-                            </span>
+                            <span className="text-[11px] text-ink-muted">—</span>
                           )}
                         </TableCell>
                       </TableRow>
@@ -823,12 +818,14 @@ export function SpkPage() {
           side="right"
           className="flex w-full flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl data-[side=right]:w-full data-[side=right]:sm:max-w-2xl"
         >
-          <SheetHeader className="border-b border-slate-200 bg-slate-50/70 px-5 py-4">
-            <SheetTitle className="flex items-center gap-2 text-base font-semibold text-slate-900">
-              <Briefcase className="size-4 text-sky-700" />
+          <SheetHeader className="border-b border-slate-200/80 bg-white/75 px-5 py-4 backdrop-blur-md">
+            <SheetTitle className="flex items-center gap-2 text-base font-extrabold text-ink-primary">
+              <span className="flex size-8 items-center justify-center rounded-xl brand-grad text-white shadow-cta">
+                <Briefcase className="size-4" />
+              </span>
               Formulir Pengajuan SPK ke Owner
             </SheetTitle>
-            <SheetDescription className="text-xs">
+            <SheetDescription className="text-xs text-ink-secondary">
               Status awal SPK adalah PENDING_APPROVAL hingga Owner memilih PIC
               lapangan.
             </SheetDescription>
@@ -874,9 +871,9 @@ export function SpkPage() {
                 {contractStep === 0 ? (
                   <div className="flex flex-col gap-4">
                     <div className="flex flex-col gap-2">
-                      <Label className="text-xs font-semibold">
+                      <Label className="text-xs font-bold text-ink-secondary">
                         Pilih Kontrak (Status SIGNED){' '}
-                        <span className="text-rose-600">*</span>
+                        <span className="text-sem-danger">*</span>
                       </Label>
                       <Select
                         items={contractItems}
@@ -889,7 +886,7 @@ export function SpkPage() {
                       >
                         <SelectTrigger
                           aria-invalid={Boolean(contractErrors.contractId)}
-                          className="h-10 w-full bg-white"
+                          className="h-11 w-full rounded-2xl bg-white/95"
                         >
                           <SelectValue placeholder="Pilih kontrak berstatus SIGNED" />
                         </SelectTrigger>
@@ -906,7 +903,7 @@ export function SpkPage() {
                       <FieldError message={contractErrors.contractId} />
 
                       {signedContracts.length === 0 ? (
-                        <p className="text-[11px] font-semibold text-amber-600">
+                        <p className="text-[11px] font-bold text-amber-800">
                           Belum ada kontrak SIGNED yang siap diajukan. Unggah
                           dokumen bertanda tangan di halaman Kontrak terlebih
                           dahulu.
@@ -914,30 +911,30 @@ export function SpkPage() {
                       ) : null}
 
                       {selectedContract ? (
-                        <div className="grid grid-cols-2 gap-2 rounded-xl border border-sky-200 bg-sky-50/70 p-3 text-xs">
+                        <div className="glass-mini grid grid-cols-2 gap-3 rounded-2xl border-sky-200/80 bg-sky-50/65 p-3.5 text-xs">
                           <div>
-                            <span className="block text-[10px] font-semibold text-sky-700 uppercase">
+                            <span className="block text-[10px] font-bold tracking-wider text-sky-900 uppercase">
                               Klien
                             </span>
-                            <span className="font-semibold text-slate-900">
+                            <span className="font-bold text-ink-primary">
                               {selectedContract.client.companyName}
                             </span>
                           </div>
                           <div>
-                            <span className="block text-[10px] font-semibold text-sky-700 uppercase">
+                            <span className="block text-[10px] font-bold tracking-wider text-sky-900 uppercase">
                               Nilai Kontrak
                             </span>
-                            <span className="font-bold tabular-nums text-slate-900">
+                            <span className="font-mono font-extrabold text-brand-cyan tabular-nums">
                               {formatCurrency(selectedContract.totalValue)}
                             </span>
                           </div>
                           <div>
-                            <span className="block text-[10px] font-semibold text-sky-700 uppercase">
+                            <span className="block text-[10px] font-bold tracking-wider text-sky-900 uppercase">
                               Status Kontrak
                             </span>
                             <span
                               className={cn(
-                                'inline-flex rounded-full border px-2 py-0.5 text-[10px] font-semibold',
+                                'mt-0.5 inline-flex rounded-full border px-2 py-0.5 text-[10px] font-bold',
                                 CONTRACT_STATUS_BADGES[selectedContract.status],
                               )}
                             >
@@ -945,10 +942,10 @@ export function SpkPage() {
                             </span>
                           </div>
                           <div>
-                            <span className="block text-[10px] font-semibold text-sky-700 uppercase">
+                            <span className="block text-[10px] font-bold tracking-wider text-sky-900 uppercase">
                               Ref Quotation
                             </span>
-                            <span className="font-mono font-semibold text-sky-800">
+                            <span className="font-mono font-bold text-ink-primary">
                               {selectedContract.quotation.quotationCode}
                             </span>
                           </div>
@@ -957,10 +954,10 @@ export function SpkPage() {
                     </div>
 
                     <div className="flex flex-col gap-1.5">
-                      <Label className="text-xs font-semibold">
+                      <Label className="text-xs font-bold text-ink-secondary">
                         Tipe Layanan MEP / HVAC
                       </Label>
-                      <div className="grid grid-cols-2 gap-2">
+                      <div className="grid grid-cols-2 gap-2.5">
                         {(
                           [
                             'INSTALLATION',
@@ -976,24 +973,24 @@ export function SpkPage() {
                                 handleContractServiceTypeChange(typeOption)
                               }
                               className={cn(
-                                'flex items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs font-semibold transition-colors',
+                                'flex items-center gap-2.5 rounded-2xl border px-3.5 py-2.5 text-left text-xs font-bold transition-all',
                                 active
-                                  ? 'border-sky-600 bg-sky-50 text-sky-900'
-                                  : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300',
+                                  ? 'border-brand-cyan/60 bg-sky-50/90 text-sky-950 shadow-xs ring-1 ring-brand-cyan/25'
+                                  : 'border-slate-200/90 bg-white/85 text-ink-secondary hover:border-sky-200',
                               )}
                             >
                               <span
                                 className={cn(
-                                  'flex size-5 shrink-0 items-center justify-center rounded',
+                                  'flex size-6 shrink-0 items-center justify-center rounded-xl',
                                   active
-                                    ? 'bg-sky-700 text-white'
-                                    : 'bg-slate-100 text-slate-400',
+                                    ? 'brand-grad text-white shadow-cta'
+                                    : 'bg-slate-100 text-ink-muted',
                                 )}
                               >
                                 {active ? (
-                                  <Check className="size-3" />
+                                  <Check className="size-3.5" />
                                 ) : (
-                                  <Wrench className="size-3" />
+                                  <Wrench className="size-3.5" />
                                 )}
                               </span>
                               <span className="truncate">
@@ -1008,10 +1005,10 @@ export function SpkPage() {
                     <div className="flex flex-col gap-1.5">
                       <Label
                         htmlFor="spk-title"
-                        className="text-xs font-semibold"
+                        className="text-xs font-bold text-ink-secondary"
                       >
                         Judul Proyek / SPK{' '}
-                        <span className="text-rose-600">*</span>
+                        <span className="text-sem-danger">*</span>
                       </Label>
                       <Input
                         id="spk-title"
@@ -1027,7 +1024,7 @@ export function SpkPage() {
                           }
                         }}
                         placeholder="Contoh: Instalasi Panel Sinkronisasi Genset"
-                        className="h-10"
+                        className="h-11 rounded-2xl bg-white/95"
                       />
                       <FieldError message={contractErrors.title} />
                     </div>
@@ -1035,7 +1032,7 @@ export function SpkPage() {
                     <div className="flex flex-col gap-1.5">
                       <Label
                         htmlFor="spk-estimate"
-                        className="text-xs font-semibold"
+                        className="text-xs font-bold text-ink-secondary"
                       >
                         Estimasi Biaya Operasional (Rp)
                       </Label>
@@ -1062,11 +1059,11 @@ export function SpkPage() {
                       estimatedCost={estimatedCost}
                     />
 
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                       <div className="flex flex-col gap-1.5">
                         <Label
                           htmlFor="spk-start"
-                          className="text-xs font-semibold"
+                          className="text-xs font-bold text-ink-secondary"
                         >
                           Tanggal Mulai
                         </Label>
@@ -1087,7 +1084,7 @@ export function SpkPage() {
                       <div className="flex flex-col gap-1.5">
                         <Label
                           htmlFor="spk-deadline"
-                          className="text-xs font-semibold"
+                          className="text-xs font-bold text-ink-secondary"
                         >
                           Target Deadline
                         </Label>
@@ -1115,16 +1112,16 @@ export function SpkPage() {
                 ) : null}
 
                 {contractStep === 1 ? (
-                  <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
-                    <Label className="flex items-center gap-1.5 text-xs font-semibold text-slate-900">
-                      <MapPin className="size-3.5 text-sky-700" />
+                  <div className="glass-mini flex flex-col gap-3.5 rounded-2xl p-4">
+                    <Label className="flex items-center gap-1.5 text-xs font-bold text-ink-primary">
+                      <MapPin className="size-4 text-brand-cyan" />
                       Lokasi Gedung &amp; Pin Koordinat
                     </Label>
 
                     <div className="flex flex-col gap-1.5">
                       <Label
                         htmlFor="spk-address"
-                        className="text-xs font-semibold"
+                        className="text-xs font-bold text-ink-secondary"
                       >
                         Alamat Lokasi Pekerjaan
                       </Label>
@@ -1136,7 +1133,7 @@ export function SpkPage() {
                           setLocationAddress(event.target.value)
                         }
                         placeholder="Nama gedung, jalan, kelurahan..."
-                        className="bg-white"
+                        className="rounded-xl bg-white/95"
                       />
                     </div>
 
@@ -1144,7 +1141,7 @@ export function SpkPage() {
                       <div className="flex flex-col gap-1.5">
                         <Label
                           htmlFor="spk-province"
-                          className="text-xs font-semibold"
+                          className="text-xs font-bold text-ink-secondary"
                         >
                           Provinsi
                         </Label>
@@ -1152,13 +1149,13 @@ export function SpkPage() {
                           id="spk-province"
                           value={province}
                           onChange={(event) => setProvince(event.target.value)}
-                          className="h-10 bg-white"
+                          className="h-10 rounded-xl bg-white/95"
                         />
                       </div>
                       <div className="flex flex-col gap-1.5">
                         <Label
                           htmlFor="spk-city"
-                          className="text-xs font-semibold"
+                          className="text-xs font-bold text-ink-secondary"
                         >
                           Kota / Kabupaten
                         </Label>
@@ -1166,7 +1163,7 @@ export function SpkPage() {
                           id="spk-city"
                           value={city}
                           onChange={(event) => setCity(event.target.value)}
-                          className="h-10 bg-white"
+                          className="h-10 rounded-xl bg-white/95"
                         />
                       </div>
                     </div>
@@ -1186,17 +1183,17 @@ export function SpkPage() {
                           value={latitude}
                           onChange={(event) => setLatitude(event.target.value)}
                           placeholder={DEFAULT_LATITUDE}
-                          className="bg-white font-mono text-xs"
+                          className="rounded-xl bg-white/95 font-mono text-xs"
                         />
                         <Input
                           aria-label="Longitude"
                           value={longitude}
                           onChange={(event) => setLongitude(event.target.value)}
                           placeholder={DEFAULT_LONGITUDE}
-                          className="bg-white font-mono text-xs"
+                          className="rounded-xl bg-white/95 font-mono text-xs"
                         />
                       </div>
-                      <p className="flex items-center gap-1 text-[11px] text-slate-500">
+                      <p className="flex items-center gap-1 text-[11px] text-ink-muted">
                         <CalendarDays className="size-3" />
                         Klik pada peta untuk memindahkan pin titik proyek.
                       </p>
@@ -1209,9 +1206,9 @@ export function SpkPage() {
                     <div className="flex flex-col gap-1.5">
                       <Label
                         htmlFor="spk-unit-summary"
-                        className="flex items-center gap-1.5 text-xs font-semibold"
+                        className="flex items-center gap-1.5 text-xs font-bold text-ink-secondary"
                       >
-                        <ClipboardCheck className="size-3.5 text-sky-700" />
+                        <ClipboardCheck className="size-3.5 text-brand-cyan" />
                         Ringkasan Unit / Objek MEP
                       </Label>
                       <Input
@@ -1219,7 +1216,7 @@ export function SpkPage() {
                         value={unitSummary}
                         onChange={(event) => setUnitSummary(event.target.value)}
                         placeholder="Contoh: 1 set VRV Outdoor 20 PK, 10 unit Cassette Indoor, Panel MCC"
-                        className="h-10"
+                        className="h-11 rounded-2xl bg-white/95"
                       />
                     </div>
 
@@ -1237,7 +1234,7 @@ export function SpkPage() {
 
                 <FieldError message={contractErrors.submit} />
 
-                <div className="flex flex-col-reverse gap-2 border-t border-slate-100 pt-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col-reverse gap-2 border-t border-slate-200/70 pt-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     {contractStep > 0 ? (
                       <Button
@@ -1268,7 +1265,7 @@ export function SpkPage() {
                   {contractStep < SPK_WIZARD_STEPS.length - 1 ? (
                     <Button
                       type="button"
-                      className="gap-1.5 bg-sky-700 text-white hover:bg-sky-800 sm:min-w-44"
+                      className="gap-1.5 font-bold sm:min-w-44"
                       onClick={handleContractNextStep}
                     >
                       {contractStep === 0
@@ -1279,7 +1276,7 @@ export function SpkPage() {
                   ) : (
                     <Button
                       type="button"
-                      className="gap-2 bg-sky-700 text-white hover:bg-sky-800 sm:min-w-48"
+                      className="gap-2 font-bold sm:min-w-48"
                       disabled={createProjectMutation.isPending}
                       onClick={handleSubmitFromContract}
                     >
@@ -1315,12 +1312,14 @@ export function SpkPage() {
           side="right"
           className="flex w-full flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl data-[side=right]:w-full data-[side=right]:sm:max-w-2xl"
         >
-          <SheetHeader className="border-b border-slate-200 bg-slate-50/70 px-5 py-4">
-            <SheetTitle className="flex items-center gap-2 text-base font-semibold text-slate-900">
-              <RotateCcw className="size-4 text-sky-700" />
+          <SheetHeader className="border-b border-slate-200/80 bg-white/75 px-5 py-4 backdrop-blur-md">
+            <SheetTitle className="flex items-center gap-2 text-base font-extrabold text-ink-primary">
+              <span className="flex size-8 items-center justify-center rounded-xl brand-grad text-white shadow-cta">
+                <RotateCcw className="size-4" />
+              </span>
               Revisi &amp; Ajukan Ulang SPK
             </SheetTitle>
-            <SheetDescription className="text-xs">
+            <SheetDescription className="text-xs text-ink-secondary">
               {revisingProject
                 ? `${revisingProject.projectCode} • ${revisingProject.client.companyName}. Setelah disimpan, status SPK kembali ke PENDING_APPROVAL.`
                 : ''}
@@ -1330,12 +1329,10 @@ export function SpkPage() {
           {revisingProject ? (
             <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-5 py-4">
               {revisingRejectionReason ? (
-                <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs text-rose-700">
-                  <CircleAlert className="mt-0.5 size-4 shrink-0 text-rose-600" />
+                <div className="flex items-start gap-2.5 rounded-2xl border border-rose-200/90 bg-rose-50/90 px-4 py-3 text-xs text-rose-900">
+                  <CircleAlert className="mt-0.5 size-4 shrink-0 text-sem-danger" />
                   <div className="flex flex-col gap-0.5">
-                    <span className="font-semibold text-rose-800">
-                      Alasan Penolakan Owner:
-                    </span>
+                    <span className="font-bold">Alasan Penolakan Owner:</span>
                     <span>&ldquo;{revisingRejectionReason}&rdquo;</span>
                   </div>
                 </div>
@@ -1354,10 +1351,10 @@ export function SpkPage() {
               {revStep === 0 ? (
                 <div className="flex flex-col gap-4">
                   <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-semibold">
+                    <Label className="text-xs font-bold text-ink-secondary">
                       Tipe Layanan MEP / HVAC
                     </Label>
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-2 gap-2.5">
                       {(
                         [
                           'INSTALLATION',
@@ -1378,24 +1375,24 @@ export function SpkPage() {
                               }
                             }}
                             className={cn(
-                              'flex items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs font-semibold transition-colors',
+                              'flex items-center gap-2.5 rounded-2xl border px-3.5 py-2.5 text-left text-xs font-bold transition-all',
                               active
-                                ? 'border-sky-600 bg-sky-50 text-sky-900'
-                                : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300',
+                                ? 'border-brand-cyan/60 bg-sky-50/90 text-sky-950 shadow-xs ring-1 ring-brand-cyan/25'
+                                : 'border-slate-200/90 bg-white/85 text-ink-secondary hover:border-sky-200',
                             )}
                           >
                             <span
                               className={cn(
-                                'flex size-5 shrink-0 items-center justify-center rounded',
+                                'flex size-6 shrink-0 items-center justify-center rounded-xl',
                                 active
-                                  ? 'bg-sky-700 text-white'
-                                  : 'bg-slate-100 text-slate-400',
+                                  ? 'brand-grad text-white shadow-cta'
+                                  : 'bg-slate-100 text-ink-muted',
                               )}
                             >
                               {active ? (
-                                <Check className="size-3" />
+                                <Check className="size-3.5" />
                               ) : (
-                                <Wrench className="size-3" />
+                                <Wrench className="size-3.5" />
                               )}
                             </span>
                             <span className="truncate">
@@ -1410,10 +1407,10 @@ export function SpkPage() {
                   <div className="flex flex-col gap-1.5">
                     <Label
                       htmlFor="rev-spk-title"
-                      className="text-xs font-semibold"
+                      className="text-xs font-bold text-ink-secondary"
                     >
                       Judul Proyek / SPK{' '}
-                      <span className="text-rose-600">*</span>
+                      <span className="text-sem-danger">*</span>
                     </Label>
                     <Input
                       id="rev-spk-title"
@@ -1428,20 +1425,20 @@ export function SpkPage() {
                           }))
                         }
                       }}
-                      className="h-10"
+                      className="h-11 rounded-2xl bg-white/95"
                     />
                     <FieldError message={revErrors.title} />
                   </div>
 
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                     {revisingProject.contractId === null ? (
                       <div className="flex flex-col gap-1.5">
                         <Label
                           htmlFor="rev-spk-value"
-                          className="text-xs font-semibold"
+                          className="text-xs font-bold text-ink-secondary"
                         >
                           Nilai Kontrak Retainer (Rp){' '}
-                          <span className="text-rose-600">*</span>
+                          <span className="text-sem-danger">*</span>
                         </Label>
                         <CurrencyInput
                           id="rev-spk-value"
@@ -1460,11 +1457,11 @@ export function SpkPage() {
                         <FieldError message={revErrors.contractValue} />
                       </div>
                     ) : (
-                      <div className="flex flex-col justify-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
-                        <span className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
+                      <div className="flex flex-col justify-center gap-1 rounded-2xl border border-slate-200/80 bg-white/80 px-3.5 py-2.5">
+                        <span className="text-[10px] font-bold tracking-wider text-ink-muted uppercase">
                           Nilai Kontrak (Terkunci dari Kontrak)
                         </span>
-                        <span className="text-sm font-bold tabular-nums text-slate-900">
+                        <span className="font-mono text-sm font-extrabold text-ink-primary tabular-nums">
                           {formatCurrency(revisingProject.contractValue)}
                         </span>
                       </div>
@@ -1473,7 +1470,7 @@ export function SpkPage() {
                     <div className="flex flex-col gap-1.5">
                       <Label
                         htmlFor="rev-spk-estimate"
-                        className="text-xs font-semibold"
+                        className="text-xs font-bold text-ink-secondary"
                       >
                         Estimasi Biaya Operasional (Rp)
                       </Label>
@@ -1505,11 +1502,11 @@ export function SpkPage() {
                     estimatedCost={revEstimatedCost}
                   />
 
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                     <div className="flex flex-col gap-1.5">
                       <Label
                         htmlFor="rev-spk-start"
-                        className="text-xs font-semibold"
+                        className="text-xs font-bold text-ink-secondary"
                       >
                         Tanggal Mulai
                       </Label>
@@ -1530,7 +1527,7 @@ export function SpkPage() {
                     <div className="flex flex-col gap-1.5">
                       <Label
                         htmlFor="rev-spk-deadline"
-                        className="text-xs font-semibold"
+                        className="text-xs font-bold text-ink-secondary"
                       >
                         Target Deadline
                       </Label>
@@ -1558,16 +1555,16 @@ export function SpkPage() {
               ) : null}
 
               {revStep === 1 ? (
-                <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
-                  <Label className="flex items-center gap-1.5 text-xs font-semibold text-slate-900">
-                    <MapPin className="size-3.5 text-sky-700" />
+                <div className="glass-mini flex flex-col gap-3.5 rounded-2xl p-4">
+                  <Label className="flex items-center gap-1.5 text-xs font-bold text-ink-primary">
+                    <MapPin className="size-4 text-brand-cyan" />
                     Lokasi Gedung &amp; Pin Koordinat
                   </Label>
 
                   <div className="flex flex-col gap-1.5">
                     <Label
                       htmlFor="rev-spk-address"
-                      className="text-xs font-semibold"
+                      className="text-xs font-bold text-ink-secondary"
                     >
                       Alamat Lokasi Pekerjaan
                     </Label>
@@ -1579,7 +1576,7 @@ export function SpkPage() {
                         setRevLocationAddress(event.target.value)
                       }
                       placeholder="Nama gedung, jalan, kelurahan..."
-                      className="bg-white"
+                      className="rounded-xl bg-white/95"
                     />
                   </div>
 
@@ -1587,7 +1584,7 @@ export function SpkPage() {
                     <div className="flex flex-col gap-1.5">
                       <Label
                         htmlFor="rev-spk-province"
-                        className="text-xs font-semibold"
+                        className="text-xs font-bold text-ink-secondary"
                       >
                         Provinsi
                       </Label>
@@ -1595,13 +1592,13 @@ export function SpkPage() {
                         id="rev-spk-province"
                         value={revProvince}
                         onChange={(event) => setRevProvince(event.target.value)}
-                        className="h-10 bg-white"
+                        className="h-10 rounded-xl bg-white/95"
                       />
                     </div>
                     <div className="flex flex-col gap-1.5">
                       <Label
                         htmlFor="rev-spk-city"
-                        className="text-xs font-semibold"
+                        className="text-xs font-bold text-ink-secondary"
                       >
                         Kota / Kabupaten
                       </Label>
@@ -1609,7 +1606,7 @@ export function SpkPage() {
                         id="rev-spk-city"
                         value={revCity}
                         onChange={(event) => setRevCity(event.target.value)}
-                        className="h-10 bg-white"
+                        className="h-10 rounded-xl bg-white/95"
                       />
                     </div>
                   </div>
@@ -1629,7 +1626,7 @@ export function SpkPage() {
                         value={revLatitude}
                         onChange={(event) => setRevLatitude(event.target.value)}
                         placeholder={DEFAULT_LATITUDE}
-                        className="bg-white font-mono text-xs"
+                        className="rounded-xl bg-white/95 font-mono text-xs"
                       />
                       <Input
                         aria-label="Longitude Revisi"
@@ -1638,7 +1635,7 @@ export function SpkPage() {
                           setRevLongitude(event.target.value)
                         }
                         placeholder={DEFAULT_LONGITUDE}
-                        className="bg-white font-mono text-xs"
+                        className="rounded-xl bg-white/95 font-mono text-xs"
                       />
                     </div>
                   </div>
@@ -1650,9 +1647,9 @@ export function SpkPage() {
                   <div className="flex flex-col gap-1.5">
                     <Label
                       htmlFor="rev-spk-unit-summary"
-                      className="flex items-center gap-1.5 text-xs font-semibold"
+                      className="flex items-center gap-1.5 text-xs font-bold text-ink-secondary"
                     >
-                      <ClipboardCheck className="size-3.5 text-sky-700" />
+                      <ClipboardCheck className="size-3.5 text-brand-cyan" />
                       Ringkasan Unit / Objek MEP
                     </Label>
                     <Input
@@ -1662,7 +1659,7 @@ export function SpkPage() {
                         setRevUnitSummary(event.target.value)
                       }
                       placeholder="Contoh: 2 unit Chiller 150 TR, 8 unit AHU Lt. 1–4"
-                      className="h-10"
+                      className="h-11 rounded-2xl bg-white/95"
                     />
                   </div>
 
@@ -1680,7 +1677,7 @@ export function SpkPage() {
 
               <FieldError message={revErrors.submit} />
 
-              <div className="flex flex-col-reverse gap-2 border-t border-slate-100 pt-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col-reverse gap-2 border-t border-slate-200/70 pt-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   {revStep > 0 ? (
                     <Button
@@ -1711,7 +1708,7 @@ export function SpkPage() {
                 {revStep < SPK_WIZARD_STEPS.length - 1 ? (
                   <Button
                     type="button"
-                    className="gap-1.5 bg-sky-700 text-white hover:bg-sky-800 sm:min-w-44"
+                    className="gap-1.5 font-bold sm:min-w-44"
                     onClick={handleReviseNextStep}
                   >
                     {revStep === 0
@@ -1722,7 +1719,7 @@ export function SpkPage() {
                 ) : (
                   <Button
                     type="button"
-                    className="gap-1.5 bg-sky-700 text-white hover:bg-sky-800 sm:min-w-52"
+                    className="gap-1.5 font-bold sm:min-w-52"
                     disabled={resubmitSpkMutation.isPending}
                     onClick={handleSubmitResubmitSpk}
                   >
