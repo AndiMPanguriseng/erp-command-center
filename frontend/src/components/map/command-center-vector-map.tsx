@@ -151,10 +151,18 @@ export function CommandCenterVectorMap({
 
   useEffect(() => {
     markersRef.current.forEach(({ project, marker }) => {
-      marker.getElement().style.zIndex =
-        project.id === selectedId ? '1000' : ''
+      const el = marker.getElement()
+      const isSelected = project.id === selectedId
+      el.style.zIndex = isSelected ? '20' : ''
+      const label = el.querySelector<HTMLElement>('.karyaops-pin-label')
+      if (label && mapRef.current) {
+        label.style.opacity =
+          isSelected || mapRef.current.getZoom() >= PIN_LABEL_MIN_ZOOM
+            ? '1'
+            : '0'
+      }
     })
   }, [selectedId, projects])
 
-  return <div ref={containerRef} className="size-full" />
+  return <div ref={containerRef} className="size-full bg-sky-50" />
 }

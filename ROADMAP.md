@@ -26,11 +26,11 @@ Peta target besar per fase untuk **PT KaryaOps Teknik Nusantara** (*MEP & HVAC I
 
 ## Fase 5: Pra-Deploy — Perombakan UI v2, Security Hardening, UX QA & Rilis Pertama *(Aktif)*
 - [x] Pembenahan alur kerja AI, `backend/.gitignore`, linter keamanan, static guardrail test, dan GitHub Actions CI.
-- [ ] **Perombakan UI/UX v2 — Luminous Bento Glass (Prioritas #1 — Eksekusi Pertama):** Migrasi penuh seluruh 27 layar + `DESIGN_SYSTEM.md` ke acuan `docs/stitch_field_service_erp_suite_new/` (frontend-only, `Two-Way Door`):
+- [x] **Perombakan UI/UX v2 — Luminous Bento Glass (Prioritas #1 — Selesai):** Migrasi penuh seluruh 27 layar + `DESIGN_SYSTEM.md` ke acuan `docs/stitch_field_service_erp_suite_new/` (frontend-only, `Two-Way Door`):
   - [x] Fondasi Design System v2, Luminous Glass Shell, Login & Profil → [`docs/tasks/archive/003-ui-v2-foundation-shell-auth.md`](docs/tasks/archive/003-ui-v2-foundation-shell-auth.md).
-  - [ ] Suite Owner & Command Center Map (7 layar) → [`docs/tasks/004-ui-v2-owner-suite-map.md`](docs/tasks/004-ui-v2-owner-suite-map.md).
-  - [ ] Suite Sales & Finance (12 layar + Detail Quotation) → [`docs/tasks/005-ui-v2-sales-finance-suites.md`](docs/tasks/005-ui-v2-sales-finance-suites.md).
-  - [ ] Suite Field Staff Mobile, Print A4 & Final Polish (6 layar) → [`docs/tasks/006-ui-v2-field-mobile-print-polish.md`](docs/tasks/006-ui-v2-field-mobile-print-polish.md).
+  - [x] Suite Owner & Command Center Map (7 layar) → [`docs/tasks/archive/004-ui-v2-owner-suite-map.md`](docs/tasks/archive/004-ui-v2-owner-suite-map.md).
+  - [x] Suite Sales & Finance (12 layar + Detail Quotation) → [`docs/tasks/archive/005-ui-v2-sales-finance-suites.md`](docs/tasks/archive/005-ui-v2-sales-finance-suites.md).
+  - [x] Suite Field Staff Mobile, Print A4 & Final Polish (6 layar) → [`docs/tasks/archive/006-ui-v2-field-mobile-print-polish.md`](docs/tasks/archive/006-ui-v2-field-mobile-print-polish.md).
 - [ ] **Keamanan (Prioritas #2):** Jalankan `security-audit`, tutup semua temuan Critical/High via `security-fix`, dan tambahkan test RBAC/IDOR (401/403/404) di backend → [`docs/tasks/001-pre-deploy-security-hardening.md`](docs/tasks/001-pre-deploy-security-hardening.md).
 - [ ] **Frontend & UX QA (Prioritas #3):** Perbaikan ergonomi, responsif desktop/mobile, validasi error/empty state, dan tes end-to-end 4 role di browser → [`docs/tasks/002-frontend-ux-qa-4-roles.md`](docs/tasks/002-frontend-ux-qa-4-roles.md).
 - [ ] **Staging & Deploy Produksi:** Jalankan migrasi Prisma + seed staging, verifikasi seluruh [`docs/DEPLOY_CHECKLIST.md`](docs/DEPLOY_CHECKLIST.md), lalu deploy Frontend & Backend.

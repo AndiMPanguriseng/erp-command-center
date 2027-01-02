@@ -1,6 +1,6 @@
 # 005 — UI/UX v2: Suite Sales & Finance (12 Layar + Detail Quotation)
 
-- **Status:** `todo`
+- **Status:** `done`
 - **Prioritas:** `P0 (Eksekusi Setelah Task 003 — Bisa Paralel/Setelah 004)`
 - **Klasifikasi Risiko:** `Two-Way Door`
 - **Mode Disarankan:** `/swarm` (2–4 worker dengan kepemilikan file eksklusif) atau `/plan`
@@ -38,13 +38,13 @@ Base folder: `docs/stitch_field_service_erp_suite_new/stitch_field_service_erp_s
 | 12 | `v2_finance_profit_proyek` | `pages/finance/profit-page.tsx` |
 
 ## Checklist Pekerjaan
-- [ ] **Sales Pipeline & Master Klien:** Rombak Action Hub bento strip (4 kartu aksi), Kanban 4 kolom glass (`Draft`, `Terkirim`, `Negosiasi`, `Won/Deal`), dan Direktori Master Klien + Glass Detail Drawer.
-- [ ] **Quotation List, Detail & RAB/BOQ Builder:** Rombak daftar quotation, adaptasi `QuotationDetailPage` ke gaya v2, dan rombak Split-Panel RAB/BOQ Builder (kategori item, subtotal + PPN 11% live sticky glass summary).
-- [ ] **Kontrak, Upload TTD, SPK 3-Step Wizard & Repeat Order:** Rombak daftar kontrak + panel revisi/upload TTD (tetap lewat signed URL backend `src/lib/upload.ts`), 3-Step SPK Wizard (+ `location-picker-map.tsx` glass frame), dan Repeat Order Cepat klien retainer.
-- [ ] **Finance Dashboard Keuangan:** Rombak 4 KPI glass cards, restyle Recharts `cash-flow-chart.tsx` (smooth gradient area/line hijau & merah v2), Unbilled Revenue cards, Aging AR 4 buckets, Budget Watch Alert, dan Top Piutang Jatuh Tempo.
-- [ ] **Finance Approval Biaya, Invoice & Payment Sheet:** Rombak daftar klaim biaya + detail panel + preview struk + *soft warning* serapan budget (`80–100%` amber, `>100%` rose), tabel Invoice Termin, dialog buat tagihan (`invoice-billing-dialog.tsx`), dan `payment-form-sheet.tsx`.
-- [ ] **Finance Piutang AR Aging & Profit Proyek:** Rombak halaman monitoring piutang aging dan analisis estimasi vs realisasi profit per proyek ke layout bento glass v2.
-- [ ] **Verifikasi Otomatis (`frontend/`):** Jalankan `npm run lint`, `npx tsc --noEmit`, dan `npm run build` hingga 0 error. *(Verifikasi visual browser dilakukan oleh user).*
+- [x] **Sales Pipeline & Master Klien:** Rombak Action Hub bento strip (4 kartu aksi), Kanban 4 kolom glass (`Draft`, `Terkirim`, `Negosiasi`, `Won/Deal`), dan Direktori Master Klien + Glass Detail Drawer.
+- [x] **Quotation List, Detail & RAB/BOQ Builder:** Rombak daftar quotation, adaptasi `QuotationDetailPage` ke gaya v2, dan rombak Split-Panel RAB/BOQ Builder (kategori item, subtotal + PPN 11% live sticky glass summary).
+- [x] **Kontrak, Upload TTD, SPK 3-Step Wizard & Repeat Order:** Rombak daftar kontrak + panel revisi/upload TTD (tetap lewat signed URL backend `src/lib/upload.ts`), 3-Step SPK Wizard (+ `location-picker-map.tsx` glass frame), dan Repeat Order Cepat klien retainer.
+- [x] **Finance Dashboard Keuangan:** Rombak 4 KPI glass cards, restyle Recharts `cash-flow-chart.tsx` (smooth gradient area/line hijau & merah v2), Unbilled Revenue cards, Aging AR 4 buckets, Budget Watch Alert, dan Top Piutang Jatuh Tempo.
+- [x] **Finance Approval Biaya, Invoice & Payment Sheet:** Rombak daftar klaim biaya + detail panel + preview struk + *soft warning* serapan budget (`80–100%` amber, `>100%` rose), tabel Invoice Termin, dialog buat tagihan (`invoice-billing-dialog.tsx`), dan `payment-form-sheet.tsx`.
+- [x] **Finance Piutang AR Aging & Profit Proyek:** Rombak halaman monitoring piutang aging dan analisis estimasi vs realisasi profit per proyek ke layout bento glass v2.
+- [x] **Verifikasi Otomatis (`frontend/`):** Jalankan `npm run lint`, `npx tsc --noEmit`, dan `npm run build` hingga 0 error. *(Verifikasi visual browser dilakukan oleh user).*
 
 ## Saran Pembagian Jika Memakai `/swarm`
 - **Worker 1 (`sales-crm-rab`):** `pages/sales/sales-pipeline-page.tsx`, `clients-page.tsx`, `quotations-page.tsx`, `quotation-detail-page.tsx`, `quotation-form-page.tsx`, `components/sales/sales-action-hub.tsx`, `rab-items-builder.tsx`
@@ -57,6 +57,6 @@ Base folder: `docs/stitch_field_service_erp_suite_new/stitch_field_service_erp_s
 - Pastikan seluruh tabel berdensitas tinggi tetap rapi di desktop (`1280px–1440px`) dan dapat di-scroll horizontal tanpa merusak border radius glass card.
 
 ## Retro Singkat (Diisi Saat Selesai)
-- **Pelajaran:** _(isi setelah selesai)_
-- **Tindakan Deterministik:** _(isi setelah selesai)_
-> *Setelah selesai, pindahkan file ini ke `docs/tasks/archive/`.*
+- **Pelajaran:** Menetapkan kontrak preservasi prop untuk komponen bersama (`AgingBuckets`, `CashFlowChart`, `RetainerSpkForm`) memungkinkan `sales-suite`, `finance-suite`, dan `owner-dash-map` bekerja paralel tanpa regresi tipe lintas modul.
+- **Tindakan Deterministik:** Selalu cantumkan kontrak kompatibilitas prop lintas-role di `brief` swarm dan tutup warning React hooks warisan (`useMemo`/effect) pada backlog Fase 6.
+> *Diarsipkan di `docs/tasks/archive/`.*

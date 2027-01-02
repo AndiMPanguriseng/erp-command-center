@@ -1,7 +1,5 @@
 import {
-  Banknote,
   CalendarClock,
-  CheckCircle2,
   FileText,
   Loader2,
   Plus,
@@ -13,7 +11,6 @@ import {
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
-import { KpiCard } from '@/components/dashboard/kpi-card'
 import { InvoiceBillingDialog } from '@/components/finance/invoice-billing-dialog'
 import { PaymentFormSheet } from '@/components/finance/payment-form-sheet'
 import { CurrencyInput } from '@/components/forms/currency-input'
@@ -387,8 +384,10 @@ export function InvoicesPage() {
   if (isPending) {
     return (
       <div className="flex flex-col items-center justify-center py-20">
-        <Loader2 className="size-8 animate-spin text-slate-400" />
-        <p className="mt-2 text-sm text-slate-500">Memuat invoice...</p>
+        <Loader2 className="size-8 animate-spin text-brand-cyan" />
+        <p className="mt-2 text-sm font-medium text-ink-muted">
+          Memuat invoice...
+        </p>
       </div>
     )
   }
@@ -409,15 +408,15 @@ export function InvoicesPage() {
     : 0
 
   return (
-    <div className="flex flex-col gap-4">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+    <div className="flex flex-col gap-5">
+      <header className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Daftar &amp; Buat Invoice
+          <h1 className="text-2xl font-extrabold tracking-tight text-ink-primary">
+            Invoice &amp; Pembayaran
           </h1>
-          <p className="text-sm text-slate-500">
-            Terbitkan tagihan termin proyek, pantau pelunasan, dan cetak invoice
-            A4.
+          <p className="text-xs font-medium text-ink-muted sm:text-sm">
+            Terbitkan tagihan termin proyek, verifikasi pembayaran masuk, dan
+            cetak invoice A4.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -426,7 +425,7 @@ export function InvoicesPage() {
             variant="outline"
             onClick={() => refetch()}
             disabled={isFetching}
-            className="gap-2 border-slate-200 bg-white"
+            className="gap-2"
           >
             <RefreshCw className={cn('size-4', isFetching && 'animate-spin')} />
             Segarkan
@@ -436,7 +435,7 @@ export function InvoicesPage() {
             variant="outline"
             onClick={() => openPayment()}
             disabled={openInvoices.length === 0}
-            className="gap-2 border-slate-200 bg-white"
+            className="gap-2"
           >
             <Wallet className="size-4" />
             Catat Pembayaran
@@ -444,42 +443,85 @@ export function InvoicesPage() {
           <Button
             type="button"
             onClick={openCreateSheet}
-            className="gap-2 bg-sky-700 hover:bg-sky-800"
+            className="gap-1.5 px-5 text-xs font-bold"
           >
             <Plus className="size-4" />
-            Buat Invoice
+            Buat Invoice Baru
           </Button>
         </div>
       </header>
 
-      <section className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <KpiCard
-          title="Total Tagihan"
-          value={formatCurrency(totalInvoiced)}
-          hint={`${invoices.length} invoice diterbitkan`}
-          icon={FileText}
-        />
-        <KpiCard
-          title="Sudah Dibayar"
-          value={formatCurrency(totalPaid)}
-          hint="Akumulasi pembayaran tercatat"
-          icon={Wallet}
-          tone="emerald"
-        />
-        <KpiCard
-          title="Sisa Piutang"
-          value={formatCurrency(totalRemaining)}
-          hint={`${openInvoices.length} invoice belum lunas`}
-          icon={Banknote}
-          tone="amber"
-        />
-        <KpiCard
-          title="Invoice Lunas"
-          value={String(statusCounts.PAID)}
-          hint="Tagihan dengan status lunas"
-          icon={CheckCircle2}
-          tone="slate"
-        />
+      {/* 4 Bento Glass KPI Cards */}
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="bento-glass flex flex-col gap-1.5 rounded-3xl p-5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-ink-secondary">
+              Total Tagihan
+            </span>
+            <span className="rounded-full bg-sky-100 px-2.5 py-0.5 font-mono text-[10px] font-bold text-sky-900">
+              {invoices.length} INV
+            </span>
+          </div>
+          <p className="font-mono text-xl font-extrabold text-ink-primary tabular-nums">
+            {formatCurrency(totalInvoiced)}
+          </p>
+          <p className="text-[11px] font-medium text-ink-muted">
+            Akumulasi invoice diterbitkan
+          </p>
+        </div>
+
+        <div className="bento-glass flex flex-col gap-1.5 rounded-3xl p-5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-ink-secondary">
+              Sudah Dibayar
+            </span>
+            <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold text-emerald-900">
+              Terverifikasi
+            </span>
+          </div>
+          <p className="font-mono text-xl font-extrabold text-sem-success tabular-nums">
+            {formatCurrency(totalPaid)}
+          </p>
+          <p className="text-[11px] font-medium text-ink-muted">
+            Pembayaran masuk tercatat
+          </p>
+        </div>
+
+        <div className="bento-glass flex flex-col gap-1.5 rounded-3xl p-5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-ink-secondary">
+              Sisa Piutang
+            </span>
+            <span className="rounded-full bg-amber-100 px-2.5 py-0.5 font-mono text-[10px] font-bold text-amber-900">
+              {openInvoices.length} Terbuka
+            </span>
+          </div>
+          <p className="font-mono text-xl font-extrabold text-brand-cyan tabular-nums">
+            {formatCurrency(totalRemaining)}
+          </p>
+          <p className="text-[11px] font-medium text-ink-muted">
+            Tagihan belum lunas penuh
+          </p>
+        </div>
+
+        <div className="bento-glass flex flex-col gap-1.5 rounded-3xl p-5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-ink-secondary">
+              Invoice Lunas
+            </span>
+            <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold text-emerald-900">
+              PAID
+            </span>
+          </div>
+          <p className="font-mono text-xl font-extrabold text-ink-primary tabular-nums">
+            {statusCounts.PAID} Invoice
+          </p>
+          <p className="text-[11px] font-medium text-ink-muted">
+            {statusCounts.OVERDUE > 0
+              ? `${statusCounts.OVERDUE} invoice berstatus overdue`
+              : 'Tidak ada invoice overdue'}
+          </p>
+        </div>
       </section>
 
       <Tabs
@@ -487,11 +529,11 @@ export function InvoicesPage() {
         onValueChange={(value) => setStatusFilter(value as StatusTab)}
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <TabsList variant="line">
+          <TabsList className="w-full overflow-x-auto sm:w-fit">
             {STATUS_TABS.map((item) => (
               <TabsTrigger key={item.key} value={item.key}>
-                {item.label}
-                <span className="ml-1 rounded-full bg-slate-100 px-1.5 text-[10px] font-bold text-slate-600">
+                <span>{item.label}</span>
+                <span className="ml-1 rounded-full bg-slate-900/10 px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums">
                   {statusCounts[item.key]}
                 </span>
               </TabsTrigger>
@@ -499,36 +541,36 @@ export function InvoicesPage() {
           </TabsList>
 
           <div className="relative w-full sm:max-w-xs">
-            <Search className="absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-3.5 -translate-y-1/2 text-ink-muted" />
             <Input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Cari invoice, termin, proyek, atau klien..."
-              className="h-9 bg-white pl-8 text-xs"
+              className="h-10 rounded-full bg-white/85 pl-9 text-xs"
             />
           </div>
         </div>
       </Tabs>
 
       {isDueWeekFilter ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-sky-200 bg-sky-50/80 px-3.5 py-2 text-xs text-sky-900">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-sky-200/90 bg-sky-50/85 px-4 py-3 text-xs text-sky-900">
           <span className="inline-flex items-center gap-2">
-            <CalendarClock className="size-4 shrink-0 text-sky-700" />
+            <CalendarClock className="size-4 shrink-0 text-brand-cyan" />
             <span>
               Menampilkan invoice yang{' '}
-              <strong className="font-semibold">
+              <strong className="font-bold">
                 jatuh tempo ≤ 7 hari (minggu ini)
               </strong>
-              . Klik <strong>Tagih</strong> untuk membuka invoice sisa
-              pembayaran, simpan PDF, atau salin pesan penagihan.
+              . Klik <strong>Tagih</strong> untuk membuka pratinjau A4 atau
+              salin pesan penagihan.
             </span>
           </span>
           <Button
             type="button"
             variant="outline"
-            size="sm"
+            size="xs"
             onClick={clearDueWeekFilter}
-            className="h-7 gap-1 border-sky-200 bg-white text-xs text-sky-800 hover:bg-sky-100"
+            className="h-7 gap-1 border-sky-200 bg-white px-3 text-xs font-bold text-sky-900 hover:bg-sky-100"
           >
             <X className="size-3.5" />
             Tampilkan semua
@@ -536,97 +578,111 @@ export function InvoicesPage() {
         </div>
       ) : null}
 
-      <Card className="border border-slate-200 shadow-sm">
+      <Card>
         <CardContent className="p-0">
           {filtered.length === 0 ? (
             <div className="flex flex-col items-center gap-2 py-12 text-center">
-              <span className="flex size-12 items-center justify-center rounded-2xl bg-sky-50 text-sky-700">
+              <span className="flex size-12 items-center justify-center rounded-2xl bg-sky-100/80 text-brand-cyan">
                 <FileText className="size-5" />
               </span>
-              <p className="text-sm font-semibold text-slate-900">
+              <p className="text-sm font-bold text-ink-primary">
                 Tidak ada invoice ditemukan
               </p>
-              <p className="max-w-xs text-xs text-slate-500">
+              <p className="max-w-xs text-xs text-ink-muted">
                 {keyword || statusFilter !== 'ALL'
                   ? 'Coba ubah filter status atau kata kunci pencarian.'
                   : 'Belum ada invoice yang diterbitkan untuk proyek.'}
               </p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="px-2 py-2 sm:px-3">
               <Table>
                 <TableHeader>
-                  <TableRow>
-                    <TableHead>Invoice / Proyek</TableHead>
-                    <TableHead>Klien</TableHead>
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead>No. Invoice</TableHead>
+                    <TableHead>Proyek &amp; Klien</TableHead>
+                    <TableHead>Termin</TableHead>
                     <TableHead>Jatuh Tempo</TableHead>
-                    <TableHead className="text-right">Nominal</TableHead>
+                    <TableHead className="text-right">Total Tagihan</TableHead>
                     <TableHead className="text-right">Dibayar</TableHead>
                     <TableHead className="text-right">Sisa</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead className="text-right">Aksi</TableHead>
                   </TableRow>
                 </TableHeader>
-                <TableBody>
+                <TableBody className="text-xs">
                   {filtered.map((invoice) => {
                     const effective = getEffectiveInvoiceStatus(invoice)
                     const isPaid = effective === 'PAID'
                     const daysOverdue = getDaysOverdue(invoice.dueDate)
                     const daysUntil = getDaysUntilDue(invoice.dueDate)
+                    const isActiveRow =
+                      detailId === invoice.id ||
+                      (paymentOpen && paymentInvoiceId === invoice.id)
 
                     return (
-                      <TableRow key={invoice.id}>
-                        <TableCell>
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="font-mono text-xs font-semibold text-sky-700">
-                              {invoice.invoiceNumber}
-                            </span>
-                            {invoice.termLabel ? (
-                              <span className="inline-flex rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10px] font-semibold text-sky-800">
-                                {invoice.termLabel}
-                              </span>
-                            ) : null}
-                          </div>
-                          <p className="text-xs text-slate-500">
-                            {invoice.project.projectCode} —{' '}
-                            {invoice.project.title}
+                      <TableRow
+                        key={invoice.id}
+                        className={isActiveRow ? 'bg-sky-50/75' : undefined}
+                      >
+                        <TableCell className="font-mono font-bold text-brand-cyan">
+                          {invoice.invoiceNumber}
+                        </TableCell>
+                        <TableCell className="whitespace-normal">
+                          <p className="font-bold text-ink-primary">
+                            {invoice.project.client.companyName}
+                          </p>
+                          <p className="text-[11px] text-ink-muted">
+                            <span className="font-mono font-semibold">
+                              {invoice.project.projectCode}
+                            </span>{' '}
+                            • {invoice.project.title}
+                            {(invoice.taxRate ?? 0) > 0
+                              ? ` • DPP + PPN ${invoice.taxRate}%`
+                              : ''}
                           </p>
                         </TableCell>
-                        <TableCell className="text-sm text-slate-700">
-                          {invoice.project.client.companyName}
+                        <TableCell className="text-ink-secondary">
+                          {invoice.termLabel ? (
+                            <span className="inline-flex rounded-full border border-sky-200/80 bg-sky-50/90 px-2.5 py-0.5 text-[10px] font-bold text-sky-900">
+                              {invoice.termLabel}
+                            </span>
+                          ) : (
+                            <span className="text-ink-muted">—</span>
+                          )}
                         </TableCell>
                         <TableCell>
-                          <span className="block text-sm text-slate-700">
+                          <span className="block font-mono text-xs font-semibold text-ink-primary">
                             {formatDate(invoice.dueDate)}
                           </span>
                           {isPaid ? (
-                            <span className="text-[11px] text-slate-400">
+                            <span className="text-[11px] text-ink-muted">
                               Lunas
                             </span>
                           ) : daysOverdue > 0 ? (
-                            <span className="text-[11px] font-semibold text-rose-600">
-                              Terlambat {daysOverdue} hari
+                            <span className="font-semibold text-[11px] text-sem-danger">
+                              Terlambat {daysOverdue} hr
                             </span>
                           ) : (
-                            <span className="text-[11px] text-slate-400">
+                            <span className="text-[11px] text-ink-muted">
                               {daysUntil === 0
                                 ? 'Jatuh tempo hari ini'
                                 : `Dalam ${daysUntil} hari`}
                             </span>
                           )}
                         </TableCell>
-                        <TableCell className="text-right text-sm font-medium tabular-nums text-slate-900">
+                        <TableCell className="text-right font-mono font-bold text-ink-primary tabular-nums">
                           {formatCurrency(invoice.amount)}
                         </TableCell>
-                        <TableCell className="text-right text-sm tabular-nums text-emerald-600">
+                        <TableCell className="text-right font-mono font-semibold text-sem-success tabular-nums">
                           {formatCurrency(invoice.totalPaid)}
                         </TableCell>
                         <TableCell
                           className={cn(
-                            'text-right text-sm font-semibold tabular-nums',
+                            'text-right font-mono font-bold tabular-nums',
                             invoice.remaining > 0
-                              ? 'text-rose-600'
-                              : 'text-slate-400',
+                              ? 'text-sem-danger'
+                              : 'text-ink-muted',
                           )}
                         >
                           {formatCurrency(invoice.remaining)}
@@ -634,7 +690,7 @@ export function InvoicesPage() {
                         <TableCell>
                           <span
                             className={cn(
-                              'inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap',
+                              'inline-flex rounded-full border px-2.5 py-0.5 text-[10px] font-bold whitespace-nowrap',
                               INVOICE_STATUS_BADGES[effective],
                             )}
                           >
@@ -642,37 +698,35 @@ export function InvoicesPage() {
                           </span>
                         </TableCell>
                         <TableCell>
-                          <div className="flex items-center justify-end gap-1">
+                          <div className="flex items-center justify-end gap-1.5">
                             <Button
                               type="button"
                               variant="outline"
-                              size="sm"
+                              size="xs"
                               onClick={() => setDetailId(invoice.id)}
-                              className="h-7 px-2 text-xs"
+                              className="h-7 px-2.5 text-xs font-semibold"
                             >
                               Detail
                             </Button>
                             <Button
                               type="button"
-                              variant="outline"
-                              size="sm"
+                              variant={isPaid ? 'ghost' : 'secondary'}
+                              size="xs"
                               onClick={() => setPrintId(invoice.id)}
                               className={cn(
-                                'h-7 gap-1 px-2 text-xs',
-                                !isPaid
-                                  ? 'border-sky-200 bg-sky-50/70 font-semibold text-sky-800 hover:bg-sky-100'
-                                  : '',
+                                'h-7 gap-1 px-2.5 text-xs font-bold',
+                                isPaid && 'text-brand-cyan hover:underline',
                               )}
                             >
                               <FileText className="size-3.5" />
-                              {isPaid ? 'Invoice' : 'Tagih'}
+                              {isPaid ? 'Cetak A4' : 'Tagih'}
                             </Button>
                             {!isPaid ? (
                               <Button
                                 type="button"
-                                size="sm"
+                                size="xs"
                                 onClick={() => openPayment(invoice.id)}
-                                className="h-7 bg-sky-700 px-2 text-xs hover:bg-sky-800"
+                                className="h-7 px-3 text-xs font-bold"
                               >
                                 Bayar
                               </Button>
@@ -689,6 +743,7 @@ export function InvoicesPage() {
         </CardContent>
       </Card>
 
+      {/* Detail Invoice Sheet */}
       <Sheet
         open={Boolean(detailInvoice)}
         onOpenChange={(open) => {
@@ -697,33 +752,35 @@ export function InvoicesPage() {
           }
         }}
       >
-        <SheetContent className="w-full sm:max-w-lg">
+        <SheetContent className="w-full sm:max-w-lg sm:rounded-l-3xl">
           {detailInvoice ? (
             <>
-              <SheetHeader>
-                <div className="flex items-start justify-between gap-2 pr-6">
+              <SheetHeader className="pb-2">
+                <div className="flex items-start justify-between gap-2 pr-8">
                   <div className="flex flex-col gap-1">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="font-mono text-xs font-semibold text-sky-700">
+                      <span className="font-mono text-xs font-bold text-brand-cyan">
                         {detailInvoice.invoiceNumber}
                       </span>
                       {detailInvoice.termLabel ? (
-                        <span className="inline-flex rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10px] font-semibold text-sky-800">
+                        <span className="inline-flex rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[10px] font-bold text-sky-900">
                           {detailInvoice.termLabel}
                         </span>
                       ) : null}
                     </div>
-                    <SheetTitle className="text-base font-semibold text-slate-900">
+                    <SheetTitle className="text-lg font-extrabold text-ink-primary">
                       {detailInvoice.project.client.companyName}
                     </SheetTitle>
-                    <SheetDescription className="text-xs">
-                      {detailInvoice.project.projectCode} —{' '}
-                      {detailInvoice.project.title}
+                    <SheetDescription className="text-xs text-ink-muted">
+                      <span className="font-mono font-semibold">
+                        {detailInvoice.project.projectCode}
+                      </span>{' '}
+                      — {detailInvoice.project.title}
                     </SheetDescription>
                   </div>
                   <span
                     className={cn(
-                      'inline-flex shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold',
+                      'inline-flex shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-bold',
                       INVOICE_STATUS_BADGES[
                         getEffectiveInvoiceStatus(detailInvoice)
                       ],
@@ -738,31 +795,31 @@ export function InvoicesPage() {
                 </div>
               </SheetHeader>
 
-              <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-4 pt-0">
-                <div className="grid grid-cols-2 gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs">
+              <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-5 pb-5">
+                <div className="grid grid-cols-2 gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/90 p-4 text-xs">
                   <div>
-                    <p className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
+                    <p className="text-[10px] font-semibold text-ink-muted">
                       Jatuh Tempo
                     </p>
-                    <p className="font-medium text-slate-700">
+                    <p className="mt-0.5 font-mono font-bold text-ink-primary">
                       {formatDate(detailInvoice.dueDate)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
+                    <p className="text-[10px] font-semibold text-ink-muted">
                       Tanggal Terbit
                     </p>
-                    <p className="font-medium text-slate-700">
+                    <p className="mt-0.5 font-mono font-bold text-ink-primary">
                       {formatDate(detailInvoice.createdAt)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
+                    <p className="text-[10px] font-semibold text-ink-muted">
                       Status Proyek
                     </p>
                     <span
                       className={cn(
-                        'mt-0.5 inline-flex rounded-full border px-2 py-0.5 text-[10px] font-semibold',
+                        'mt-1 inline-flex rounded-full border px-2 py-0.5 text-[10px] font-bold',
                         PROJECT_STATUS_BADGES[detailInvoice.project.status],
                       )}
                     >
@@ -770,70 +827,70 @@ export function InvoicesPage() {
                     </span>
                   </div>
                   <div>
-                    <p className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
+                    <p className="text-[10px] font-semibold text-ink-muted">
                       Kontak Klien
                     </p>
-                    <p className="font-medium text-slate-700">
+                    <p className="mt-0.5 font-bold text-ink-primary">
                       {detailInvoice.project.client.contactPerson}
                     </p>
                   </div>
                   {detailInvoice.termLabel ? (
-                    <div className="col-span-2 border-t border-slate-200 pt-2">
-                      <p className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
+                    <div className="col-span-2 border-t border-slate-200/80 pt-2.5">
+                      <p className="text-[10px] font-semibold text-ink-muted">
                         Termin Pembayaran
                       </p>
-                      <p className="font-semibold text-sky-800">
+                      <p className="mt-0.5 font-bold text-brand-cyan">
                         {detailInvoice.termLabel}
                       </p>
                     </div>
                   ) : null}
                 </div>
 
-                <div className="flex flex-col gap-1.5 rounded-lg border border-sky-200 bg-sky-50/80 px-3 py-2.5 text-xs">
+                <div className="flex flex-col gap-2 rounded-2xl border border-sky-200/80 bg-sky-50/80 p-4 text-xs">
                   {detailHasTax ? (
                     <>
-                      <div className="flex justify-between text-slate-600">
+                      <div className="flex justify-between text-ink-secondary">
                         <span>DPP / Subtotal</span>
-                        <span className="font-medium tabular-nums text-slate-800">
+                        <span className="font-mono font-semibold text-ink-primary tabular-nums">
                           {formatCurrency(detailSubtotal)}
                         </span>
                       </div>
-                      <div className="flex justify-between text-slate-600">
+                      <div className="flex justify-between text-ink-secondary">
                         <span>PPN ({detailTaxRate}%)</span>
-                        <span className="font-medium tabular-nums text-slate-800">
+                        <span className="font-mono font-semibold text-ink-primary tabular-nums">
                           {formatCurrency(detailTaxAmount)}
                         </span>
                       </div>
                     </>
                   ) : null}
-                  <div className="flex justify-between text-slate-700">
-                    <span className="font-semibold">Total Tagihan</span>
-                    <span className="font-semibold tabular-nums text-slate-900">
+                  <div className="flex justify-between text-ink-primary">
+                    <span className="font-bold">Total Tagihan</span>
+                    <span className="font-mono font-bold tabular-nums">
                       {formatCurrency(detailInvoice.amount)}
                     </span>
                   </div>
-                  <div className="flex justify-between text-slate-600">
+                  <div className="flex justify-between text-ink-secondary">
                     <span>Sudah Dibayar</span>
-                    <span className="font-medium tabular-nums text-emerald-600">
+                    <span className="font-mono font-bold text-sem-success tabular-nums">
                       {formatCurrency(detailInvoice.totalPaid)}
                     </span>
                   </div>
-                  <div className="flex justify-between border-t border-sky-200 pt-1.5">
-                    <span className="font-semibold text-slate-700">
+                  <div className="flex justify-between border-t border-sky-200/80 pt-2">
+                    <span className="font-bold text-ink-primary">
                       Sisa Tagihan
                     </span>
-                    <span className="text-base font-bold tabular-nums text-rose-600">
+                    <span className="font-mono text-base font-extrabold text-sem-danger tabular-nums">
                       {formatCurrency(detailInvoice.remaining)}
                     </span>
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-2">
-                  <p className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
+                <div className="flex flex-col gap-2.5">
+                  <p className="text-[11px] font-bold tracking-wide text-ink-muted uppercase">
                     Riwayat Pembayaran
                   </p>
                   {detailInvoice.payments.length === 0 ? (
-                    <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50 py-6 text-center text-xs text-slate-400">
+                    <div className="rounded-2xl border border-dashed border-slate-300 bg-white/60 py-6 text-center text-xs font-medium text-ink-muted">
                       Belum ada pembayaran tercatat.
                     </div>
                   ) : (
@@ -841,13 +898,13 @@ export function InvoicesPage() {
                       {detailInvoice.payments.map((payment) => (
                         <li
                           key={payment.id}
-                          className="flex items-start justify-between gap-3 rounded-lg border border-slate-200 p-3 text-xs"
+                          className="flex items-start justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white/85 p-3.5 text-xs"
                         >
                           <div className="min-w-0">
-                            <p className="font-semibold text-slate-900">
+                            <p className="font-bold text-ink-primary">
                               {payment.method}
                             </p>
-                            <p className="text-slate-500">
+                            <p className="mt-0.5 text-[11px] text-ink-muted">
                               {formatDate(payment.paymentDate)} • Diverifikasi{' '}
                               {payment.verifiedBy.fullName}
                             </p>
@@ -867,13 +924,13 @@ export function InvoicesPage() {
                                       ),
                                   )
                                 }}
-                                className="mt-1 inline-block font-semibold text-sky-700 hover:underline"
+                                className="mt-1.5 inline-block text-xs font-bold text-brand-cyan hover:underline"
                               >
-                                Lihat bukti transfer
+                                Lihat bukti transfer →
                               </button>
                             ) : null}
                           </div>
-                          <span className="shrink-0 font-semibold tabular-nums text-emerald-600">
+                          <span className="shrink-0 font-mono font-bold text-sem-success tabular-nums">
                             {formatCurrency(payment.amountPaid)}
                           </span>
                         </li>
@@ -883,21 +940,21 @@ export function InvoicesPage() {
                 </div>
               </div>
 
-              <div className="flex shrink-0 flex-col gap-2 border-t border-slate-200 bg-white p-4 sm:flex-row">
+              <div className="flex shrink-0 flex-col gap-2.5 border-t border-slate-200/70 bg-white/80 p-5 backdrop-blur-md sm:flex-row">
                 <Button
                   type="button"
                   variant="outline"
-                  className="gap-2 border-slate-200 sm:flex-1"
+                  className="h-10 gap-2 sm:flex-1"
                   onClick={() => setPrintId(detailInvoice.id)}
                 >
                   <FileText className="size-4" />
                   {getEffectiveInvoiceStatus(detailInvoice) === 'PAID'
-                    ? 'Cetak Invoice'
-                    : 'Tagih / Cetak Invoice'}
+                    ? 'Cetak Invoice A4'
+                    : 'Tagih / Cetak A4'}
                 </Button>
                 <Button
                   type="button"
-                  className="gap-2 bg-sky-700 hover:bg-sky-800 sm:flex-1"
+                  className="h-10 gap-2 sm:flex-1"
                   disabled={
                     getEffectiveInvoiceStatus(detailInvoice) === 'PAID'
                   }
@@ -912,6 +969,7 @@ export function InvoicesPage() {
         </SheetContent>
       </Sheet>
 
+      {/* Create Invoice Sheet */}
       <Sheet
         open={createOpen}
         onOpenChange={(open) => {
@@ -921,22 +979,27 @@ export function InvoicesPage() {
           }
         }}
       >
-        <SheetContent className="w-full sm:max-w-md">
-          <SheetHeader>
-            <SheetTitle>Formulir Terbitkan Invoice</SheetTitle>
-            <SheetDescription>
-              Pilih proyek, termin pembayaran, dan tanggal jatuh tempo. Nomor
-              invoice dibuat otomatis (INV-YYYY-XXX).
+        <SheetContent className="w-full sm:max-w-[460px] sm:rounded-l-3xl">
+          <SheetHeader className="pb-2">
+            <SheetTitle className="text-lg font-extrabold text-ink-primary">
+              Terbitkan Invoice Termin
+            </SheetTitle>
+            <SheetDescription className="text-xs text-ink-muted">
+              Pilih proyek, termin pembayaran, dan jatuh tempo. Nomor invoice
+              dibuat otomatis (INV-YYYY-XXX).
             </SheetDescription>
           </SheetHeader>
           <form
             onSubmit={handleCreateInvoice}
             noValidate
-            className="flex flex-1 flex-col gap-4 overflow-y-auto p-4 pt-0"
+            className="flex flex-1 flex-col gap-4 overflow-y-auto px-5 pb-5"
           >
-            <div className="space-y-1">
-              <Label htmlFor="invoice-project">
-                Proyek / SPK <span className="text-rose-600">*</span>
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="invoice-project"
+                className="text-xs font-bold text-ink-secondary"
+              >
+                Proyek / SPK <span className="text-sem-danger">*</span>
               </Label>
               <Select
                 items={Object.fromEntries(
@@ -956,7 +1019,7 @@ export function InvoicesPage() {
                   aria-describedby={
                     formErrors.projectId ? 'invoice-project-error' : undefined
                   }
-                  className="w-full bg-white"
+                  className="h-10 w-full rounded-2xl bg-white"
                 >
                   <SelectValue placeholder="Pilih proyek..." />
                 </SelectTrigger>
@@ -975,32 +1038,32 @@ export function InvoicesPage() {
             </div>
 
             {selectedProject ? (
-              <div className="flex flex-col gap-1 rounded-lg border border-slate-200 bg-slate-50 p-3 text-[11px] text-slate-600">
-                <p className="truncate font-semibold text-slate-900">
+              <div className="flex flex-col gap-1.5 rounded-2xl border border-slate-200/80 bg-slate-50/90 p-4 text-xs text-ink-secondary">
+                <p className="truncate font-bold text-ink-primary">
                   {selectedProject.title}
                 </p>
                 <div className="mt-0.5 flex justify-between">
                   <span>Nilai kontrak</span>
-                  <span className="font-medium tabular-nums text-slate-800">
+                  <span className="font-mono font-semibold text-ink-primary tabular-nums">
                     {formatCurrency(selectedProject.contractValue)}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span>Sudah ditagih</span>
-                  <span className="font-medium tabular-nums text-slate-800">
+                  <span className="font-mono font-semibold text-ink-primary tabular-nums">
                     {formatCurrency(selectedAlreadyInvoiced)}
                   </span>
                 </div>
-                <div className="mt-1 flex justify-between border-t border-slate-200 pt-1">
-                  <span className="font-semibold text-slate-700">
+                <div className="mt-1 flex justify-between border-t border-slate-200/80 pt-1.5">
+                  <span className="font-bold text-ink-primary">
                     Sisa kuota kontrak
                   </span>
                   <span
                     className={cn(
-                      'font-bold tabular-nums',
+                      'font-mono font-extrabold tabular-nums',
                       selectedRemainingQuota > 0
-                        ? 'text-sky-800'
-                        : 'text-rose-600',
+                        ? 'text-brand-cyan'
+                        : 'text-sem-danger',
                     )}
                   >
                     {formatCurrency(selectedRemainingQuota)}
@@ -1009,15 +1072,15 @@ export function InvoicesPage() {
                 {amount !== null &&
                 amount > 0 &&
                 amount <= selectedRemainingQuota ? (
-                  <div className="flex justify-between text-[11px] text-slate-500">
+                  <div className="flex justify-between text-[11px] text-ink-muted">
                     <span>Sisa kuota setelah invoice ini</span>
-                    <span className="font-semibold tabular-nums text-emerald-700">
+                    <span className="font-mono font-bold text-sem-success tabular-nums">
                       {formatCurrency(selectedRemainingQuota - amount)}
                     </span>
                   </div>
                 ) : null}
                 {selectedRemainingQuota === 0 ? (
-                  <p className="mt-1 rounded border border-amber-200 bg-amber-50 px-2 py-1 text-[11px] font-medium text-amber-800">
+                  <p className="mt-1 rounded-xl border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-amber-900">
                     Seluruh nilai kontrak proyek ini sudah ditagih 100%.
                   </p>
                 ) : null}
@@ -1025,8 +1088,10 @@ export function InvoicesPage() {
             ) : null}
 
             <div className="space-y-1.5">
-              <Label>Preset Termin</Label>
-              <div className="grid grid-cols-2 gap-1.5">
+              <Label className="text-xs font-bold text-ink-secondary">
+                Preset Termin
+              </Label>
+              <div className="grid grid-cols-2 gap-2">
                 {INVOICE_TERM_PRESETS.map((preset) => {
                   const isActive = activePreset === preset.key
                   const previewAmount =
@@ -1050,21 +1115,19 @@ export function InvoicesPage() {
                       }
                       onClick={() => handleSelectPreset(preset.key)}
                       className={cn(
-                        'flex flex-col items-start rounded-lg border px-2.5 py-2 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+                        'flex flex-col items-start rounded-2xl border px-3 py-2.5 text-left transition-all disabled:cursor-not-allowed disabled:opacity-50',
                         isActive
-                          ? 'border-sky-600 bg-sky-50 text-sky-900 ring-1 ring-sky-200'
-                          : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50',
+                          ? 'border-brand-cyan bg-sky-50/90 text-sky-950 ring-2 ring-sky-200/80'
+                          : 'border-slate-200/90 bg-white text-ink-primary hover:border-brand-cyan/40 hover:bg-sky-50/50',
                       )}
                     >
-                      <span className="text-xs font-semibold">
-                        {preset.label}
-                      </span>
+                      <span className="text-xs font-bold">{preset.label}</span>
                       {previewAmount !== null ? (
-                        <span className="text-[10px] font-medium tabular-nums text-slate-500">
+                        <span className="mt-0.5 font-mono text-[10px] font-semibold text-ink-muted tabular-nums">
                           {formatCurrency(previewAmount)}
                         </span>
                       ) : (
-                        <span className="text-[10px] text-slate-400">
+                        <span className="mt-0.5 text-[10px] text-ink-muted">
                           Isi nominal manual
                         </span>
                       )}
@@ -1074,8 +1137,13 @@ export function InvoicesPage() {
               </div>
             </div>
 
-            <div className="space-y-1">
-              <Label htmlFor="invoice-term-label">Label Termin</Label>
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="invoice-term-label"
+                className="text-xs font-bold text-ink-secondary"
+              >
+                Label Termin
+              </Label>
               <Input
                 id="invoice-term-label"
                 value={termLabel}
@@ -1091,7 +1159,7 @@ export function InvoicesPage() {
                 aria-describedby={
                   formErrors.termLabel ? 'invoice-term-label-error' : undefined
                 }
-                className="bg-white"
+                className="h-10 rounded-2xl bg-white"
               />
               <FieldError
                 id="invoice-term-label-error"
@@ -1099,9 +1167,12 @@ export function InvoicesPage() {
               />
             </div>
 
-            <div className="space-y-1">
-              <Label htmlFor="invoice-amount">
-                Nominal Tagihan (Rp) <span className="text-rose-600">*</span>
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="invoice-amount"
+                className="text-xs font-bold text-ink-secondary"
+              >
+                Nominal Tagihan (Rp) <span className="text-sem-danger">*</span>
               </Label>
               <CurrencyInput
                 id="invoice-amount"
@@ -1118,7 +1189,7 @@ export function InvoicesPage() {
                   setActivePreset('CUSTOM')
                   setFormErrors((prev) => ({ ...prev, amount: undefined }))
                 }}
-                className="bg-white"
+                className="h-11 rounded-2xl bg-white font-mono text-sm font-extrabold"
               />
               <FieldError
                 id="invoice-amount-error"
@@ -1131,8 +1202,13 @@ export function InvoicesPage() {
               />
             </div>
 
-            <div className="space-y-1">
-              <Label htmlFor="invoice-tax-rate">PPN / Pajak</Label>
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="invoice-tax-rate"
+                className="text-xs font-bold text-ink-secondary"
+              >
+                PPN / Pajak
+              </Label>
               <Select
                 items={TAX_RATE_ITEMS}
                 value={taxRateMode}
@@ -1142,7 +1218,10 @@ export function InvoicesPage() {
                   )
                 }
               >
-                <SelectTrigger id="invoice-tax-rate" className="w-full bg-white">
+                <SelectTrigger
+                  id="invoice-tax-rate"
+                  className="h-10 w-full rounded-2xl bg-white"
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -1157,9 +1236,12 @@ export function InvoicesPage() {
               </Select>
             </div>
 
-            <div className="space-y-1">
-              <Label htmlFor="invoice-due-date">
-                Jatuh Tempo <span className="text-rose-600">*</span>
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="invoice-due-date"
+                className="text-xs font-bold text-ink-secondary"
+              >
+                Jatuh Tempo <span className="text-sem-danger">*</span>
               </Label>
               <DatePresetInput
                 id="invoice-due-date"
@@ -1173,7 +1255,7 @@ export function InvoicesPage() {
                   setDueDate(nextDate)
                   setFormErrors((prev) => ({ ...prev, dueDate: undefined }))
                 }}
-                className="bg-white"
+                className="rounded-2xl bg-white"
               />
               <FieldError
                 id="invoice-due-date-error"
@@ -1181,19 +1263,20 @@ export function InvoicesPage() {
               />
             </div>
 
-            <div className="mt-auto flex items-center justify-between gap-2 border-t border-slate-200 pt-4">
+            <div className="mt-auto flex items-center gap-2.5 border-t border-slate-200/70 pt-4">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => setCreateOpen(false)}
                 disabled={createInvoice.isPending}
+                className="h-11 px-5"
               >
                 Batal
               </Button>
               <Button
                 type="submit"
                 disabled={createInvoice.isPending || exceedsContractQuota}
-                className="bg-sky-700 hover:bg-sky-800"
+                className="h-11 flex-1 text-xs font-bold"
               >
                 {createInvoice.isPending
                   ? 'Menerbitkan...'

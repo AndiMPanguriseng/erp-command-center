@@ -279,27 +279,30 @@ function buildWorkflowSteps({
 }
 
 const CARD_STYLES: Record<StepVisualState, string> = {
-  done: 'border-emerald-200 bg-emerald-50/80 text-emerald-800',
-  active: 'border-indigo-300 bg-indigo-50 text-indigo-800 shadow-xs',
-  rejected: 'border-rose-200 bg-rose-50 text-rose-800',
-  skipped: 'border-dashed border-slate-200 bg-slate-50/70 text-slate-400',
-  pending: 'border-slate-200 bg-white text-slate-400',
+  done: 'border-emerald-200/90 bg-emerald-50/85 text-emerald-900 backdrop-blur-md',
+  active:
+    'border-sky-300/90 bg-sky-50/90 text-sky-900 shadow-glass backdrop-blur-md',
+  rejected: 'border-rose-200/90 bg-rose-50/85 text-rose-900 backdrop-blur-md',
+  skipped:
+    'border-dashed border-slate-200/90 bg-white/60 text-ink-muted backdrop-blur-sm',
+  pending:
+    'border-white/90 bg-white/75 text-ink-muted shadow-xs backdrop-blur-md',
 }
 
 const BADGE_STYLES: Record<StepVisualState, string> = {
-  done: 'border-emerald-500 bg-emerald-500 text-white',
-  active: 'border-indigo-600 bg-indigo-600 text-white',
-  rejected: 'border-rose-600 bg-rose-600 text-white',
-  skipped: 'border-slate-300 bg-slate-200 text-slate-500',
-  pending: 'border-slate-300 bg-white text-slate-400',
+  done: 'border-transparent bg-sem-success text-white',
+  active: 'brand-grad border-transparent text-white shadow-cta',
+  rejected: 'border-transparent bg-sem-danger text-white',
+  skipped: 'border-slate-300 bg-slate-200/80 text-ink-muted',
+  pending: 'border-slate-300 bg-white text-ink-muted',
 }
 
 const CAPTION_STYLES: Record<StepVisualState, string> = {
-  done: 'text-emerald-600',
-  active: 'text-indigo-600',
-  rejected: 'text-rose-600',
-  skipped: 'text-slate-400',
-  pending: 'text-slate-400',
+  done: 'text-emerald-700',
+  active: 'text-brand-cyan',
+  rejected: 'text-rose-700',
+  skipped: 'text-ink-muted',
+  pending: 'text-ink-muted',
 }
 
 export function DealWorkflowStepper(props: DealWorkflowStepperProps) {
@@ -313,7 +316,7 @@ export function DealWorkflowStepper(props: DealWorkflowStepperProps) {
           'grid',
           compact
             ? 'grid-cols-2 gap-1.5 sm:grid-cols-3'
-            : 'grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6',
+            : 'grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6',
         )}
       >
         {steps.map((step, index) => (
@@ -321,14 +324,14 @@ export function DealWorkflowStepper(props: DealWorkflowStepperProps) {
             key={step.key}
             aria-current={step.state === 'active' ? 'step' : undefined}
             className={cn(
-              'flex items-start gap-2 rounded-lg border transition-colors',
-              compact ? 'px-2 py-1.5' : 'px-2.5 py-2',
+              'flex items-start gap-2.5 rounded-2xl border transition-all',
+              compact ? 'px-2.5 py-2' : 'px-3 py-2.5',
               CARD_STYLES[step.state],
             )}
           >
             <span
               className={cn(
-                'mt-0.5 flex shrink-0 items-center justify-center rounded-full border font-bold',
+                'mt-0.5 flex shrink-0 items-center justify-center rounded-full border font-mono font-bold',
                 compact ? 'size-4 text-[9px]' : 'size-5 text-[10px]',
                 BADGE_STYLES[step.state],
               )}
@@ -346,7 +349,7 @@ export function DealWorkflowStepper(props: DealWorkflowStepperProps) {
             <div className="flex min-w-0 flex-col">
               <span
                 className={cn(
-                  'leading-tight font-semibold',
+                  'leading-tight font-bold',
                   compact ? 'text-[10px]' : 'text-[11px]',
                 )}
               >
@@ -354,7 +357,7 @@ export function DealWorkflowStepper(props: DealWorkflowStepperProps) {
               </span>
               <span
                 className={cn(
-                  'truncate leading-tight',
+                  'mt-0.5 truncate leading-tight font-medium',
                   compact ? 'text-[9px]' : 'text-[10px]',
                   CAPTION_STYLES[step.state],
                 )}

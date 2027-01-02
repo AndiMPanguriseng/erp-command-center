@@ -4,10 +4,9 @@ import {
   Check,
   CheckSquare,
   ChevronRight,
-  Clock,
+  ClipboardCheck,
   Loader2,
   MapPin,
-  Navigation,
   Phone,
   ReceiptText,
   RefreshCw,
@@ -24,14 +23,7 @@ import {
 } from '@/components/field/daily-dispatch-summary'
 import { PhotoUploadField } from '@/components/field/photo-upload-field'
 import { FieldError } from '@/components/forms/field-error'
-import { Button, buttonVariants } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import {
   Sheet,
@@ -48,7 +40,6 @@ import { FIELD_NOTE_QUICK_TAGS } from '@/lib/mep-presets'
 import {
   PROJECT_STATUS_BADGES,
   PROJECT_STATUS_LABELS,
-  SERVICE_TYPE_BADGES,
   SERVICE_TYPE_LABELS,
 } from '@/lib/status'
 import { uploadToBucket } from '@/lib/upload'
@@ -99,7 +90,9 @@ function buildGoogleMapsUrl(task: FieldTask): string | null {
   return null
 }
 
-function sanitizePhoneNumber(rawPhone: string | null | undefined): string | null {
+function sanitizePhoneNumber(
+  rawPhone: string | null | undefined,
+): string | null {
   if (!rawPhone) {
     return null
   }
@@ -116,7 +109,7 @@ function sanitizePhoneNumber(rawPhone: string | null | undefined): string | null
 }
 
 export function TasksPage() {
-  const { data: tasks, isPending, refetch } = useFieldTasks()
+  const { data: tasks, isPending, isFetching, refetch } = useFieldTasks()
   const [openLog, setOpenLog] = useState(false)
   const [selectedTask, setSelectedTask] = useState<FieldTask | null>(null)
   const [progress, setProgress] = useState(0)
@@ -311,321 +304,316 @@ export function TasksPage() {
     }
   }
 
-  const renderTaskCard = (task: FieldTask) => {
-    const expenseShortcutUrl = `/field/expenses?projectId=${encodeURIComponent(task.projectId)}`
+  const renderActiveTaskCard = (task: FieldTask) => {
     const mapsUrl = buildGoogleMapsUrl(task)
     const sanitizedPhone = sanitizePhoneNumber(task.clientPhone)
-    const deadlineMeta = isTaskActive(task)
-      ? getDeadlineMeta(task.deadline)
-      : null
-    const isCompleted = task.status === 'COMPLETED' || task.progressPercent >= 100
-    const checklistDone =
-      task.checklistSummary.total > 0 &&
-      task.checklistSummary.completed >= task.checklistSummary.total
+    const deadlineMeta = getDeadlineMeta(task.deadline)
+    const pct = clampProgress(task.progressPercent)
+    const isPm = task.serviceType === 'PREVENTIVE_MAINTENANCE'
 
     return (
-      <Card
+      <article
         key={task.id}
-        className={cn(
-          'cursor-pointer border-slate-200/90 bg-white shadow-xs transition-colors hover:border-sky-300',
-          isCompleted && 'bg-slate-50/60',
-        )}
-        onClick={() => handleSelectTask(task)}
+        className="mobile-glass flex flex-col gap-3 rounded-3xl p-4"
       >
-        <CardHeader className="space-y-1.5 px-4 pt-4 pb-2">
-          <div className="flex flex-wrap items-center justify-between gap-1.5">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="font-mono text-xs font-semibold text-sky-700">
-                {task.projectCode}
+        {/* Top Code & Service Badge Row */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5">
+            <span className="rounded-full bg-slate-100 px-2.5 py-1 font-mono text-xs font-bold text-ink-primary">
+              {task.projectCode}
+            </span>
+            {deadlineMeta ? (
+              <span
+                className={cn(
+                  'rounded-full px-2 py-0.5 text-[10px] font-extrabold tabular-nums',
+                  deadlineMeta.tone === 'danger'
+                    ? 'bg-rose-100 text-rose-900'
+                    : deadlineMeta.tone === 'warning'
+                      ? 'bg-amber-100 text-amber-900'
+                      : 'bg-slate-100 text-ink-secondary',
+                )}
+              >
+                {deadlineMeta.label}
+              </span>
+            ) : null}
+          </div>
+          <span
+            className={cn(
+              'rounded-full px-2.5 py-1 text-[11px] font-bold',
+              isPm
+                ? 'bg-emerald-100 text-emerald-900'
+                : 'bg-sky-100 text-sky-900',
+            )}
+          >
+            {isPm ? 'PM Retainer' : SERVICE_TYPE_LABELS[task.serviceType]}
+          </span>
+        </div>
+
+        {/* Title, Client & Unit Info */}
+        <div>
+          <h2 className="text-base leading-snug font-extrabold text-ink-primary">
+            {task.title}
+          </h2>
+          <p className="mt-0.5 text-xs font-semibold text-ink-secondary">
+            {task.clientName}
+          </p>
+          {task.unitSummary ? (
+            <p className="mt-1 flex items-center gap-1.5 text-xs font-medium text-ink-secondary">
+              <Wrench className="size-3.5 shrink-0 text-brand-cyan" />
+              <span className="line-clamp-2">{task.unitSummary}</span>
+            </p>
+          ) : null}
+          {task.locationAddress ? (
+            <p className="mt-1 flex items-start gap-1.5 text-[11px] text-ink-muted">
+              <MapPin className="mt-0.5 size-3.5 shrink-0 text-ink-muted" />
+              <span className="line-clamp-1">{task.locationAddress}</span>
+            </p>
+          ) : null}
+        </div>
+
+        {/* Physical Progress & Checklist Strip */}
+        <div>
+          <div className="mb-1.5 flex items-center justify-between gap-2 text-xs">
+            <span className="font-semibold text-ink-secondary">
+              Progres Fisik
+            </span>
+            <span className="font-mono font-bold text-brand-cyan tabular-nums">
+              {pct}%
+              {task.checklistSummary.total > 0
+                ? ` • ${task.checklistSummary.completed}/${task.checklistSummary.total} Checklist`
+                : ''}
+            </span>
+          </div>
+          <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
+            <div
+              className={cn(
+                'h-full rounded-full transition-all',
+                pct >= 100 ? 'bg-sem-success' : 'brand-grad',
+              )}
+              style={{ width: `${pct}%` }}
+            />
+          </div>
+          {task.deadline ? (
+            <div className="mt-1.5 flex items-center justify-between text-[11px] text-ink-muted">
+              <span className="inline-flex items-center gap-1 tabular-nums">
+                <CalendarClock className="size-3 shrink-0" />
+                Tenggat: {formatDate(task.deadline)}
               </span>
               <span
                 className={cn(
-                  'rounded-md border px-2 py-0.5 text-[10px] font-semibold',
-                  SERVICE_TYPE_BADGES[task.serviceType],
+                  'rounded-full border px-2 py-0.5 text-[10px] font-bold',
+                  PROJECT_STATUS_BADGES[task.status],
                 )}
               >
-                {SERVICE_TYPE_LABELS[task.serviceType]}
+                {PROJECT_STATUS_LABELS[task.status]}
               </span>
-            </div>
-            <span
-              className={cn(
-                'shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold',
-                PROJECT_STATUS_BADGES[task.status],
-              )}
-            >
-              {PROJECT_STATUS_LABELS[task.status]}
-            </span>
-          </div>
-
-          <CardTitle className="text-base font-semibold leading-snug text-slate-900">
-            {task.title}
-          </CardTitle>
-          <p className="text-xs font-medium text-slate-600">{task.clientName}</p>
-        </CardHeader>
-
-        <CardContent className="space-y-3 px-4 py-2">
-          {task.unitSummary ? (
-            <div className="flex items-start gap-2 rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-2">
-              <Wrench className="mt-0.5 size-3.5 shrink-0 text-sky-700" />
-              <p className="line-clamp-2 text-xs font-medium text-slate-700">
-                {task.unitSummary}
-              </p>
             </div>
           ) : null}
+        </div>
 
-          <div className="space-y-1.5">
-            <div className="flex items-start gap-2">
-              <MapPin className="mt-0.5 size-3.5 shrink-0 text-slate-400" />
-              <p className="line-clamp-2 text-xs text-slate-500">
-                {task.locationAddress ?? 'Lokasi belum ditentukan'}
-              </p>
-            </div>
+        {/* 2 Large 48px Thumb-Friendly Quick Action Pills */}
+        <div className="grid grid-cols-2 gap-2.5 pt-1">
+          {mapsUrl ? (
+            <a
+              href={mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex h-12 items-center justify-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-3 text-xs font-bold text-sky-900 transition-colors hover:bg-sky-100 active:scale-[0.98]"
+            >
+              <MapPin className="size-4 shrink-0 text-brand-cyan" />
+              <span className="truncate">Buka Google Maps</span>
+            </a>
+          ) : (
+            <button
+              type="button"
+              disabled
+              className="flex h-12 items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 px-3 text-xs font-bold text-ink-muted opacity-70"
+            >
+              <MapPin className="size-4 shrink-0" />
+              <span className="truncate">Lokasi N/A</span>
+            </button>
+          )}
 
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div className="flex items-center gap-1.5 text-slate-600">
-                <CalendarClock className="size-3.5 shrink-0 text-slate-400" />
-                <span className="tabular-nums">
-                  {task.deadline
-                    ? `Tenggat: ${formatDate(task.deadline)}`
-                    : 'Tenggat belum diatur'}
-                </span>
-              </div>
+          {sanitizedPhone ? (
+            <a
+              href={`tel:${sanitizedPhone}`}
+              title={`Hubungi ${task.clientContactPerson} (${sanitizedPhone})`}
+              className="flex h-12 items-center justify-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 text-xs font-bold text-emerald-900 transition-colors hover:bg-emerald-100 active:scale-[0.98]"
+            >
+              <Phone className="size-4 shrink-0 text-sem-success" />
+              <span className="truncate">Hubungi PIC</span>
+            </a>
+          ) : (
+            <button
+              type="button"
+              disabled
+              className="flex h-12 items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 px-3 text-xs font-bold text-ink-muted opacity-70"
+            >
+              <Phone className="size-4 shrink-0" />
+              <span className="truncate">Kontak N/A</span>
+            </button>
+          )}
+        </div>
 
-              {deadlineMeta ? (
-                <span
-                  className={cn(
-                    'rounded-md border px-1.5 py-0.5 text-[10px] font-semibold tabular-nums',
-                    deadlineMeta.tone === 'danger'
-                      ? 'border-rose-200 bg-rose-50 text-rose-700'
-                      : deadlineMeta.tone === 'warning'
-                        ? 'border-amber-200 bg-amber-50 text-amber-800'
-                        : 'border-sky-200 bg-sky-50 text-sky-800',
-                  )}
-                >
-                  {deadlineMeta.label}
-                </span>
-              ) : null}
-            </div>
+        {/* Primary 48px Gradient Pill CTA */}
+        <button
+          type="button"
+          onClick={() => handleSelectTask(task)}
+          className="brand-grad flex h-12 w-full items-center justify-center gap-2 rounded-full text-sm font-bold text-white shadow-cta transition-all hover:opacity-95 focus-visible:ring-2 focus-visible:ring-sky-400/60 focus-visible:outline-none active:scale-[0.99]"
+        >
+          <ClipboardCheck className="size-[18px] shrink-0" />
+          <span>Update Progres &amp; Checklist</span>
+        </button>
+      </article>
+    )
+  }
+
+  const renderCompletedTaskCard = (task: FieldTask) => {
+    const isPm = task.serviceType === 'PREVENTIVE_MAINTENANCE'
+    return (
+      <button
+        key={task.id}
+        type="button"
+        onClick={() => handleSelectTask(task)}
+        className="mobile-glass flex w-full items-center justify-between gap-3 rounded-3xl p-4 text-left transition-all hover:border-sky-300 active:scale-[0.99]"
+      >
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-mono text-[11px] font-bold text-ink-secondary">
+              {task.projectCode}
+            </span>
+            <span
+              className={cn(
+                'rounded-full px-2 py-0.5 text-[10px] font-bold',
+                isPm
+                  ? 'bg-emerald-100 text-emerald-900'
+                  : 'bg-sky-100 text-sky-900',
+              )}
+            >
+              {isPm ? 'PM Retainer' : SERVICE_TYPE_LABELS[task.serviceType]}
+            </span>
+            <span className="rounded-full bg-emerald-100 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-900 tabular-nums">
+              {clampProgress(task.progressPercent)}%
+            </span>
           </div>
-
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-3 text-xs text-slate-500">
-                <span className="inline-flex items-center gap-1">
-                  <Clock className="size-3.5 text-slate-400" />
-                  <span>Progres</span>
-                </span>
-                <span
-                  className={cn(
-                    'inline-flex items-center gap-1 font-medium tabular-nums',
-                    checklistDone ? 'text-emerald-700' : 'text-slate-600',
-                  )}
-                >
-                  <CheckSquare className="size-3.5" />
-                  {task.checklistSummary.completed}/{task.checklistSummary.total}{' '}
-                  item
-                </span>
-              </div>
-              <span className="text-sm font-bold tabular-nums text-slate-900">
-                {task.progressPercent}%
-              </span>
-            </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
-              <div
-                className={cn(
-                  'h-2 rounded-full transition-all',
-                  task.progressPercent >= 100
-                    ? 'bg-emerald-600'
-                    : 'bg-sky-600',
-                )}
-                style={{ width: `${clampProgress(task.progressPercent)}%` }}
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2 pt-0.5">
-            {mapsUrl ? (
-              <a
-                href={mapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className={cn(
-                  buttonVariants({ variant: 'outline', size: 'sm' }),
-                  'min-h-10 w-full justify-start gap-1.5 border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 hover:border-sky-300 hover:bg-sky-50/60 hover:text-sky-800',
-                )}
-              >
-                <Navigation className="size-3.5 shrink-0 text-sky-700" />
-                <span className="truncate">Buka Maps</span>
-              </a>
-            ) : (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled
-                onClick={(e) => e.stopPropagation()}
-                className="min-h-10 w-full justify-start gap-1.5 px-2.5 text-xs"
-              >
-                <Navigation className="size-3.5 shrink-0" />
-                <span className="truncate">Lokasi N/A</span>
-              </Button>
-            )}
-
-            {sanitizedPhone ? (
-              <a
-                href={`tel:${sanitizedPhone}`}
-                onClick={(e) => e.stopPropagation()}
-                title={`Hubungi ${task.clientContactPerson} (${sanitizedPhone})`}
-                className={cn(
-                  buttonVariants({ variant: 'outline', size: 'sm' }),
-                  'min-h-10 w-full justify-start gap-1.5 border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/60 hover:text-emerald-800',
-                )}
-              >
-                <Phone className="size-3.5 shrink-0 text-emerald-600" />
-                <span className="min-w-0 truncate">
-                  PIC: {task.clientContactPerson || 'Hubungi'}
-                </span>
-              </a>
-            ) : (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled
-                onClick={(e) => e.stopPropagation()}
-                className="min-h-10 w-full justify-start gap-1.5 px-2.5 text-xs"
-              >
-                <Phone className="size-3.5 shrink-0" />
-                <span className="truncate">
-                  {task.clientContactPerson || 'Kontak N/A'}
-                </span>
-              </Button>
-            )}
-          </div>
-        </CardContent>
-
-        <CardFooter className="flex items-center gap-2 border-t border-slate-100 bg-slate-50/60 px-4 py-3">
-          <Button
-            type="button"
-            className="min-h-10 flex-1 bg-sky-700 text-white hover:bg-sky-800"
-            onClick={(e) => {
-              e.stopPropagation()
-              handleSelectTask(task)
-            }}
-          >
-            Catat Progres
-            <ChevronRight className="ml-1 h-4 w-4" />
-          </Button>
-          <Link
-            to={expenseShortcutUrl}
-            onClick={(e) => e.stopPropagation()}
-            className={cn(
-              buttonVariants({ variant: 'outline' }),
-              'min-h-10 shrink-0 bg-white px-3 text-slate-700 hover:border-sky-300 hover:text-sky-800',
-            )}
-          >
-            <ReceiptText className="mr-1.5 h-4 w-4 text-sky-700" />
-            Klaim Biaya
-          </Link>
-        </CardFooter>
-      </Card>
+          <p className="mt-1 truncate text-sm font-bold text-ink-primary">
+            {task.title}
+          </p>
+          <p className="truncate text-[11px] font-medium text-ink-muted">
+            {task.clientName}
+          </p>
+        </div>
+        <ChevronRight className="size-5 shrink-0 text-ink-muted" />
+      </button>
     )
   }
 
   if (isPending) {
     return (
       <div className="flex flex-col items-center justify-center py-20">
-        <Loader2 className="h-8 w-8 animate-spin text-sky-600" />
-        <p className="mt-2 text-sm text-slate-500">Memuat tugas lapangan...</p>
+        <div className="mobile-glass flex flex-col items-center gap-3 rounded-3xl px-8 py-6">
+          <Loader2 className="size-7 animate-spin text-brand-cyan" />
+          <p className="text-xs font-semibold text-ink-secondary">
+            Memuat tugas lapangan...
+          </p>
+        </div>
       </div>
     )
   }
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-bold tracking-tight text-slate-900">
-            Tugas Saya
-          </h1>
-          <p className="text-xs text-slate-500">
-            Dispatch harian SPK MEP/HVAC & pencatatan progres lapangan.
-          </p>
-        </div>
-        <Button
-          onClick={() => refetch()}
-          variant="outline"
-          size="sm"
-          className="min-h-9 shrink-0 bg-white"
-        >
-          <RefreshCw className="mr-1.5 h-4 w-4" />
-          Segarkan
-        </Button>
-      </div>
-
       <DailyDispatchSummary
         tasks={tasks ?? []}
         onSelectTask={handleSelectTask}
       />
 
       {!tasks || tasks.length === 0 ? (
-        <Card className="border-dashed bg-white">
-          <CardContent className="flex flex-col items-center justify-center py-10 text-center">
-            <Briefcase className="mx-auto h-8 w-8 text-slate-400" />
-            <h3 className="mt-2 text-sm font-semibold text-slate-900">
-              Tidak ada tugas
-            </h3>
-            <p className="mt-1 text-xs text-slate-500">
-              Belum ada SPK yang ditugaskan kepada Anda.
-            </p>
-          </CardContent>
-        </Card>
+        <div className="mobile-glass flex flex-col items-center justify-center rounded-3xl px-6 py-10 text-center">
+          <div className="flex size-12 items-center justify-center rounded-2xl bg-sky-50 text-brand-cyan">
+            <Briefcase className="size-6" />
+          </div>
+          <h3 className="mt-3 text-sm font-extrabold text-ink-primary">
+            Belum ada SPK aktif
+          </h3>
+          <p className="mt-1 text-xs font-medium text-ink-secondary">
+            SPK yang ditugaskan kepada Anda akan muncul di sini.
+          </p>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="mt-4 inline-flex h-11 items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-4 text-xs font-bold text-sky-900 hover:bg-sky-100"
+          >
+            <RefreshCw
+              className={cn('size-3.5', isFetching && 'animate-spin')}
+            />
+            Muat Ulang
+          </button>
+        </div>
       ) : (
-        <div className="space-y-5">
+        <div className="space-y-4">
           {activeTasks.length > 0 ? (
-            <section className="space-y-2.5">
-              <div className="flex items-center justify-between">
-                <h2 className="text-xs font-semibold tracking-wider uppercase text-slate-500">
-                  Prioritas SPK Aktif ({activeTasks.length})
-                </h2>
-                <span className="text-[11px] text-slate-400">
-                  Urut tenggat terdekat
-                </span>
+            <section className="space-y-3">
+              <div className="flex items-center justify-between gap-2 px-1">
+                <div>
+                  <h2 className="text-xs font-extrabold tracking-wider text-ink-secondary uppercase">
+                    SPK Aktif ({activeTasks.length})
+                  </h2>
+                  <p className="text-[11px] font-medium text-ink-muted">
+                    Diurutkan dari tenggat terdekat
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void refetch()}
+                  aria-label="Segarkan daftar SPK"
+                  className="mobile-glass inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-bold text-ink-secondary transition-colors hover:text-brand-cyan"
+                >
+                  <RefreshCw
+                    className={cn('size-3.5', isFetching && 'animate-spin')}
+                  />
+                  <span>Segarkan</span>
+                </button>
               </div>
-              <div className="space-y-3">
-                {activeTasks.map((task) => renderTaskCard(task))}
+              <div className="flex flex-col gap-3.5">
+                {activeTasks.map((task) => renderActiveTaskCard(task))}
               </div>
             </section>
           ) : null}
 
           {completedTasks.length > 0 ? (
             <section className="space-y-2.5">
-              <div className="flex items-center justify-between">
-                <h2 className="text-xs font-semibold tracking-wider uppercase text-slate-500">
+              <div className="flex items-center justify-between px-1">
+                <h2 className="text-xs font-extrabold tracking-wider text-ink-secondary uppercase">
                   SPK Selesai ({completedTasks.length})
                 </h2>
               </div>
-              <div className="space-y-3">
-                {completedTasks.map((task) => renderTaskCard(task))}
+              <div className="flex flex-col gap-2.5">
+                {completedTasks.map((task) => renderCompletedTaskCard(task))}
               </div>
             </section>
           ) : null}
         </div>
       )}
 
+      {/* Frosted Glass Bottom Sheet: Update Progres & Checklist */}
       <Sheet open={openLog} onOpenChange={handleSheetOpenChange}>
         <SheetContent
           side="bottom"
-          className="mx-auto flex max-h-[92dvh] w-full max-w-md flex-col gap-0 overflow-hidden rounded-t-2xl bg-white p-0"
+          className="mx-auto flex max-h-[92dvh] w-full max-w-md flex-col gap-0 overflow-hidden rounded-t-3xl border-t border-white/95 bg-white/95 p-0 backdrop-blur-2xl"
         >
-          <SheetHeader className="shrink-0 border-b border-slate-100 bg-white px-4 pt-4 pb-3 pr-12">
-            <SheetTitle className="text-base font-semibold text-slate-900">
-              Update Progres Lapangan
-            </SheetTitle>
-            <SheetDescription className="text-xs text-slate-500">
+          <SheetHeader className="shrink-0 border-b border-slate-200/70 bg-white/80 px-4 pt-4 pb-3 pr-12">
+            <p className="font-mono text-[11px] font-bold tracking-wide text-brand-cyan">
               {selectedTask
-                ? `${selectedTask.projectCode} — ${selectedTask.title}`
+                ? `${selectedTask.projectCode} • UPDATE PROGRES`
+                : 'UPDATE PROGRES'}
+            </p>
+            <SheetTitle className="text-base font-extrabold text-ink-primary">
+              Checklist &amp; Foto Lapangan
+            </SheetTitle>
+            <SheetDescription className="truncate text-xs font-medium text-ink-secondary">
+              {selectedTask
+                ? `${selectedTask.title} — ${selectedTask.clientName}`
                 : 'Perbarui checklist teknis, progres, dan foto before/after.'}
             </SheetDescription>
           </SheetHeader>
@@ -635,24 +623,14 @@ export function TasksPage() {
             className="flex min-h-0 flex-1 flex-col"
             noValidate
           >
-            <div className="flex-1 space-y-5 overflow-y-auto px-4 py-4">
+            <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
               {selectedTask ? (
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
-                  <div className="min-w-0 flex-1 space-y-0.5">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span
-                        className={cn(
-                          'rounded border px-1.5 py-0.5 text-[10px] font-semibold',
-                          SERVICE_TYPE_BADGES[selectedTask.serviceType],
-                        )}
-                      >
-                        {SERVICE_TYPE_LABELS[selectedTask.serviceType]}
-                      </span>
-                    </div>
-                    <p className="truncate text-xs font-semibold text-slate-900">
+                <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/90 p-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-xs font-bold text-ink-primary">
                       {selectedTask.clientName}
                     </p>
-                    <p className="truncate text-[11px] text-slate-500">
+                    <p className="truncate text-[11px] font-medium text-ink-muted">
                       {selectedTask.unitSummary ||
                         selectedTask.locationAddress ||
                         'Lokasi belum ditentukan'}
@@ -661,32 +639,30 @@ export function TasksPage() {
                   <Link
                     to={`/field/expenses?projectId=${encodeURIComponent(selectedTask.projectId)}`}
                     onClick={() => handleSheetOpenChange(false)}
-                    className={cn(
-                      buttonVariants({ variant: 'outline', size: 'sm' }),
-                      'min-h-10 shrink-0 border-sky-200 bg-white px-3 text-xs font-semibold text-sky-700 hover:bg-sky-50',
-                    )}
+                    className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-3 text-xs font-bold text-sky-900 transition-colors hover:bg-sky-100"
                   >
-                    <ReceiptText className="mr-1.5 h-3.5 w-3.5" />
-                    Klaim Biaya
+                    <ReceiptText className="size-3.5 text-brand-cyan" />
+                    <span>Klaim Biaya</span>
                   </Link>
                 </div>
               ) : null}
 
+              {/* Interactive MEP Checklist (48px tap targets) */}
               {totalChecklistCount > 0 ? (
-                <div className="space-y-2.5 rounded-xl border border-slate-200 bg-white p-3.5">
+                <div className="space-y-2.5 rounded-2xl border border-slate-200/80 bg-white/90 p-3.5">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5">
-                      <CheckSquare className="size-4 text-sky-700" />
-                      <span className="text-sm font-semibold text-slate-900">
+                      <CheckSquare className="size-4 text-brand-cyan" />
+                      <span className="text-xs font-extrabold text-ink-primary">
                         Checklist Teknis MEP/HVAC
                       </span>
                     </div>
-                    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-slate-700">
+                    <span className="rounded-full bg-sky-100 px-2.5 py-0.5 font-mono text-[11px] font-bold text-sky-900 tabular-nums">
                       {checkedChecklistCount}/{totalChecklistCount}
                     </span>
                   </div>
 
-                  <div className="space-y-1.5">
+                  <div className="space-y-2">
                     {sortedChecklistItems.map((item) => {
                       const isChecked = checkedSet.has(item.id)
                       return (
@@ -698,26 +674,26 @@ export function TasksPage() {
                           disabled={isBusy}
                           onClick={() => handleToggleChecklist(item.id)}
                           className={cn(
-                            'flex min-h-11 w-full items-start gap-2.5 rounded-lg border px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-500/30 disabled:opacity-50',
+                            'flex min-h-[48px] w-full items-center gap-3 rounded-2xl border px-3 py-2 text-left transition-colors focus-visible:ring-2 focus-visible:ring-sky-400/50 focus-visible:outline-none disabled:opacity-50',
                             isChecked
-                              ? 'border-sky-200 bg-sky-50/70'
+                              ? 'border-sky-200 bg-sky-50/85'
                               : 'border-slate-200 bg-white hover:bg-slate-50',
                           )}
                         >
                           <span
                             aria-hidden="true"
                             className={cn(
-                              'mt-0.5 flex size-5 shrink-0 items-center justify-center rounded border transition-colors',
+                              'flex size-5 shrink-0 items-center justify-center rounded-md border transition-colors',
                               isChecked
-                                ? 'border-sky-700 bg-sky-700 text-white'
+                                ? 'brand-grad border-transparent text-white'
                                 : 'border-slate-300 bg-white text-transparent',
                             )}
                           >
-                            <Check className="size-3.5 stroke-[2.5]" />
+                            <Check className="size-3.5 stroke-[2.75]" />
                           </span>
                           <div className="min-w-0 flex-1">
                             {item.unitTag ? (
-                              <span className="mb-0.5 inline-block rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-600">
+                              <span className="mb-0.5 inline-block rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-bold text-ink-secondary">
                                 {item.unitTag}
                               </span>
                             ) : null}
@@ -725,8 +701,8 @@ export function TasksPage() {
                               className={cn(
                                 'text-xs leading-snug',
                                 isChecked
-                                  ? 'font-medium text-slate-900'
-                                  : 'text-slate-700',
+                                  ? 'font-bold text-ink-primary'
+                                  : 'font-medium text-ink-secondary',
                               )}
                             >
                               {item.label}
@@ -738,28 +714,26 @@ export function TasksPage() {
                   </div>
 
                   {suggestedProgress !== null ? (
-                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-sky-200/80 bg-sky-50/60 px-3 py-2">
-                      <div className="flex items-center gap-1.5 text-xs text-sky-900">
-                        <Sparkles className="size-3.5 shrink-0 text-sky-700" />
-                        <span>
-                          Saran progres:{' '}
-                          <strong className="tabular-nums">
-                            {suggestedProgress}%
-                          </strong>
-                        </span>
-                      </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-bold text-emerald-900">
+                        <Sparkles className="size-3.5 shrink-0 text-sem-success" />
+                        Saran Progres:{' '}
+                        <span className="font-mono tabular-nums">
+                          {suggestedProgress}%
+                        </span>{' '}
+                        (dari checklist)
+                      </span>
                       {suggestedProgress !== progress ? (
-                        <Button
+                        <button
                           type="button"
-                          size="sm"
                           disabled={isBusy}
                           onClick={() => setProgress(suggestedProgress)}
-                          className="h-8 bg-sky-700 px-2.5 text-xs font-semibold text-white hover:bg-sky-800"
+                          className="brand-grad inline-flex h-8 items-center rounded-full px-3 text-[11px] font-bold text-white shadow-cta transition-opacity hover:opacity-95 disabled:opacity-50"
                         >
-                          Pakai saran {suggestedProgress}%
-                        </Button>
+                          Pakai {suggestedProgress}%
+                        </button>
                       ) : (
-                        <span className="text-[11px] font-semibold text-emerald-700">
+                        <span className="text-[11px] font-bold text-sem-success">
                           Sesuai checklist
                         </span>
                       )}
@@ -768,26 +742,27 @@ export function TasksPage() {
                 </div>
               ) : null}
 
-              <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+              {/* Progress Slider & Quick Presets */}
+              <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-3.5">
                 <div className="flex items-baseline justify-between gap-2">
                   <Label
                     htmlFor="progress-slider"
-                    className="text-sm font-medium text-slate-900"
+                    className="text-xs font-extrabold text-ink-primary"
                   >
-                    Progres Pekerjaan
+                    Progres Fisik
                   </Label>
                   <div className="flex items-baseline gap-2">
                     {selectedTask ? (
-                      <span className="text-[11px] tabular-nums text-slate-500">
+                      <span className="font-mono text-[11px] font-medium text-ink-muted tabular-nums">
                         Sebelumnya {selectedTask.progressPercent}%
                       </span>
                     ) : null}
                     <span
                       className={cn(
-                        'text-3xl font-bold tracking-tight tabular-nums',
+                        'font-mono text-2xl font-extrabold tracking-tight tabular-nums',
                         isCompletionProgress
-                          ? 'text-emerald-600'
-                          : 'text-sky-700',
+                          ? 'text-sem-success'
+                          : 'text-brand-cyan',
                       )}
                     >
                       {progress}%
@@ -806,9 +781,9 @@ export function TasksPage() {
                     onChange={(e) => setProgress(Number(e.target.value))}
                     disabled={isBusy}
                     aria-label="Persentase progres pekerjaan"
-                    className="h-3 w-full cursor-pointer appearance-none rounded-full bg-slate-200 accent-sky-600"
+                    className="h-2.5 w-full cursor-pointer accent-brand-cyan"
                   />
-                  <div className="flex justify-between text-[11px] font-medium tabular-nums text-slate-400">
+                  <div className="flex justify-between font-mono text-[10px] font-semibold text-ink-muted tabular-nums">
                     <span>0%</span>
                     <span>25%</span>
                     <span>50%</span>
@@ -817,7 +792,7 @@ export function TasksPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-4 gap-2 pt-1">
+                <div className="grid grid-cols-4 gap-2 pt-0.5">
                   {PROGRESS_PRESETS.map((preset) => {
                     const isActive = progress === preset
                     return (
@@ -827,12 +802,12 @@ export function TasksPage() {
                         disabled={isBusy}
                         onClick={() => setProgress(preset)}
                         className={cn(
-                          'min-h-10 rounded-lg border text-sm font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-500/30 disabled:opacity-50',
+                          'h-10 rounded-full border font-mono text-xs font-bold tabular-nums transition-all focus-visible:ring-2 focus-visible:ring-sky-400/50 focus-visible:outline-none disabled:opacity-50',
                           isActive
                             ? preset === 100
-                              ? 'border-emerald-600 bg-emerald-600 text-white shadow-xs'
-                              : 'border-sky-700 bg-sky-700 text-white shadow-xs'
-                            : 'border-slate-200 bg-white text-slate-700 hover:border-sky-300 hover:bg-sky-50/50',
+                              ? 'border-transparent bg-sem-success text-white shadow-xs'
+                              : 'brand-grad border-transparent text-white shadow-cta'
+                            : 'border-slate-200 bg-white text-ink-secondary hover:border-sky-300 hover:bg-sky-50/60',
                         )}
                       >
                         {preset}%
@@ -842,41 +817,37 @@ export function TasksPage() {
                 </div>
               </div>
 
+              {/* Field Notes & Quick Tags */}
               <div className="space-y-2">
                 <Label
                   htmlFor="progress-notes"
-                  className="text-sm font-medium text-slate-900"
+                  className="text-xs font-bold text-ink-secondary"
                 >
-                  Catatan Lapangan <span className="text-rose-600">*</span>
+                  Catatan Lapangan <span className="text-sem-danger">*</span>
                 </Label>
 
-                <div className="space-y-1.5">
-                  <p className="text-[11px] font-medium text-slate-500">
-                    Tag cepat (ketuk untuk menambah):
-                  </p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {FIELD_NOTE_QUICK_TAGS.map((tag) => {
-                      const alreadyIncluded = notes
-                        .toLowerCase()
-                        .includes(tag.toLowerCase())
-                      return (
-                        <button
-                          key={tag}
-                          type="button"
-                          disabled={isBusy}
-                          onClick={() => handleAppendQuickTag(tag)}
-                          className={cn(
-                            'rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/30 disabled:opacity-50',
-                            alreadyIncluded
-                              ? 'border-sky-300 bg-sky-50 text-sky-800'
-                              : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-sky-300 hover:bg-sky-50/60',
-                          )}
-                        >
-                          + {tag}
-                        </button>
-                      )
-                    })}
-                  </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {FIELD_NOTE_QUICK_TAGS.map((tag) => {
+                    const alreadyIncluded = notes
+                      .toLowerCase()
+                      .includes(tag.toLowerCase())
+                    return (
+                      <button
+                        key={tag}
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => handleAppendQuickTag(tag)}
+                        className={cn(
+                          'rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors disabled:opacity-50',
+                          alreadyIncluded
+                            ? 'border-sky-300 bg-sky-100 text-sky-900'
+                            : 'border-slate-200 bg-white text-ink-secondary hover:border-sky-300 hover:bg-sky-50/70',
+                        )}
+                      >
+                        + {tag}
+                      </button>
+                    )
+                  })}
                 </div>
 
                 <Textarea
@@ -891,72 +862,77 @@ export function TasksPage() {
                   }
                   placeholder="Ceritakan kondisi unit, hasil uji, atau kendala lapangan..."
                   className={cn(
-                    'bg-white',
-                    notesError && 'border-rose-300 focus-visible:ring-rose-500/30',
+                    'rounded-2xl border-slate-200 bg-white text-xs text-ink-primary',
+                    notesError &&
+                      'border-rose-300 focus-visible:ring-rose-500/30',
                   )}
                 />
                 <FieldError id="progress-notes-error" message={notesError} />
               </div>
 
-              <div className="space-y-4">
-                <PhotoUploadField
-                  id="progress-before-photo"
-                  label="Foto Kondisi Awal (Before)"
-                  file={beforePhoto}
-                  onChange={setBeforePhoto}
-                  disabled={isBusy}
-                  required={false}
-                  requiredBadge="Opsional"
-                  emptyTitle="Ambil atau Pilih Foto Kondisi Awal"
-                />
+              {/* Side-by-side Before / After Camera Upload Cards */}
+              <div className="space-y-2">
+                <div className="grid grid-cols-2 gap-2.5">
+                  <PhotoUploadField
+                    id="progress-before-photo"
+                    label="Foto Before"
+                    file={beforePhoto}
+                    onChange={setBeforePhoto}
+                    disabled={isBusy}
+                    required={false}
+                    requiredBadge="Opsional"
+                    emptyTitle="Foto Before (Opsional)"
+                    compact
+                  />
 
-                <div className="space-y-2">
                   <PhotoUploadField
                     id="progress-after-photo"
-                    label="Foto Hasil Pekerjaan (After)"
+                    label="Foto After"
                     file={afterPhoto}
                     onChange={setAfterPhoto}
                     disabled={isBusy}
                     required={isCompletionProgress}
                     requiredBadge={
-                      isCompletionProgress ? 'Wajib untuk 100%' : 'Opsional'
+                      isCompletionProgress ? 'Wajib 100%' : 'Opsional'
                     }
                     emptyTitle={
                       isCompletionProgress
-                        ? 'Unggah Foto Bukti Penyelesaian (After)'
-                        : 'Ambil atau Pilih Foto Hasil Pekerjaan'
+                        ? 'Foto After (Wajib 100%)'
+                        : 'Foto After'
                     }
-                  />
-                  <FieldError
-                    id="progress-after-photo-error"
-                    message={afterPhotoError}
+                    compact
                   />
                 </div>
+                <FieldError
+                  id="progress-after-photo-error"
+                  message={afterPhotoError}
+                />
               </div>
             </div>
 
-            <div className="shrink-0 border-t border-slate-200 bg-white px-4 py-3">
+            {/* Sticky Bottom Bar with 48px Touch Targets */}
+            <div className="shrink-0 border-t border-slate-200/80 bg-white/90 px-4 py-3 backdrop-blur-xl">
               <div className="flex items-center gap-2.5">
                 <Button
                   type="button"
                   variant="outline"
                   onClick={() => handleSheetOpenChange(false)}
                   disabled={isBusy}
-                  className="h-12 min-h-12 shrink-0 px-4"
+                  className="h-12 min-h-12 shrink-0 rounded-full border-slate-200 bg-white px-5 text-xs font-bold text-ink-secondary"
                 >
                   Batal
                 </Button>
-                <Button
+                <button
                   type="submit"
                   disabled={isBusy}
-                  className="h-12 min-h-12 flex-1 bg-sky-700 text-sm font-semibold text-white hover:bg-sky-800"
+                  className="brand-grad flex h-12 min-h-12 flex-1 items-center justify-center rounded-full text-sm font-bold text-white shadow-cta transition-all hover:opacity-95 disabled:opacity-60"
                 >
                   {isUploading
                     ? 'Mengunggah Foto...'
                     : createLog.isPending
                       ? 'Menyimpan...'
-                      : 'Simpan Progres'}
-                </Button>
+                      : 'Simpan & Kirim Update'}
+                </button>
               </div>
             </div>
           </form>

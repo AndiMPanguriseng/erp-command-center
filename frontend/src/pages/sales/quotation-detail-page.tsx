@@ -54,21 +54,23 @@ export function QuotationDetailPage() {
 
   if (quotationQuery.isLoading) {
     return (
-      <div className="flex items-center justify-center gap-2 py-24 text-slate-500">
-        <Loader2 className="size-5 animate-spin" />
-        <span className="text-sm">Memuat detail quotation...</span>
+      <div className="bento-glass flex items-center justify-center gap-2.5 rounded-3xl py-24 text-ink-secondary">
+        <Loader2 className="size-5 animate-spin text-brand-cyan" />
+        <span className="text-sm font-semibold">
+          Memuat detail quotation...
+        </span>
       </div>
     )
   }
 
   if (quotationQuery.isError || !quotation) {
     return (
-      <Card className="border border-rose-200 bg-white">
+      <Card className="border-rose-200/90">
         <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-          <p className="text-sm font-semibold text-slate-900">
+          <p className="text-sm font-bold text-ink-primary">
             Quotation tidak ditemukan
           </p>
-          <p className="max-w-sm text-xs text-slate-500">
+          <p className="max-w-sm text-xs text-ink-secondary">
             {getApiErrorMessage(
               quotationQuery.error,
               'Data quotation tidak tersedia atau Anda tidak memiliki akses.',
@@ -86,7 +88,7 @@ export function QuotationDetailPage() {
             </Button>
             <Button
               type="button"
-              className="gap-2 bg-sky-700 text-white hover:bg-sky-800"
+              className="gap-2"
               onClick={() => navigate('/sales/quotations')}
             >
               <ArrowLeft className="size-3.5" />
@@ -106,23 +108,23 @@ export function QuotationDetailPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <header className="flex flex-col gap-2">
+      <header className="bento-glass flex flex-col gap-3 rounded-3xl p-5">
         <Link
           to="/sales/quotations"
-          className="inline-flex w-fit items-center gap-1 text-xs font-semibold text-slate-500 hover:text-sky-700"
+          className="inline-flex w-fit items-center gap-1.5 rounded-full border border-slate-200/90 bg-white/90 px-3.5 py-1.5 text-xs font-bold text-ink-secondary transition-colors hover:border-brand-cyan/40 hover:text-brand-cyan"
         >
           <ArrowLeft className="size-3.5" />
           Kembali ke Daftar Quotation
         </Link>
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-          <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="flex flex-col gap-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-xs font-semibold text-sky-700">
+              <span className="font-mono text-xs font-bold text-brand-cyan">
                 {quotation.quotationCode}
               </span>
               <span
                 className={cn(
-                  'rounded-full border px-2.5 py-0.5 text-[11px] font-semibold',
+                  'rounded-full border px-2.5 py-0.5 text-[11px] font-bold',
                   QUOTATION_STATUS_BADGES[quotation.status],
                 )}
               >
@@ -130,17 +132,17 @@ export function QuotationDetailPage() {
               </span>
               <span
                 className={cn(
-                  'rounded-full border px-2.5 py-0.5 text-[11px] font-semibold',
+                  'rounded-full border px-2.5 py-0.5 text-[11px] font-bold',
                   SERVICE_TYPE_BADGES[quotation.serviceType],
                 )}
               >
                 {SERVICE_TYPE_LABELS[quotation.serviceType]}
               </span>
             </div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-2xl font-extrabold tracking-tight text-ink-primary">
               {quotation.title}
             </h1>
-            <p className="text-sm text-slate-500">
+            <p className="text-xs font-medium text-ink-muted">
               Dibuat {formatDateTime(quotation.createdAt)} • Diperbarui{' '}
               {formatDateTime(quotation.updatedAt)}
             </p>
@@ -148,7 +150,7 @@ export function QuotationDetailPage() {
           {quotation.status === 'WON' && quotation.contract ? (
             <Button
               type="button"
-              className="w-fit shrink-0 gap-2 bg-sky-700 text-white hover:bg-sky-800"
+              className="w-fit shrink-0 gap-2"
               render={
                 <Link
                   to={`/sales/contracts?selected=${quotation.contract.id}`}
@@ -163,14 +165,14 @@ export function QuotationDetailPage() {
         </div>
       </header>
 
-      <Card className="border border-slate-200 shadow-sm">
-        <CardContent className="flex flex-col gap-3 py-4">
+      <Card className="py-0">
+        <CardContent className="flex flex-col gap-3.5 p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
+            <span className="text-[11px] font-bold tracking-wider text-ink-muted uppercase">
               Progres Alur Deal
             </span>
             {quotation.contract ? (
-              <span className="font-mono text-xs font-semibold text-sky-700">
+              <span className="font-mono text-xs font-bold text-brand-cyan">
                 {quotation.contract.contractNumber}
               </span>
             ) : null}
@@ -181,12 +183,12 @@ export function QuotationDetailPage() {
             projectStatus={relatedProject?.status ?? null}
           />
           {quotation.status === 'WON' && quotation.contract ? (
-            <div className="flex flex-col gap-2 rounded-lg border border-sky-200 bg-sky-50/70 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3 rounded-2xl border border-sky-200/90 bg-sky-50/80 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex flex-col gap-0.5 text-xs">
-                <span className="font-semibold text-sky-900">
+                <span className="font-bold text-sky-950">
                   Quotation sudah Deal Won — lanjutkan di Alur Kontrak
                 </span>
-                <span className="text-sky-800">
+                <span className="text-sky-900/90">
                   Status kontrak saat ini:{' '}
                   <strong>
                     {CONTRACT_STATUS_LABELS[quotation.contract.status]}
@@ -205,7 +207,7 @@ export function QuotationDetailPage() {
                 <Button
                   type="button"
                   size="sm"
-                  className="gap-1.5 bg-sky-700 text-white hover:bg-sky-800"
+                  className="gap-1.5"
                   render={
                     <Link
                       to={`/sales/contracts?selected=${quotation.contract.id}`}
@@ -220,7 +222,7 @@ export function QuotationDetailPage() {
                     type="button"
                     size="sm"
                     variant="outline"
-                    className="gap-1.5 border-sky-300 bg-white text-sky-800 hover:bg-sky-50"
+                    className="gap-1.5"
                     render={
                       <Link
                         to={`/sales/projects?contractId=${quotation.contract.id}`}
@@ -237,27 +239,27 @@ export function QuotationDetailPage() {
         </CardContent>
       </Card>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <div className="flex flex-col gap-4">
-          <Card className="border border-slate-200 shadow-sm">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-col gap-5">
+          <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base font-semibold text-slate-900">
-                <FileText className="size-4 text-sky-700" />
+              <CardTitle className="flex items-center gap-2">
+                <FileText className="size-4 text-brand-cyan" />
                 Detail Penawaran
               </CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
-              <div className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-3">
+              <div className="rounded-2xl border border-sky-200/90 bg-sky-50/85 px-4 py-3.5">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <div>
-                    <p className="text-[10px] font-semibold tracking-wide text-sky-700 uppercase">
+                    <p className="text-[11px] font-bold tracking-wider text-sky-900 uppercase">
                       Grand Total Penawaran
                     </p>
-                    <p className="text-2xl font-bold tabular-nums text-sky-900">
+                    <p className="mt-0.5 font-mono text-2xl font-extrabold text-brand-cyan tabular-nums">
                       {formatCurrency(quotation.totalAmount)}
                     </p>
                   </div>
-                  <div className="flex flex-col text-right text-xs text-sky-900/80 tabular-nums">
+                  <div className="flex flex-col text-right font-mono text-xs font-semibold text-sky-900/90 tabular-nums">
                     <span>Subtotal: {formatCurrency(subtotalValue)}</span>
                     <span>
                       PPN ({taxRate}%): {formatCurrency(taxAmount)}
@@ -266,37 +268,37 @@ export function QuotationDetailPage() {
                 </div>
               </div>
 
-              <div className="flex flex-col gap-1">
-                <p className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
+              <div className="flex flex-col gap-1.5">
+                <p className="text-[11px] font-bold tracking-wider text-ink-muted uppercase">
                   Lingkup Pekerjaan
                 </p>
-                <p className="whitespace-pre-line text-sm leading-relaxed text-slate-700">
+                <p className="rounded-2xl border border-slate-200/70 bg-white/75 p-3.5 whitespace-pre-line text-sm leading-relaxed text-ink-primary">
                   {quotation.scopeOfWork}
                 </p>
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="flex items-start gap-2 rounded-lg border border-slate-200 bg-white p-3">
-                  <CalendarDays className="mt-0.5 size-4 shrink-0 text-sky-700" />
-                  <div className="flex flex-col">
-                    <span className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
+                <div className="flex items-start gap-2.5 rounded-2xl border border-slate-200/80 bg-white/85 p-3.5">
+                  <CalendarDays className="mt-0.5 size-4 shrink-0 text-brand-cyan" />
+                  <div className="flex flex-col gap-0.5">
+                    <span className="text-[10px] font-bold tracking-wider text-ink-muted uppercase">
                       Berlaku Sampai
                     </span>
-                    <span className="text-sm text-slate-700">
+                    <span className="font-mono text-sm font-bold text-ink-primary">
                       {formatDate(quotation.validUntil)}
                     </span>
                   </div>
                 </div>
-                <div className="flex items-start gap-2 rounded-lg border border-slate-200 bg-white p-3">
-                  <UserRound className="mt-0.5 size-4 shrink-0 text-sky-700" />
-                  <div className="flex flex-col">
-                    <span className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
+                <div className="flex items-start gap-2.5 rounded-2xl border border-slate-200/80 bg-white/85 p-3.5">
+                  <UserRound className="mt-0.5 size-4 shrink-0 text-brand-cyan" />
+                  <div className="flex flex-col gap-0.5">
+                    <span className="text-[10px] font-bold tracking-wider text-ink-muted uppercase">
                       Sales Pengaju
                     </span>
-                    <span className="text-sm text-slate-700">
+                    <span className="text-sm font-bold text-ink-primary">
                       {quotation.sales.fullName}
                     </span>
-                    <span className="text-[11px] text-slate-500">
+                    <span className="text-[11px] text-ink-muted">
                       {quotation.sales.email}
                     </span>
                   </div>
@@ -305,16 +307,16 @@ export function QuotationDetailPage() {
             </CardContent>
           </Card>
 
-          <Card className="border border-slate-200 shadow-sm">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base font-semibold text-slate-900">
-                <Layers className="size-4 text-sky-700" />
+          <Card className="py-0">
+            <CardHeader className="border-b border-slate-200/70 p-5">
+              <CardTitle className="flex items-center gap-2">
+                <Layers className="size-4 text-brand-cyan" />
                 Rincian Item RAB / BOQ ({rabItems.length})
               </CardTitle>
             </CardHeader>
-            <CardContent className="flex flex-col gap-3 p-0">
+            <CardContent className="flex flex-col p-0">
               {rabItems.length === 0 ? (
-                <p className="px-6 pb-5 text-xs text-slate-500">
+                <p className="px-5 py-6 text-xs text-ink-muted">
                   Penawaran ini menggunakan nilai lump-sum tanpa rincian baris
                   item RAB.
                 </p>
@@ -336,29 +338,29 @@ export function QuotationDetailPage() {
                     <TableBody>
                       {rabItems.map((item, idx) => (
                         <TableRow key={item.id}>
-                          <TableCell className="font-mono text-xs text-slate-500">
+                          <TableCell className="font-mono text-xs font-semibold text-ink-muted">
                             {idx + 1}
                           </TableCell>
                           <TableCell>
                             <span
                               className={cn(
-                                'rounded-full border px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap',
+                                'rounded-full border px-2 py-0.5 text-[10px] font-bold whitespace-nowrap',
                                 RAB_CATEGORY_BADGES[item.category],
                               )}
                             >
                               {RAB_CATEGORY_LABELS[item.category]}
                             </span>
                           </TableCell>
-                          <TableCell className="min-w-[180px] text-xs text-slate-700">
+                          <TableCell className="min-w-[180px] whitespace-normal text-xs font-semibold text-ink-primary">
                             {item.description}
                           </TableCell>
-                          <TableCell className="text-right text-xs whitespace-nowrap tabular-nums text-slate-700">
+                          <TableCell className="text-right font-mono text-xs font-bold whitespace-nowrap text-ink-primary tabular-nums">
                             {item.quantity} {item.unit}
                           </TableCell>
-                          <TableCell className="text-right text-xs whitespace-nowrap tabular-nums text-slate-600">
+                          <TableCell className="text-right font-mono text-xs whitespace-nowrap text-ink-secondary tabular-nums">
                             {formatCurrency(item.unitPrice)}
                           </TableCell>
-                          <TableCell className="text-right text-xs font-semibold whitespace-nowrap tabular-nums text-slate-900">
+                          <TableCell className="text-right font-mono text-xs font-bold whitespace-nowrap text-ink-primary tabular-nums">
                             {formatCurrency(item.lineTotal)}
                           </TableCell>
                         </TableRow>
@@ -368,24 +370,28 @@ export function QuotationDetailPage() {
                 </div>
               )}
 
-              <div className="flex flex-col items-end gap-1 border-t border-slate-100 bg-slate-50/70 px-5 py-3 text-xs">
+              <div className="flex flex-col items-end gap-1.5 border-t border-slate-200/70 bg-white/60 px-5 py-4 text-xs">
                 <div className="flex w-full max-w-xs items-center justify-between">
-                  <span className="text-slate-500">Subtotal (DPP)</span>
-                  <span className="font-semibold tabular-nums text-slate-800">
+                  <span className="font-medium text-ink-secondary">
+                    Subtotal (DPP)
+                  </span>
+                  <span className="font-mono font-bold text-ink-primary tabular-nums">
                     {formatCurrency(subtotalValue)}
                   </span>
                 </div>
                 <div className="flex w-full max-w-xs items-center justify-between">
-                  <span className="text-slate-500">PPN ({taxRate}%)</span>
-                  <span className="font-semibold tabular-nums text-slate-800">
+                  <span className="font-medium text-ink-secondary">
+                    PPN ({taxRate}%)
+                  </span>
+                  <span className="font-mono font-bold text-ink-primary tabular-nums">
                     {formatCurrency(taxAmount)}
                   </span>
                 </div>
-                <div className="mt-1 flex w-full max-w-xs items-center justify-between border-t border-slate-200 pt-1.5 text-sm">
-                  <span className="font-semibold text-slate-900">
+                <div className="mt-1 flex w-full max-w-xs items-center justify-between border-t border-slate-200/80 pt-2 text-sm">
+                  <span className="font-extrabold text-ink-primary">
                     Grand Total
                   </span>
-                  <span className="font-bold tabular-nums text-sky-800">
+                  <span className="font-mono font-extrabold text-brand-cyan tabular-nums">
                     {formatCurrency(quotation.totalAmount)}
                   </span>
                 </div>
@@ -394,26 +400,30 @@ export function QuotationDetailPage() {
           </Card>
         </div>
 
-        <div className="flex flex-col gap-4">
-          <Card className="border border-slate-200 shadow-sm">
+        <div className="flex flex-col gap-5">
+          <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base font-semibold text-slate-900">
-                <Building2 className="size-4 text-sky-700" />
+              <CardTitle className="flex items-center gap-2">
+                <Building2 className="size-4 text-brand-cyan" />
                 Klien
               </CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-semibold text-slate-900">
+                <span className="text-sm font-bold text-ink-primary">
                   {quotation.client.companyName}
                 </span>
-                <span className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
+                <span className="shrink-0 rounded-full border border-slate-200/90 bg-white/85 px-2.5 py-0.5 text-[10px] font-bold text-ink-secondary">
                   {CLIENT_TYPE_LABELS[quotation.client.type]}
                 </span>
               </div>
-              <div className="flex flex-col gap-0.5 text-xs text-slate-600">
-                <span>PIC: {quotation.client.contactPerson}</span>
-                <span>Telepon: {quotation.client.phone}</span>
+              <div className="flex flex-col gap-1 rounded-2xl border border-slate-200/80 bg-white/80 p-3.5 text-xs text-ink-secondary">
+                <span className="font-semibold text-ink-primary">
+                  PIC: {quotation.client.contactPerson}
+                </span>
+                <span className="font-mono">
+                  Telepon: {quotation.client.phone}
+                </span>
                 {quotation.client.email ? (
                   <span>Email: {quotation.client.email}</span>
                 ) : null}
@@ -421,22 +431,20 @@ export function QuotationDetailPage() {
             </CardContent>
           </Card>
 
-          <Card className="border border-slate-200 shadow-sm">
+          <Card>
             <CardHeader>
-              <CardTitle className="text-base font-semibold text-slate-900">
-                Kontrak Terkait
-              </CardTitle>
+              <CardTitle>Kontrak Terkait</CardTitle>
             </CardHeader>
             <CardContent>
               {quotation.contract ? (
-                <div className="flex flex-col gap-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-semibold text-sky-700">
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center justify-between gap-2 rounded-2xl border border-slate-200/80 bg-white/85 p-3">
+                    <span className="font-mono text-xs font-bold text-brand-cyan">
                       {quotation.contract.contractNumber}
                     </span>
                     <span
                       className={cn(
-                        'rounded-full border px-2.5 py-0.5 text-[11px] font-semibold',
+                        'rounded-full border px-2.5 py-0.5 text-[10px] font-bold',
                         CONTRACT_STATUS_BADGES[quotation.contract.status],
                       )}
                     >
@@ -459,7 +467,7 @@ export function QuotationDetailPage() {
                   </Button>
                 </div>
               ) : (
-                <p className="text-xs text-slate-500">
+                <p className="rounded-2xl border border-dashed border-slate-200 bg-white/60 p-3.5 text-xs text-ink-muted">
                   Belum ada kontrak. Konversi quotation dari halaman daftar
                   quotation untuk membuat kontrak.
                 </p>

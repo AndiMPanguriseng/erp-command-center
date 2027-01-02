@@ -50,10 +50,10 @@ export function InvoiceBillingDialog({
   const clientEmail = client?.email ?? null
 
   const topContent = invoice ? (
-    <div className="flex flex-col gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-slate-600">
-        <span className="inline-flex items-center gap-1.5 font-medium text-slate-800">
-          <User className="size-3.5 text-slate-400" />
+    <div className="flex flex-col gap-2.5 rounded-2xl border border-slate-200/80 bg-white/85 px-4 py-3 text-xs sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-ink-secondary">
+        <span className="inline-flex items-center gap-1.5 font-bold text-ink-primary">
+          <User className="size-3.5 text-brand-cyan" />
           PIC: {client?.contactPerson}
         </span>
 
@@ -67,15 +67,15 @@ export function InvoiceBillingDialog({
                 'Nomor telepon klien disalin',
               )
             }
-            className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2 py-0.5 font-medium text-slate-700 transition-colors hover:border-indigo-300 hover:text-indigo-600"
+            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-white px-2.5 py-1 font-mono text-[11px] font-semibold text-ink-primary transition-colors hover:border-brand-cyan/40 hover:bg-sky-50/70 hover:text-brand-cyan"
             title="Salin nomor telepon"
           >
-            <Phone className="size-3 text-slate-400" />
+            <Phone className="size-3 text-ink-muted" />
             <span>{clientPhone}</span>
             {copiedKey === 'phone' ? (
-              <Check className="size-3 text-emerald-600" />
+              <Check className="size-3 text-sem-success" />
             ) : (
-              <Copy className="size-3 text-slate-400" />
+              <Copy className="size-3 text-ink-muted" />
             )}
           </button>
         ) : null}
@@ -90,27 +90,27 @@ export function InvoiceBillingDialog({
                 'Email klien disalin',
               )
             }
-            className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2 py-0.5 font-medium text-slate-700 transition-colors hover:border-indigo-300 hover:text-indigo-600"
+            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-white px-2.5 py-1 text-[11px] font-semibold text-ink-primary transition-colors hover:border-brand-cyan/40 hover:bg-sky-50/70 hover:text-brand-cyan"
             title="Salin email klien"
           >
-            <Mail className="size-3 text-slate-400" />
+            <Mail className="size-3 text-ink-muted" />
             <span>{clientEmail}</span>
             {copiedKey === 'email' ? (
-              <Check className="size-3 text-emerald-600" />
+              <Check className="size-3 text-sem-success" />
             ) : (
-              <Copy className="size-3 text-slate-400" />
+              <Copy className="size-3 text-ink-muted" />
             )}
           </button>
         ) : null}
       </div>
 
-      <div className="flex items-center gap-2 border-t border-slate-200 pt-1.5 sm:border-t-0 sm:pt-0">
-        <span className="text-slate-500">Sisa tagihan:</span>
+      <div className="flex items-center gap-2 border-t border-slate-200/70 pt-2 sm:border-t-0 sm:pt-0">
+        <span className="font-medium text-ink-muted">Sisa tagihan:</span>
         <span
           className={
             invoice.remaining > 0
-              ? 'text-sm font-bold tabular-nums text-rose-600'
-              : 'text-sm font-bold tabular-nums text-emerald-600'
+              ? 'font-mono text-sm font-extrabold text-sem-danger tabular-nums'
+              : 'font-mono text-sm font-extrabold text-sem-success tabular-nums'
           }
         >
           {formatCurrency(invoice.remaining)}
@@ -123,7 +123,7 @@ export function InvoiceBillingDialog({
     invoice && invoice.remaining > 0 ? (
       <Button
         type="button"
-        variant="outline"
+        variant="secondary"
         onClick={() =>
           copyText(
             buildInvoiceBillingMessage(invoice),
@@ -131,10 +131,10 @@ export function InvoiceBillingDialog({
             'Pesan penagihan berhasil disalin ke clipboard',
           )
         }
-        className="gap-2 border-indigo-200 bg-indigo-50/70 text-indigo-700 hover:bg-indigo-100"
+        className="gap-2 font-bold"
       >
         {copiedKey === 'message' ? (
-          <Check className="size-4 text-emerald-600" />
+          <Check className="size-4 text-sem-success" />
         ) : (
           <Copy className="size-4" />
         )}

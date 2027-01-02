@@ -86,10 +86,10 @@ export function MapFilterBar({
   })).filter((entry) => entry.count > 0)
 
   const selectClass =
-    'h-9 cursor-pointer rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 outline-none focus:border-indigo-500'
+    'h-8 cursor-pointer rounded-full border border-slate-200/75 bg-white/80 px-3 text-xs font-semibold text-ink-primary outline-none transition-colors hover:border-brand-cyan/50 focus:border-brand-cyan focus:ring-2 focus:ring-sky-400/30'
 
   return (
-    <div className="pointer-events-auto absolute top-3 right-3 left-3 z-[1000] flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white/90 p-2 shadow-lg backdrop-blur-md lg:right-[452px]">
+    <div className="bento-glass pointer-events-auto absolute top-3.5 right-3.5 left-3.5 z-20 flex flex-wrap items-center gap-2 rounded-3xl px-3 py-2 shadow-rail lg:right-[452px] lg:rounded-full">
       <select
         aria-label="Filter area"
         value={area}
@@ -136,7 +136,7 @@ export function MapFilterBar({
       <div
         role="group"
         aria-label="Pilih engine peta"
-        className="ml-auto flex items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5"
+        className="ml-auto flex items-center rounded-full border border-slate-200/80 bg-white/75 p-0.5"
       >
         {(
           [
@@ -150,10 +150,10 @@ export function MapFilterBar({
             aria-pressed={mapMode === option.value}
             onClick={() => onMapModeChange(option.value)}
             className={cn(
-              'h-7 cursor-pointer rounded-md px-2 text-[11px] font-semibold transition-colors',
+              'h-7 cursor-pointer rounded-full px-3 text-[11px] font-bold transition-all',
               mapMode === option.value
-                ? 'bg-white text-indigo-600 shadow-sm'
-                : 'text-slate-500 hover:text-slate-700',
+                ? 'brand-grad text-white shadow-cta'
+                : 'text-ink-secondary hover:text-brand-cyan',
             )}
           >
             {option.label}
@@ -161,8 +161,8 @@ export function MapFilterBar({
         ))}
       </div>
 
-      <span className="hidden text-[11px] font-semibold text-slate-500 md:inline">
-        {total} proyek pada peta
+      <span className="hidden rounded-full border border-sky-200/80 bg-sky-100/80 px-2.5 py-1 font-mono text-[11px] font-bold text-sky-900 tabular-nums md:inline-flex">
+        {total} proyek
       </span>
     </div>
   )

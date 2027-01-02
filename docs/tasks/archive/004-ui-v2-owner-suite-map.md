@@ -1,6 +1,6 @@
 # 004 — UI/UX v2: Suite Owner & Command Center Map (7 Layar)
 
-- **Status:** `todo`
+- **Status:** `done`
 - **Prioritas:** `P0 (Eksekusi Setelah Task 003)`
 - **Klasifikasi Risiko:** `Two-Way Door`
 - **Mode Disarankan:** `/plan` atau `/swarm` (maks. 3 worker dengan file eksklusif)
@@ -26,20 +26,20 @@ Base folder: `docs/stitch_field_service_erp_suite_new/stitch_field_service_erp_s
 | 7 | `v2_owner_audit_trail` | `pages/audit/audit-trail-page.tsx` |
 
 ## Checklist Pekerjaan
-- [ ] **Executive Dashboard (`v2_owner_dashboard_hover_expand_rail`):**
+- [x] **Executive Dashboard (`v2_owner_dashboard_hover_expand_rail`):**
   - Zona 1: Decision Queue glass banner (`border-l-4 border-l-brand-cyan`, pill count kontrak & SPK menunggu, CTA pill `.brand-grad`).
   - Zona 2: 4 KPI Bento Cards sejajar (`font-mono tabular-nums`, pill delta/status).
   - Zona 3 (7/5 cols): Restyle chart Recharts real (`profit-comparison-chart.tsx`) menjadi rounded pill bars sky/emerald ala v2 + panel Burn-Rate Alerts & Breakdown Tipe Layanan.
   - Zona 4 (6/6 cols): Mini Command Center Map Bento Card + Aktivitas Audit Terbaru.
-- [ ] **Approval Center (`v2_owner_approval_center`):**
+- [x] **Approval Center (`v2_owner_approval_center`):**
   - Restyle tab Kontrak (Gerbang 1), SPK (Gerbang 2), dan Riwayat Approval ke layout bento glass v2, detail panel split/drawer, tombol Approve/Reject pill, dan trigger Print Preview A4.
-- [ ] **Command Center Map (`v2_command_center_map_drawer`):**
+- [x] **Command Center Map (`v2_command_center_map_drawer`):**
   - Pertahankan peta interaktif real (`react-leaflet` / `maplibre-gl` di `components/map/`) dengan tampilan full-bleed canvas ringan, **Floating Glass Filter Bar**, custom pins (`GREEN`, `AMBER`, `RED` + animasi `radar-pulse`), dan **Floating Glass Detail Drawer** (`project-map-drawer.tsx`) menampilkan SPK, progres, rasio checklist, `BudgetAbsorptionBar`, foto terakhir, dan ringkasan finansial.
-- [ ] **Daftar Proyek (`v2_owner_daftar_proyek`) & Detail Proyek (`v2_owner_detail_proyek_checklist_mep`):**
+- [x] **Daftar Proyek (`v2_owner_daftar_proyek`) & Detail Proyek (`v2_owner_detail_proyek_checklist_mep`):**
   - Rombak tabel/filter proyek, status pill, bar serapan budget vs progres fisik, serta halaman detail proyek (header SPK, checklist teknis MEP, galeri foto Before/After, timeline progres, dan tab biaya/invoice).
-- [ ] **Ringkasan Keuangan Owner (`v2_owner_ringkasan_keuangan`) & Audit Trail (`v2_owner_audit_trail`):**
+- [x] **Ringkasan Keuangan Owner (`v2_owner_ringkasan_keuangan`) & Audit Trail (`v2_owner_audit_trail`):**
   - Rombak kartu metrik kas/piutang/profit Owner dan tabel Audit Trail dengan filter modul/aksi/pencarian bergaya bento glass v2.
-- [ ] **Verifikasi Otomatis (`frontend/`):** Jalankan `npm run lint`, `npx tsc --noEmit`, dan `npm run build` hingga 0 error. *(Verifikasi visual browser dilakukan oleh user).*
+- [x] **Verifikasi Otomatis (`frontend/`):** Jalankan `npm run lint`, `npx tsc --noEmit`, dan `npm run build` hingga 0 error. *(Verifikasi visual browser dilakukan oleh user).*
 
 ## Saran Pembagian Jika Memakai `/swarm`
 - **Worker 1 (`owner-dashboard-finance-audit`):** `pages/dashboard/*`, `components/dashboard/*`, `pages/finance/owner-finance-summary-page.tsx`, `pages/audit/audit-trail-page.tsx`
@@ -51,6 +51,6 @@ Base folder: `docs/stitch_field_service_erp_suite_new/stitch_field_service_erp_s
 - Jangan mengubah query key atau logika mutasi approve/reject di `use-approval-center.ts` maupun `use-owner-dashboard.ts`.
 
 ## Retro Singkat (Diisi Saat Selesai)
-- **Pelajaran:** _(isi setelah selesai)_
-- **Tindakan Deterministik:** _(isi setelah selesai)_
-> *Setelah selesai, pindahkan file ini ke `docs/tasks/archive/`.*
+- **Pelajaran:** Pembagian eksklusif per direktori (`owner-dash-map` dan `owner-approvals-proj`) + isolasi `isolate z-10` pada container peta membuat seluruh 7 layar Owner lolos `lint`, `tsc --noEmit`, dan `vite build` 0 error pada percobaan pertama tanpa konflik file.
+- **Tindakan Deterministik:** Pastikan `frontend/node_modules` dicek lebih awal oleh Coordinator sebelum meluncurkan swarm paralel, dan pertahankan aturan isolasi `z-index` peta (`<= z-30`) di setiap perubahan peta ke depan.
+> *Diarsipkan di `docs/tasks/archive/`.*

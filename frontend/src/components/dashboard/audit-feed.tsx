@@ -8,17 +8,21 @@ import {
   XCircle,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import {
   Card,
+  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
 import { formatRelativeTime } from '@/lib/format'
+import { ROLE_BADGE_CLASSES } from '@/lib/role'
 import { AUDIT_ACTION_LABELS } from '@/lib/status'
 import { cn } from '@/lib/utils'
 import type { AuditLogEntry } from '@/types/audit'
+import { ROLE_LABELS } from '@/types/auth'
 
 const ACTION_STYLES: Record<
   string,
@@ -26,37 +30,37 @@ const ACTION_STYLES: Record<
 > = {
   APPROVE_CONTRACT: {
     icon: FileSignature,
-    className: 'bg-emerald-50 text-emerald-600',
+    className: 'border-emerald-200 bg-emerald-100/90 text-sem-success',
   },
   REJECT_CONTRACT: {
     icon: XCircle,
-    className: 'bg-rose-50 text-rose-600',
+    className: 'border-rose-200 bg-rose-100/90 text-sem-danger',
   },
   UPLOAD_SIGNED_CONTRACT: {
     icon: FileSignature,
-    className: 'bg-indigo-50 text-indigo-600',
+    className: 'border-sky-200 bg-sky-100/90 text-brand-cyan',
   },
   APPROVE_SPK: {
     icon: ClipboardCheck,
-    className: 'bg-emerald-50 text-emerald-600',
+    className: 'border-emerald-200 bg-emerald-100/90 text-sem-success',
   },
   APPROVE_EXPENSE: {
     icon: ReceiptText,
-    className: 'bg-emerald-50 text-emerald-600',
+    className: 'border-emerald-200 bg-emerald-100/90 text-sem-success',
   },
   REJECT_EXPENSE: {
     icon: XCircle,
-    className: 'bg-rose-50 text-rose-600',
+    className: 'border-rose-200 bg-rose-100/90 text-sem-danger',
   },
   RECORD_PAYMENT: {
     icon: Banknote,
-    className: 'bg-indigo-50 text-indigo-600',
+    className: 'border-sky-200 bg-sky-100/90 text-brand-cyan',
   },
 }
 
 const DEFAULT_STYLE = {
   icon: CheckCircle2,
-  className: 'bg-slate-100 text-slate-600',
+  className: 'border-slate-200 bg-slate-100 text-ink-secondary',
 }
 
 function readDocumentCode(value: unknown): string | null {
@@ -82,32 +86,40 @@ export function AuditFeed({
   const items = logs.slice(0, 6)
 
   return (
-    <Card className="border border-slate-200 shadow-sm">
+    <Card className="flex h-full flex-col">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base font-semibold text-slate-900">
-          <History className="size-4 text-indigo-600" />
-          Audit Trail
+        <CardTitle className="flex items-center gap-2">
+          <History className="size-4 text-brand-cyan" />
+          Aktivitas Audit Terbaru
         </CardTitle>
-        <CardDescription className="text-xs">
-          Aktivitas krusial terbaru di seluruh modul.
+        <CardDescription className="text-ink-muted">
+          Jejak persetujuan dan pencatatan terbaru lintas modul.
         </CardDescription>
+        <CardAction>
+          <Link
+            to="/audit-logs"
+            className="text-xs font-semibold text-brand-cyan hover:underline"
+          >
+            Lihat semua
+          </Link>
+        </CardAction>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex-1">
         {isLoading ? (
           <div className="flex flex-col gap-2">
             {[0, 1, 2, 3].map((item) => (
               <div
                 key={item}
-                className="h-14 w-full animate-pulse rounded-lg bg-slate-100"
+                className="h-12 w-full animate-pulse rounded-2xl bg-slate-200/70"
               />
             ))}
           </div>
         ) : items.length === 0 ? (
-          <p className="py-8 text-center text-sm text-slate-400">
+          <div className="flex h-full min-h-[160px] items-center justify-center rounded-2xl border border-dashed border-slate-300/80 bg-white/50 text-xs font-medium text-ink-muted">
             Belum ada aktivitas tercatat.
-          </p>
+          </div>
         ) : (
-          <ul className="flex flex-col gap-1">
+          <ul className="divide-y divide-slate-200/70">
             {items.map((log) => {
               const style = ACTION_STYLES[log.action] ?? DEFAULT_STYLE
               const Icon = style.icon
@@ -118,32 +130,40 @@ export function AuditFeed({
               return (
                 <li
                   key={log.id}
-                  className="flex items-start gap-3 rounded-lg px-1 py-2"
+                  className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
                 >
-                  <span
-                    className={cn(
-                      'mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg',
-                      style.className,
-                    )}
-                  >
-                    <Icon className="size-4" />
-                  </span>
-                  <div className="flex min-w-0 flex-1 flex-col">
-                    <p className="text-sm leading-snug text-slate-700">
-                      <span className="font-semibold text-slate-900">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span
+                      className={cn(
+                        'flex size-8 shrink-0 items-center justify-center rounded-xl border',
+                        style.className,
+                      )}
+                    >
+                      <Icon className="size-3.5" />
+                    </span>
+                    <p className="min-w-0 text-xs leading-snug text-ink-secondary">
+                      <strong className="font-bold text-ink-primary">
                         {log.user.fullName}
-                      </span>{' '}
-                      {label}
+                      </strong>{' '}
+                      <span
+                        className={cn(
+                          'mr-1 inline-flex rounded-full border px-1.5 py-0.5 text-[9px] font-bold uppercase',
+                          ROLE_BADGE_CLASSES[log.user.role],
+                        )}
+                      >
+                        {ROLE_LABELS[log.user.role]}
+                      </span>
+                      <span>{label.toLowerCase()}</span>
                       {code ? (
-                        <span className="ml-1 font-mono text-xs font-semibold text-indigo-600">
+                        <span className="ml-1 font-mono text-xs font-bold text-brand-cyan">
                           {code}
                         </span>
                       ) : null}
                     </p>
-                    <span className="text-[11px] text-slate-400">
-                      {formatRelativeTime(log.createdAt)}
-                    </span>
                   </div>
+                  <span className="shrink-0 font-mono text-[11px] font-medium text-ink-muted tabular-nums">
+                    {formatRelativeTime(log.createdAt)}
+                  </span>
                 </li>
               )
             })}

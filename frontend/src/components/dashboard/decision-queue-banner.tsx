@@ -1,8 +1,8 @@
 import {
-  AlertTriangle,
   ArrowRight,
   CheckCircle2,
   ClipboardCheck,
+  ClipboardList,
   FileSignature,
   ReceiptText,
 } from 'lucide-react'
@@ -26,7 +26,7 @@ export function DecisionQueueBanner({
 }) {
   if (isLoading) {
     return (
-      <div className="h-24 w-full animate-pulse rounded-xl border border-slate-200 bg-slate-100" />
+      <div className="bento-glass h-24 w-full animate-pulse rounded-3xl" />
     )
   }
 
@@ -39,22 +39,22 @@ export function DecisionQueueBanner({
 
   if (totalPendingDocs === 0) {
     return (
-      <div className="flex flex-col gap-3 rounded-xl border border-emerald-200/90 bg-emerald-50/70 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-3">
-          <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
+      <section className="bento-glass flex flex-wrap items-center justify-between gap-4 rounded-3xl border-l-4 border-l-sem-success p-5">
+        <div className="flex items-start gap-3.5">
+          <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-100/90 text-sem-success">
             <CheckCircle2 className="size-5" />
           </span>
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold tracking-wider text-emerald-800 uppercase">
-              Antrean Keputusan Terkendali
-            </p>
-            <p className="mt-0.5 text-sm font-semibold text-slate-900">
-              Tidak ada Kontrak atau SPK yang tertahan persetujuan Owner.
+            <h2 className="text-base font-bold text-ink-primary">
+              Decision Queue — Semua Persetujuan Terkendali
+            </h2>
+            <p className="mt-0.5 text-sm text-ink-secondary">
+              Tidak ada Kontrak atau SPK yang tertahan persetujuan Owner saat ini.
             </p>
             {pendingExpensesCount > 0 ? (
-              <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-600">
-                <ReceiptText className="size-3.5 text-amber-600" />
-                Terdapat {pendingExpensesCount} klaim biaya lapangan menunggu verifikasi Finance.
+              <p className="mt-1 inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-100/80 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900">
+                <ReceiptText className="size-3.5" />
+                {pendingExpensesCount} klaim biaya lapangan menunggu verifikasi Finance
               </p>
             ) : null}
           </div>
@@ -62,90 +62,85 @@ export function DecisionQueueBanner({
         <Button
           variant="outline"
           size="sm"
-          className="w-fit shrink-0 gap-1.5 border-emerald-300 bg-white text-emerald-800 hover:bg-emerald-100"
+          className="h-10 shrink-0 gap-1.5 rounded-full px-4 text-xs font-bold"
           render={<Link to="/approvals" />}
         >
           Approval Center
           <ArrowRight className="size-3.5" />
         </Button>
-      </div>
+      </section>
     )
   }
 
   return (
-    <div className="relative overflow-hidden rounded-xl border border-slate-800 border-l-4 border-l-amber-500 bg-slate-950 p-4 text-slate-100 shadow-sm sm:p-5">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex items-start gap-3.5">
-          <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400 ring-1 ring-amber-400/30">
-            <AlertTriangle className="size-5" />
+    <section className="bento-glass flex flex-wrap items-center justify-between gap-4 rounded-3xl border-l-4 border-l-brand-cyan p-5">
+      <div className="flex min-w-0 flex-col gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <ClipboardList className="size-5 shrink-0 text-sem-warning" />
+          <h2 className="text-base font-bold text-ink-primary">
+            Decision Queue — Menunggu Persetujuan Anda
+          </h2>
+          <span className="rounded-full border border-amber-200 bg-amber-100/90 px-2.5 py-0.5 font-mono text-[11px] font-bold text-amber-900 tabular-nums">
+            {totalPendingDocs} Dokumen
           </span>
-          <div className="flex min-w-0 flex-col gap-1.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[10px] font-bold tracking-wider text-amber-400 uppercase">
-                Antrean Keputusan Owner
-              </span>
-              <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
-                {totalPendingDocs} Dokumen Menunggu
-              </span>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-300">
-              <span className="inline-flex items-center gap-1.5">
-                <FileSignature className="size-3.5 text-sky-400" />
-                <strong className="font-semibold text-white tabular-nums">
-                  {contractsCount}
-                </strong>{' '}
-                Kontrak
-                {contractsValue > 0 ? (
-                  <span className="text-slate-400 tabular-nums">
-                    ({formatCompactCurrency(contractsValue)})
-                  </span>
-                ) : null}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <ClipboardCheck className="size-3.5 text-teal-400" />
-                <strong className="font-semibold text-white tabular-nums">
-                  {spkCount}
-                </strong>{' '}
-                SPK
-                {spkValue > 0 ? (
-                  <span className="text-slate-400 tabular-nums">
-                    ({formatCompactCurrency(spkValue)})
-                  </span>
-                ) : null}
-              </span>
-              {pendingExpensesCount > 0 ? (
-                <span className="inline-flex items-center gap-1.5 text-slate-400">
-                  <ReceiptText className="size-3.5 text-amber-400" />
-                  <strong className="font-semibold text-slate-200 tabular-nums">
-                    {pendingExpensesCount}
-                  </strong>{' '}
-                  Biaya di Finance
-                </span>
-              ) : null}
-            </div>
-          </div>
         </div>
 
-        <div className="flex flex-col gap-3 border-t border-slate-800 pt-3 sm:flex-row sm:items-center sm:justify-between lg:border-t-0 lg:border-l lg:pt-0 lg:pl-5">
-          <div className="flex flex-col">
-            <span className="text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
-              Total Nilai Rupiah Tertahan
+        <p className="text-sm text-ink-secondary">
+          <span className="font-mono font-bold text-ink-primary tabular-nums">
+            {formatCurrency(totalHeldValue)}
+          </span>{' '}
+          nilai kontrak &amp; SPK tertahan membutuhkan keputusan Owner.
+          {pendingExpensesCount > 0 ? (
+            <span className="ml-2 inline-flex items-center gap-1 text-xs font-medium text-ink-muted">
+              <ReceiptText className="size-3.5 text-sem-warning" />
+              <span className="font-mono font-bold text-ink-secondary tabular-nums">
+                {pendingExpensesCount}
+              </span>{' '}
+              klaim biaya di Finance
             </span>
-            <span className="text-xl font-bold tabular-nums tracking-tight text-amber-300 sm:text-2xl">
-              {formatCurrency(totalHeldValue)}
-            </span>
-          </div>
-
-          <Button
-            className="h-9 shrink-0 gap-2 bg-sky-600 px-4 text-xs font-semibold text-white hover:bg-sky-500"
-            render={<Link to="/approvals" />}
-          >
-            Tinjau Persetujuan
-            <ArrowRight className="size-4" />
-          </Button>
-        </div>
+          ) : null}
+        </p>
       </div>
-    </div>
+
+      <div className="flex flex-wrap items-center gap-2.5">
+        <Link
+          to="/approvals"
+          className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-100/90 px-3.5 py-2 text-xs font-semibold text-amber-900 transition-colors hover:bg-amber-200/80"
+        >
+          <FileSignature className="size-3.5" />
+          <span className="font-mono font-bold tabular-nums">
+            {contractsCount}
+          </span>
+          Kontrak Menunggu
+          {contractsValue > 0 ? (
+            <span className="hidden font-mono text-[11px] text-amber-800/80 tabular-nums sm:inline">
+              ({formatCompactCurrency(contractsValue)})
+            </span>
+          ) : null}
+        </Link>
+
+        <Link
+          to="/approvals"
+          className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-100/90 px-3.5 py-2 text-xs font-semibold text-sky-900 transition-colors hover:bg-sky-200/80"
+        >
+          <ClipboardCheck className="size-3.5" />
+          <span className="font-mono font-bold tabular-nums">{spkCount}</span>
+          SPK Menunggu
+          {spkValue > 0 ? (
+            <span className="hidden font-mono text-[11px] text-sky-800/80 tabular-nums sm:inline">
+              ({formatCompactCurrency(spkValue)})
+            </span>
+          ) : null}
+        </Link>
+
+        <Button
+          className="brand-grad h-10 shrink-0 gap-1.5 rounded-full px-5 text-xs font-bold text-white shadow-cta"
+          render={<Link to="/approvals" />}
+        >
+          Tinjau Approval
+          <ArrowRight className="size-3.5" />
+        </Button>
+      </div>
+    </section>
   )
 }

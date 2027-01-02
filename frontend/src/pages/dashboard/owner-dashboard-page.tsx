@@ -51,28 +51,42 @@ export function OwnerDashboardPage() {
     pendingContractsQuery.isLoading || pendingProjectsQuery.isLoading
 
   const firstName = user?.fullName?.split(' ')[0] ?? 'Owner'
+  const totalRevenue = summary?.totalRevenue ?? 0
+  const realNetProfit = summary?.realNetProfit ?? 0
+  const pendingReceivables = summary?.pendingReceivables ?? 0
+  const activeProjectsCount = summary?.activeProjectsCount ?? 0
   const unbilledRevenueTotal = summary?.unbilledRevenueTotal ?? 0
   const unbilledProjectsCount = summary?.unbilledProjects?.length ?? 0
 
+  const realMarginPercent =
+    totalRevenue > 0 ? (realNetProfit / totalRevenue) * 100 : 0
+  const formattedMargin = realMarginPercent.toLocaleString('id-ID', {
+    maximumFractionDigits: 1,
+  })
+
+  const instCount = summary?.serviceTypeBreakdown?.installation.count ?? 0
+  const pmCount =
+    summary?.serviceTypeBreakdown?.preventiveMaintenance.count ?? 0
+
   return (
-    <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          {getGreeting()}, {firstName}
-        </h1>
-        <p className="text-sm text-slate-500">
-          Command Center eksekutif — pantau antrean keputusan, margin proyek
-          MEP/HVAC, dan risiko lapangan.
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm font-medium text-ink-secondary">
+          <span className="font-bold text-ink-primary">
+            {getGreeting()}, {firstName}
+          </span>{' '}
+          — pantau antrean keputusan, margin proyek MEP/HVAC, dan risiko
+          lapangan.
         </p>
-      </header>
+      </div>
 
       {summaryError ? (
-        <Card className="border border-rose-200 bg-rose-50/60 shadow-none">
+        <Card className="border-rose-200 bg-rose-50/80">
           <CardHeader>
-            <CardTitle className="text-base font-semibold text-rose-700">
+            <CardTitle className="text-sem-danger">
               Gagal memuat ringkasan dashboard
             </CardTitle>
-            <CardDescription className="text-xs text-rose-600">
+            <CardDescription className="text-rose-700">
               Terjadi kendala saat menghubungi server. Periksa koneksi lalu coba
               lagi.
             </CardDescription>
@@ -82,7 +96,7 @@ export function OwnerDashboardPage() {
               type="button"
               variant="outline"
               onClick={() => summaryQuery.refetch()}
-              className="gap-2 border-rose-300 bg-white text-rose-700 hover:bg-rose-100"
+              className="gap-2 border-rose-300 bg-white text-rose-800 hover:bg-rose-100"
             >
               <RefreshCw className="size-4" />
               Coba lagi
@@ -91,114 +105,120 @@ export function OwnerDashboardPage() {
         </Card>
       ) : null}
 
-      {/* Zona 1: Action Zone */}
-      <section className="flex flex-col gap-2.5" aria-label="Action Zone">
-        <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
-          Action Zone
-        </p>
-        <DecisionQueueBanner
-          summary={summary?.pendingApprovalSummary}
-          fallbackContractsCount={pendingContractsQuery.data?.length ?? 0}
-          fallbackSpkCount={pendingProjectsQuery.data?.length ?? 0}
-          pendingExpensesCount={pendingExpensesQuery.data?.length ?? 0}
-          isLoading={isSummaryLoading && pendingCountsLoading}
+      {/* Zona 1: Decision Queue Glass Banner */}
+      <DecisionQueueBanner
+        summary={summary?.pendingApprovalSummary}
+        fallbackContractsCount={pendingContractsQuery.data?.length ?? 0}
+        fallbackSpkCount={pendingProjectsQuery.data?.length ?? 0}
+        pendingExpensesCount={pendingExpensesQuery.data?.length ?? 0}
+        isLoading={isSummaryLoading && pendingCountsLoading}
+      />
+
+      {/* Zona 2: KPI Bento Row (4 equal cards) */}
+      <section
+        aria-label="KPI Utama"
+        className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4"
+      >
+        <KpiCard
+          title="Total Nilai Kontrak Aktif"
+          value={formatCurrency(totalRevenue)}
+          badge={`${activeProjectsCount} proyek berjalan`}
+          badgeTone="emerald"
+          hint="Akumulasi nilai kontrak proyek berjalan & selesai"
+          icon={Wallet}
+          tone="sky"
+          to="/projects"
+          isLoading={isSummaryLoading}
+        />
+        <KpiCard
+          title="Profit Riil Bersih"
+          value={formatCurrency(realNetProfit)}
+          badge={`Margin ${formattedMargin}%`}
+          badgeTone={realNetProfit < 0 ? 'rose' : 'emerald'}
+          valueTone={realNetProfit < 0 ? 'danger' : 'success'}
+          hint="Nilai kontrak dikurangi biaya disetujui"
+          icon={Briefcase}
+          tone="emerald"
+          to="/finance-summary"
+          isLoading={isSummaryLoading}
+          negative={realNetProfit < 0}
+        />
+        <KpiCard
+          title="Piutang Belum Tertagih"
+          value={formatCurrency(pendingReceivables)}
+          badge={
+            unbilledRevenueTotal > 0
+              ? `Belum ditagih ${formatCompactCurrency(unbilledRevenueTotal)}`
+              : 'Invoice terbuka'
+          }
+          badgeTone="amber"
+          hint={
+            unbilledProjectsCount > 0
+              ? `${unbilledProjectsCount} proyek memiliki nilai belum ditagih`
+              : 'Sisa tagihan pada invoice terbuka'
+          }
+          icon={Banknote}
+          tone="amber"
+          to="/finance-summary"
+          isLoading={isSummaryLoading}
+        />
+        <KpiCard
+          title="Proyek Aktif"
+          value={`${activeProjectsCount} SPK`}
+          badge={`${instCount} Instalasi • ${pmCount} PM`}
+          badgeTone="sky"
+          hint="SPK berstatus disetujui, survey, atau berjalan"
+          icon={Construction}
+          tone="sky"
+          to="/projects"
+          isLoading={isSummaryLoading}
         />
       </section>
 
-      {/* Zona 2: KPI & Insight Zone */}
-      <section className="flex flex-col gap-4" aria-label="KPI dan Insight">
-        <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
-          KPI &amp; Insight Zone
-        </p>
-
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-          <KpiCard
-            title="Total Pendapatan"
-            value={formatCurrency(summary?.totalRevenue ?? 0)}
-            hint="Akumulasi nilai kontrak proyek berjalan & selesai"
-            icon={Wallet}
-            tone="sky"
-            isLoading={isSummaryLoading}
-          />
-          <KpiCard
-            title="Profit Riil Bersih"
-            value={formatCurrency(summary?.realNetProfit ?? 0)}
-            hint="Nilai kontrak dikurangi biaya disetujui"
-            icon={Briefcase}
-            tone="emerald"
-            isLoading={isSummaryLoading}
-            negative={(summary?.realNetProfit ?? 0) < 0}
-          />
-          <KpiCard
-            title="Piutang Belum Lunas"
-            value={formatCurrency(summary?.pendingReceivables ?? 0)}
-            hint={
-              unbilledRevenueTotal > 0
-                ? `Belum ditagih: ${formatCompactCurrency(unbilledRevenueTotal)} (${unbilledProjectsCount} proyek)`
-                : 'Sisa tagihan pada invoice terbuka'
-            }
-            icon={Banknote}
-            tone="amber"
-            isLoading={isSummaryLoading}
-          />
-          <KpiCard
-            title="Proyek Aktif"
-            value={String(summary?.activeProjectsCount ?? 0)}
-            hint="SPK berstatus disetujui, survey, atau berjalan"
-            icon={Construction}
-            tone="slate"
-            isLoading={isSummaryLoading}
-          />
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <div className="lg:col-span-7">
-            <ProfitComparisonChart
-              data={summary?.profitComparisonChart ?? []}
-              isLoading={isSummaryLoading}
-            />
-          </div>
-          <div className="lg:col-span-5">
-            <ServiceTypeBreakdownCard
-              breakdown={summary?.serviceTypeBreakdown}
-              isLoading={isSummaryLoading}
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* Zona 3: Risk & Operational Zone */}
+      {/* Zona 3: Asymmetric Bento Insights (7 cols / 5 cols) */}
       <section
-        className="flex flex-col gap-4"
-        aria-label="Risiko dan Operasional"
+        aria-label="Analitik Profit dan Risiko Biaya"
+        className="grid grid-cols-1 gap-5 lg:grid-cols-12"
       >
-        <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
-          Risk &amp; Operational Zone
-        </p>
-
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <div className="lg:col-span-7">
-            <BurnRateAlertsCard
-              alerts={summary?.burnRateAlerts ?? []}
-              isLoading={isSummaryLoading}
-            />
-          </div>
-          <div className="lg:col-span-5">
-            <MiniCommandMapCard />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <TopProjectsCard
+        <div className="lg:col-span-7">
+          <ProfitComparisonChart
             data={summary?.profitComparisonChart ?? []}
             isLoading={isSummaryLoading}
           />
+        </div>
+        <div className="flex flex-col gap-5 lg:col-span-5">
+          <BurnRateAlertsCard
+            alerts={summary?.burnRateAlerts ?? []}
+            isLoading={isSummaryLoading}
+          />
+          <ServiceTypeBreakdownCard
+            breakdown={summary?.serviceTypeBreakdown}
+            isLoading={isSummaryLoading}
+          />
+        </div>
+      </section>
+
+      {/* Zona 4: Bottom Bento Row (6 cols / 6 cols) */}
+      <section
+        aria-label="Peta Operasional dan Audit"
+        className="grid grid-cols-1 gap-5 lg:grid-cols-12"
+      >
+        <div className="lg:col-span-6">
+          <MiniCommandMapCard />
+        </div>
+        <div className="lg:col-span-6">
           <AuditFeed
             logs={auditQuery.data ?? []}
             isLoading={auditQuery.isLoading}
           />
         </div>
       </section>
+
+      {/* Top Profit Projects Bento Strip */}
+      <TopProjectsCard
+        data={summary?.profitComparisonChart ?? []}
+        isLoading={isSummaryLoading}
+      />
     </div>
   )
 }

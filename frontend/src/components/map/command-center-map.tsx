@@ -24,7 +24,7 @@ const PIN_BG: Record<MapPinColor, string> = {
 export const PIN_LABEL_MIN_ZOOM = 13
 
 export const PIN_LABEL_CLASS =
-  'karyaops-pin-label pointer-events-none absolute top-1/2 left-full z-10 ml-1 -translate-y-1/2 rounded-full border border-slate-200 bg-white/95 px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap text-slate-700 shadow-md'
+  'karyaops-pin-label pointer-events-none absolute top-1/2 left-full z-10 ml-1.5 -translate-y-1/2 rounded-full border border-white/95 bg-white/90 px-3 py-1 text-[11px] font-bold whitespace-nowrap text-ink-primary shadow-md backdrop-blur-md'
 
 export function pinLabelText(project: {
   clientName: string
@@ -50,19 +50,26 @@ function escapeHtml(value: string): string {
 export function buildPinHtml(
   color: MapPinColor,
   label?: string,
+  isSelected = false,
 ): string {
   const pulse =
     color === 'RED'
-      ? '<span class="absolute size-12 rounded-full bg-rose-500/30 animate-ping"></span>'
-      : ''
+      ? '<span class="absolute size-11 rounded-full bg-rose-500/35 animate-ping"></span>'
+      : isSelected
+        ? '<span class="absolute size-10 rounded-full bg-sky-400/30 animate-ping"></span>'
+        : ''
+  const ring = isSelected
+    ? 'ring-4 ring-sky-400/45 scale-110'
+    : 'hover:scale-110'
+  const labelStyle = isSelected ? ' style="opacity: 1"' : ''
   const labelHtml = label
-    ? `<span class="${PIN_LABEL_CLASS}">${escapeHtml(label)}</span>`
+    ? `<span class="${PIN_LABEL_CLASS}"${labelStyle}>${escapeHtml(label)}</span>`
     : ''
 
   return `
     <div class="relative flex size-12 items-center justify-center">
       ${pulse}
-      <span class="relative flex size-9 items-center justify-center rounded-full border-2 border-white shadow-md ${PIN_BG[color]}">
+      <span class="relative flex size-7 items-center justify-center rounded-full border-2 border-white shadow-lg transition-transform ${PIN_BG[color]} ${ring}">
         <span class="size-2 rounded-full bg-white"></span>
       </span>
       ${labelHtml}
@@ -139,12 +146,16 @@ export function CommandCenterMap({
           project,
           icon: L.divIcon({
             className: 'karyaops-pin border-0 bg-transparent',
-            html: buildPinHtml(project.pinColor, pinLabelText(project)),
+            html: buildPinHtml(
+              project.pinColor,
+              pinLabelText(project),
+              selectedId === project.id,
+            ),
             iconSize: [48, 48],
             iconAnchor: [24, 24],
           }),
         })),
-    [projects],
+    [projects, selectedId],
   )
 
   return (
@@ -153,7 +164,7 @@ export function CommandCenterMap({
       zoom={zoom}
       scrollWheelZoom
       zoomControl={false}
-      className="size-full"
+      className="size-full bg-sky-50"
     >
       <TileLayer
         url={CARTO_TILE_URL}
@@ -171,7 +182,7 @@ export function CommandCenterMap({
           icon={icon}
           title={`${project.projectCode} • ${project.clientName}`}
           eventHandlers={{ click: () => onSelect(project) }}
-          zIndexOffset={selectedId === project.id ? 1000 : 0}
+          zIndexOffset={selectedId === project.id ? 500 : 0}
         />
       ))}
     </MapContainer>

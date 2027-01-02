@@ -5,8 +5,6 @@ import { ContractApprovalCard } from '@/components/approvals/contract-approval-c
 import { ContractDetailPanel } from '@/components/approvals/contract-detail-panel'
 import { SpkApprovalCard } from '@/components/approvals/spk-approval-card'
 import { SpkDetailPanel } from '@/components/approvals/spk-detail-panel'
-import { Card, CardContent } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
 import {
   Sheet,
   SheetContent,
@@ -15,27 +13,25 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import {
-  useContracts,
-  useProjects,
-} from '@/hooks/use-approval-center'
+import { useContracts, useProjects } from '@/hooks/use-approval-center'
 import { useAuth } from '@/hooks/use-auth'
+import { formatCurrency } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
 type TabKey = 'contracts' | 'spk' | 'history'
 
 function DetailPlaceholder() {
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center">
-      <span className="flex size-14 items-center justify-center rounded-2xl bg-sky-50 text-sky-700">
+    <div className="flex h-full min-h-[360px] flex-col items-center justify-center gap-3 p-10 text-center">
+      <span className="flex size-14 items-center justify-center rounded-2xl bg-sky-100/90 text-brand-cyan">
         <FileSignature className="size-6" />
       </span>
-      <p className="text-sm font-semibold text-slate-900">
+      <p className="text-sm font-bold text-ink-primary">
         Pilih dokumen untuk ditinjau
       </p>
-      <p className="max-w-xs text-xs text-slate-500">
+      <p className="max-w-xs text-xs leading-relaxed text-ink-secondary">
         Detail kontrak atau SPK akan tampil di sini beserta rincian RAB,
-        checklist teknis, dan aksi persetujuan.
+        checklist teknis MEP/HVAC, pratinjau cetak A4, dan aksi persetujuan.
       </p>
     </div>
   )
@@ -60,8 +56,21 @@ export function ApprovalCenterPage() {
 
   const ownerName = user?.fullName ?? 'Owner'
 
-  const pendingContracts = pendingContractsQuery.data ?? []
-  const pendingProjects = pendingProjectsQuery.data ?? []
+  const pendingContracts = useMemo(
+    () => pendingContractsQuery.data ?? [],
+    [pendingContractsQuery.data],
+  )
+  const pendingProjects = useMemo(
+    () => pendingProjectsQuery.data ?? [],
+    [pendingProjectsQuery.data],
+  )
+
+  const totalPendingValue = useMemo(
+    () =>
+      pendingContracts.reduce((sum, item) => sum + item.totalValue, 0) +
+      pendingProjects.reduce((sum, item) => sum + item.contractValue, 0),
+    [pendingContracts, pendingProjects],
+  )
 
   const keyword = search.trim().toLowerCase()
 
@@ -72,7 +81,8 @@ export function ApprovalCenterPage() {
           !keyword ||
           contract.contractNumber.toLowerCase().includes(keyword) ||
           contract.client.companyName.toLowerCase().includes(keyword) ||
-          contract.quotation.sales.fullName.toLowerCase().includes(keyword),
+          contract.quotation.sales.fullName.toLowerCase().includes(keyword) ||
+          contract.quotation.title.toLowerCase().includes(keyword),
       ),
     [pendingContracts, keyword],
   )
@@ -91,9 +101,12 @@ export function ApprovalCenterPage() {
 
   const selectedContract =
     pendingContracts.find((contract) => contract.id === selectedContractId) ??
+    filteredContracts[0] ??
     null
   const selectedProject =
-    pendingProjects.find((project) => project.id === selectedProjectId) ?? null
+    pendingProjects.find((project) => project.id === selectedProjectId) ??
+    filteredProjects[0] ??
+    null
 
   const resetSelection = () => {
     setSelectedContractId(null)
@@ -143,16 +156,35 @@ export function ApprovalCenterPage() {
         : null
 
   return (
-    <div className="flex flex-col gap-4">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Approval Center
-        </h1>
-        <p className="text-sm text-slate-500">
-          Tinjau dan setujui kontrak serta SPK yang menunggu keputusan Owner.
-        </p>
+    <div className="flex flex-col gap-5">
+      {/* Header Row */}
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-2xl font-extrabold tracking-tight text-ink-primary">
+              Approval Center
+            </h1>
+            <span className="rounded-full border border-sky-200 bg-sky-100/90 px-3 py-0.5 text-xs font-bold text-sky-900">
+              {pendingContracts.length + pendingProjects.length} Antrean
+            </span>
+          </div>
+          <p className="text-xs font-medium text-ink-secondary">
+            Gerbang keputusan Owner untuk Kontrak (Gerbang 1) dan SPK Lapangan
+            (Gerbang 2).
+          </p>
+        </div>
+
+        <div className="bento-glass flex items-center gap-2 rounded-full px-4 py-2">
+          <span className="text-xs font-semibold text-ink-secondary">
+            Total Nilai Tertahan:
+          </span>
+          <span className="font-mono text-sm font-extrabold tabular-nums text-brand-cyan">
+            {formatCurrency(totalPendingValue)}
+          </span>
+        </div>
       </header>
 
+      {/* Frosted Segmented Pill Tabs + Search Pill */}
       <Tabs
         value={tab}
         onValueChange={(value) => {
@@ -160,137 +192,141 @@ export function ApprovalCenterPage() {
           setSearch('')
           resetSelection()
         }}
+        className="gap-5"
       >
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <TabsList variant="line">
-            <TabsTrigger value="contracts">
-              Kontrak
-              <span className="ml-1 rounded-full bg-amber-100 px-1.5 text-[10px] font-bold text-amber-700">
-                {pendingContracts.length}
-              </span>
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+          <TabsList className="bento-glass h-auto w-fit max-w-full flex-wrap justify-start gap-1 rounded-full p-1.5">
+            <TabsTrigger
+              value="contracts"
+              className="h-9 rounded-full px-4 text-xs font-bold"
+            >
+              Kontrak Menunggu ({pendingContracts.length})
             </TabsTrigger>
-            <TabsTrigger value="spk">
-              SPK
-              <span className="ml-1 rounded-full bg-sky-100 px-1.5 text-[10px] font-bold text-sky-700">
-                {pendingProjects.length}
-              </span>
+            <TabsTrigger
+              value="spk"
+              className="h-9 rounded-full px-4 text-xs font-bold"
+            >
+              SPK Menunggu ({pendingProjects.length})
             </TabsTrigger>
-            <TabsTrigger value="history">Riwayat</TabsTrigger>
+            <TabsTrigger
+              value="history"
+              className="h-9 rounded-full px-4 text-xs font-bold"
+            >
+              Riwayat Keputusan
+            </TabsTrigger>
           </TabsList>
 
           {tab !== 'history' ? (
-            <div className="relative w-full sm:max-w-xs">
-              <Search className="absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-slate-400" />
-              <Input
+            <div className="bento-glass flex h-10 w-full items-center gap-2 rounded-full px-4 sm:w-72">
+              <Search className="size-4 shrink-0 text-ink-muted" />
+              <input
+                type="search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Cari kode, klien, atau sales..."
-                className="h-9 bg-white pl-8 text-xs"
+                className="w-full border-0 bg-transparent p-0 text-xs font-medium text-ink-primary placeholder:text-ink-muted focus:ring-0 focus:outline-none"
               />
             </div>
           ) : null}
         </div>
 
         {tab === 'history' ? (
-          <div className="mt-3">
-            <ApprovalHistoryTable
-              contracts={allContractsQuery.data ?? []}
-              projects={allProjectsQuery.data ?? []}
-              ownerName={ownerName}
-              isLoading={
-                allContractsQuery.isLoading || allProjectsQuery.isLoading
-              }
-            />
-          </div>
+          <ApprovalHistoryTable
+            contracts={allContractsQuery.data ?? []}
+            projects={allProjectsQuery.data ?? []}
+            ownerName={ownerName}
+            isLoading={
+              allContractsQuery.isLoading || allProjectsQuery.isLoading
+            }
+          />
         ) : (
-          <div className="mt-3 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_460px]">
-            <Card className="border border-slate-200 shadow-sm">
-              <CardContent className="flex max-h-[calc(100vh-16rem)] flex-col gap-2 overflow-y-auto">
-                {tab === 'contracts' ? (
-                  pendingContractsQuery.isLoading ? (
-                    <div className="flex flex-col gap-2">
-                      {[0, 1, 2].map((item) => (
-                        <div
-                          key={item}
-                          className="h-20 w-full animate-pulse rounded-xl bg-slate-100"
-                        />
-                      ))}
-                    </div>
-                  ) : filteredContracts.length === 0 ? (
-                    <div className="flex flex-col items-center gap-2 py-12 text-center">
-                      <span className="flex size-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-500">
-                        <ClipboardCheck className="size-5" />
-                      </span>
-                      <p className="text-sm font-semibold text-slate-900">
-                        Tidak ada kontrak menunggu
-                      </p>
-                      <p className="max-w-xs text-xs text-slate-500">
-                        Semua pengajuan kontrak dari Sales sudah diputuskan.
-                      </p>
-                    </div>
-                  ) : (
-                    filteredContracts.map((contract) => (
-                      <ContractApprovalCard
-                        key={contract.id}
-                        contract={contract}
-                        isSelected={contract.id === selectedContractId}
-                        onSelect={() => handleSelectContract(contract.id)}
-                      />
-                    ))
-                  )
-                ) : pendingProjectsQuery.isLoading ? (
-                  <div className="flex flex-col gap-2">
+          <section className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
+            {/* Left Queue (5 cols) */}
+            <div className="flex flex-col gap-3 lg:col-span-5 lg:max-h-[calc(100vh-14.5rem)] lg:overflow-y-auto lg:pr-1">
+              {tab === 'contracts' ? (
+                pendingContractsQuery.isLoading ? (
+                  <div className="flex flex-col gap-3">
                     {[0, 1, 2].map((item) => (
                       <div
                         key={item}
-                        className="h-20 w-full animate-pulse rounded-xl bg-slate-100"
+                        className="bento-glass h-32 w-full animate-pulse rounded-3xl"
                       />
                     ))}
                   </div>
-                ) : filteredProjects.length === 0 ? (
-                  <div className="flex flex-col items-center gap-2 py-12 text-center">
-                    <span className="flex size-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-500">
+                ) : filteredContracts.length === 0 ? (
+                  <div className="bento-glass flex flex-col items-center gap-2.5 rounded-3xl px-6 py-12 text-center">
+                    <span className="flex size-12 items-center justify-center rounded-2xl bg-emerald-100/90 text-sem-success">
                       <ClipboardCheck className="size-5" />
                     </span>
-                    <p className="text-sm font-semibold text-slate-900">
-                      Tidak ada SPK menunggu
+                    <p className="text-sm font-bold text-ink-primary">
+                      Tidak ada kontrak menunggu
                     </p>
-                    <p className="max-w-xs text-xs text-slate-500">
-                      Semua pengajuan SPK dari Sales sudah diputuskan.
+                    <p className="max-w-xs text-xs text-ink-secondary">
+                      Semua pengajuan kontrak dari Sales sudah diputuskan.
                     </p>
                   </div>
                 ) : (
-                  filteredProjects.map((project) => (
-                    <SpkApprovalCard
-                      key={project.id}
-                      project={project}
-                      isSelected={project.id === selectedProjectId}
-                      onSelect={() => handleSelectProject(project.id)}
+                  filteredContracts.map((contract) => (
+                    <ContractApprovalCard
+                      key={contract.id}
+                      contract={contract}
+                      isSelected={selectedContract?.id === contract.id}
+                      onSelect={() => handleSelectContract(contract.id)}
                     />
                   ))
-                )}
-              </CardContent>
-            </Card>
+                )
+              ) : pendingProjectsQuery.isLoading ? (
+                <div className="flex flex-col gap-3">
+                  {[0, 1, 2].map((item) => (
+                    <div
+                      key={item}
+                      className="bento-glass h-32 w-full animate-pulse rounded-3xl"
+                    />
+                  ))}
+                </div>
+              ) : filteredProjects.length === 0 ? (
+                <div className="bento-glass flex flex-col items-center gap-2.5 rounded-3xl px-6 py-12 text-center">
+                  <span className="flex size-12 items-center justify-center rounded-2xl bg-emerald-100/90 text-sem-success">
+                    <ClipboardCheck className="size-5" />
+                  </span>
+                  <p className="text-sm font-bold text-ink-primary">
+                    Tidak ada SPK menunggu
+                  </p>
+                  <p className="max-w-xs text-xs text-ink-secondary">
+                    Semua pengajuan SPK dari Sales sudah diputuskan.
+                  </p>
+                </div>
+              ) : (
+                filteredProjects.map((project) => (
+                  <SpkApprovalCard
+                    key={project.id}
+                    project={project}
+                    isSelected={selectedProject?.id === project.id}
+                    onSelect={() => handleSelectProject(project.id)}
+                  />
+                ))
+              )}
+            </div>
 
-            <Card
+            {/* Right Inspection Glass Panel (7 cols) */}
+            <div
               className={cn(
-                'hidden border border-slate-200 shadow-sm lg:flex',
-                'lg:sticky lg:top-20 lg:h-[calc(100vh-10rem)]',
+                'bento-glass hidden overflow-hidden rounded-3xl lg:col-span-7 lg:flex lg:flex-col',
+                'lg:sticky lg:top-20 lg:max-h-[calc(100vh-8rem)]',
               )}
             >
-              <CardContent className="h-full min-h-0 p-0">
-                {detailContent ?? <DetailPlaceholder />}
-              </CardContent>
-            </Card>
-          </div>
+              {detailContent ?? <DetailPlaceholder />}
+            </div>
+          </section>
         )}
       </Tabs>
 
+      {/* Mobile Inspection Drawer */}
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent
           side="right"
-          showCloseButton={false}
-          className="w-full p-0 sm:max-w-md"
+          showCloseButton
+          className="w-full p-0 sm:max-w-lg"
         >
           <SheetHeader className="sr-only">
             <SheetTitle>Detail Persetujuan</SheetTitle>

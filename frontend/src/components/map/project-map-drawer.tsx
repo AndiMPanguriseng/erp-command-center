@@ -59,217 +59,220 @@ export function ProjectMapDrawerContent({
 
   return (
     <div className="flex h-full min-h-0 flex-col justify-between">
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
-        <div className="flex items-start justify-between gap-3 border-b border-slate-200 pb-4">
-          <div className="flex min-w-0 flex-col gap-1.5">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="font-mono text-xs font-semibold text-sky-700">
-                {project.projectCode}
-              </span>
-              {project.serviceType ? (
-                <span
-                  className={cn(
-                    'rounded-full border px-2 py-0.5 text-[10px] font-semibold',
-                    SERVICE_TYPE_BADGES[project.serviceType],
-                  )}
-                >
-                  {SERVICE_TYPE_LABELS[project.serviceType]}
-                </span>
-              ) : null}
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-5">
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="font-mono text-xs font-bold text-brand-cyan">
+              {project.projectCode}
+            </span>
+            {project.serviceType ? (
               <span
                 className={cn(
-                  'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold',
-                  PIN_COLOR_BADGES[project.pinColor],
+                  'rounded-full border px-2.5 py-0.5 text-[11px] font-semibold',
+                  SERVICE_TYPE_BADGES[project.serviceType],
                 )}
               >
-                <span
-                  className={cn(
-                    'size-1.5 rounded-full',
-                    project.pinColor === 'GREEN'
-                      ? 'bg-emerald-500'
-                      : project.pinColor === 'AMBER'
-                        ? 'bg-amber-500'
-                        : 'bg-rose-600',
-                  )}
-                />
-                {PIN_COLOR_LABELS[project.pinColor]}
+                {SERVICE_TYPE_LABELS[project.serviceType]}
               </span>
-            </div>
-            <h2 className="text-base font-semibold text-slate-900">
-              {project.title}
-            </h2>
-            <p className="text-xs text-slate-500">{project.clientName}</p>
-            {project.unitSummary ? (
-              <p className="flex items-start gap-1.5 rounded-lg border border-sky-200/80 bg-sky-50/60 px-2.5 py-1.5 text-[11px] font-medium text-sky-900">
-                <Wrench className="mt-0.5 size-3.5 shrink-0 text-sky-700" />
-                <span>{project.unitSummary}</span>
-              </p>
             ) : null}
-            <p className="flex items-start gap-1 text-[11px] text-slate-500">
-              <MapPin className="mt-0.5 size-3 shrink-0" />
-              {location}
-            </p>
+            <span
+              className={cn(
+                'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold',
+                PIN_COLOR_BADGES[project.pinColor],
+              )}
+            >
+              <span
+                className={cn(
+                  'size-1.5 rounded-full',
+                  project.pinColor === 'GREEN'
+                    ? 'bg-emerald-500'
+                    : project.pinColor === 'AMBER'
+                      ? 'bg-amber-500'
+                      : 'bg-rose-600',
+                )}
+              />
+              {PIN_COLOR_LABELS[project.pinColor]}
+            </span>
           </div>
           <Button
             type="button"
-            variant="outline"
-            size="icon"
+            variant="ghost"
+            size="icon-sm"
             aria-label="Tutup detail proyek"
             onClick={onClose}
-            className="shrink-0"
+            className="shrink-0 rounded-full text-ink-muted hover:bg-slate-100 hover:text-ink-primary"
           >
             <X className="size-4" />
           </Button>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
-          <div className="flex items-center gap-2.5">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white text-[11px] font-bold text-sky-700 ring-1 ring-slate-200">
-              {initial(project.salesName)}
-            </span>
-            <div className="min-w-0">
-              <p className="flex items-center gap-1 text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
-                <Users className="size-3" /> Sales
-              </p>
-              <p className="truncate text-xs font-semibold text-slate-800">
-                {project.salesName}
-              </p>
-            </div>
+        <div className="flex flex-col gap-1.5">
+          <h2 className="text-lg leading-snug font-extrabold tracking-tight text-ink-primary">
+            {project.title}
+          </h2>
+          {project.unitSummary ? (
+            <p className="flex items-start gap-1.5 rounded-2xl border border-sky-200/80 bg-sky-50/75 px-3 py-2 text-xs font-medium text-sky-900">
+              <Wrench className="mt-0.5 size-3.5 shrink-0 text-brand-cyan" />
+              <span>{project.unitSummary}</span>
+            </p>
+          ) : null}
+          <p className="flex items-start gap-1.5 text-xs text-ink-muted">
+            <MapPin className="mt-0.5 size-3.5 shrink-0 text-brand-cyan" />
+            <span>{location}</span>
+          </p>
+        </div>
+
+        <div className="grid grid-cols-3 gap-2 rounded-2xl border border-slate-200/80 bg-white/75 p-3 text-xs">
+          <div className="min-w-0">
+            <p className="text-[10px] font-semibold text-ink-muted">Klien</p>
+            <p className="mt-0.5 truncate font-bold text-ink-primary">
+              {project.clientName}
+            </p>
           </div>
-          <div className="flex items-center gap-2.5 border-l border-slate-200 pl-3">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white text-[11px] font-bold text-emerald-600 ring-1 ring-slate-200">
-              {initial(project.fieldLeadName)}
-            </span>
-            <div className="min-w-0">
-              <p className="flex items-center gap-1 text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
-                <UserRound className="size-3" /> PIC Lapangan
-              </p>
-              <p className="truncate text-xs font-semibold text-slate-800">
-                {project.fieldLeadName ?? 'Belum ditugaskan'}
-              </p>
-            </div>
+          <div className="min-w-0 border-l border-slate-200/70 pl-2">
+            <p className="flex items-center gap-1 text-[10px] font-semibold text-ink-muted">
+              <Users className="size-3" /> Sales
+            </p>
+            <p className="mt-0.5 truncate font-bold text-ink-primary">
+              {project.salesName}
+            </p>
+          </div>
+          <div className="min-w-0 border-l border-slate-200/70 pl-2">
+            <p className="flex items-center gap-1 text-[10px] font-semibold text-ink-muted">
+              <UserRound className="size-3" /> PIC Lapangan
+            </p>
+            <p className="mt-0.5 truncate font-bold text-ink-primary">
+              {project.fieldLeadName ?? 'Belum ada'}
+            </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
-          <div className="flex min-w-0 flex-1 flex-col gap-2">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-600">
-                Progres Lapangan
+        <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white/75 p-3.5">
+          <div>
+            <div className="mb-1.5 flex items-center justify-between gap-2 text-xs font-semibold">
+              <span className="text-ink-primary">
+                Progres Fisik{' '}
+                <span className="font-mono font-bold text-brand-cyan tabular-nums">
+                  {project.progressPercent}%
+                </span>
               </span>
-              <span className="text-sm font-bold tabular-nums text-sky-700">
-                {project.progressPercent}%
-              </span>
-            </div>
-            <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
-              <div
-                className="h-full rounded-full bg-sky-700"
-                style={{ width: `${Math.min(100, Math.max(0, project.progressPercent))}%` }}
-              />
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
-              <span>Update terbaru PIC lapangan</span>
               {checklist && checklist.total > 0 ? (
-                <span className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-slate-700">
-                  <ClipboardCheck className="size-3 text-sky-700" />
-                  {checklist.completed}/{checklist.total} item
+                <span className="inline-flex items-center gap-1 rounded-full border border-sky-200/80 bg-sky-50/90 px-2 py-0.5 font-mono text-[11px] font-bold text-brand-cyan tabular-nums">
+                  <ClipboardCheck className="size-3" />
+                  MEP {checklist.completed}/{checklist.total}
                 </span>
               ) : null}
             </div>
+            <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200/80">
+              <div
+                className="brand-grad h-full rounded-full transition-all"
+                style={{
+                  width: `${Math.min(100, Math.max(0, project.progressPercent))}%`,
+                }}
+              />
+            </div>
           </div>
 
-          {latestPhotoUrl ? (
-            <button
-              type="button"
-              onClick={() => onViewPhoto(project)}
-              className="group relative shrink-0 overflow-hidden rounded-lg border border-slate-200"
-              aria-label="Lihat foto lapangan"
-            >
-              <img
-                src={latestPhotoUrl}
-                alt={`Foto lapangan ${project.projectCode}`}
-                className="h-16 w-20 object-cover transition-transform group-hover:scale-105"
-              />
-              <span className="absolute inset-0 flex items-center justify-center bg-slate-900/0 transition-colors group-hover:bg-slate-900/30">
-                <ImageIcon className="size-4 text-white opacity-0 transition-opacity group-hover:opacity-100" />
+          <div className="border-t border-slate-200/70 pt-3">
+            <BudgetAbsorptionBar
+              estimatedCost={project.estimatedCost}
+              approvedExpenses={project.approvedExpenses}
+              progressPercent={project.progressPercent}
+            />
+          </div>
+
+          <div className="flex items-center justify-between gap-3 border-t border-slate-200/70 pt-3">
+            <div className="flex items-center gap-2.5">
+              <span className="brand-grad flex size-8 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white shadow-xs">
+                {initial(project.fieldLeadName ?? project.salesName)}
               </span>
-            </button>
-          ) : (
-            <div className="flex h-16 w-20 shrink-0 flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-slate-200 bg-slate-50 text-slate-400">
-              <ImageIcon className="size-4" />
-              <span className="text-[10px]">Belum ada</span>
+              <div className="min-w-0">
+                <p className="text-[11px] font-bold text-ink-primary">
+                  Dokumentasi Lapangan
+                </p>
+                <p className="text-[11px] text-ink-muted">
+                  {latestPhotoUrl
+                    ? 'Klik foto untuk perbesar'
+                    : 'Belum ada foto progres terbaru'}
+                </p>
+              </div>
             </div>
-          )}
+
+            {latestPhotoUrl ? (
+              <button
+                type="button"
+                onClick={() => onViewPhoto(project)}
+                className="group relative shrink-0 overflow-hidden rounded-xl border-2 border-white shadow-sm"
+                aria-label="Lihat foto lapangan"
+              >
+                <img
+                  src={latestPhotoUrl}
+                  alt={`Foto lapangan ${project.projectCode}`}
+                  className="h-12 w-16 object-cover transition-transform group-hover:scale-105"
+                />
+                <span className="absolute inset-0 flex items-center justify-center bg-slate-900/0 transition-colors group-hover:bg-slate-900/35">
+                  <ImageIcon className="size-4 text-white opacity-0 transition-opacity group-hover:opacity-100" />
+                </span>
+              </button>
+            ) : (
+              <div className="flex h-12 w-16 shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl border border-dashed border-slate-300 bg-slate-50/80 text-ink-muted">
+                <ImageIcon className="size-3.5" />
+                <span className="text-[9px] font-semibold">Kosong</span>
+              </div>
+            )}
+          </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
-          <p className="mb-2 text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
-            Kontrol Anggaran &amp; Burn-Rate
-          </p>
-          <BudgetAbsorptionBar
-            estimatedCost={project.estimatedCost}
-            approvedExpenses={project.approvedExpenses}
-            progressPercent={project.progressPercent}
-          />
-        </div>
-
-        <div className="flex flex-col gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="text-xs font-semibold text-slate-700">
-              Estimasi vs Profit Riil
-            </h3>
-            <span
+        <div className="grid grid-cols-2 gap-2.5 text-xs">
+          <div className="rounded-2xl border border-slate-200/80 bg-white/75 p-3">
+            <p className="text-[11px] font-medium text-ink-muted">
+              Nilai Kontrak
+            </p>
+            <p className="mt-0.5 font-mono text-sm font-bold text-ink-primary tabular-nums">
+              {formatCurrency(project.contractValue)}
+            </p>
+          </div>
+          <div className="rounded-2xl border border-slate-200/80 bg-white/75 p-3">
+            <p className="text-[11px] font-medium text-ink-muted">Profit Riil</p>
+            <p
               className={cn(
-                'rounded-full border px-2.5 py-0.5 text-[10px] font-semibold',
-                INVOICE_STATUS_BADGES[project.paymentStatus],
+                'mt-0.5 font-mono text-sm font-bold tabular-nums',
+                project.realNetProfit < 0
+                  ? 'text-sem-danger'
+                  : 'text-sem-success',
               )}
             >
-              {INVOICE_STATUS_LABELS[project.paymentStatus]}
-            </span>
+              {formatCurrency(project.realNetProfit)}
+            </p>
           </div>
-
-          <p className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono text-[11px] text-slate-500">
-            Profit Riil = Nilai Kontrak − Biaya Disetujui
-          </p>
-
-          <div className="flex flex-col gap-1.5">
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-500">Nilai Kontrak</span>
-              <span className="font-semibold tabular-nums text-slate-900">
-                {formatCurrency(project.contractValue)}
-              </span>
-            </div>
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-500">Biaya Disetujui</span>
-              <span className="font-semibold tabular-nums text-slate-900">
-                {formatCurrency(project.approvedExpenses)}
-              </span>
-            </div>
-            <div className="flex items-center justify-between border-t border-slate-200 pt-2">
-              <span className="text-xs font-semibold text-slate-700">
-                Profit Riil
-              </span>
-              <span
-                className={cn(
-                  'text-sm font-bold tabular-nums',
-                  project.realNetProfit < 0
-                    ? 'text-rose-600'
-                    : 'text-emerald-600',
-                )}
-              >
-                {formatCurrency(project.realNetProfit)}
-              </span>
-            </div>
+          <div className="rounded-2xl border border-slate-200/80 bg-white/75 p-3">
+            <p className="text-[11px] font-medium text-ink-muted">
+              Biaya Disetujui
+            </p>
+            <p className="mt-0.5 font-mono text-sm font-bold text-ink-primary tabular-nums">
+              {formatCurrency(project.approvedExpenses)}
+            </p>
+          </div>
+          <div
+            className={cn(
+              'rounded-2xl border p-3',
+              INVOICE_STATUS_BADGES[project.paymentStatus],
+            )}
+          >
+            <p className="text-[11px] font-medium opacity-85">Status Tagihan</p>
+            <p className="mt-0.5 text-xs font-bold">
+              {INVOICE_STATUS_LABELS[project.paymentStatus]}
+            </p>
           </div>
         </div>
       </div>
 
-      <div className="border-t border-slate-200 bg-white p-4">
+      <div className="border-t border-slate-200/70 bg-white/70 p-4 backdrop-blur-md">
         <Button
-          className="w-full gap-2 bg-sky-700 text-white hover:bg-sky-800"
+          className="brand-grad h-11 w-full gap-2 rounded-full text-xs font-bold text-white shadow-cta"
           render={<Link to={`/projects/${project.id}`} />}
         >
-          Lihat Detail Proyek
+          Buka Detail Proyek Lengkap
           <ArrowRight className="size-4" />
         </Button>
       </div>
